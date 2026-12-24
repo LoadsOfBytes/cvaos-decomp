@@ -29,7 +29,7 @@ struct PlayerBodyBox {
 };
 
 struct BlueSoulForm {
-    void (*func)(struct EwramData_EntityData *);
+    void (*func)(struct Entity *);
     u16 baseAttack;
     u16 attackAttributes;
     u16 song;

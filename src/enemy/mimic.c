@@ -23,14 +23,14 @@
 #include "constants/room_entities.h"
 #include "math_inline.h"
 
-void Mimic_UpdateWait(struct EwramData_EntityData *);
-void Mimic_UpdatePreview(struct EwramData_EntityData *);
-u8 Mimic_LoadGraphics(struct EwramData_EntityData *);
-void Mimic_DamagePlayerOnContact(struct EwramData_EntityData *);
-void Mimic_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void Mimic_SpawnTrigger(struct EwramData_EntityData *, s32, s32);
-void MimicTrigger_Update(struct EwramData_EntityData *);
-void MimicTrigger_OnHit(struct EwramData_EntityData *, s32, u16 *);
+void Mimic_UpdateWait(struct Entity *);
+void Mimic_UpdatePreview(struct Entity *);
+u8 Mimic_LoadGraphics(struct Entity *);
+void Mimic_DamagePlayerOnContact(struct Entity *);
+void Mimic_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void Mimic_SpawnTrigger(struct Entity *, s32, s32);
+void MimicTrigger_Update(struct Entity *);
+void MimicTrigger_OnHit(struct Entity *, s32, u16 *);
 
 /* States of Mimic (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -51,7 +51,7 @@ enum {
 };
 
 /* Mimic: dispatch state, refresh the box on frame changes and run collision. */
-void EnemyMimicUpdate(struct EwramData_EntityData *entity)
+void EnemyMimicUpdate(struct Entity *entity)
 {
     struct HitResult result;
     union MimicAnimation animation = sMimicAnimation;
@@ -89,7 +89,7 @@ void EnemyMimicUpdate(struct EwramData_EntityData *entity)
 
 /* Mimic initialization, including the dormant and alternate room-start
  * paths. */
-void EnemyMimicCreate(struct EwramData_EntityData *entity)
+void EnemyMimicCreate(struct Entity *entity)
 {
     struct SpriteBox box = { -8, -14, 16, 14 };
     if (!Mimic_LoadGraphics(entity))
@@ -152,7 +152,7 @@ enum {
  * within a 32x20 area above it (Target_IsInRect), then animation 0; 4 animation
  * 1 after the current one ends; 5 hidden off screen.
  */
-void Mimic_UpdateWait(struct EwramData_EntityData *entity)
+void Mimic_UpdateWait(struct Entity *entity)
 {
     struct SpriteBox box = { -8, -14, 16, 14 };
 
@@ -206,7 +206,7 @@ void Mimic_UpdateWait(struct EwramData_EntityData *entity)
     }
 }
 
-void Mimic_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Mimic_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
@@ -234,9 +234,9 @@ void Mimic_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
  * w 12, h 16; not an address), hit callback MimicTrigger_OnHit; it keeps the
  * owner and its type byte.
  */
-void Mimic_SpawnTrigger(struct EwramData_EntityData *owner, s32 x, s32 y)
+void Mimic_SpawnTrigger(struct Entity *owner, s32 x, s32 y)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, MimicTrigger_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, MimicTrigger_Update);
     struct SpriteBox box = { -6, -8, 12, 16 };
     s32 graphics;
 
@@ -267,7 +267,7 @@ void Mimic_SpawnTrigger(struct EwramData_EntityData *owner, s32 x, s32 y)
  * is above 0x1E spawn Effect_SpawnRandom particles every 4 frames, and set
  * deleteRequested when it runs out.
  */
-void MimicTrigger_Update(struct EwramData_EntityData *entity)
+void MimicTrigger_Update(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -291,9 +291,9 @@ void MimicTrigger_Update(struct EwramData_EntityData *entity)
  * 1 with timer 0x28 and advance the substate of the parent (owner)
  * when it is alive, of the same type (enemyId) and in MIMIC_STATE_WAIT / substate 0.
  */
-void MimicTrigger_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void MimicTrigger_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    struct EwramData_EntityData *mimic = entity->ext.mimicTrigger.owner;
+    struct Entity *mimic = entity->ext.mimicTrigger.owner;
 
     Player_CalculateAttackPower(hit[2]);
     entity->state = MIMIC_TRIGGER_STATE_OPENED;
@@ -310,7 +310,7 @@ void MimicTrigger_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
  * sMimicPalette for (u8)spawnParam1 and start animation set sMimicSpriteSheet;
  * returns 0 when ObjGfx_LoadResource fails.
  */
-u8 Mimic_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Mimic_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sMimicGfx, 0);
 
@@ -327,7 +327,7 @@ u8 Mimic_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 99480 | Substate 0: once animDone is set, start animation 1
  * and advance the substate.
  */
-void Mimic_UpdatePreview(struct EwramData_EntityData *entity)
+void Mimic_UpdatePreview(struct Entity *entity)
 {
     if (entity->subState == 0 && entity->animDone)
     {
@@ -339,7 +339,7 @@ void Mimic_UpdatePreview(struct EwramData_EntityData *entity)
 /**
  * @brief 994B0 | Same as PopUpTrapSmall_OnPlayerContact.
  */
-void Mimic_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Mimic_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 

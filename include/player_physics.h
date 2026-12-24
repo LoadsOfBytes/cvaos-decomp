@@ -38,11 +38,11 @@
 /* Function table of the object in solidObject (pointer at its ext.solidObject.callbacks). */
 struct SolidObjectCallbacks {
     void *flags;
-    s16 (*ceiling)(struct EwramData_EntityData *object, s32 x, s32 y);
-    s16 (*floor)(struct EwramData_EntityData *object, s32 x, s32 y);
-    s16 (*wallRight)(struct EwramData_EntityData *object, s32 x, s32 y);
-    s16 (*wallLeft)(struct EwramData_EntityData *object, s32 x, s32 y);
-    s32 (*push)(struct EwramData_EntityData *object, s16 x, s16 y);
+    s16 (*ceiling)(struct Entity *object, s32 x, s32 y);
+    s16 (*floor)(struct Entity *object, s32 x, s32 y);
+    s16 (*wallRight)(struct Entity *object, s32 x, s32 y);
+    s16 (*wallLeft)(struct Entity *object, s32 x, s32 y);
+    s32 (*push)(struct Entity *object, s16 x, s16 y);
 };
 
 #define FUNCS(object) ((struct SolidObjectCallbacks *)object->ext.solidObject.callbacks.words)
@@ -61,7 +61,7 @@ static inline void Player_SetInvulnerable(u8 frames)
     gEwramData->playerState.player->ext.player.invulnerableTimer = frames;
 }
 
-static inline void Player_SetHurtState(struct EwramData_EntityData *entity, u8 state)
+static inline void Player_SetHurtState(struct Entity *entity, u8 state)
 {
     FLAGS(entity) |= PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HURT;
     entity->state = state;
@@ -70,7 +70,7 @@ static inline void Player_SetHurtState(struct EwramData_EntityData *entity, u8 s
 static inline s16 CeilingCorrection(s16 x, s16 y)
 {
     u16 c = Collision_GetPushDown(x, y);
-    struct EwramData_EntityData *object = gEwramData->playerState.solidObject;
+    struct Entity *object = gEwramData->playerState.solidObject;
 
     if (object != NULL)
     {
@@ -83,7 +83,7 @@ static inline s16 CeilingCorrection(s16 x, s16 y)
 static inline s16 WallLeftCorrection(s16 x, s16 y)
 {
     u16 c = Collision_GetPushRight(x, y);
-    struct EwramData_EntityData *object = gEwramData->playerState.solidObject;
+    struct Entity *object = gEwramData->playerState.solidObject;
 
     if (object != NULL)
     {
@@ -96,7 +96,7 @@ static inline s16 WallLeftCorrection(s16 x, s16 y)
 static inline s16 WallRightCorrection(s16 x, s16 y)
 {
     u16 c = Collision_GetPushLeft(x, y);
-    struct EwramData_EntityData *object = gEwramData->playerState.solidObject;
+    struct Entity *object = gEwramData->playerState.solidObject;
 
     if (object != NULL)
     {
@@ -183,7 +183,7 @@ static inline void UpdateFloorKind(s16 c)
     }
 }
 
-static inline void UpdateFloorFlags(struct EwramData_EntityData *entity)
+static inline void UpdateFloorFlags(struct Entity *entity)
 {
     if (IsSoftFloor())
         FLAGS(entity) &= ~PLAYER_ACTION_ON_DROP_THROUGH_FLOOR;
@@ -206,7 +206,7 @@ static inline s16 PlatformFloor(s16 x, s16 y, u16 c)
     {
         struct SpriteBox a;
         struct SpriteBox b;
-        struct EwramData_EntityData *platform = gEwramData->playerState.collisionQueueEntities[i];
+        struct Entity *platform = gEwramData->playerState.collisionQueueEntities[i];
         s16 px = GetEntityRoomXPositionInteger(platform);
         s16 py = GetEntityRoomYPositionInteger(platform);
         s16 right;
@@ -265,7 +265,7 @@ static inline u16 FloorProbe(s16 x, s16 y, s32 flag)
         s32 tx = x;
         s32 ty = y;
         s16 r = Collision_GetPushUpFiltered(tx, ty, flag);
-        struct EwramData_EntityData *object;
+        struct Entity *object;
 
         c = r;
         object = gEwramData->playerState.solidObject;
@@ -283,7 +283,7 @@ static inline u16 FloorProbe(s16 x, s16 y, s32 flag)
 
     if (gEwramData->playerState.collisionQueueCount != 0)
     {
-        struct EwramData_EntityData *player = gEwramData->playerState.player;
+        struct Entity *player = gEwramData->playerState.player;
 
         if (player->velY.whole >= 0 && (!(player->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE) || player->ext.player.airTime == 0x10))
             c = PlatformFloor(x, y, c);
@@ -312,7 +312,7 @@ static inline s32 PlatformVelocityX(void)
     return 0;
 }
 
-static inline s32 IsWithinStep(struct EwramData_EntityData *entity, s32 c)
+static inline s32 IsWithinStep(struct Entity *entity, s32 c)
 {
     s32 result;
 
@@ -323,17 +323,17 @@ static inline s32 IsWithinStep(struct EwramData_EntityData *entity, s32 c)
     return result;
 }
 
-static inline s32 FlagBit20(struct EwramData_EntityData *entity)
+static inline s32 FlagBit20(struct Entity *entity)
 {
     return FLAGS(entity) & PLAYER_ACTION_ON_GROUND;
 }
 
-static inline s32 FlagBit12(struct EwramData_EntityData *entity)
+static inline s32 FlagBit12(struct Entity *entity)
 {
     return FLAGS(entity) & PLAYER_ACTION_ON_DROP_THROUGH_FLOOR;
 }
 
-static inline s32 StepOk(struct EwramData_EntityData *entity, s32 c)
+static inline s32 StepOk(struct Entity *entity, s32 c)
 {
     if (entity->velY.part16.integer < 0)
         return 0;
@@ -341,14 +341,14 @@ static inline s32 StepOk(struct EwramData_EntityData *entity, s32 c)
 }
 
 /* Same test as CanSnap, but as a function: the s16 parameter copy matters. */
-static inline s32 CanLand(struct EwramData_EntityData *entity, s16 c)
+static inline s32 CanLand(struct Entity *entity, s16 c)
 {
     if (FlagBit20(entity) || !FlagBit12(entity) || StepOk(entity, c))
         return 1;
     return 0;
 }
 
-static inline s32 IsLanding(struct EwramData_EntityData *entity, s32 c)
+static inline s32 IsLanding(struct Entity *entity, s32 c)
 {
     s32 result;
 
@@ -363,7 +363,7 @@ static inline s32 IsLanding(struct EwramData_EntityData *entity, s32 c)
     return result;
 }
 
-static inline void SetPlayerAnimBox(struct EwramData_EntityData *entity, u8 anim, const struct PlayerBodyBox *table, s32 flag)
+static inline void SetPlayerAnimBox(struct Entity *entity, u8 anim, const struct PlayerBodyBox *table, s32 flag)
 {
     struct PlayerBodyBox box = table[0];
     s32 pal;
@@ -383,7 +383,7 @@ static inline void SetPlayerAnimBox(struct EwramData_EntityData *entity, u8 anim
     }
 }
 
-static inline void SetPlayerBox(struct EwramData_EntityData *entity, s32 value, const struct PlayerBodyBox *table)
+static inline void SetPlayerBox(struct Entity *entity, s32 value, const struct PlayerBodyBox *table)
 {
     struct PlayerBodyBox box = table[0];
 
@@ -391,7 +391,7 @@ static inline void SetPlayerBox(struct EwramData_EntityData *entity, s32 value, 
     HitBox_SetBody(entity, &box);
 }
 
-static inline u8 GetHitTimer(struct EwramData_EntityData *entity, u8 id)
+static inline u8 GetHitTimer(struct Entity *entity, u8 id)
 {
     struct EntityHit *s = &entity->hit;
     s32 i;
@@ -404,7 +404,7 @@ static inline u8 GetHitTimer(struct EwramData_EntityData *entity, u8 id)
     return 0;
 }
 
-static inline void SetHitTimer(struct EwramData_EntityData *entity, u8 id, u8 timer)
+static inline void SetHitTimer(struct Entity *entity, u8 id, u8 timer)
 {
     struct EntityHit *s = &entity->hit;
     s32 i;
@@ -428,7 +428,7 @@ static inline void SetHitTimer(struct EwramData_EntityData *entity, u8 id, u8 ti
     }
 }
 
-static inline void SpikeDamage(struct EwramData_EntityData *entity, u16 kind)
+static inline void SpikeDamage(struct Entity *entity, u16 kind)
 {
     struct PlayerContactDamage hit;
 
@@ -450,7 +450,7 @@ static inline void SpikeDamage(struct EwramData_EntityData *entity, u16 kind)
     }
 }
 
-static inline void ApplyAccelX(struct EwramData_EntityData *entity)
+static inline void ApplyAccelX(struct Entity *entity)
 {
     s32 old = entity->velX.whole;
     s32 new = old + entity->accelX.whole;
@@ -463,7 +463,7 @@ static inline void ApplyAccelX(struct EwramData_EntityData *entity)
     }
 }
 
-static inline void SlopeSlowdown(struct EwramData_EntityData *entity, s32 d1, s32 d2, s32 d3)
+static inline void SlopeSlowdown(struct Entity *entity, s32 d1, s32 d2, s32 d3)
 {
     switch ((u8)entity->ext.player.slopeLevel)
     {
@@ -479,7 +479,7 @@ static inline void SlopeSlowdown(struct EwramData_EntityData *entity, s32 d1, s3
     }
 }
 
-static inline void SetPlayerBoxIfFree(struct EwramData_EntityData *entity, u8 value, const struct PlayerBodyBox *table)
+static inline void SetPlayerBoxIfFree(struct Entity *entity, u8 value, const struct PlayerBodyBox *table)
 {
     struct PlayerBodyBox box = table[0];
 
@@ -490,7 +490,7 @@ static inline void SetPlayerBoxIfFree(struct EwramData_EntityData *entity, u8 va
     }
 }
 
-static inline void Decel(struct EwramData_EntityData *entity, s32 k)
+static inline void Decel(struct Entity *entity, s32 k)
 {
     s32 old = entity->velX.whole;
     s32 accel = -k;
@@ -508,7 +508,7 @@ static inline void Decel(struct EwramData_EntityData *entity, s32 k)
     }
 }
 
-static inline void AirControl(struct EwramData_EntityData *entity, u32 flags, s32 max)
+static inline void AirControl(struct Entity *entity, u32 flags, s32 max)
 {
     if (flags & PLAYER_ACTION_AIRBORNE)
     {
@@ -530,7 +530,7 @@ static inline void AirControl(struct EwramData_EntityData *entity, u32 flags, s3
     entity->accelX.whole = (entity->velX.whole < 0) ? 0x4000 : -0x4000;
 }
 
-static inline void GroundControl(struct EwramData_EntityData *entity, s32 max)
+static inline void GroundControl(struct Entity *entity, s32 max)
 {
     u32 left = HELD & KEY_LEFT;
 
@@ -551,7 +551,7 @@ static inline void GroundControl(struct EwramData_EntityData *entity, s32 max)
     entity->accelX.whole = (entity->velX.whole < 0) ? 0x4000 : -0x4000;
 }
 
-static inline void TrySlide(struct EwramData_EntityData *entity)
+static inline void TrySlide(struct Entity *entity)
 {
     if (Player_HasAbility(ABILITY_SLIDE) && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_DROP_THROUGH_FLOOR)) && (HELD & KEY_DOWN)
         && (NEW & gEwramData->playerStatus.jumpButton))

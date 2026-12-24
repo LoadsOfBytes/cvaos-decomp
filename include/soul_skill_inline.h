@@ -14,7 +14,7 @@ static inline struct SoulGraphicsResources *SkillGraphics_GetSet(s32 index)
     return &sSkillGraphicsSets[index];
 }
 
-static inline void Skill_SetFrameHitBox(struct EwramData_EntityData *entity)
+static inline void Skill_SetFrameHitBox(struct Entity *entity)
 {
     struct SpriteBox *boxes = SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxes;
 
@@ -29,14 +29,14 @@ static inline void Skill_SetFrameHitBox(struct EwramData_EntityData *entity)
     }
 }
 
-static inline void Skill_AttachGraphics(struct EwramData_EntityData *entity, u8 paletteSlot, void *gfxSrc, void *palette, void *sheet)
+static inline void Skill_AttachGraphics(struct Entity *entity, u8 paletteSlot, void *gfxSrc, void *palette, void *sheet)
 {
     gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource(gfxSrc, 0x10000);
     ObjPalette_LoadRange(palette, paletteSlot, 1, 2);
     Sprite_Attach(entity, sheet, gEwramData->playerState.redSoulGfx, 2);
 }
 
-static inline void Skill_LoadGraphicsSet(struct EwramData_EntityData *entity, s32 paletteSlot, s32 index)
+static inline void Skill_LoadGraphicsSet(struct Entity *entity, s32 paletteSlot, s32 index)
 {
     struct SoulGraphicsResources *set = SkillGraphics_GetSet(index);
 

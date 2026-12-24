@@ -115,7 +115,7 @@ static inline s32 IsSolid(u8 t)
     return 0;
 }
 
-void Enemy_DropRewards(struct EwramData_EntityData *entity)
+void Enemy_DropRewards(struct Entity *entity)
 {
     struct HitResult result;
     s32 id;

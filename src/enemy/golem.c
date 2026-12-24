@@ -28,29 +28,29 @@
 #include "constants/joint_poses.h"
 #include "macros.h"
 
-void Golem_UpdateMovement(struct EwramData_EntityData *entity);
-void Golem_UpdateAttack(struct EwramData_EntityData *entity);
-void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
+void Golem_UpdateMovement(struct Entity *entity);
+void Golem_UpdateAttack(struct Entity *entity);
+void Golem_UpdateBestiaryPreview(struct Entity *entity);
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
-u8 Golem_LoadGraphics(struct EwramData_EntityData *entity);
-void GolemSegment_Update(struct EwramData_EntityData *entity);
-void GolemSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void GolemSegment_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void Golem_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Golem_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void Golem_FaceTarget(struct EwramData_EntityData *entity);
-void Golem_UpdateAllParts(struct EwramData_EntityData *entity);
-void Golem_SpawnIdleEffect(struct EwramData_EntityData *, s32, s32);
-void Golem_AttachPart(struct EwramData_EntityData *, s32, s32, s32, s32);
-void Golem_UpdateParts(struct EwramData_EntityData *, s8 *);
-void Golem_ResetPartAngles(struct EwramData_EntityData *, s32);
-void Golem_ThrowDebris(struct EwramData_EntityData *, s32, s32, s32, s32);
-void GolemDebris_DamagePlayerOnContact(struct EwramData_EntityData *);
-void GolemDebris_OnKilled(struct EwramData_EntityData *, s32, u16 *);
-void GolemDebris_Update(struct EwramData_EntityData *entity);
-void GolemIdleEffect_Update(struct EwramData_EntityData *entity);
+u8 Golem_LoadGraphics(struct Entity *entity);
+void GolemSegment_Update(struct Entity *entity);
+void GolemSegment_DamagePlayerOnContact(struct Entity *entity);
+void GolemSegment_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void Golem_DamagePlayerOnContact(struct Entity *entity);
+void Golem_OnDamaged(struct Entity *entity, s32 attacker, u16 *hit);
+void Golem_FaceTarget(struct Entity *entity);
+void Golem_UpdateAllParts(struct Entity *entity);
+void Golem_SpawnIdleEffect(struct Entity *, s32, s32);
+void Golem_AttachPart(struct Entity *, s32, s32, s32, s32);
+void Golem_UpdateParts(struct Entity *, s8 *);
+void Golem_ResetPartAngles(struct Entity *, s32);
+void Golem_ThrowDebris(struct Entity *, s32, s32, s32, s32);
+void GolemDebris_DamagePlayerOnContact(struct Entity *);
+void GolemDebris_OnKilled(struct Entity *, s32, u16 *);
+void GolemDebris_Update(struct Entity *entity);
+void GolemIdleEffect_Update(struct Entity *entity);
 
 /* States of Golem (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -176,7 +176,7 @@ enum {
  * frees the parts (Heap_Free) when done, 3 Golem_UpdateBestiaryPreview; the 16
  * px hit box follows part 4 (mirrored by flipX).
  */
-void EnemyGolemUpdate(struct EwramData_EntityData *entity)
+void EnemyGolemUpdate(struct Entity *entity)
 {
     struct HitResult results[3];
     struct HitBoxBits box;
@@ -234,7 +234,7 @@ void EnemyGolemUpdate(struct EwramData_EntityData *entity)
 /* Golem create: allocates the 11-joint skeleton and one part entity per
  * joint. */
 
-void EnemyGolemCreate(struct EwramData_EntityData *entity)
+void EnemyGolemCreate(struct Entity *entity)
 {
     u8 frames[11];
     u8 frames65[11];
@@ -247,7 +247,7 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
     s32 i;
     s32 index;
     s32 kindIndex;
-    struct EwramData_EntityData *part;
+    struct Entity *part;
     s32 *parts;
     const u8 *pose;
     const s32 *angles;
@@ -410,14 +410,14 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
         (entity)->velX.whole = -0x100000 / ((entity)->timer * 2);
 
 /* Vertical speed at the start of a hop; it also keeps the golem on the floor. */
-static inline void Golem_StartHop(struct EwramData_EntityData *entity)
+static inline void Golem_StartHop(struct Entity *entity)
 {
     entity->velY.whole = Q16(1);
     entity->accelY.whole = 0x2800;
 }
 
 /* Is there a solid tile dx pixels from the golem? */
-static inline s32 Golem_IsBlocked(struct EwramData_EntityData *entity, struct BgLayerState *bg, s32 dx)
+static inline s32 Golem_IsBlocked(struct Entity *entity, struct BgLayerState *bg, s32 dx)
 {
     return Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel + dx,
         bg->yPos.split.pixel + entity->posY.split.pixel);
@@ -480,7 +480,7 @@ static inline s32 Golem_IsBlocked(struct EwramData_EntityData *entity, struct Bg
  * obstacles and select nearby attacks. The Flesh Golem idle branch may spawn
  * its visual effect.
  */
-void Golem_UpdateMovement(struct EwramData_EntityData *entity)
+void Golem_UpdateMovement(struct Entity *entity)
 {
     u32 r;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
@@ -761,7 +761,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
  * @brief Attack GOLEM_STATE_ATTACK: coordinate joint poses for overhead strikes, ground
  * smashes with debris and repeated jabs, then return to movement.
  */
-void Golem_UpdateAttack(struct EwramData_EntityData *entity)
+void Golem_UpdateAttack(struct Entity *entity)
 {
     s8 chain[11];
     u8 t0[4], t1[4], t2[4], t3[4], t4[4]; /* state timers, indexed by the difficulty variant */
@@ -1290,7 +1290,7 @@ void Golem_UpdateAttack(struct EwramData_EntityData *entity)
  * gameState.bestiaryPreview. Cycle timed joint poses and the Flesh Golem
  * idle effect before returning to the shared pose loop.
  */
-void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void Golem_UpdateBestiaryPreview(struct Entity *entity)
 {
     u8 delay[4];
     memcpy(delay, sGolemDelay, 4);
@@ -1490,7 +1490,7 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * part at distance linkLength from its anchor (part anchorYOrPartIndex, or the point
  * anchorXOrSentinel/anchorYOrPartIndex unless anchorXOrSentinel is 0x80000000). Parts 1, 3, 4, 5, 8 and 10
  * also turn toward their resting angle (cf. Stolas Stolas_InterpolateJoint). */
-void Golem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
+void Golem_UpdatePart(struct Entity *entity, s32 index)
 {
     struct GolemPart *parts = entity->ext.golem.parts;
     const u8 *pose = sGolemPartPoses[entity->ext.joint.pose];
@@ -1590,7 +1590,7 @@ void Golem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
  * mirror the x offsets of all 11 parts and the angle rotationAngle of parts
  * 1, 3, 4, 5, 8 and 10.
  */
-void Golem_FaceTarget(struct EwramData_EntityData *entity)
+void Golem_FaceTarget(struct Entity *entity)
 {
     s32 facing = entity->flipX;
     if (facing != Entity_IsTargetRight(entity))
@@ -1615,7 +1615,7 @@ void Golem_FaceTarget(struct EwramData_EntityData *entity)
  * right); a angleSpec above 0xFFFF is an absolute angle, also
  * copied to swingAngle.
  */
-void Golem_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
+void Golem_AttachPart(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
     struct GolemPart *parts = entity->ext.golem.parts;
     struct GolemPart *part = ELEMENT_AT(parts, partIndex);
@@ -1670,7 +1670,7 @@ void Golem_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32 an
  * variant 0..3 for enemy IDs 0x35, 0x65, 0x22 and 0x50; attach the sprite set.
  * Return 0 when no graphics slot is free, else 1.
  */
-u8 Golem_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Golem_LoadGraphics(struct Entity *entity)
 {
     s32 graphics;
     if (entity->enemyId == ENEMY_ID_FLESH_GOLEM)
@@ -1697,9 +1697,9 @@ u8 Golem_LoadGraphics(struct EwramData_EntityData *entity)
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x71, set palette,
  * timer 0x4a, GOLEM_STATE_DEATH). Same template as WingedSkeleton_OnHit.
  */
-void Golem_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Golem_OnDamaged(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
     entity->hp = Hp_Subtract(entity->hp, damage);
@@ -1721,9 +1721,9 @@ void Golem_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
  * attack mode attackPhase == 1 HIT_REACTION_LAUNCH with a knockback velocity. The call after
  * the mode switch applies the damage again in every mode (kept).
  */
-void GolemSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void GolemSegment_DamagePlayerOnContact(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.jointPart.owner;
+    struct Entity *parent = entity->ext.jointPart.owner;
     struct PlayerContactDamage effect;
     effect.attack = entity->attack;
     effect.attributes = 0;
@@ -1765,11 +1765,11 @@ void GolemSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * hurt the player with a box at the rotated end when the owner's mask
  * hurtMask has the part's bit; when the owner dies, fall spinning and blink
  * out. */
-void GolemSegment_Update(struct EwramData_EntityData *entity)
+void GolemSegment_Update(struct Entity *entity)
 {
     struct HitResult result;
     struct HitBoxBytes box;
-    struct EwramData_EntityData *owner = entity->ext.jointPart.owner;
+    struct Entity *owner = entity->ext.jointPart.owner;
     s32 dx, dy;
 
     if (entity->state == GOLEM_SEGMENT_STATE_ATTACHED)
@@ -1876,10 +1876,10 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
 /* Throw a piece of debris from the owner at (x, y) with (vx, vy): it hurts
  * the player (box HITBOX(-4, -4, 8, 8)) and can be destroyed
  * (GolemDebris_DamagePlayerOnContact / GolemDebris_OnKilled). */
-void Golem_ThrowDebris(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy)
+void Golem_ThrowDebris(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy)
 {
     struct SpriteBox box = { -4, -4, 8, 8 };
-    struct EwramData_EntityData *debris = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, GolemDebris_Update);
+    struct Entity *debris = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, GolemDebris_Update);
     s32 graphics;
 
     if (debris == NULL)
@@ -1913,10 +1913,10 @@ void Golem_ThrowDebris(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx,
 /* Debris: fall; on hitting a wall or ceiling/floor (bits 2/3) bounce up
  * and break into one piece, on the floor (bits 0/1) bounce back and break
  * into two; vanish off screen. */
-void GolemDebris_Update(struct EwramData_EntityData *entity)
+void GolemDebris_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     s32 hit, vx, vy;
 
     if (entity->state != 0)
@@ -1952,7 +1952,7 @@ void GolemDebris_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 818A4 | Same as Enemy_DamagePlayerOnContact.
  */
-void GolemDebris_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void GolemDebris_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -1962,7 +1962,7 @@ void GolemDebris_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * Effect_SpawnFallingPiece pieces with the velocity +- 1 px random per axis,
  * then delete.
  */
-void GolemDebris_OnKilled(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void GolemDebris_OnKilled(struct Entity *entity, s32 attacker, u16 *hit)
 {
     s32 jitterX;
     s32 jitterY;
@@ -1981,7 +1981,7 @@ void GolemDebris_OnKilled(struct EwramData_EntityData *entity, s32 attacker, u16
 }
 
 /* 8197C | Unless timer is 0, run Golem_UpdatePart on parts 0..10. */
-void Golem_UpdateAllParts(struct EwramData_EntityData *entity)
+void Golem_UpdateAllParts(struct Entity *entity)
 {
     s32 i;
 
@@ -1997,7 +1997,7 @@ void Golem_UpdateAllParts(struct EwramData_EntityData *entity)
 /**
  * @brief 8199C | Like GreatArmor_UpdateParts, but 11 parts.
  */
-void Golem_UpdateParts(struct EwramData_EntityData *entity, s8 *order)
+void Golem_UpdateParts(struct Entity *entity, s8 *order)
 {
     s32 i;
 
@@ -2010,7 +2010,7 @@ void Golem_UpdateParts(struct EwramData_EntityData *entity, s8 *order)
 
 /* 819C4 | Clear targetSwingAngle and swingAngle of part param_1 (like
  * GreatArmor_ResetPartAngles). */
-void Golem_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex)
+void Golem_ResetPartAngles(struct Entity *entity, s32 partIndex)
 {
     struct GolemPart *parts = entity->ext.golem.parts;
 
@@ -2019,7 +2019,7 @@ void Golem_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex)
 }
 
 /* 819D4 | Pass a hit on to the parent entity owner (Golem_OnDamaged). */
-void GolemSegment_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void GolemSegment_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     Golem_OnDamaged(entity->ext.jointPart.owner, attacker, hit);
 }
@@ -2029,9 +2029,9 @@ void GolemSegment_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
  * using Flesh Golem graphics and the owner palette/facing. Called
  * from the Flesh Golem idle and bestiary sequences.
  */
-void Golem_SpawnIdleEffect(struct EwramData_EntityData *owner, s32 x, s32 y)
+void Golem_SpawnIdleEffect(struct Entity *owner, s32 x, s32 y)
 {
-    struct EwramData_EntityData *debris = Entity_CreateObject(GolemIdleEffect_Update);
+    struct Entity *debris = Entity_CreateObject(GolemIdleEffect_Update);
 
     if (debris != NULL)
     {
@@ -2053,7 +2053,7 @@ void Golem_SpawnIdleEffect(struct EwramData_EntityData *owner, s32 x, s32 y)
 /**
  * @brief Advance the idle effect animation and remove it on completion.
  */
-void GolemIdleEffect_Update(struct EwramData_EntityData *entity)
+void GolemIdleEffect_Update(struct Entity *entity)
 {
     Anim_Update(entity);
     if (entity->animDone)
@@ -2064,7 +2064,7 @@ void GolemIdleEffect_Update(struct EwramData_EntityData *entity)
  * @brief Apply stored root contact damage with effect type 0 and flags 0
  * through the existing static inline helper.
  */
-void Golem_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Golem_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -2072,7 +2072,7 @@ void Golem_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief 81AC8 | Iron Golem update: same as Golem.
  */
-void EnemyIronGolemUpdate(struct EwramData_EntityData *entity)
+void EnemyIronGolemUpdate(struct Entity *entity)
 {
     EnemyGolemUpdate(entity);
 }
@@ -2080,7 +2080,7 @@ void EnemyIronGolemUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 81AD4 | Iron Golem create: same as Golem.
  */
-void EnemyIronGolemCreate(struct EwramData_EntityData *entity)
+void EnemyIronGolemCreate(struct Entity *entity)
 {
     EnemyGolemCreate(entity);
 }
@@ -2088,7 +2088,7 @@ void EnemyIronGolemCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 81AE0 | Wooden Golem update: same as Golem.
  */
-void EnemyWoodenGolemUpdate(struct EwramData_EntityData *entity)
+void EnemyWoodenGolemUpdate(struct Entity *entity)
 {
     EnemyGolemUpdate(entity);
 }
@@ -2096,7 +2096,7 @@ void EnemyWoodenGolemUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 81AEC | Wooden Golem create: same as Golem.
  */
-void EnemyWoodenGolemCreate(struct EwramData_EntityData *entity)
+void EnemyWoodenGolemCreate(struct Entity *entity)
 {
     EnemyGolemCreate(entity);
 }
@@ -2104,7 +2104,7 @@ void EnemyWoodenGolemCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 81AF8 | Flesh Golem update: same as Golem.
  */
-void EnemyFleshGolemUpdate(struct EwramData_EntityData *entity)
+void EnemyFleshGolemUpdate(struct Entity *entity)
 {
     EnemyGolemUpdate(entity);
 }
@@ -2112,7 +2112,7 @@ void EnemyFleshGolemUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 81B04 | Flesh Golem create: same as Golem.
  */
-void EnemyFleshGolemCreate(struct EwramData_EntityData *entity)
+void EnemyFleshGolemCreate(struct Entity *entity)
 {
     EnemyGolemCreate(entity);
 }

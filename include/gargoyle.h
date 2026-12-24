@@ -7,7 +7,7 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void EnemyGargoyleCreate(struct EwramData_EntityData *entity);
-extern void EnemyGargoyleUpdate(struct EwramData_EntityData *entity);
+extern void EnemyGargoyleCreate(struct Entity *entity);
+extern void EnemyGargoyleUpdate(struct Entity *entity);
 
 #endif /* GARGOYLE_H */

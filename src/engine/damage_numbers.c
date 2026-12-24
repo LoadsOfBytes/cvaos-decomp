@@ -11,12 +11,12 @@
 #include "player_soma.h"
 #include "constants/languages.h"
 
-void PlayerDamageIndicator_Update(struct EwramData_EntityData *);
-void NumberIndicator_Format(struct EwramData_EntityData *, s32);
-void NumberIndicator_Draw(struct EwramData_EntityData *);
-void EntityDamageIndicator_Update(struct EwramData_EntityData *);
-void NumberWatch_Update(struct EwramData_EntityData *);
-void NumberIndicator_DrawCentered(struct EwramData_EntityData *entity);
+void PlayerDamageIndicator_Update(struct Entity *);
+void NumberIndicator_Format(struct Entity *, s32);
+void NumberIndicator_Draw(struct Entity *);
+void EntityDamageIndicator_Update(struct Entity *);
+void NumberWatch_Update(struct Entity *);
+void NumberIndicator_DrawCentered(struct Entity *entity);
 
 /* Steps of Player_ShowDamage. */
 enum {
@@ -32,7 +32,7 @@ enum {
 void Player_ShowDamage(s32 value, u8 kind)
 {
     s32 useFrame = 0;
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, PlayerDamageIndicator_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, PlayerDamageIndicator_Update);
     s32 graphics, palette;
     entity->state = kind;
     switch (gEwramData->gameState.language)
@@ -87,10 +87,10 @@ void Player_ShowDamage(s32 value, u8 kind)
 
 /* Damage/status indicator; palette and vertical position depend on kind. */
 
-void Entity_ShowDamage(struct EwramData_EntityData *owner, s32 value, u8 kind)
+void Entity_ShowDamage(struct Entity *owner, s32 value, u8 kind)
 {
     s32 useFrame = 0;
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EntityDamageIndicator_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EntityDamageIndicator_Update);
     u8 *sprite;
     s32 graphics, palette;
     entity->state = kind;
@@ -147,7 +147,7 @@ void Entity_ShowDamage(struct EwramData_EntityData *owner, s32 value, u8 kind)
  * Frame 10 is minus, 11 is the kind-1 prefix, and 12 is blank. */
 
 /* Glyph slot i of the work area: four slots per word, starting at word 2. */
-static inline u8 *NumberSlot(struct EwramData_EntityData *entity, u8 i)
+static inline u8 *NumberSlot(struct Entity *entity, u8 i)
 {
     s32 lane = i & 3;
     u8 *base = entity->ext.numberGlyphs.slots;
@@ -161,7 +161,7 @@ static inline u8 *NumberSlot(struct EwramData_EntityData *entity, u8 i)
  * and optional minus/kind-1 prefix, preserving the original zero and minimum-
  * digit behavior.
  */
-void NumberIndicator_Format(struct EwramData_EntityData *entity, s32 value)
+void NumberIndicator_Format(struct Entity *entity, s32 value)
 {
     s32 started = 0;
     s32 divisor = 1000000000;
@@ -213,14 +213,14 @@ void NumberIndicator_Format(struct EwramData_EntityData *entity, s32 value)
  * @brief Kind 0 follows the player with vertical wobble; kinds 1 and 2 rise.
  * Request deletion when the timer reaches 40.
  */
-void PlayerDamageIndicator_Update(struct EwramData_EntityData *entity)
+void PlayerDamageIndicator_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
     case DAMAGE_NUMBER_KIND_DAMAGE:
     {
         s32 wobble = ((40 - entity->timer) >> 4) << 16;
-        struct EwramData_EntityData **player;
+        struct Entity **player;
         s32 velocity;
         s32 y;
         if (entity->timer & 2)
@@ -249,7 +249,7 @@ void PlayerDamageIndicator_Update(struct EwramData_EntityData *entity)
  * @brief Rise and blink near expiry; kind 0 deletes at tick 28 and kinds 1/2 at
  * tick 40.
  */
-void EntityDamageIndicator_Update(struct EwramData_EntityData *entity)
+void EntityDamageIndicator_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -285,7 +285,7 @@ void EntityDamageIndicator_Update(struct EwramData_EntityData *entity)
  * @brief When STATE_HUD_HIDDEN is clear, center and draw nonblank entries from eleven
  * packed glyph slots at five-pixel spacing, then restore X.
  */
-void NumberIndicator_DrawCentered(struct EwramData_EntityData *entity)
+void NumberIndicator_DrawCentered(struct Entity *entity)
 {
     s32 savedX, i;
 
@@ -336,9 +336,9 @@ void NumberIndicator_DrawCentered(struct EwramData_EntityData *entity)
  * @brief Create a numeric display at fixed-point x/y watching a signed 8-, 16-
  * or default 32-bit memory value with the supplied palette.
  */
-struct EwramData_EntityData *NumberWatch_Create(void *value, s32 x, s32 y, u8 palette, u8 bits)
+struct Entity *NumberWatch_Create(void *value, s32 x, s32 y, u8 palette, u8 bits)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, NumberWatch_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, NumberWatch_Update);
     s32 graphics = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, (s8)palette);
     entity->posX.whole = x;
@@ -361,7 +361,7 @@ struct EwramData_EntityData *NumberWatch_Create(void *value, s32 x, s32 y, u8 pa
  * @brief Read the configured signed memory value and reformat only when it
  * differs from the cached value.
  */
-void NumberWatch_Update(struct EwramData_EntityData *entity)
+void NumberWatch_Update(struct Entity *entity)
 {
     s32 value;
     switch (entity->ext.numberIndicator.watchBits)
@@ -392,7 +392,7 @@ static inline u8 *Glyph(u8 *base, s32 index)
  * @brief Draw nonblank entries from eleven packed glyph slots at five-pixel
  * spacing, then restore X.
  */
-void NumberIndicator_Draw(struct EwramData_EntityData *entity)
+void NumberIndicator_Draw(struct Entity *entity)
 {
     s32 savedX = entity->posX.whole;
     s32 i;
@@ -420,7 +420,7 @@ void NumberIndicator_Draw(struct EwramData_EntityData *entity)
  * @brief Set the existing entity flag and reformat the number when the smoothed
  * HUD HP value changes.
  */
-void HudHPNumber_Update(struct EwramData_EntityData *entity)
+void HudHPNumber_Update(struct Entity *entity)
 {
     entity->roomActive = 1;
     if (gEwramData->gameState.hudHP != HUD_HP_SHOWN(entity))
@@ -436,7 +436,7 @@ void HudHPNumber_Update(struct EwramData_EntityData *entity)
  */
 void HudHPNumber_Create(void)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_HUD_FIRST, ENTITY_SLOT_HUD_LAST, HudHPNumber_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_HUD_FIRST, ENTITY_SLOT_HUD_LAST, HudHPNumber_Update);
     s32 gfx;
     s32 value;
 

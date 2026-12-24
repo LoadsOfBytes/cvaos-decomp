@@ -29,7 +29,7 @@
 #include "constants/text_ids.h"
 #include "math_inline.h"
 
-void SavePoint_UpdateAnimPart(struct EwramData_EntityData *);
+void SavePoint_UpdateAnimPart(struct Entity *);
 
 struct PartInit {
     s32 anim;
@@ -38,11 +38,11 @@ struct PartInit {
     s32 layer;
 };
 
-void SavePoint_UpdateOrbitLight(struct EwramData_EntityData *);
-void SaveSparkle_SpawnAround(struct EwramData_EntityData *entity, u16 width, u16 height);
-void SaveSparkle_Draw(struct EwramData_EntityData *entity);
-void SaveSparkle_Update(struct EwramData_EntityData *entity);
-void SaveSparkle_Create(s32 x, s32 y, s32 accelX, s32 accelY, s32 phase, u8 palette, struct EwramData_EntityData *entity);
+void SavePoint_UpdateOrbitLight(struct Entity *);
+void SaveSparkle_SpawnAround(struct Entity *entity, u16 width, u16 height);
+void SaveSparkle_Draw(struct Entity *entity);
+void SaveSparkle_Update(struct Entity *entity);
+void SaveSparkle_Create(s32 x, s32 y, s32 accelX, s32 accelY, s32 phase, u8 palette, struct Entity *entity);
 
 /* States of SaveSparkle (entity->state). */
 enum {
@@ -231,9 +231,9 @@ void SavePoint_FillPromptHBlankBuffer(s32 offset)
  * 0x16/0x17 and 0x19/0x18 follow the yes/no choice yesSelected of the save
  * point in slot ENTITY_PARENT_INDEX.
  */
-void SavePoint_DrawPromptMarkers(struct EwramData_EntityData *entity)
+void SavePoint_DrawPromptMarkers(struct Entity *entity)
 {
-    struct EwramData_EntityData *prompt = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *prompt = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
     if (prompt != NULL)
     {
@@ -275,7 +275,7 @@ enum {
  * (SAVE_POINT_STATE_WAIT_FOR_PLAYER, loading save point palette row 5) or out (SAVE_POINT_STATE_SHOW_PROMPT, restoring
  * the shared row) in 0x2000 steps of fade; return 1 when finished.
  */
-s32 SavePoint_StepPromptFade(struct EwramData_EntityData *entity)
+s32 SavePoint_StepPromptFade(struct Entity *entity)
 {
     s32 done = 0;
     switch (entity->state)
@@ -339,12 +339,12 @@ s32 SavePoint_StepPromptFade(struct EwramData_EntityData *entity)
  * SavePoint_DrawPromptMarkers with sprite sSaveWarpRoomSpriteSheet) whose
  * ENTITY_INDEX is kept in byte 1 of hp (SAVE_POINT_MARKERS_INDEX).
  */
-void SavePointCreate(struct EwramData_EntityData *entity)
+void SavePointCreate(struct Entity *entity)
 {
     u8 *gfx = sSaveWarpRoomGfx;
     u8 *pal = sSaveWarpRoomPalette;
     s32 graphics;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     Hud_CloseMessageWindow();
     Text_SetTileBuffer((void *)(VRAM_BASE + 0x5000));
@@ -378,7 +378,7 @@ void SavePointCreate(struct EwramData_EntityData *entity)
     }
 }
 
-#define OWNER(e) (&(*ew)->entityData[ENTITY_BYTE_519((e))])
+#define OWNER(e) (&gEwramData->entityData[ENTITY_BYTE_519((e))])
 
 /* Steps of SavePointUpdate. */
 enum {
@@ -392,12 +392,11 @@ enum {
 /* Save point / save room object 0x1C. Bg_SetControlIfLevelAllows is declared
  * (math_anim.h) with an s32 third parameter: the original caller passes 0x10 - x
  * without narrowing it to u16. */
-void SavePointUpdate(struct EwramData_EntityData *entity)
+void SavePointUpdate(struct Entity *entity)
 {
     u16 held = gEwramData->inputData.heldInput;
     u16 pressed = gEwramData->inputData.newInput;
     u8 state = entity->state;
-    struct EwramData **ew = &gEwramData;
 
     switch (state)
     {
@@ -407,7 +406,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
         s32 r;
         if (sub == 0)
         {
-            if ((pressed & KEY_UP) && Entity_IsInRect((*ew)->playerState.player, 0x68, 0x80, 0x20, 0x37))
+            if ((pressed & KEY_UP) && Entity_IsInRect(gEwramData->playerState.player, 0x68, 0x80, 0x20, 0x37))
             {
                 entity->subState++;
                 entity->timer = sub;
@@ -439,7 +438,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
     }
     case SAVE_POINT_STATE_SHOW_PROMPT:
     {
-        struct EwramData_EntityData *owner = OWNER(entity);
+        struct Entity *owner = OWNER(entity);
         ObjPalette_LoadRange(sSaveWarpRoomPalette, 4, 1, 0xE);
         owner->hidden = 0;
         entity->state++;
@@ -452,12 +451,12 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
         {
             if ((held & KEY_A) && entity->ext.savePoint.yesSelected)
             {
-                struct EwramData *base = *ew;
+                struct EwramData *base = gEwramData;
                 SaveData_StorePlayerPosition(&base->gameState);
                 SaveData_UpdateSlotSummary(&base->gameState);
                 if (!SaveData_SaveSlotToSram(base->gameState.currentSaveSlot))
                 {
-                    struct EwramData_EntityData *owner;
+                    struct Entity *owner;
                     Text_SetDefaultColors();
                     entity->timer = 0;
                     entity->state = SAVE_POINT_STATE_START_SAVE_EFFECT;
@@ -471,7 +470,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
                 }
                 else
                 {
-                    struct EwramData_EntityData *owner;
+                    struct Entity *owner;
                     PlaySong(SE_MENU_DENIED);
                     owner = OWNER(entity);
                     ObjPalette_LoadRange(sSavePointPalette, 5, 1, 0xE);
@@ -479,7 +478,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
                     Text12_ClearRegion();
                     BgPalette_LoadRange(sSavePromptBgPalette, 0, 2, 0xD);
                     Text_SetBackgroundColor(2);
-                    (*ew)->startPauseEnabled = 1;
+                    gEwramData->startPauseEnabled = 1;
                     entity->timer = 0;
                     entity->state = SAVE_POINT_STATE_WAIT_FOR_PLAYER;
                     break;
@@ -505,12 +504,12 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
     }
     case SAVE_POINT_STATE_CLOSE_PROMPT:
     {
-        struct EwramData_EntityData *owner = OWNER(entity);
+        struct Entity *owner = OWNER(entity);
         ObjPalette_LoadRange(sSavePointPalette, 5, 1, 0xE);
         owner->hidden = 1;
         Text12_ClearRegion();
     }
-        (*ew)->startPauseEnabled = 1;
+        gEwramData->startPauseEnabled = 1;
         entity->timer = 0;
         entity->state = SAVE_POINT_STATE_WAIT_FOR_PLAYER;
         break;
@@ -612,7 +611,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
         case SAVE_POINT_GLOW_FINISH:
             if (SAVE_POINT_LIGHTS_IN_DONE(entity) == 1)
             {
-                (*ew)->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
+                gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
                 Bg_SetControlIfLevelAllows(3, 0x54, 0);
                 entity->timer = 0;
                 entity->subState = 0;
@@ -624,12 +623,12 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
     }
     case SAVE_POINT_STATE_DELETE:
     {
-        struct EwramData_EntityData *owner = OWNER(entity);
+        struct Entity *owner = OWNER(entity);
         ObjPalette_LoadRange(sSavePointPalette, 5, 1, 0xE);
         owner->hidden = 1;
         Text12_ClearRegion();
         entity->deleteRequested = 1;
-        (*ew)->startPauseEnabled = 1;
+        gEwramData->startPauseEnabled = 1;
         break;
     }
     }
@@ -654,9 +653,9 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
  * table (update SavePoint_UpdateAnimPart) at the parent position.
  * Return 1 when at least one part was created.
  */
-s32 SavePoint_SpawnAnimParts(struct EwramData_EntityData *parent)
+s32 SavePoint_SpawnAnimParts(struct Entity *parent)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     s32 created = 0;
     s32 i;
     struct PartInit parts[4] = {
@@ -697,7 +696,7 @@ s32 SavePoint_SpawnAnimParts(struct EwramData_EntityData *parent)
     return created;
 }
 
-static inline void AssignPalette(struct EwramData_EntityData *e, struct EwramData_EntityData *owner)
+static inline void AssignPalette(struct Entity *e, struct Entity *owner)
 {
     e->affineIndex = owner->ext.savePoint.affine;
 }
@@ -706,9 +705,9 @@ static inline void AssignPalette(struct EwramData_EntityData *e, struct EwramDat
  * SavePoint_UpdateOrbitLight) around the save point. Return 1 when any
  * was created.
  */
-s32 SavePoint_SpawnOrbitLights(struct EwramData_EntityData *parent)
+s32 SavePoint_SpawnOrbitLights(struct Entity *parent)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     s32 created = 0;
     struct PartInit parts[1] = {
         { 2, parent->ext.savePoint.frameBase + 3, SavePoint_UpdateOrbitLight, 0x11 },
@@ -755,7 +754,7 @@ struct EffectOwnerState {
  * @brief Wait for owner flag 2, play the next animation, request the owner at
  * animation step 2 and delete itself when done.
  */
-void SavePoint_UpdateAnimPart(struct EwramData_EntityData *entity)
+void SavePoint_UpdateAnimPart(struct Entity *entity)
 {
     struct EffectOwnerState *owner = (struct EffectOwnerState *)entity->ext.savePointPart.owner;
     switch (entity->state)
@@ -814,15 +813,13 @@ enum {
  * (SAVE_POINT_LIGHTS_OUT_DONE, SAVE_POINT_LIGHTS_IN_DONE) when each phase
  * ends. Emits sparkles.
  */
-void SavePoint_UpdateOrbitLight(struct EwramData_EntityData *entity)
+void SavePoint_UpdateOrbitLight(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner;
+    struct Entity *owner;
     s32 state;
     s32 s;
     s32 c;
     s32 r;
-    u32 step;
-    s32 rad;
 
     owner = entity->ext.savePointPart.owner;
     state = entity->state;
@@ -831,20 +828,18 @@ void SavePoint_UpdateOrbitLight(struct EwramData_EntityData *entity)
     case SAVE_POINT_LIGHT_STATE_GATHER:
         s = Sin(entity->ext.savePointLight.index << 13);
         c = Cos((entity->ext.savePointLight.index << 13));
-        rad = entity->ext.savePointLight.radius.whole;
-        r = rad >> 16;
+        r = entity->ext.savePointLight.radius.whole >> 16;
         s *= r;
         c *= r;
         entity->posY.whole = s + 0x500000;
         entity->posX.whole = c + 0x760000;
         if ((u32)entity->ext.savePointLight.phase <= 0x1DFFFF)
-            step = (u32)entity->ext.savePointLight.phase >> 16;
+            entity->ext.savePointLight.radius.whole += ((u32)entity->ext.savePointLight.phase >> 16) << 13;
         else
-            step = ((u32)entity->ext.savePointLight.phase >> 16) * 3;
-        entity->ext.savePointLight.radius.whole = rad + (step << 13);
+            entity->ext.savePointLight.radius.whole += (((u32)entity->ext.savePointLight.phase >> 16) * 3) << 13;
         entity->ext.savePointLight.phase += 0x10000;
         SAVE_POINT_LIGHT_SPIN(entity) += 0x800;
-        if (*(vs32 *)&entity->ext.savePointLight.radius.whole > 0xFFFFFF)
+        if (entity->ext.savePointLight.radius.whole > 0xFFFFFF)
         {
             entity->state++;
             entity->timer = 2;
@@ -885,7 +880,7 @@ void SavePoint_UpdateOrbitLight(struct EwramData_EntityData *entity)
  * @brief Set up the sparkle animation, fly 0xC frames with acceleration
  * accelX / accelY, then rise 8 frames and hide.
  */
-void SaveSparkle_Update(struct EwramData_EntityData *entity)
+void SaveSparkle_Update(struct Entity *entity)
 {
     s32 gfx;
 
@@ -926,7 +921,7 @@ void SaveSparkle_Update(struct EwramData_EntityData *entity)
  * @brief Spawn a sparkle at a random spot inside a width x height box around
  * the entity, with its velocity (accelX / accelY) and palette.
  */
-void SaveSparkle_SpawnAround(struct EwramData_EntityData *entity, u16 width, u16 height)
+void SaveSparkle_SpawnAround(struct Entity *entity, u16 width, u16 height)
 {
     s32 x = entity->posX.whole + ((u16)((RandomNumberGenerator() & (width - 1)) - (width >> 1)) << 16);
     s32 y = entity->posY.whole + ((u16)((RandomNumberGenerator() & (height - 1)) - (height >> 1)) << 16);
@@ -938,9 +933,9 @@ void SaveSparkle_SpawnAround(struct EwramData_EntityData *entity, u16 width, u16
  * @brief Create a sparkle (update SaveSparkle_Update) at (x, y) with velocity,
  * lifetime, a random drift, palette and owner, one layer below it.
  */
-void SaveSparkle_Create(s32 x, s32 y, s32 accelX, s32 accelY, s32 phase, u8 palette, struct EwramData_EntityData *entity)
+void SaveSparkle_Create(s32 x, s32 y, s32 accelX, s32 accelY, s32 phase, u8 palette, struct Entity *entity)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SaveSparkle_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SaveSparkle_Update);
 
     if (child != NULL)
     {
@@ -961,7 +956,7 @@ void SaveSparkle_Create(s32 x, s32 y, s32 accelX, s32 accelY, s32 phase, u8 pale
 /**
  * @brief Same as Effect_DrawAtOffsetPair.
  */
-void SaveSparkle_Draw(struct EwramData_EntityData *entity)
+void SaveSparkle_Draw(struct Entity *entity)
 {
     Sprite_Draw(entity);
     entity->posX.whole += entity->ext.particlePair.offsetX;
@@ -1004,7 +999,7 @@ static inline s32 ExitSum(void)
     return sum;
 }
 
-void SaveWarpRoomWallCreate(struct EwramData_EntityData *entity)
+void SaveWarpRoomWallCreate(struct Entity *entity)
 {
     u8 *gfx, *palette, *sprite;
     s32 layer, graphics, sum, i;
@@ -1085,14 +1080,14 @@ void SaveWarpRoomWallCreate(struct EwramData_EntityData *entity)
 }
 
 /* Object 0x1D has no per-frame update. */
-void SaveWarpRoomWallUpdate(struct EwramData_EntityData *entity)
+void SaveWarpRoomWallUpdate(struct Entity *entity)
 {
 }
 
 /* Unreferenced draw routine next to SaveWarpRoomWallUpdate (warp room): draw
  * the object, then on alternating frame pairs a pulsing affine copy (frame
  * 6) 28 px above it. */
-void SaveWarpRoomWall_DrawPulsingOverlay(struct EwramData_EntityData *entity)
+void SaveWarpRoomWall_DrawPulsingOverlay(struct Entity *entity)
 {
     u8 frame = entity->animFrame;
     entity->affine = 0;
@@ -1112,17 +1107,17 @@ void SaveWarpRoomWall_DrawPulsingOverlay(struct EwramData_EntityData *entity)
     entity->animFrame = frame;
 }
 
-void EmptyObject1ECreate(struct EwramData_EntityData *entity)
+void EmptyObject1ECreate(struct Entity *entity)
 {
 }
 
-void EmptyObject1EUpdate(struct EwramData_EntityData *entity)
+void EmptyObject1EUpdate(struct Entity *entity)
 {
 }
 
 /* Unreferenced: advance the animation (next to the empty EmptyObject1E
  * callbacks). */
-void EmptyObject1E_AnimUpdate(struct EwramData_EntityData *entity)
+void EmptyObject1E_AnimUpdate(struct Entity *entity)
 {
     Anim_Update(entity);
 }

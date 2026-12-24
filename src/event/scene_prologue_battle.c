@@ -43,26 +43,26 @@
         gDisplayRegisters.mosaic = v | (v << 4) | (v << 8) | (v << 12); \
     }
 
-s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity);
-s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *);
-s32 EventScenePrologueBattle_EndParts(struct EwramData_EntityData *);
-void EventScenePrologueBattleMainPart_Update(struct EwramData_EntityData *entity);
-struct EwramData_EntityData *EventScenePrologueBattle_SpawnRisingPart(struct EwramData_EntityData *parent, s32 x, s32 y, s32 flags);
-struct EwramData_EntityData *EventScenePrologueBattle_SpawnFlyingPart(struct EwramData_EntityData *parent, s32 x, s32 y);
-struct EwramData_EntityData *EventScenePrologueBattle_SpawnSoulOrb(s32 x, s32 y, s32 variant, s32 index, s32 mode);
-void EventScenePrologueBattle_SpawnPartDebris(struct EwramData_EntityData *owner);
-void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *);
-void EventScenePrologueBattleAttachedEffect_Update(struct EwramData_EntityData *);
-struct EwramData_EntityData *EventScenePrologueBattle_SpawnTargetOrb(s32 x, s32 y, s32 variant, s32 index, struct EwramData_EntityData *target);
-void EventScenePrologueBattleAttachedHelper_Update(struct EwramData_EntityData *);
-void EventScenePrologueBattle_SpawnUnusedPartDebris(struct EwramData_EntityData *);
-void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *entity);
-void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *entity);
-void EventScenePrologueBattleDebris_Update(struct EwramData_EntityData *);
-void EventScenePrologueBattleSoulOrb_Update(struct EwramData_EntityData *);
-void EventScenePrologueBattleSoulOrb_OnPlayerContact(struct EwramData_EntityData *);
-void EventScenePrologueBattleTargetOrb_Update(struct EwramData_EntityData *);
-void EventScenePrologueBattleTargetOrb_OnContact(struct EwramData_EntityData *);
+s32 EventScenePrologueBattle_Start(struct Entity *entity);
+s32 EventScenePrologueBattle_RunSequence(struct Entity *);
+s32 EventScenePrologueBattle_EndParts(struct Entity *);
+void EventScenePrologueBattleMainPart_Update(struct Entity *entity);
+struct Entity *EventScenePrologueBattle_SpawnRisingPart(struct Entity *parent, s32 x, s32 y, s32 flags);
+struct Entity *EventScenePrologueBattle_SpawnFlyingPart(struct Entity *parent, s32 x, s32 y);
+struct Entity *EventScenePrologueBattle_SpawnSoulOrb(s32 x, s32 y, s32 variant, s32 index, s32 mode);
+void EventScenePrologueBattle_SpawnPartDebris(struct Entity *owner);
+void EventScenePrologueBattleUnusedPart_Update(struct Entity *);
+void EventScenePrologueBattleAttachedEffect_Update(struct Entity *);
+struct Entity *EventScenePrologueBattle_SpawnTargetOrb(s32 x, s32 y, s32 variant, s32 index, struct Entity *target);
+void EventScenePrologueBattleAttachedHelper_Update(struct Entity *);
+void EventScenePrologueBattle_SpawnUnusedPartDebris(struct Entity *);
+void EventScenePrologueBattleFlyingPart_Update(struct Entity *entity);
+void EventScenePrologueBattleRisingPart_Update(struct Entity *entity);
+void EventScenePrologueBattleDebris_Update(struct Entity *);
+void EventScenePrologueBattleSoulOrb_Update(struct Entity *);
+void EventScenePrologueBattleSoulOrb_OnPlayerContact(struct Entity *);
+void EventScenePrologueBattleTargetOrb_Update(struct Entity *);
+void EventScenePrologueBattleTargetOrb_OnContact(struct Entity *);
 
 /* States of PrologueBattle (entity->state). */
 enum {
@@ -133,7 +133,7 @@ enum {
  * @brief Mosaic step of event scene 3: fade the mosaic in and out over its
  * sub-states; return 0 when finished.
  */
-s32 EventScenePrologueBattle_UpdateMosaic(struct EwramData_EntityData *entity)
+s32 EventScenePrologueBattle_UpdateMosaic(struct Entity *entity)
 {
     u32 v;
     s32 ret = 1;
@@ -212,7 +212,7 @@ enum {
  * @brief Scroll the camera for camera step EVENT_SCENE03_CAMERA_STEP of event
  * scene 3 until its target x is reached; return 1 then.
  */
-s32 EventScenePrologueBattle_ScrollCamera(struct EwramData_EntityData *entity)
+s32 EventScenePrologueBattle_ScrollCamera(struct Entity *entity)
 {
     s32 done = 0;
     struct BgLayerState *bg;
@@ -267,7 +267,7 @@ s32 EventScenePrologueBattle_ScrollCamera(struct EwramData_EntityData *entity)
  * (EventScenePrologueBattle_Start, STATE_EVENT_RUNNING, byte 0x51C = 5
  * when the camera x is past 0x1F), else delete the ones created and itself.
  */
-void EventScenePrologueBattle_Init(struct EwramData_EntityData *entity)
+void EventScenePrologueBattle_Init(struct Entity *entity)
 {
     s32 done = GameFlag_GetMask(FLAG_PROLOGUE_DONE);
     struct BgLayerState *bg;
@@ -305,13 +305,13 @@ void EventScenePrologueBattle_Init(struct EwramData_EntityData *entity)
  * @brief Update of event scene variant 3 (sEventSceneUpdateFuncs[3]); returns
  * the player input mask.
  */
-s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
+s32 EventScenePrologueBattle_Update(struct Entity *entity)
 {
     s32 convo;
     s32 v;
     struct EwramData *ew;
-    struct EwramData_EntityData *other;
-    struct EwramData_EntityData *player;
+    struct Entity *other;
+    struct Entity *player;
     s32 ret = 0;
     s32 z = gEwramData->inputData.newInput;
     s32 found = 0;
@@ -429,7 +429,7 @@ s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
 #define PLAYER (gEwramData->playerState.player)
 
 /* The result of the last animation call stays live in r0, so it is returned. */
-s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity)
+s32 EventScenePrologueBattle_Start(struct Entity *entity)
 {
     struct BgLayerState *bg1, *bg2, *bg3;
     s32 result;
@@ -448,7 +448,7 @@ s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity)
     ENTITY_PARENT_INDEX(entity->ext.event03.actor0) = ENTITY_INDEX(entity);
 
     {
-        struct EwramData_EntityData *child = entity->ext.event03.actor1;
+        struct Entity *child = entity->ext.event03.actor1;
 
         bg2 = &gEwramData->bgInfo[1];
         child->posX.split.pixel = 0x119 - bg2->xPos.split.pixel;
@@ -459,7 +459,7 @@ s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity)
     ENTITY_PARENT_INDEX(entity->ext.event03.actor1) = ENTITY_INDEX(entity);
 
     {
-        struct EwramData_EntityData *child = entity->ext.event03.actor8;
+        struct Entity *child = entity->ext.event03.actor8;
 
         bg3 = &gEwramData->bgInfo[1];
         child->posX.split.pixel = 0x16F - bg3->xPos.split.pixel;
@@ -477,7 +477,7 @@ s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity)
  * index) and one EventScenePrologueBattle_SpawnFlyingPart effect at room
  * (0x14F, 0x288), all relative to the camera bgInfo[1].
  */
-void EventScenePrologueBattle_SpawnPartsA(struct EwramData_EntityData *entity)
+void EventScenePrologueBattle_SpawnPartsA(struct Entity *entity)
 {
     struct PrologueBattleSpot spots[5];
     s32 i;
@@ -504,7 +504,7 @@ void EventScenePrologueBattle_SpawnPartsA(struct EwramData_EntityData *entity)
  * index) and two EventScenePrologueBattle_SpawnFlyingPart effects at room
  * (0x7C, 0x290) and (0xC4, 0x280).
  */
-void EventScenePrologueBattle_SpawnPartsB(struct EwramData_EntityData *entity)
+void EventScenePrologueBattle_SpawnPartsB(struct Entity *entity)
 {
     struct PrologueBattleSpot spots[2];
     s32 i;
@@ -605,7 +605,7 @@ enum {
  * camera steps, part spawns, the soul orbs and the finishing debris; returns
  * the player input mask.
  */
-s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
+s32 EventScenePrologueBattle_RunSequence(struct Entity *entity)
 {
     s32 result = 0;
     struct GameState *save = &gEwramData->gameState;
@@ -636,7 +636,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
         {
         case PROLOGUE_BATTLE_SHOW_ACTORS_START:
         {
-            struct EwramData_EntityData *p = entity->ext.event03.actor0;
+            struct Entity *p = entity->ext.event03.actor0;
             if (p->animScriptIndex != 1)
                 Anim_StartIndexed(p, 1, 0, 0);
             gEwramData->gameState.cameraScrollMinPriority = 1;
@@ -694,8 +694,8 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             break;
         case PROLOGUE_BATTLE_ENEMIES_SPAWN_MORE:
         {
-            struct EwramData_EntityData *p;
-            struct EwramData_EntityData *q;
+            struct Entity *p;
+            struct Entity *q;
             EventScenePrologueBattle_SpawnPartsB(entity);
             p = entity->ext.event03.actor0;
             if (p->animScriptIndex != 5)
@@ -753,7 +753,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
         case PROLOGUE_BATTLE_MAIN_ATTACK_DELAY:
             if ((u8)--entity->timer == 0xFF)
             {
-                struct EwramData_EntityData *q;
+                struct Entity *q;
                 entity->stage++;
                 PlaySong(0x1E0);
                 q = entity->ext.event03.actor1;
@@ -799,7 +799,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
         case PROLOGUE_BATTLE_SOUL_ORB_SPAWN:
             if (entity->timer == 0xD0)
             {
-                struct EwramData_EntityData *o;
+                struct Entity *o;
                 EventScenePrologueBattle_SpawnSoulOrb((s16)entity->ext.event03.actor8->posX.split.pixel, (s16)entity->ext.event03.actor8->posY.split.pixel, 0, 0, 0);
                 entity->ext.event03.actor8->hidden = 1;
                 o = entity->ext.event03.actor8;
@@ -930,9 +930,9 @@ enum {
  * and walk left until room x 0xCA; owner flag 4 makes it vanish (PROLOGUE_MAIN_PART_STATE_DEATH bursts
  * with sound 0x6B and debris via EventScenePrologueBattle_SpawnPartDebris).
  */
-void EventScenePrologueBattleMainPart_Update(struct EwramData_EntityData *entity)
+void EventScenePrologueBattleMainPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 wave;
 
     if (owner->ext.event03.progress & 4)
@@ -1024,10 +1024,10 @@ void EventScenePrologueBattleMainPart_Update(struct EwramData_EntityData *entity
 }
 
 /* Spawn an entity and an attached animated part in event slot group 9. */
-struct EwramData_EntityData *EventScenePrologueBattle_SpawnUnusedPart(struct EwramData_EntityData *owner, s32 x, s32 y, s32 flags)
+struct Entity *EventScenePrologueBattle_SpawnUnusedPart(struct Entity *owner, s32 x, s32 y, s32 flags)
 {
-    struct EwramData_EntityData *entity = Entity_CreateFromObjectTable(9);
-    struct EwramData_EntityData *part;
+    struct Entity *entity = Entity_CreateFromObjectTable(9);
+    struct Entity *part;
     s32 i, facing;
     entity->updateFunc = EventScenePrologueBattleUnusedPart_Update;
     entity->posX.split.pixel = x;
@@ -1078,11 +1078,11 @@ enum {
  * EventScenePrologueBattleRisingPart_Update): wait for its owner, rise,
  * shake (optionally spawning a EventScenePrologueBattleAttachedHelper_Update
  * helper), blink, then break apart. */
-void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *entity)
+void EventScenePrologueBattleUnusedPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
-    struct EwramData_EntityData *other = &gEwramData->entityData[entity->ext.event03Part.linkIndex];
-    struct EwramData_EntityData *child;
+    struct Entity *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *other = &gEwramData->entityData[entity->ext.event03Part.linkIndex];
+    struct Entity *child;
     if (owner->ext.event03.progress & 4)
     {
         entity->state = PROLOGUE_UNUSED_PART_STATE_DELETE;
@@ -1242,9 +1242,9 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
  * and palette; deleted (deleteRequested) once the parent slot holds another
  * object (enemyId differs).
  */
-void EventScenePrologueBattleAttachedEffect_Update(struct EwramData_EntityData *entity)
+void EventScenePrologueBattleAttachedEffect_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     struct {
         s16 x;
         s16 y;
@@ -1268,14 +1268,14 @@ void EventScenePrologueBattleAttachedEffect_Update(struct EwramData_EntityData *
  * with the parent palette; delete it when the parent slot holds another
  * object.
  */
-void EventScenePrologueBattleAttachedHelper_Update(struct EwramData_EntityData *entity)
+void EventScenePrologueBattleAttachedHelper_Update(struct Entity *entity)
 {
     struct {
         s16 x;
         s16 y;
     } point;
     s32 dx, dy;
-    struct EwramData_EntityData *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
     dx = 8;
     dy = -8;
@@ -1306,9 +1306,9 @@ void EventScenePrologueBattleAttachedHelper_Update(struct EwramData_EntityData *
  * ENTITY_INDEX in ENTITY_PARENT_INDEX, a random phase in wave, animation 4, facing the
  * player.
  */
-struct EwramData_EntityData *EventScenePrologueBattle_SpawnFlyingPart(struct EwramData_EntityData *parent, s32 x, s32 y)
+struct Entity *EventScenePrologueBattle_SpawnFlyingPart(struct Entity *parent, s32 x, s32 y)
 {
-    struct EwramData_EntityData *entity = Entity_CreateFromObjectTable(8);
+    struct Entity *entity = Entity_CreateFromObjectTable(8);
     s32 flip;
 
     entity->updateFunc = EventScenePrologueBattleFlyingPart_Update;
@@ -1332,9 +1332,9 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnFlyingPart(struct Ewr
  * == attack) with sound 0x6B and debris via
  * EventScenePrologueBattle_SpawnPartDebris. Owner flag 4 makes it vanish.
  */
-void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *entity)
+void EventScenePrologueBattleFlyingPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 wave;
 
     if (owner->ext.event03.progress & 4)
@@ -1454,9 +1454,9 @@ void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *enti
  * ENTITY_INDEX in ENTITY_PARENT_INDEX and flags in flags; flag 4 moves it 8 px down (16 steps
  * of 0x8000) into layer 0x17. Animation 0, facing the player.
  */
-struct EwramData_EntityData *EventScenePrologueBattle_SpawnRisingPart(struct EwramData_EntityData *parent, s32 x, s32 y, s32 flags)
+struct Entity *EventScenePrologueBattle_SpawnRisingPart(struct Entity *parent, s32 x, s32 y, s32 flags)
 {
-    struct EwramData_EntityData *entity = Entity_CreateFromObjectTable(10);
+    struct Entity *entity = Entity_CreateFromObjectTable(10);
     s32 flip;
 
     entity->updateFunc = EventScenePrologueBattleRisingPart_Update;
@@ -1483,9 +1483,9 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnRisingPart(struct Ewr
 }
 
 /* Event part: wait for its owner, rise, blink, then emit debris. */
-void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *entity)
+void EventScenePrologueBattleRisingPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     if (owner->ext.event03.progress & 4)
     {
         entity->state = PROLOGUE_RISING_PART_STATE_DELETE;
@@ -1632,11 +1632,11 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
 
 /* Seven debris pieces using the owner's graphics and palette. */
 
-void EventScenePrologueBattle_SpawnUnusedPartDebris(struct EwramData_EntityData *owner)
+void EventScenePrologueBattle_SpawnUnusedPartDebris(struct Entity *owner)
 {
     s32 offset = 0;
     s32 i, x, graphics;
-    struct EwramData_EntityData *part;
+    struct Entity *part;
     const s8 *info;
     for (i = 6; i >= 0; offset += 6, i--)
     {
@@ -1679,11 +1679,11 @@ void EventScenePrologueBattle_SpawnUnusedPartDebris(struct EwramData_EntityData 
 }
 
 /* Seven debris pieces using the owner's graphics and palette. */
-void EventScenePrologueBattle_SpawnPartDebris(struct EwramData_EntityData *owner)
+void EventScenePrologueBattle_SpawnPartDebris(struct Entity *owner)
 {
     s32 offset = 0;
     s32 i, x, vx, graphics;
-    struct EwramData_EntityData *part;
+    struct Entity *part;
     const s8 *info;
     for (i = 6; i >= 0; offset += 6, i--)
     {
@@ -1722,9 +1722,9 @@ void EventScenePrologueBattle_SpawnPartDebris(struct EwramData_EntityData *owner
  * @brief Spawn a soul orb (soul pickup palette of the variant) that homes in on
  * the player, or waits (mode != 0); its contact callback ends it.
  */
-struct EwramData_EntityData *EventScenePrologueBattle_SpawnSoulOrb(s32 x, s32 y, s32 variant, s32 index, s32 mode)
+struct Entity *EventScenePrologueBattle_SpawnSoulOrb(s32 x, s32 y, s32 variant, s32 index, s32 mode)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EventScenePrologueBattleSoulOrb_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EventScenePrologueBattleSoulOrb_Update);
     if (entity != NULL)
     {
         s32 graphics;
@@ -1743,7 +1743,7 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnSoulOrb(s32 x, s32 y,
         entity->scrollWithBg = 1;
         if (mode == 0)
         {
-            struct EwramData_EntityData *player = gEwramData->playerState.player;
+            struct Entity *player = gEwramData->playerState.player;
             entity->ext.event03Orb.heading = (Entity_AngleToPointWide(entity, player->posX.whole, player->posY.whole - 0x80000) + 0x8000) & 0xFFFF;
             entity->ext.event03Orb.turnRate = mode;
             entity->ext.event03Orb.speed = 0x30000;
@@ -1761,12 +1761,12 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnSoulOrb(s32 x, s32 y,
  * @brief Steer the soul orb towards the player with growing turn rate and speed
  * and leave a particle trail.
  */
-void EventScenePrologueBattleSoulOrb_Update(struct EwramData_EntityData *entity)
+void EventScenePrologueBattleSoulOrb_Update(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state <= ORB_STATE_EXPIRE)
     {
-        struct EwramData_EntityData *target = gEwramData->playerState.player;
+        struct Entity *target = gEwramData->playerState.player;
         entity->ext.event03Orb.heading = Entity_StepAngleTowardPoint(entity, target->posX.whole, target->posY.whole - 0x100000,
             entity->ext.event03Orb.heading, entity->ext.event03Orb.turnRate);
         entity->ext.event03Orb.turnRate += 42;
@@ -1786,7 +1786,7 @@ void EventScenePrologueBattleSoulOrb_Update(struct EwramData_EntityData *entity)
         s32 palette = entity->palette;
         s32 x = entity->posX.whole + RandomSigned(0x200000);
         s32 y = entity->posY.whole + RandomSigned(0x200000);
-        struct EwramData_EntityData *particle = Effect_CreateFromTable(x, y, entity->velX.whole / 64, entity->velY.whole / 64, 8, palette);
+        struct Entity *particle = Effect_CreateFromTable(x, y, entity->velX.whole / 64, entity->velY.whole / 64, 8, palette);
         if (particle != NULL)
         {
             particle->velX.whole = -entity->velX.whole / 4;
@@ -1819,9 +1819,9 @@ void EventScenePrologueBattleSoulOrb_Update(struct EwramData_EntityData *entity)
  * @brief Spawn an orb that homes in on the given target entity (deleted on
  * arrival with sound 0xBC).
  */
-struct EwramData_EntityData *EventScenePrologueBattle_SpawnTargetOrb(s32 x, s32 y, s32 variant, s32 index, struct EwramData_EntityData *target)
+struct Entity *EventScenePrologueBattle_SpawnTargetOrb(s32 x, s32 y, s32 variant, s32 index, struct Entity *target)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EventScenePrologueBattleTargetOrb_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EventScenePrologueBattleTargetOrb_Update);
     if (entity != NULL)
     {
         s32 graphics, targetX, offset;
@@ -1855,10 +1855,10 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnTargetOrb(s32 x, s32 
  * @brief Steer the orb towards its target with growing turn rate and speed;
  * delete it with sound 0xBC when it reaches the target.
  */
-void EventScenePrologueBattleTargetOrb_Update(struct EwramData_EntityData *entity)
+void EventScenePrologueBattleTargetOrb_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *target = entity->ext.event03Orb.target;
+    struct Entity *target = entity->ext.event03Orb.target;
     if (entity->state <= ORB_STATE_EXPIRE)
     {
         entity->ext.event03Orb.heading = Entity_StepAngleTowardPoint(entity, target->posX.whole, target->posY.whole - 0x100000,
@@ -1885,7 +1885,7 @@ void EventScenePrologueBattleTargetOrb_Update(struct EwramData_EntityData *entit
         s32 palette = entity->palette;
         s32 x = entity->posX.whole + RandomSigned(0x200000);
         s32 y = entity->posY.whole + RandomSigned(0x200000);
-        struct EwramData_EntityData *particle = Effect_CreateFromTable(x, y, entity->velX.whole / 64, entity->velY.whole / 64, 8, palette);
+        struct Entity *particle = Effect_CreateFromTable(x, y, entity->velX.whole / 64, entity->velY.whole / 64, 8, palette);
         if (particle != NULL)
         {
             particle->velX.whole = -entity->velX.whole / 4;
@@ -1918,9 +1918,9 @@ void EventScenePrologueBattleTargetOrb_Update(struct EwramData_EntityData *entit
  * @brief Finish event scene 3: animation 5 on helper actor0, animation 1 on
  * helper actor1 and delete helper actor8.
  */
-s32 EventScenePrologueBattle_EndParts(struct EwramData_EntityData *entity)
+s32 EventScenePrologueBattle_EndParts(struct Entity *entity)
 {
-    struct EwramData_EntityData *actor = entity->ext.event03.actor0;
+    struct Entity *actor = entity->ext.event03.actor0;
     s32 result;
     if (actor->animScriptIndex != 5)
         Anim_StartIndexed(actor, 5, 0, 0);
@@ -1931,7 +1931,7 @@ s32 EventScenePrologueBattle_EndParts(struct EwramData_EntityData *entity)
 
 /* Same ballistic particle update as MandragoraDeathPart_Update, without a
  * parent count. */
-void EventScenePrologueBattleDebris_Update(struct EwramData_EntityData *entity)
+void EventScenePrologueBattleDebris_Update(struct Entity *entity)
 {
     if (!Entity_IsInActiveArea(entity)
         || (u8)--entity->timer == 0xFF || entity->posY.split.pixel > 0xAA)
@@ -1948,7 +1948,7 @@ void EventScenePrologueBattleDebris_Update(struct EwramData_EntityData *entity)
  * @brief Delete the soul orb, show the absorb animation on the player and play
  * sound 0xBC.
  */
-void EventScenePrologueBattleSoulOrb_OnPlayerContact(struct EwramData_EntityData *entity)
+void EventScenePrologueBattleSoulOrb_OnPlayerContact(struct Entity *entity)
 {
     entity->deleteRequested = 1;
     Effect_SpawnAttachedAnimation(gEwramData->playerState.player, 0xC, 6, 0, -0x100000);
@@ -1959,9 +1959,9 @@ void EventScenePrologueBattleSoulOrb_OnPlayerContact(struct EwramData_EntityData
  * @brief Delete the orb, show the absorb animation on its target and play sound
  * 0xBC.
  */
-void EventScenePrologueBattleTargetOrb_OnContact(struct EwramData_EntityData *entity)
+void EventScenePrologueBattleTargetOrb_OnContact(struct Entity *entity)
 {
-    struct EwramData_EntityData *anchor = entity->ext.event03Orb.target;
+    struct Entity *anchor = entity->ext.event03Orb.target;
     entity->deleteRequested = 1;
     Effect_SpawnAttachedAnimation(anchor, 0xC, 6, 0, -0x100000);
     PlaySong(SE_SOUL_ACQUIRED);

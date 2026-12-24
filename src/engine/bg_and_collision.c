@@ -1261,7 +1261,7 @@ s32 Collision_IsPointSolid(s32 x, s32 y)
  * @param dy Y offset in pixels
  * @return u8 Tile collision flags
  */
-u8 Collision_GetTileAtEntity(struct EwramData_EntityData *entity, s32 dx, s32 dy)
+u8 Collision_GetTileAtEntity(struct Entity *entity, s32 dx, s32 dy)
 {
     struct BgLayerState *bg1Info;
 
@@ -1383,7 +1383,7 @@ s16 Collision_GetGroundOffsetFiltered(s32 x, s32 y, s32 mode)
  * @param entity Entity
  * @return s16 Integer X Position of entity in room
  */
-s16 GetEntityRoomXPositionInteger(struct EwramData_EntityData *entity)
+s16 GetEntityRoomXPositionInteger(struct Entity *entity)
 {
     return gEwramData->bgInfo[1].xPos.split.pixel + entity->posX.split.pixel;
 }
@@ -1394,7 +1394,7 @@ s16 GetEntityRoomXPositionInteger(struct EwramData_EntityData *entity)
  * @param entity Entity
  * @return s16 Integer Y Position of entity in room
  */
-s16 GetEntityRoomYPositionInteger(struct EwramData_EntityData *entity)
+s16 GetEntityRoomYPositionInteger(struct Entity *entity)
 {
     return gEwramData->bgInfo[1].yPos.split.pixel + entity->posY.split.pixel;
 }
@@ -1405,7 +1405,7 @@ s16 GetEntityRoomYPositionInteger(struct EwramData_EntityData *entity)
  * @param entity Entity
  * @return u32 Whole X Position of entity in room
  */
-u32 GetEntityRoomXPositionWhole(struct EwramData_EntityData *entity)
+u32 GetEntityRoomXPositionWhole(struct Entity *entity)
 {
     return gEwramData->bgInfo[1].xPos.whole + entity->posX.whole;
 }
@@ -1416,7 +1416,7 @@ u32 GetEntityRoomXPositionWhole(struct EwramData_EntityData *entity)
  * @param entity Entity
  * @return u32 Whole Y Position of entity in room
  */
-u32 GetEntityRoomYPositionWhole(struct EwramData_EntityData *entity)
+u32 GetEntityRoomYPositionWhole(struct Entity *entity)
 {
     return gEwramData->bgInfo[1].yPos.whole + entity->posY.whole;
 }

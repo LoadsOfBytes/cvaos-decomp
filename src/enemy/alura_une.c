@@ -24,14 +24,14 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
-u8 AluraUne_LoadGraphics(struct EwramData_EntityData *);
-void AluraUne_DamagePlayerOnContact(struct EwramData_EntityData *);
-void AluraUne_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void AluraUne_SpawnThorn(struct EwramData_EntityData *, s32, s32, s32);
-void AluraUne_SpawnRootWave(struct EwramData_EntityData *parent, s32 index, s32 facing);
-void AluraUneThorn_Update(struct EwramData_EntityData *);
-void AluraUneAttack_DamagePlayerOnContact(struct EwramData_EntityData *);
-void AluraUneRootWave_Update(struct EwramData_EntityData *);
+u8 AluraUne_LoadGraphics(struct Entity *);
+void AluraUne_DamagePlayerOnContact(struct Entity *);
+void AluraUne_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void AluraUne_SpawnThorn(struct Entity *, s32, s32, s32);
+void AluraUne_SpawnRootWave(struct Entity *parent, s32 index, s32 facing);
+void AluraUneThorn_Update(struct Entity *);
+void AluraUneAttack_DamagePlayerOnContact(struct Entity *);
+void AluraUneRootWave_Update(struct Entity *);
 
 /* States of AluraUne (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -95,7 +95,7 @@ enum {
 };
 
 /* Initialize AluraUne's graphics, collisions and initial facing. */
-void EnemyAluraUneCreate(struct EwramData_EntityData *entity)
+void EnemyAluraUneCreate(struct Entity *entity)
 {
     if (!AluraUne_LoadGraphics(entity))
     {
@@ -129,7 +129,7 @@ void EnemyAluraUneCreate(struct EwramData_EntityData *entity)
  * shake the screen (ScreenShake_RequestOffset) and play sound 0x105
  * (Sound_PlayTracked / Sound_PlayTrackedIfAbsent / Sound_StopTracked).
  */
-void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
+void AluraUne_UpdateIdle(struct Entity *entity)
 {
     u32 r;
     s32 i;
@@ -296,7 +296,7 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
  * the floor in both directions (AluraUne_SpawnRootWave); then back to
  * state ALURA_UNE_STATE_IDLE.
  */
-void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
+void AluraUne_UpdateAttack(struct Entity *entity)
 {
     u32 r;
     s32 i;
@@ -491,7 +491,7 @@ void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief Bestiary preview state (ALURA_UNE_STATE_PREVIEW): every 60 frames open (animations 1
  * and 3) and close again.
  */
-void AluraUne_UpdatePreview(struct EwramData_EntityData *entity)
+void AluraUne_UpdatePreview(struct Entity *entity)
 {
     s32 state = entity->subState;
     switch (state)
@@ -525,7 +525,7 @@ void AluraUne_UpdatePreview(struct EwramData_EntityData *entity)
  * and show it; mark the hit (hit = 1, cuts the idle wait short); at HP <= 0
  * die.
  */
-void AluraUne_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void AluraUne_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     u16 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
     s32 hp;
@@ -560,9 +560,9 @@ void AluraUne_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
  * @brief Spawn a thorn at xOffset from parent that rises from the floor after
  * delay frames (hit box {-2, -54, 4, 54}) and sinks again.
  */
-void AluraUne_SpawnThorn(struct EwramData_EntityData *parent, s32 xOffset, s32 delay, s32 type)
+void AluraUne_SpawnThorn(struct Entity *parent, s32 xOffset, s32 delay, s32 type)
 {
-    struct EwramData_EntityData *projectile = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, AluraUneThorn_Update);
+    struct Entity *projectile = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, AluraUneThorn_Update);
     if (projectile)
     {
         s32 graphics = ObjGfx_Find(sAluraUneGfx);
@@ -604,11 +604,11 @@ void AluraUne_SpawnThorn(struct EwramData_EntityData *parent, s32 xOffset, s32 d
 }
 
 /* Activate a timed projectile and retain it only while its parent is alive. */
-void AluraUneThorn_Update(struct EwramData_EntityData *entity)
+void AluraUneThorn_Update(struct Entity *entity)
 {
     struct HitResult result;
     struct SpriteBox box = { -2, -54, 4, 54 };
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     switch (entity->state)
     {
     case ALURA_UNE_THORN_STATE_DELAY:
@@ -682,9 +682,9 @@ void AluraUneThorn_Update(struct EwramData_EntityData *entity)
  * @brief Spawn a root wave (animation 9) moving along the floor in the facing
  * direction.
  */
-void AluraUne_SpawnRootWave(struct EwramData_EntityData *parent, s32 index, s32 facing)
+void AluraUne_SpawnRootWave(struct Entity *parent, s32 index, s32 facing)
 {
-    struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, AluraUneRootWave_Update);
+    struct Entity *part = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, AluraUneRootWave_Update);
     if (part)
     {
         s32 graphics = ObjGfx_Find(sAluraUneGfx);
@@ -725,10 +725,10 @@ void AluraUne_SpawnRootWave(struct EwramData_EntityData *parent, s32 index, s32 
  * @brief Root wave update: after each animation (sound 0x80) jump 40 px
  * further, turning once after the third; delete after six.
  */
-void AluraUneRootWave_Update(struct EwramData_EntityData *entity)
+void AluraUneRootWave_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     switch (entity->state)
     {
     case ALURA_UNE_ROOT_WAVE_STATE_EMERGE:
@@ -784,7 +784,7 @@ void AluraUneRootWave_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 7CEF0 | Same as PopUpTrapSmall_OnPlayerContact.
  */
-void AluraUneAttack_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void AluraUneAttack_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -800,7 +800,7 @@ void AluraUneAttack_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief 7CF20 | Same as LegionWalkingCorpse_LoadGraphics.
  */
-u8 AluraUne_LoadGraphics(struct EwramData_EntityData *entity)
+u8 AluraUne_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sAluraUneGfx, 0);
 
@@ -815,7 +815,7 @@ u8 AluraUne_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 7CF6C | Same as PopUpTrapSmall_OnPlayerContact.
  */
-void AluraUne_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void AluraUne_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -829,7 +829,7 @@ void AluraUne_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /* Update Alura Une and clear the room event when she leaves its bounds. */
-void EnemyAluraUneUpdate(struct EwramData_EntityData *entity)
+void EnemyAluraUneUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (Enemy_PreUpdate(entity))

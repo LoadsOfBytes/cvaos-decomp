@@ -7,20 +7,20 @@
 #include "data/menu_data.h"
 #include "data/graphics.h"
 
-s32 AbilityMenu_Open(struct EwramData_EntityData *entity);
-s32 AbilityMenu_Update(struct EwramData_EntityData *entity);
-s32 BestiaryMenu_Open(struct EwramData_EntityData *entity);
-s32 BestiaryMenu_Update(struct EwramData_EntityData *entity);
-s32 ButtonConfigMenu_Open(struct EwramData_EntityData *entity);
-s32 ButtonConfigMenu_Update(struct EwramData_EntityData *entity);
-s32 EquipmentMenu_Open(struct EwramData_EntityData *entity);
-s32 EquipmentMenu_Update(struct EwramData_EntityData *entity);
-s32 ItemMenu_Open(struct EwramData_EntityData *entity);
-s32 ItemMenu_Update(struct EwramData_EntityData *entity);
-s32 SaveMenu_Open(struct EwramData_EntityData *entity);
-s32 SaveMenu_Update(struct EwramData_EntityData *entity);
-s32 SoulMenu_Open(struct EwramData_EntityData *entity);
-s32 SoulMenu_Update(struct EwramData_EntityData *entity);
+s32 AbilityMenu_Open(struct Entity *entity);
+s32 AbilityMenu_Update(struct Entity *entity);
+s32 BestiaryMenu_Open(struct Entity *entity);
+s32 BestiaryMenu_Update(struct Entity *entity);
+s32 ButtonConfigMenu_Open(struct Entity *entity);
+s32 ButtonConfigMenu_Update(struct Entity *entity);
+s32 EquipmentMenu_Open(struct Entity *entity);
+s32 EquipmentMenu_Update(struct Entity *entity);
+s32 ItemMenu_Open(struct Entity *entity);
+s32 ItemMenu_Update(struct Entity *entity);
+s32 SaveMenu_Open(struct Entity *entity);
+s32 SaveMenu_Update(struct Entity *entity);
+s32 SoulMenu_Open(struct Entity *entity);
+s32 SoulMenu_Update(struct Entity *entity);
 
 /* Particle effects: { sprite frame, lifetime } or an animation script. */
 const struct ParticleAnimEntry sParticleAnimEntries[] = {
@@ -316,7 +316,7 @@ struct BgMapMetadata *const sPauseMenuBgMaps[] = {
     &sPauseMenuPageBgMap,
 };
 
-s32 (*const sPauseMenuPageOpenFuncs[])(struct EwramData_EntityData *) = {
+s32 (*const sPauseMenuPageOpenFuncs[])(struct Entity *) = {
     SoulMenu_Open,
     EquipmentMenu_Open,
     ItemMenu_Open,
@@ -326,7 +326,7 @@ s32 (*const sPauseMenuPageOpenFuncs[])(struct EwramData_EntityData *) = {
     BestiaryMenu_Open,
 };
 
-s32 (*const sPauseMenuPageUpdateFuncs[])(struct EwramData_EntityData *) = {
+s32 (*const sPauseMenuPageUpdateFuncs[])(struct Entity *) = {
     SoulMenu_Update,
     EquipmentMenu_Update,
     ItemMenu_Update,

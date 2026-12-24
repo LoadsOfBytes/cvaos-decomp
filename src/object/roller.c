@@ -21,8 +21,8 @@
 #include "bg_and_collision.h"
 #include "constants/hit_flags.h"
 
-void RollerDebris_Update(struct EwramData_EntityData *);
-void Roller_Draw(struct EwramData_EntityData *);
+void RollerDebris_Update(struct Entity *);
+void Roller_Draw(struct Entity *);
 
 /* States of Roller0 (entity->state). */
 enum {
@@ -52,7 +52,7 @@ enum {
  * @brief Move with velocity and gravity, snap onto the floor below and turn the
  * angle towards the slope ahead; return the floor push.
  */
-s32 Roller_MoveOnTerrain(struct EwramData_EntityData *entity, s32 mode)
+s32 Roller_MoveOnTerrain(struct Entity *entity, s32 mode)
 {
     s16 x, y, off, d, dx;
 
@@ -86,9 +86,9 @@ s32 Roller_MoveOnTerrain(struct EwramData_EntityData *entity, s32 mode)
  * @brief Spawn the debris pieces (RollerDebris_Update) of object 0x14 around
  * the parent.
  */
-void Roller_SpawnDebris(struct EwramData_EntityData *parent)
+void Roller_SpawnDebris(struct Entity *parent)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     s32 i;
 
     for (i = 0; i <= 1; i++)
@@ -132,7 +132,7 @@ void Roller_SpawnDebris(struct EwramData_EntityData *parent)
 }
 
 /* Entity with rise/fall states whose affine sprite is scaled and turned by the player distance. */
-static inline struct EwramData_EntityData *Player(struct EwramData **ew)
+static inline struct Entity *Player(struct EwramData **ew)
 {
     return (*ew)->playerState.player;
 }
@@ -141,7 +141,7 @@ static inline struct EwramData_EntityData *Player(struct EwramData **ew)
  * @brief Update of object 0x14 variant 0 (sRollerVariantFuncs[0]): affine
  * sprite that rolls along the terrain from its start position.
  */
-void RollerVariant0_Update(struct EwramData_EntityData *entity)
+void RollerVariant0_Update(struct Entity *entity)
 {
     s32 length, x, y, radius;
     if (gEwramData->gameState.timeStopTimer != 0)
@@ -244,7 +244,7 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
 }
 
 /* Roller_WallLeftCorrection. */
-static inline s32 Roller_WallLeftCorrectionInline(struct EwramData_EntityData *entity, s16 x, s16 y)
+static inline s32 Roller_WallLeftCorrectionInline(struct Entity *entity, s16 x, s16 y)
 {
     u32 band;
     s32 px = x;
@@ -271,13 +271,13 @@ static inline s32 Roller_WallLeftCorrectionInline(struct EwramData_EntityData *e
  * 24 px left band edge, set ROLLER_FLAG_LEFT_CONTACT and return the band offset in
  * pixels; otherwise 0.
  */
-s16 Roller_WallLeftCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
+s16 Roller_WallLeftCorrection(struct Entity *entity, s16 x, s16 y)
 {
     return Roller_WallLeftCorrectionInline(entity, x, y);
 }
 
 /* Roller_WallRightCorrection. */
-static inline s32 Roller_WallRightCorrectionInline(struct EwramData_EntityData *entity, s16 x, s16 y)
+static inline s32 Roller_WallRightCorrectionInline(struct Entity *entity, s16 x, s16 y)
 {
     s32 dx;
     u32 band;
@@ -305,7 +305,7 @@ static inline s32 Roller_WallRightCorrectionInline(struct EwramData_EntityData *
  * the last 8 px of the 48 px band set ROLLER_FLAG_PUSHED and return the signed
  * offset from the band centre in pixels; otherwise 0.
  */
-s16 Roller_WallRightCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
+s16 Roller_WallRightCorrection(struct Entity *entity, s16 x, s16 y)
 {
     return Roller_WallRightCorrectionInline(entity, x, y);
 }
@@ -314,7 +314,7 @@ s16 Roller_WallRightCorrection(struct EwramData_EntityData *entity, s16 x, s16 y
  * @brief Variant-1 terrain movement: move with gravity, snap onto the floor and
  * follow the slope.
  */
-s16 Roller_MoveOnTerrainSolid(struct EwramData_EntityData *entity, s32 layer)
+s16 Roller_MoveOnTerrainSolid(struct Entity *entity, s32 layer)
 {
     u16 off = entity->velY.part16.integer;
     u16 x;
@@ -371,7 +371,7 @@ s16 Roller_MoveOnTerrainSolid(struct EwramData_EntityData *entity, s32 layer)
  * affine sprite with a body hit box, registered as solid object
  * (sRollerVariant1SolidCallbacks).
  */
-void RollerVariant1_Update(struct EwramData_EntityData *entity)
+void RollerVariant1_Update(struct Entity *entity)
 {
     s32 length, x, y;
     switch (entity->state)
@@ -481,14 +481,14 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
 
 /* RollerVariant2_Update. */
 
-static inline u16 RoomX(struct EwramData_EntityData *entity)
+static inline u16 RoomX(struct Entity *entity)
 {
     u16 x = entity->posX.split.pixel;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     return bg->xPos.split.pixel + x;
 }
 
-static inline s16 RoomY(struct EwramData_EntityData *entity)
+static inline s16 RoomY(struct Entity *entity)
 {
     u16 y = entity->posY.split.pixel;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
@@ -499,7 +499,7 @@ static inline s16 RoomY(struct EwramData_EntityData *entity)
  * @brief Update of object 0x14 variant 2 (sRollerVariantFuncs[2]): carries the
  * player on top while moving.
  */
-void RollerVariant2_Update(struct EwramData_EntityData *entity)
+void RollerVariant2_Update(struct Entity *entity)
 {
     s16 x;
     s16 y;
@@ -559,7 +559,7 @@ void RollerVariant2_Update(struct EwramData_EntityData *entity)
  * @brief 527E4 | Draw at the room position in prevX / prevY (made
  * screen relative to BG 1), then store the current room position there.
  */
-void Roller_Draw(struct EwramData_EntityData *entity)
+void Roller_Draw(struct Entity *entity)
 {
     s32 oldX = entity->posX.whole;
     s32 oldY = entity->posY.whole;
@@ -578,7 +578,7 @@ void Roller_Draw(struct EwramData_EntityData *entity)
  * @brief 52834 | Slow down sideways, fall (max 0x80000), end (deleteRequested)
  * outside the screen.
  */
-void RollerDebris_Update(struct EwramData_EntityData *entity)
+void RollerDebris_Update(struct Entity *entity)
 {
     EntityDampVelocityX(entity, 0x80);
     EntityAccelerateAndMove(entity, 0x80000);
@@ -608,7 +608,7 @@ s32 Roller_FloorCorrection(void)
  * @brief 52870 | Object 0x14 create: load the graphics (delete the object
  * when that fails), hidden.
  */
-void RollerCreate(struct EwramData_EntityData *entity)
+void RollerCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sRollerGfx, sRollerPalette, 0, sRollerSpriteSheet))
     {
@@ -623,7 +623,7 @@ void RollerCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 528C4 | Object 0x14 update: run the update of its variant.
  */
-void RollerUpdate(struct EwramData_EntityData *entity)
+void RollerUpdate(struct Entity *entity)
 {
     sRollerVariantFuncs[entity->spawnParam0](entity);
 }

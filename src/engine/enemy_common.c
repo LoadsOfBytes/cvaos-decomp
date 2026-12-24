@@ -49,12 +49,12 @@ extern const s8 sEntityVisibilityPattern[40];
 #define ROOM_X ((s16)camera->xPos.split.pixel + (s16)entity->posX.split.pixel)
 #define ROOM_Y ((s16)camera->yPos.split.pixel + (s16)entity->posY.split.pixel)
 
-static inline s16 CornerX(struct BgLayerState *camera, struct EwramData_EntityData *entity, s16 offset, s32 extra)
+static inline s16 CornerX(struct BgLayerState *camera, struct Entity *entity, s16 offset, s32 extra)
 {
     return extra + ((s16)(camera->xPos.split.pixel + entity->posX.split.pixel) + offset);
 }
 
-static inline s16 CornerY(struct BgLayerState *camera, struct EwramData_EntityData *entity, s16 offset, s32 extra)
+static inline s16 CornerY(struct BgLayerState *camera, struct Entity *entity, s16 offset, s32 extra)
 {
     return extra + ((s16)(camera->yPos.split.pixel + entity->posY.split.pixel) + offset);
 }
@@ -64,7 +64,7 @@ static inline s16 CornerY(struct BgLayerState *camera, struct EwramData_EntityDa
  * collisions at four box corners. Return contact, slope-query and
  * class-3 edge flags; replace landing velocity only when nonzero.
  */
-s32 Entity_MoveWithBoxCollision(struct EwramData_EntityData *entity, s32 landingVelocity, s32 xOffset_, s32 yOffset_, s32 width_, s32 height_, s32 movement)
+s32 Entity_MoveWithBoxCollision(struct Entity *entity, s32 landingVelocity, s32 xOffset_, s32 yOffset_, s32 width_, s32 height_, s32 movement)
 {
     u16 xOffset = xOffset_;
     u16 yOffset = yOffset_;
@@ -174,7 +174,7 @@ s32 Entity_MoveWithBoxCollision(struct EwramData_EntityData *entity, s32 landing
  * @brief Resolve four-corner box movement while excluding corners whose tile
  * flags satisfy (flags & 3) == 1.
  */
-s32 Entity_MoveWithFilteredBoxCollision(struct EwramData_EntityData *entity, s32 landingVelocity, s32 xOffset_, s32 yOffset_, s32 width_, s32 height_, s32 movement)
+s32 Entity_MoveWithFilteredBoxCollision(struct Entity *entity, s32 landingVelocity, s32 xOffset_, s32 yOffset_, s32 width_, s32 height_, s32 movement)
 {
     u16 xOffset = xOffset_;
     u16 yOffset = yOffset_;
@@ -333,7 +333,7 @@ s32 Entity_MoveWithFilteredBoxCollision(struct EwramData_EntityData *entity, s32
 
 /* Adjust a signed movement value for matching slope orientation. */
 
-static inline s32 AdjustForSlope(struct EwramData_EntityData *entity, s32 speed, s32 flags)
+static inline s32 AdjustForSlope(struct Entity *entity, s32 speed, s32 flags)
 {
     s32 slope = flags & 0xC0;
     if (slope)
@@ -366,7 +366,7 @@ static inline s32 AdjustForSlope(struct EwramData_EntityData *entity, s32 speed,
  * and facing: half speed for kind 1 or two thirds for kind 2.
  * If the current tile is zero, inspect one pixel below.
  */
-s32 Entity_AdjustSpeedForSlope(struct EwramData_EntityData *entity, s32 speed)
+s32 Entity_AdjustSpeedForSlope(struct Entity *entity, s32 speed)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 x = (s16)entity->posX.split.pixel + (s16)bg->xPos.split.pixel;
@@ -382,7 +382,7 @@ s32 Entity_AdjustSpeedForSlope(struct EwramData_EntityData *entity, s32 speed)
 
 /* Common update gates and palette changes after an enemy takes damage. */
 
-static inline s32 TemplateBlocksUpdate(struct EwramData_EntityData *entity)
+static inline s32 TemplateBlocksUpdate(struct Entity *entity)
 {
     u32 base = (u32)sEnemyData;
     u8 index = entity->enemyId;
@@ -392,12 +392,12 @@ static inline s32 TemplateBlocksUpdate(struct EwramData_EntityData *entity)
     return 1;
 }
 
-static inline void SetEnemyStatus(struct EwramData_EntityData *entity, u32 attributes, u32 mask)
+static inline void SetEnemyStatus(struct Entity *entity, u32 attributes, u32 mask)
 {
     ENEMY_STATUS(entity) = attributes & mask;
 }
 
-s32 Enemy_IsStunned(struct EwramData_EntityData *entity)
+s32 Enemy_IsStunned(struct Entity *entity)
 {
     if ((s16)entity->hp <= 0)
         return 0;
@@ -417,7 +417,7 @@ s32 Enemy_IsStunned(struct EwramData_EntityData *entity)
     return 0;
 }
 
-s32 Enemy_IsStunnedNoFlash(struct EwramData_EntityData *entity)
+s32 Enemy_IsStunnedNoFlash(struct Entity *entity)
 {
     if ((s16)entity->hp <= 0)
         return 0;
@@ -439,7 +439,7 @@ s32 Enemy_IsStunnedNoFlash(struct EwramData_EntityData *entity)
 
 /* Count down the hit flash, alternating between palette 4 and the saved
  * palette on bit 1 of the timer. */
-s32 Enemy_UpdateHitFlash(struct EwramData_EntityData *entity)
+s32 Enemy_UpdateHitFlash(struct Entity *entity)
 {
     if (entity->hitFlashTimer != 0)
     {
@@ -455,7 +455,7 @@ s32 Enemy_UpdateHitFlash(struct EwramData_EntityData *entity)
 /* Emit a fading fragment every fourth tick and finish the source effect. */
 static inline void SpawnFragment(s32 x, s32 y, s32 frame)
 {
-    struct EwramData_EntityData *fragment = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RisingEffect_Update);
+    struct Entity *fragment = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RisingEffect_Update);
     if (fragment)
     {
         fragment->posX.whole = x;
@@ -479,7 +479,7 @@ static inline s32 FlashValue(s32 index)
  * @brief Emit a random fragment every fourth timer tick, apply the visibility
  * table and request deletion when the signed byte timer expires.
  */
-void Enemy_UpdateFragmentDeath(struct EwramData_EntityData *entity)
+void Enemy_UpdateFragmentDeath(struct Entity *entity)
 {
     if ((entity->timer & 3) == 0)
     {
@@ -497,12 +497,12 @@ void Enemy_UpdateFragmentDeath(struct EwramData_EntityData *entity)
 }
 
 /* Find the ground in eight-pixel steps, then apply its exact correction. */
-static inline s16 GroundCorrection(struct EwramData_EntityData *entity, struct BgLayerState *background)
+static inline s16 GroundCorrection(struct Entity *entity, struct BgLayerState *background)
 {
     return Collision_GetPushUp((s16)background->xPos.split.pixel + (s16)entity->posX.split.pixel,
         (s16)background->yPos.split.pixel + entity->posY.split.pixel);
 }
-void Entity_SnapToGround(struct EwramData_EntityData *entity)
+void Entity_SnapToGround(struct Entity *entity)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     if (GroundCorrection(entity, background) < 0)
@@ -520,7 +520,7 @@ void Entity_SnapToGround(struct EwramData_EntityData *entity)
 }
 
 /* Restore selected entity attributes from its object template. */
-void Enemy_ResetFromTemplate(struct EwramData_EntityData *entity)
+void Enemy_ResetFromTemplate(struct Entity *entity)
 {
     entity->spriteLayer = 18;
     entity->hp = sEnemyData[entity->enemyId].hp;
@@ -534,7 +534,7 @@ void Enemy_ResetFromTemplate(struct EwramData_EntityData *entity)
  * the BG 1 map of the room (30 x 26 tiles for a one-screen map, else 32 tiles
  * per screen), else 0.
  */
-s32 Entity_IsOutsideRoomMap(struct EwramData_EntityData *entity)
+s32 Entity_IsOutsideRoomMap(struct Entity *entity)
 {
     struct BgLayerState *initial = &gEwramData->bgInfo[1];
     struct BgMapMetadata *metadata = initial->pBgMetadata;
@@ -552,7 +552,7 @@ s32 Entity_IsOutsideRoomMap(struct EwramData_EntityData *entity)
 }
 
 /* Clamp the entity's X position to an inset measured in eight-pixel units. */
-s32 Entity_ClampXToRoom(struct EwramData_EntityData *entity, s32 inset)
+s32 Entity_ClampXToRoom(struct Entity *entity, s32 inset)
 {
     struct BgLayerState *initial = &gEwramData->bgInfo[1];
     struct BgMapMetadata *metadata = initial->pBgMetadata;
@@ -600,7 +600,7 @@ s32 Collision_IsWalkBlocked(s32 x_, s32 y_)
 }
 
 /* Refresh the entity's collision boxes for the current sprite frame. */
-void Entity_UpdateBoxes(struct EwramData_EntityData *entity)
+void Entity_UpdateBoxes(struct Entity *entity)
 {
     struct SpriteSheet *graphics = SpriteSlot_GetSheet(&entity->spriteSlot);
     u8 frameIndex = entity->animFrame;
@@ -632,7 +632,7 @@ void Entity_UpdateBoxes(struct EwramData_EntityData *entity)
  * @brief Handle sequence selection/restart and switching to individual frame
  * selection with the existing input masks.
  */
-void AnimationViewer_Update(struct EwramData_EntityData *entity)
+void AnimationViewer_Update(struct Entity *entity)
 {
     union {
         u64 raw;
@@ -698,7 +698,7 @@ void AnimationViewer_Update(struct EwramData_EntityData *entity)
  * palette changes in animation mode 2. Preserve writing the frame
  * through the pointer obtained before Anim_Start.
  */
-void AnimationPaletteViewer_Update(struct EwramData_EntityData *entity)
+void AnimationPaletteViewer_Update(struct Entity *entity)
 {
     union {
         u64 raw;
@@ -773,7 +773,7 @@ void AnimationPaletteViewer_Update(struct EwramData_EntityData *entity)
  * animation of entry subState of sHitEffects (layer 3, scrolls with BG);
  * then animate and delete at the end of the animation.
  */
-void HitEffect_Update(struct EwramData_EntityData *entity)
+void HitEffect_Update(struct Entity *entity)
 {
     if (entity->state == OBJ_STATE_INIT)
     {
@@ -802,7 +802,7 @@ struct HitRect {
  * body box, clamping the result to the second box. Y starts at
  * the first box center; missing boxes leave the outputs untouched.
  */
-void Hit_GetContactPoint(struct EwramData_EntityData *a, struct EwramData_EntityData *b, s16 *outX, s16 *outY)
+void Hit_GetContactPoint(struct Entity *a, struct Entity *b, s16 *outX, s16 *outY)
 {
     struct HitRect ra;
     struct SpriteBox a0, a1;
@@ -883,7 +883,7 @@ static inline void HighestEffect(u16 *out, u32 bits)
 
 static inline void SpawnHitSpark(s16 x, s16 y, u16 effect)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HitEffect_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HitEffect_Update);
 
     if (child != NULL)
     {
@@ -895,7 +895,7 @@ static inline void SpawnHitSpark(s16 x, s16 y, u16 effect)
     }
 }
 
-static inline void ShowHit(struct EwramData_EntityData *other, struct EwramData_EntityData *entity, u16 effect)
+static inline void ShowHit(struct Entity *other, struct Entity *entity, u16 effect)
 {
     s16 x, y;
 
@@ -903,7 +903,7 @@ static inline void ShowHit(struct EwramData_EntityData *other, struct EwramData_
     SpawnHitSpark(x, y, effect);
 }
 
-static inline u16 ResolveDamage(struct EwramData_EntityData *entity, s32 damage, u16 flags, u16 *out, u32 weakness, u32 attributes, const struct EntityTemplate *template)
+static inline u16 ResolveDamage(struct Entity *entity, s32 damage, u16 flags, u16 *out, u32 weakness, u32 attributes, const struct EntityTemplate *template)
 {
     const struct EntityTemplate *t = template;
 
@@ -1006,7 +1006,7 @@ static inline u16 ResolveDamage(struct EwramData_EntityData *entity, s32 damage,
     return damage;
 }
 
-s16 Hit_ResolveDamage(struct EwramData_EntityData *entity, struct EwramData_EntityData *other, u16 *hit, s16 inputDamage)
+s16 Hit_ResolveDamage(struct Entity *entity, struct Entity *other, u16 *hit, s16 inputDamage)
 {
     u16 effect = 0;
     s32 damage;
@@ -1027,22 +1027,22 @@ s16 Hit_ResolveDamage(struct EwramData_EntityData *entity, struct EwramData_Enti
 }
 
 /* Aim at the selected target, with a sixteen-pixel vertical offset. */
-static inline s32 TargetX(struct EwramData_EntityData *entity)
+static inline s32 TargetX(struct Entity *entity)
 {
     if (!gEwramData->gameState.linkPlay)
     {
-        struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
+        struct Entity *target = gEwramData->playerState.enemyTarget;
         if (target == NULL)
             return (s16)entity->posX.split.pixel;
         return (s16)target->posX.split.pixel;
     }
     return (s16)gEwramData->playerState.linkTargetProxy->posX.split.pixel;
 }
-static inline s16 TargetY(struct EwramData_EntityData *entity)
+static inline s16 TargetY(struct Entity *entity)
 {
     if (!gEwramData->gameState.linkPlay)
     {
-        struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
+        struct Entity *target = gEwramData->playerState.enemyTarget;
         if (target == NULL)
             return entity->posY.split.pixel;
         return target->posY.split.pixel;
@@ -1053,12 +1053,12 @@ static inline s16 TargetY(struct EwramData_EntityData *entity)
  * @brief Return ArcTan2 toward the selected target with target Y reduced by 16
  * pixels.
  */
-u16 Entity_GetTargetAngleAbove16(struct EwramData_EntityData *entity)
+u16 Entity_GetTargetAngleAbove16(struct Entity *entity)
 {
     s16 x, y;
     if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
     {
-        struct EwramData_EntityData *player = gEwramData->playerState.player;
+        struct Entity *player = gEwramData->playerState.player;
         x = player->posX.split.pixel;
         y = player->posY.split.pixel;
     }
@@ -1072,7 +1072,7 @@ u16 Entity_GetTargetAngleAbove16(struct EwramData_EntityData *entity)
 
 /* X of the selected target: the player for player-targeting enemies, else the
  * link proxy or the enemy target (own x when there is none). */
-static inline s32 SelectedTargetX(struct EwramData_EntityData *entity)
+static inline s32 SelectedTargetX(struct Entity *entity)
 {
     if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         return gEwramData->playerState.player->posX.whole;
@@ -1086,7 +1086,7 @@ static inline s32 SelectedTargetX(struct EwramData_EntityData *entity)
 }
 
 /* 1 when the target is to the right, -1 to the left, 0 at the same x. */
-s32 Entity_GetTargetDirection(struct EwramData_EntityData *entity)
+s32 Entity_GetTargetDirection(struct Entity *entity)
 {
     s32 targetX = SelectedTargetX(entity);
     s32 selfX = entity->posX.whole;
@@ -1099,7 +1099,7 @@ s32 Entity_GetTargetDirection(struct EwramData_EntityData *entity)
 }
 
 /* Face the selected target, retaining the facing when their x is equal. */
-void Entity_FaceTarget(struct EwramData_EntityData *entity)
+void Entity_FaceTarget(struct Entity *entity)
 {
     s32 targetX = SelectedTargetX(entity);
     s32 selfX = entity->posX.whole;
@@ -1113,10 +1113,10 @@ void Entity_FaceTarget(struct EwramData_EntityData *entity)
  * entity facing. Honor ENEMY_FLAG_TARGET_PLAYER, alternate
  * target mode and primary-target fallback; equal X returns 0.
  */
-s32 Entity_IsFacingTarget(struct EwramData_EntityData *entity)
+s32 Entity_IsFacingTarget(struct Entity *entity)
 {
     s32 result = 0;
-    struct EwramData_EntityData *target;
+    struct Entity *target;
     s32 targetX;
 
     if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
@@ -1149,7 +1149,7 @@ s32 Entity_IsFacingTarget(struct EwramData_EntityData *entity)
 
 /* Signed pixel distance from the selected target. */
 
-static inline s32 SelectedTargetPixelX(struct EwramData_EntityData *entity)
+static inline s32 SelectedTargetPixelX(struct Entity *entity)
 {
     if (!gEwramData->gameState.linkPlay)
     {
@@ -1160,7 +1160,7 @@ static inline s32 SelectedTargetPixelX(struct EwramData_EntityData *entity)
     return (s16)gEwramData->playerState.linkTargetProxy->posX.split.pixel;
 }
 
-s16 Entity_GetTargetDistanceX(struct EwramData_EntityData *entity)
+s16 Entity_GetTargetDistanceX(struct Entity *entity)
 {
     u16 targetX;
     s32 distance;
@@ -1172,7 +1172,7 @@ s16 Entity_GetTargetDistanceX(struct EwramData_EntityData *entity)
     return (s16)distance;
 }
 
-static inline s32 SelectedTargetPixelY(struct EwramData_EntityData *entity)
+static inline s32 SelectedTargetPixelY(struct Entity *entity)
 {
     if (!gEwramData->gameState.linkPlay)
     {
@@ -1187,7 +1187,7 @@ static inline s32 SelectedTargetPixelY(struct EwramData_EntityData *entity)
  * @brief Return signed 16-bit pixel distance entity Y minus selected target Y;
  * missing default target gives zero.
  */
-s16 Entity_GetTargetDistanceY(struct EwramData_EntityData *entity)
+s16 Entity_GetTargetDistanceY(struct Entity *entity)
 {
     u16 targetY;
     s32 distance;
@@ -1215,7 +1215,7 @@ static inline s32 FlashValue2(s32 index)
  * @brief Run fragment death with caller-supplied emission interval and fixed-
  * point width/height spread.
  */
-void Enemy_UpdateFragmentDeathWithSpread(struct EwramData_EntityData *entity, s32 interval, s32 width, s32 height)
+void Enemy_UpdateFragmentDeathWithSpread(struct Entity *entity, s32 interval, s32 width, s32 height)
 {
     if (entity->timer % interval == 0)
     {
@@ -1234,9 +1234,9 @@ void Enemy_UpdateFragmentDeathWithSpread(struct EwramData_EntityData *entity, s3
 
 /* Position of the selected target (playerState.player when ENEMY_FLAG_TARGET_PLAYER is set,
  * otherwise linkTargetProxy or enemyTarget; without a target the entity itself). */
-static inline s32 GetTargetOrOwnX(struct EwramData_EntityData *entity)
+static inline s32 GetTargetOrOwnX(struct Entity *entity)
 {
-    struct EwramData_EntityData *target;
+    struct Entity *target;
 
     if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         return gEwramData->playerState.player->posX.whole;
@@ -1250,9 +1250,9 @@ static inline s32 GetTargetOrOwnX(struct EwramData_EntityData *entity)
     return gEwramData->playerState.linkTargetProxy->posX.whole;
 }
 
-static inline s32 GetTargetOrOwnY(struct EwramData_EntityData *entity)
+static inline s32 GetTargetOrOwnY(struct Entity *entity)
 {
-    struct EwramData_EntityData *target;
+    struct Entity *target;
 
     if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         return gEwramData->playerState.player->posY.whole;
@@ -1277,7 +1277,7 @@ static inline s32 GetTargetOrOwnY(struct EwramData_EntityData *entity)
  * @brief Test both absolute fixed-point axis distances against the inclusive
  * supplied range; missing default target falls back to the entity itself.
  */
-u8 Entity_IsTargetWithinRange(struct EwramData_EntityData *entity, u32 range)
+u8 Entity_IsTargetWithinRange(struct Entity *entity, u32 range)
 {
     if (TARGET_DIST(entity, posX, GetTargetOrOwnX) <= range && TARGET_DIST(entity, posY, GetTargetOrOwnY) <= range)
         return 1;
@@ -1289,9 +1289,9 @@ u8 Entity_IsTargetWithinRange(struct EwramData_EntityData *entity, u32 range)
  * the alternate-target flag overrides player selection and a null target
  * returns zero.
  */
-s32 Entity_IsTargetInCenteredBox(struct EwramData_EntityData *entity, u16 width, u16 height)
+s32 Entity_IsTargetInCenteredBox(struct Entity *entity, u16 width, u16 height)
 {
-    struct EwramData_EntityData *target;
+    struct Entity *target;
     u16 x;
     u16 y;
     if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)

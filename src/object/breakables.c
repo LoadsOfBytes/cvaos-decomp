@@ -26,12 +26,12 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
-extern void (*sTriggerZoneTriggerFuncs[])(struct EwramData_EntityData *, struct TriggerZoneTrigger *);
-extern s32 Pickup_TrySpawnOnHit(struct EwramData_EntityData *, s32, s32, s32);
+extern void (*sTriggerZoneTriggerFuncs[])(struct Entity *, struct TriggerZoneTrigger *);
+extern s32 Pickup_TrySpawnOnHit(struct Entity *, s32, s32, s32);
 
-void BreakableBlockDust_Update(struct EwramData_EntityData *entity);
-void BreakableProp_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker);
-void Candle_Draw(struct EwramData_EntityData *entity);
+void BreakableBlockDust_Update(struct Entity *entity);
+void BreakableProp_OnHit(struct Entity *entity, struct Entity *attacker);
+void Candle_Draw(struct Entity *entity);
 
 /* States of BreakableProp (entity->state). */
 enum {
@@ -51,9 +51,9 @@ enum {
  * fall under gravity, bounce once at half speed (new frame) when the point
  * below it is solid, then keep falling; deleted outside the screen margin.
  */
-void DebrisPiece_Update(struct EwramData_EntityData *entity)
+void DebrisPiece_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *player = gEwramData->playerState.player;
+    struct Entity *player = gEwramData->playerState.player;
     switch (entity->state)
     {
     case BREAKABLES_DEBRIS_STATE_INIT:
@@ -96,7 +96,7 @@ void DebrisPiece_Update(struct EwramData_EntityData *entity)
  * @brief Object 0x09 debris piece: load the graphics of its kind from
  * sBreakableBlockVariants, fly ballistically and delete off screen.
  */
-void CrumblingWallDebris_Update(struct EwramData_EntityData *entity)
+void CrumblingWallDebris_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -129,12 +129,12 @@ void CrumblingWallDebris_Update(struct EwramData_EntityData *entity)
  * owner's position, rows dy - 16, dy, dy + 16, with random frame 0x40..0x42 and
  * random flips; stops a row when no entity slot is free.
  */
-void Debris_SpawnBurst(struct EwramData_EntityData *owner, s32 dy)
+void Debris_SpawnBurst(struct Entity *owner, s32 dy)
 {
     s32 graphics = ObjGfx_Find((void *)sCommonObjectGfx);
     s32 y;
     s32 n;
-    struct EwramData_EntityData *piece;
+    struct Entity *piece;
     s8 palette = 6;
 
     for (y = -0x10; y <= 0x10; y += 0x10)
@@ -162,9 +162,9 @@ void Debris_SpawnBurst(struct EwramData_EntityData *owner, s32 dy)
  * dust pieces around the block (spread by its orientation), then
  * delete itself.
  */
-void BreakableBlock_SpawnDust(struct EwramData_EntityData *entity)
+void BreakableBlock_SpawnDust(struct Entity *entity)
 {
-    struct EwramData_EntityData *piece;
+    struct Entity *piece;
 
     switch (entity->state)
     {
@@ -228,7 +228,7 @@ void BreakableBlock_SpawnDust(struct EwramData_EntityData *entity)
  * left), a row (modes 3 / 4) or the whole rectangle (mode 0); the mode is
  * kind.
  */
-void BreakableBlock_SetCollision(struct EwramData_EntityData *entity)
+void BreakableBlock_SetCollision(struct Entity *entity)
 {
     const struct BreakableBlockVariant *def = &sBreakableBlockVariants[entity->spawnParam0];
     s32 offsetX = def->collisionOffsetX;
@@ -283,7 +283,7 @@ void BreakableBlock_SetCollision(struct EwramData_EntityData *entity)
  * left), a row (modes 3 / 4) or the whole rectangle (mode 0); the mode is
  * kind.
  */
-void BreakableBlock_ClearCollision(struct EwramData_EntityData *entity)
+void BreakableBlock_ClearCollision(struct Entity *entity)
 {
     const struct BreakableBlockVariant *def = &sBreakableBlockVariants[entity->spawnParam0];
     s32 offsetX = def->collisionOffsetX;
@@ -333,7 +333,7 @@ void BreakableBlock_ClearCollision(struct EwramData_EntityData *entity)
 }
 
 /* Object 08: persistent flag, per-kind graphics and a centred hit box. */
-void BreakableBlockCreate(struct EwramData_EntityData *entity)
+void BreakableBlockCreate(struct Entity *entity)
 {
     const struct BreakableBlockVariant *kind;
     const struct BreakableBlockGraphics *graphics;
@@ -371,13 +371,13 @@ void BreakableBlockCreate(struct EwramData_EntityData *entity)
  * in gameFlagsTail, updates the map (GameFlag_FindRoomCoordinate /
  * GameFlag_Set) and finishes it.
  */
-void BreakableBlockUpdate(struct EwramData_EntityData *entity)
+void BreakableBlockUpdate(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     s32 r;
     u16 x, y;
-    struct EwramData_EntityData *dust;
+    struct Entity *dust;
 
     if (entity->spawnParam1 == 0)
         return;
@@ -437,7 +437,7 @@ void BreakableBlockUpdate(struct EwramData_EntityData *entity)
  * or the graphics cannot be loaded; otherwise frame / mode from its variant and
  * BreakableBlock_SetCollision.
  */
-void CrumblingWallCreate(struct EwramData_EntityData *entity)
+void CrumblingWallCreate(struct Entity *entity)
 {
     struct EwramData *ewram = gEwramData;
     const struct BreakableBlockVariant *def;
@@ -472,11 +472,11 @@ void CrumblingWallCreate(struct EwramData_EntityData *entity)
  * song 0xAB, BreakableBlock_ClearCollision, the map update
  * (GameFlag_FindRoomCoordinate / GameFlag_Set) and it finishes.
  */
-void CrumblingWallUpdate(struct EwramData_EntityData *entity)
+void CrumblingWallUpdate(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *dust;
-    struct EwramData_EntityData *piece;
+    struct Entity *dust;
+    struct Entity *piece;
     s32 i, j, r;
     u16 x, y;
     const struct BreakableBlockVariant *info;
@@ -528,7 +528,7 @@ void CrumblingWallUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief Rise slowly and delete at the end of the animation or off screen.
  */
-void BreakableBlockDust_Update(struct EwramData_EntityData *entity)
+void BreakableBlockDust_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -547,7 +547,7 @@ void BreakableBlockDust_Update(struct EwramData_EntityData *entity)
 }
 
 /* Conditional creation from the common entity template table. */
-void BossFlagEnemySpawnerCreate(struct EwramData_EntityData *entity)
+void BossFlagEnemySpawnerCreate(struct Entity *entity)
 {
     if (((gEwramData->gameState.bossEventFlags >> entity->spawnParam1) & 1) == 0)
         EntityDelete(entity);
@@ -564,11 +564,11 @@ void BossFlagEnemySpawnerCreate(struct EwramData_EntityData *entity)
     }
 }
 
-void BossFlagEnemySpawnerUpdate(struct EwramData_EntityData *entity)
+void BossFlagEnemySpawnerUpdate(struct Entity *entity)
 {
 }
 
-void GameFlagEnemySpawnerCreate(struct EwramData_EntityData *entity)
+void GameFlagEnemySpawnerCreate(struct Entity *entity)
 {
     if (!GameFlag_GetMask(entity->spawnParam1))
         EntityDelete(entity);
@@ -585,7 +585,7 @@ void GameFlagEnemySpawnerCreate(struct EwramData_EntityData *entity)
     }
 }
 
-void GameFlagEnemySpawnerUpdate(struct EwramData_EntityData *entity)
+void GameFlagEnemySpawnerUpdate(struct Entity *entity)
 {
 }
 
@@ -596,14 +596,14 @@ void GameFlagEnemySpawnerUpdate(struct EwramData_EntityData *entity)
  * (hitReaction.. fields) with speed 0x30000 left (value 0) or right, copying
  * that speed to the entity velX.
  */
-void TriggerZone_LaunchPlayerTrigger(struct EwramData_EntityData *entity, struct TriggerZoneTrigger *trigger)
+void TriggerZone_LaunchPlayerTrigger(struct Entity *entity, struct TriggerZoneTrigger *trigger)
 {
     s32 speed = 0x30000;
     struct EwramData *ewram = gEwramData;
     if ((ewram->playerStatus.soulStateFlags & SOUL_STATE_BAT_FORM)
         || (ewram->playerState.player->ext.player.actionFlags & PLAYER_ACTION_SUBMERGED))
     {
-        struct EwramData_EntityData **player = &ewram->playerState.player;
+        struct Entity **player = &ewram->playerState.player;
         (*player)->ext.player.actionFlags |= PLAYER_ACTION_IN_CURRENT;
         if ((*player)->ext.player.invulnerableTimer != 0)
             (*player)->ext.player.invulnerableTimer = 1;
@@ -611,7 +611,7 @@ void TriggerZone_LaunchPlayerTrigger(struct EwramData_EntityData *entity, struct
         {
             ewram->playerState.pendingHitDamage = 1;
             ewram->playerState.hitReaction = HIT_REACTION_LAUNCH;
-            *(struct EwramData_EntityData **)&ewram->playerState.hitSourceX = (void *)((*player)->posX.whole + 0x80000);
+            *(struct Entity **)&ewram->playerState.hitSourceX = (void *)((*player)->posX.whole + 0x80000);
             ewram->playerState.hitSourceY = (*player)->posY.whole;
             if (trigger->value == 0)
             {
@@ -642,7 +642,7 @@ static inline s32 TriggerContainsPoint(s16 x, s16 y, struct TriggerZoneTrigger *
     return 1;
 }
 
-void TriggerZoneUpdate(struct EwramData_EntityData *entity)
+void TriggerZoneUpdate(struct Entity *entity)
 {
     struct TriggerZoneTrigger *trigger = sTriggerZoneTriggerLists[entity->spawnParam0];
     u16 x = GetEntityRoomXPositionInteger(gEwramData->playerState.player);
@@ -663,7 +663,7 @@ void TriggerZoneUpdate(struct EwramData_EntityData *entity)
 
 /* Copy the second word of the supplied data to velX when the player's
  * PLAYER_ACTION_SUBMERGED is set. */
-void TriggerZone_ApplyTriggerVelocity(struct EwramData_EntityData *entity, s32 *data)
+void TriggerZone_ApplyTriggerVelocity(struct Entity *entity, s32 *data)
 {
     if (gEwramData->playerState.player->ext.player.actionFlags & PLAYER_ACTION_SUBMERGED)
         entity->velX.whole = data[1];
@@ -675,7 +675,7 @@ void TriggerZone_ApplyTriggerVelocity(struct EwramData_EntityData *entity, s32 *
  */
 void TriggerZone_SetPlayerTriggerFlag(void)
 {
-    struct EwramData_EntityData *player = gEwramData->playerState.player;
+    struct Entity *player = gEwramData->playerState.player;
     if (player->ext.player.actionFlags & PLAYER_ACTION_SUBMERGED)
         player->ext.player.actionFlags |= PLAYER_ACTION_IN_CURRENT;
 }
@@ -684,18 +684,18 @@ void TriggerZone_SetPlayerTriggerFlag(void)
  * @brief Carry callback (slot 5) of the object 0x0C solid table
  * sTriggerZoneSolidCallbacks: return its x velocity.
  */
-s32 TriggerZone_GetCarryVelocity(struct EwramData_EntityData *entity)
+s32 TriggerZone_GetCarryVelocity(struct Entity *entity)
 {
     return entity->velX.whole;
 }
 
-void TriggerZoneCreate(struct EwramData_EntityData *entity)
+void TriggerZoneCreate(struct Entity *entity)
 {
     Player_RegisterSolidObject(entity, &sTriggerZoneSolidCallbacks);
     entity->roomActive = 1;
 }
 
-void SwingingPlatformCreate(struct EwramData_EntityData *entity)
+void SwingingPlatformCreate(struct Entity *entity)
 {
     u16 slot;
     if (!Entity_LoadGraphicsWide(entity, sSwingingPlatformGfx, sSwingingPlatformPalette, 0, sSwingingPlatformSpriteSheet))
@@ -730,7 +730,7 @@ void SwingingPlatformCreate(struct EwramData_EntityData *entity)
  * crossing; speed and angle (+-0x1000) are clamped and drawn with
  * ObjAffine_Set.
  */
-void SwingingPlatformUpdate(struct EwramData_EntityData *entity)
+void SwingingPlatformUpdate(struct Entity *entity)
 {
     struct HitResult result;
     s32 angle;
@@ -808,7 +808,7 @@ void SwingingPlatformUpdate(struct EwramData_EntityData *entity)
  * play song 0x158 or 0x159 at random and finish (deleteRequested); also finish when
  * far off screen.
  */
-void BreakablePropPiece_Update(struct EwramData_EntityData *entity)
+void BreakablePropPiece_Update(struct Entity *entity)
 {
     struct BgLayerState *bg;
     s32 x;
@@ -820,7 +820,7 @@ void BreakablePropPiece_Update(struct EwramData_EntityData *entity)
     if (Collision_GetGroundOffsetWide(x + (s16)bg->xPos.split.pixel,
             (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel))
     {
-        struct EwramData_EntityData *effect = Effect_SpawnShared(entity->posX.whole, entity->posY.whole - 0x40000, 4, 6);
+        struct Entity *effect = Effect_SpawnShared(entity->posX.whole, entity->posY.whole - 0x40000, 4, 6);
 
         if (effect != NULL)
         {
@@ -851,7 +851,7 @@ void BreakablePropPiece_Update(struct EwramData_EntityData *entity)
  * (BreakablePropPiece_Update) with consecutive frames, loading their graphics;
  * stop when no entity slot or graphics are available.
  */
-void BreakableProp_SpawnPieces(struct EwramData_EntityData *owner)
+void BreakableProp_SpawnPieces(struct Entity *owner)
 {
     const struct BreakablePropVariant *info = &sBreakablePropVariants[owner->spawnParam0];
     const struct BreakablePropGraphics *gfx = &sBreakablePropGraphics[info->graphics];
@@ -862,7 +862,7 @@ void BreakableProp_SpawnPieces(struct EwramData_EntityData *owner)
     } pos;
     for (i = 0; i < info->pieceCount; i++, frame++)
     {
-        struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BreakablePropPiece_Update);
+        struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BreakablePropPiece_Update);
         if (!entity)
             return;
         if (!Entity_LoadGraphics(entity, gfx->graphics, gfx->palette, info->palette, gfx->sprites))
@@ -890,7 +890,7 @@ void BreakableProp_SpawnPieces(struct EwramData_EntityData *owner)
  * @brief Unless hidden, animate and draw one pixel lower; every other two
  * frames also draw the variant's overlay frame when it has one.
  */
-void BreakableProp_Draw(struct EwramData_EntityData *entity)
+void BreakableProp_Draw(struct Entity *entity)
 {
     const struct BreakablePropVariant *info;
     if (entity->hidden)
@@ -909,7 +909,7 @@ void BreakableProp_Draw(struct EwramData_EntityData *entity)
     }
 }
 
-void BreakablePropCreate(struct EwramData_EntityData *entity)
+void BreakablePropCreate(struct Entity *entity)
 {
     const struct BreakablePropVariant *variant = &sBreakablePropVariants[entity->spawnParam0];
     const struct BreakablePropGraphics *graphics = &sBreakablePropGraphics[variant->graphics];
@@ -930,7 +930,7 @@ void BreakablePropCreate(struct EwramData_EntityData *entity)
     entity->scrollWithBg = 1;
 }
 
-void BreakablePropUpdate(struct EwramData_EntityData *entity)
+void BreakablePropUpdate(struct Entity *entity)
 {
     const u8 *entry;
     if (!Entity_IsInRect(entity, -32, -32, 304, 288))
@@ -964,7 +964,7 @@ void BreakablePropUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 50D98 | velX = 1, or -1 when entity is left of attacker.
  */
-void BreakableProp_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker)
+void BreakableProp_OnHit(struct Entity *entity, struct Entity *attacker)
 {
     entity->velX.whole = 1;
     if (entity->posX.whole < attacker->posX.whole)
@@ -974,7 +974,7 @@ void BreakableProp_OnHit(struct EwramData_EntityData *entity, struct EwramData_E
 /* Object 0x0F: select the palette from the high byte of the placement
  * parameter (default 7), retain its low byte, and install drawing/collision
  * data. */
-void CandleCreate(struct EwramData_EntityData *entity)
+void CandleCreate(struct Entity *entity)
 {
     s32 palette = (u16)entity->spawnParam0 >> 8; /* CANDLE_PALETTE */
     s32 graphics;
@@ -996,7 +996,7 @@ void CandleCreate(struct EwramData_EntityData *entity)
 
 /* Activation starts a 40-frame countdown, with particles during its first
  * ten frames. The object is marked for removal when the counter wraps. */
-void CandleUpdate(struct EwramData_EntityData *entity)
+void CandleUpdate(struct Entity *entity)
 {
     s32 x;
     s32 y;
@@ -1033,7 +1033,7 @@ void CandleUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 50F08 | Animate, then Sprite_Draw.
  */
-void Candle_Draw(struct EwramData_EntityData *entity)
+void Candle_Draw(struct Entity *entity)
 {
     Anim_Update(entity);
     Sprite_Draw(entity);

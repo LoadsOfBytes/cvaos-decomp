@@ -20,9 +20,9 @@
 #include "constants/songs.h"
 #include "constants/room_entities.h"
 
-void SkullArcher_UpdatePatrol(struct EwramData_EntityData *entity);
-void SkullArcher_UpdateShoot(struct EwramData_EntityData *entity);
-void SkullArcher_OnHit(struct EwramData_EntityData *, struct EwramData_EntityData *, u16 *);
+void SkullArcher_UpdatePatrol(struct Entity *entity);
+void SkullArcher_UpdateShoot(struct Entity *entity);
+void SkullArcher_OnHit(struct Entity *, struct Entity *, u16 *);
 
 /* Enemy helpers decompiled from assembly. */
 
@@ -55,7 +55,7 @@ enum {
 };
 
 /* Record the parent and initial relative position for the child effect. */
-void SkullArcherArrow_DamagePlayerOnContact(struct EwramData_EntityData *entity, struct EwramData_EntityData *parent)
+void SkullArcherArrow_DamagePlayerOnContact(struct Entity *entity, struct Entity *parent)
 {
     struct PlayerContactDamage effect;
     effect.attributes = 0;
@@ -75,9 +75,9 @@ void SkullArcherArrow_DamagePlayerOnContact(struct EwramData_EntityData *entity,
 }
 
 /* Projectile: move or follow its parent, then expire or break on impact. */
-void SkullArcherArrow_Update(struct EwramData_EntityData *entity)
+void SkullArcherArrow_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.skullArcherArrow.owner;
+    struct Entity *parent = entity->ext.skullArcherArrow.owner;
     struct HitResult result;
     if (entity->state != SKULL_ARCHER_ARROW_STATE_BREAK && (s16)entity->hp <= 0)
         entity->state = SKULL_ARCHER_ARROW_STATE_BREAK;
@@ -118,7 +118,7 @@ void SkullArcherArrow_Update(struct EwramData_EntityData *entity)
     }
 }
 
-void SkullArcher_UpdateIdle(struct EwramData_EntityData *entity)
+void SkullArcher_UpdateIdle(struct Entity *entity)
 {
     Entity_FaceTarget(entity);
     if (entity->subState == 0 && Target_IsNearEntity(entity, 240, 35))
@@ -136,7 +136,7 @@ void SkullArcher_UpdateIdle(struct EwramData_EntityData *entity)
 
 /* Emit an arrow when the next four-byte pattern entry matches the
  * animation frame; after the animation, wait before the next state. */
-void SkullArcher_UpdateShoot(struct EwramData_EntityData *entity)
+void SkullArcher_UpdateShoot(struct Entity *entity)
 {
     s8 *pattern = (s8 *)entity->ext.skullArcher.pattern;
     switch (entity->subState)
@@ -144,7 +144,7 @@ void SkullArcher_UpdateShoot(struct EwramData_EntityData *entity)
     case SKULL_ARCHER_SHOOT_DRAW:
         if (pattern[0] == entity->animStep && entity->animTimer == 0)
         {
-            struct EwramData_EntityData *arrow = Entity_CreateObject(SkullArcherArrow_Update);
+            struct Entity *arrow = Entity_CreateObject(SkullArcherArrow_Update);
             if (arrow != NULL)
             {
                 s32 graphics;
@@ -201,7 +201,7 @@ void SkullArcher_UpdateShoot(struct EwramData_EntityData *entity)
  * 1 when facing right, -1 when facing left) and closer than 80 pixels;
  * substate 1 backs off until 100 pixels away and then shoots (SKULL_ARCHER_STATE_SHOOT,
  * one of the patterns in sSkullArcherPatterns, sprite 2 + pattern). */
-void SkullArcher_UpdatePatrol(struct EwramData_EntityData *entity)
+void SkullArcher_UpdatePatrol(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -238,13 +238,13 @@ void SkullArcher_UpdatePatrol(struct EwramData_EntityData *entity)
 }
 
 /* Seven animated fragments when the archer dies. */
-void SkullArcher_SpawnDeathPieces(struct EwramData_EntityData *entity)
+void SkullArcher_SpawnDeathPieces(struct Entity *entity)
 {
     s32 i;
     PlaySong(0x6B);
     for (i = 5; i <= 11; i++)
     {
-        struct EwramData_EntityData *fragment = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateSpriteDebris);
+        struct Entity *fragment = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateSpriteDebris);
         if (fragment != NULL)
         {
             s32 graphics;
@@ -266,7 +266,7 @@ void SkullArcher_SpawnDeathPieces(struct EwramData_EntityData *entity)
     }
 }
 
-void EnemySkullArcherCreate(struct EwramData_EntityData *entity)
+void EnemySkullArcherCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sSkullArcherGfx, sSkullArcherPalette, 0, sSkullArcherSpriteSheet))
     {
@@ -302,7 +302,7 @@ void EnemySkullArcherCreate(struct EwramData_EntityData *entity)
  * the direction away from attacker (1 / -1), set palette,
  * state SKULL_ARCHER_STATE_SPAWN_DEATH_PIECES.
  */
-void SkullArcher_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void SkullArcher_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, (s32)attacker, hit))
     {
@@ -317,12 +317,12 @@ void SkullArcher_OnHit(struct EwramData_EntityData *entity, struct EwramData_Ent
     }
 }
 
-void SkullArcherArrow_OnHit(struct EwramData_EntityData *entity)
+void SkullArcherArrow_OnHit(struct Entity *entity)
 {
     entity->hp = 0;
 }
 
-void EnemySkullArcherUpdate(struct EwramData_EntityData *entity)
+void EnemySkullArcherUpdate(struct Entity *entity)
 {
     if (Enemy_PreUpdate(entity))
         return;

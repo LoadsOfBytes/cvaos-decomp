@@ -7,7 +7,7 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void MenuList_DrawScrollArrows(struct EwramData_EntityData *page, s32 raised);
+extern void MenuList_DrawScrollArrows(struct Entity *page, s32 raised);
 extern void Menu_DrawHpMpBars(s32 x, s32 y);
 extern void Menu_DrawCurrentStats(s32 x, s32 y);
 extern void Menu_DrawAttackDefense(s32 x, s32 y);
@@ -25,7 +25,7 @@ extern void HudMap_DrawStatChangeIndicator(s32 x, s32 y, s32 index);
 extern void HudMap_DrawStatusConditionIcon(s32 x, s32 y);
 
 extern void HudMap_ZeroTiles(s32 x, s32 y, s32 count);
-extern void MenuPage_SetMode(struct EwramData_EntityData *entity, u8 mode);
+extern void MenuPage_SetMode(struct Entity *entity, u8 mode);
 extern s32 HudMap_PrintNumber(s32 x, s32 y, s32 value, s32 digits, s32 palette, s32 zeroPad);
 extern void Menu_DrawPlayTime(s32 x, s32 y, s32 palette, s32 frames);
 extern void HudMap_WriteTiles(s32 x, s32 y, u16 tile, s32 count);

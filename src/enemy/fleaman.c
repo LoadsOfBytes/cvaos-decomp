@@ -21,10 +21,10 @@
 #include "entity_position.h"
 #include "constants/room_entities.h"
 
-u8 Fleaman_LoadGraphics(struct EwramData_EntityData *entity);
+u8 Fleaman_LoadGraphics(struct Entity *entity);
 
-void Fleaman_UpdateMovement(struct EwramData_EntityData *entity);
-void Fleaman_UpdateDeath(struct EwramData_EntityData *entity);
+void Fleaman_UpdateMovement(struct Entity *entity);
+void Fleaman_UpdateDeath(struct Entity *entity);
 
 /* EnemyFleamanUpdate. */
 
@@ -60,7 +60,7 @@ enum {
  * spawnParam1 are ENEMY_PARAM_CARRIED (then no Entity_SnapToGround),
  * collision callbacks Fleaman_DamagePlayerOnContact / Fleaman_OnHit.
  */
-void EnemyFleamanCreate(struct EwramData_EntityData *entity)
+void EnemyFleamanCreate(struct Entity *entity)
 {
     if (!Fleaman_LoadGraphics(entity))
         return;
@@ -90,7 +90,7 @@ void EnemyFleamanCreate(struct EwramData_EntityData *entity)
  * copy), palette, sprite and hit boxes; deletes the entity and returns 0
  * when any step fails.
  */
-u8 Fleaman_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Fleaman_LoadGraphics(struct Entity *entity)
 {
     void *palette = sFleamanRipperPalette;
     void *sprite = sFleamanRipperSpriteSheet;
@@ -137,7 +137,7 @@ u8 Fleaman_LoadGraphics(struct EwramData_EntityData *entity)
  * hitFlashTimer is set (not in FLEAMAN_STATE_FALL / _DEATH); FLEAMAN_STATE_MOVEMENT
  * Fleaman_UpdateMovement, FLEAMAN_STATE_DEATH Fleaman_UpdateDeath.
  */
-void EnemyFleamanUpdate(struct EwramData_EntityData *entity)
+void EnemyFleamanUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -185,9 +185,9 @@ void EnemyFleamanUpdate(struct EwramData_EntityData *entity)
  * hops toward the target, updating animation steps around the apex and
  * resolving terrain collisions.
  */
-void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
+void Fleaman_UpdateMovement(struct Entity *entity)
 {
-    struct EwramData_EntityData *link = &gEwramData->entityData[entity->ext.altairDrop.spawnerIndex];
+    struct Entity *link = &gEwramData->entityData[entity->ext.altairDrop.spawnerIndex];
     u8 st;
     u16 x;
     u16 y;
@@ -369,7 +369,7 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
  * FLEAMAN_DEATH_NOTIFY_SPAWNER decrements count of the entity spawnerIndex (counter of the
  * spawner) when count is set. Then Enemy_UpdateFragmentDeathWithSpread (fall).
  */
-void Fleaman_UpdateDeath(struct EwramData_EntityData *entity)
+void Fleaman_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -389,7 +389,7 @@ void Fleaman_UpdateDeath(struct EwramData_EntityData *entity)
     case FLEAMAN_DEATH_NOTIFY_SPAWNER:
         if (entity->ext.altairDrop.count)
         {
-            struct EwramData_EntityData *spawner = &gEwramData->entityData[entity->ext.altairDrop.spawnerIndex];
+            struct Entity *spawner = &gEwramData->entityData[entity->ext.altairDrop.spawnerIndex];
 
             spawner->ext.altairDrop.count--;
         }
@@ -403,7 +403,7 @@ void Fleaman_UpdateDeath(struct EwramData_EntityData *entity)
 /**
  * @brief C242C | Same as Enemy_DamagePlayerOnContact.
  */
-void Fleaman_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Fleaman_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -412,9 +412,9 @@ void Fleaman_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief Resolve and display damage with hit flash; subtract signed damage
  * from HP and begin the death helper immediately on defeat.
  */
-void Fleaman_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Fleaman_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamageWide(entity, (struct EwramData_EntityData *)attacker, hit, (s16)Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamageWide(entity, (struct Entity *)attacker, hit, (s16)Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
     entity->hp = Hp_Subtract(entity->hp, damage);

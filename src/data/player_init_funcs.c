@@ -4,10 +4,10 @@
 #include "types.h"
 #include "data/player_data.h"
 
-void Julius_InitEntity(struct EwramData_EntityData *entity);
-void Soma_InitEntity(struct EwramData_EntityData *entity);
+void Julius_InitEntity(struct Entity *entity);
+void Soma_InitEntity(struct Entity *entity);
 
-void (*const sPlayerInitFuncs[])(struct EwramData_EntityData *) = {
+void (*const sPlayerInitFuncs[])(struct Entity *) = {
     Soma_InitEntity,
     Julius_InitEntity,
 };

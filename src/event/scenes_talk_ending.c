@@ -44,10 +44,10 @@
 
 /* Per-scanline affine transition driven by the owner's event phase. */
 
-void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity);
-void EventSceneMinaTalk_PickHowAreYou(struct EwramData_EntityData *entity);
+void EventSceneMinaTalk_PickConversation(struct Entity *entity);
+void EventSceneMinaTalk_PickHowAreYou(struct Entity *entity);
 void Conversation_Setup(s32 script, s32 group, s32 entry);
-void EventSceneUnconsciousYoko_PickScript(struct EwramData_EntityData *entity);
+void EventSceneUnconsciousYoko_PickScript(struct Entity *entity);
 
 /* States of HammerTalk (entity->state). */
 enum {
@@ -87,7 +87,7 @@ enum {
  * @brief Unreferenced: H-blank BG2 affine zoom sequence in phases that also
  * spawns EventSceneEnding floating fragments.
  */
-void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
+void EventSceneEnding_UpdateUnusedZoom(struct Entity *entity)
 {
     struct BgAffineDstData *out = (struct BgAffineDstData *)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
     s32 dx = 0;
@@ -380,7 +380,7 @@ void BgEffect_Bg2PerspectiveCopy(void)
 /**
  * @brief Init of EVENT_SCENE_ENDING_WAKE_UP (sEventSceneCreateFuncs).
  */
-void EventSceneEndingWakeUp_Init(struct EwramData_EntityData *entity)
+void EventSceneEndingWakeUp_Init(struct Entity *entity)
 {
     if (!(gEwramData->gameState.stateFlags & STATE_ENDING_CHAOS))
         entity->deleteRequested = 1;
@@ -406,7 +406,7 @@ void EventSceneEnding_UploadFrame(void)
 /**
  * @brief Delete the flash at the end of its animation.
  */
-void EventSceneEndingFlash_Update(struct EwramData_EntityData *entity)
+void EventSceneEndingFlash_Update(struct Entity *entity)
 {
     if (entity->animDone)
         entity->deleteRequested = 1;
@@ -417,7 +417,7 @@ void EventSceneEndingFlash_Update(struct EwramData_EntityData *entity)
 /**
  * @brief Integrate velocity and acceleration, then discard outside the box.
  */
-void EventSceneEndingEffect_UpdateBallistic(struct EwramData_EntityData *entity)
+void EventSceneEndingEffect_UpdateBallistic(struct Entity *entity)
 {
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;
@@ -431,7 +431,7 @@ void EventSceneEndingEffect_UpdateBallistic(struct EwramData_EntityData *entity)
  * @brief Integrate velocity and acceleration, spin the affine transform and
  * free the affine slot when leaving the box.
  */
-void EventSceneEndingEffect_UpdateSpinning(struct EwramData_EntityData *entity)
+void EventSceneEndingEffect_UpdateSpinning(struct Entity *entity)
 {
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;
@@ -450,7 +450,7 @@ void EventSceneEndingEffect_UpdateSpinning(struct EwramData_EntityData *entity)
 /**
  * @brief Same transform update, with the affine slot retained on exit.
  */
-void EventSceneEndingEffect_UpdateSpinningKeepSlot(struct EwramData_EntityData *entity)
+void EventSceneEndingEffect_UpdateSpinningKeepSlot(struct Entity *entity)
 {
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;
@@ -467,7 +467,7 @@ void EventSceneEndingEffect_UpdateSpinningKeepSlot(struct EwramData_EntityData *
  * @brief Event actor: skip when FLAG_MET_HAMMER is already set. Otherwise load
  * its graphics and position it relative to the background and player.
  */
-void EventSceneMeetHammer_Init(struct EwramData_EntityData *entity)
+void EventSceneMeetHammer_Init(struct Entity *entity)
 {
     struct EwramData *ewram;
     struct BgLayerState *background;
@@ -521,7 +521,7 @@ enum {
  * @brief Event 0x28: pause, move the player to x=160, then send this actor off
  * the right edge. Return simulated input while moving the player.
  */
-s32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity)
+s32 EventSceneMeetHammer_Update(struct Entity *entity)
 {
     s32 input = 0;
     struct EwramData *ewram = gEwramData;
@@ -554,7 +554,7 @@ s32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity)
                 break;
             case EVENT_SCENE_HAMMER_APPROACH_WALK_PLAYER:
             {
-                struct EwramData_EntityData *player = gEwramData->playerState.player;
+                struct Entity *player = gEwramData->playerState.player;
                 if ((s16)player->posX.split.pixel <= 160)
                 {
                     player->posX.split.pixel = 160;
@@ -589,7 +589,7 @@ s32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity)
                 }
                 else
                 {
-                    struct EwramData_EntityData *player;
+                    struct Entity *player;
                     entity->posX.whole += entity->velX.whole;
                     player = gEwramData->playerState.player;
                     if (entity->posX.whole > player->posX.whole)
@@ -616,7 +616,7 @@ s32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity)
 }
 
 /* Draw horizontally offset copies, restoring the original position. */
-void EventSceneHammerTalk_DrawOffsetCopies(struct EwramData_EntityData *entity)
+void EventSceneHammerTalk_DrawOffsetCopies(struct Entity *entity)
 {
     s16 x = entity->posX.split.pixel;
     s32 count = 1;
@@ -644,7 +644,7 @@ void EventSceneHammerTalk_DrawOffsetCopies(struct EwramData_EntityData *entity)
 /**
  * @brief Init of EVENT_SCENE_HAMMER_TALK (sEventSceneCreateFuncs).
  */
-void EventSceneHammerTalk_Init(struct EwramData_EntityData *entity)
+void EventSceneHammerTalk_Init(struct Entity *entity)
 {
     if (!GameFlag_GetMask(FLAG_PROLOGUE_DONE) || !GameFlag_GetMask(FLAG_MET_HAMMER) || !Entity_SetupFromObjectTable(entity, 3))
         entity->deleteRequested = 1;
@@ -675,7 +675,7 @@ void EventSceneHammerTalk_Init(struct EwramData_EntityData *entity)
  * @brief Update of event scene variant 26 (sEventSceneUpdateFuncs[26]); returns
  * the player input mask.
  */
-s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
+s32 EventSceneHammerTalk_Update(struct Entity *entity)
 {
     s32 result = 0;
     struct EwramData *ewram = gEwramData;
@@ -782,7 +782,7 @@ s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
 /* Nonzero while the player is in a state that prevents interaction. */
 s32 Player_IsInteractionBlocked(void)
 {
-    struct EwramData_EntityData *player = gEwramData->playerState.player;
+    struct Entity *player = gEwramData->playerState.player;
     if (player->state == PLAYER_STATE_NORMAL)
     {
         s32 speed = player->velX.whole;
@@ -797,7 +797,7 @@ s32 Player_IsInteractionBlocked(void)
 /**
  * @brief Init of EVENT_SCENE_MINA_TALK (sEventSceneCreateFuncs).
  */
-void EventSceneMinaTalk_Init(struct EwramData_EntityData *entity)
+void EventSceneMinaTalk_Init(struct Entity *entity)
 {
     if (!GameFlag_GetMask(FLAG_PROLOGUE_DONE) || !Entity_SetupFromObjectTable(entity, 0))
         entity->deleteRequested = 1;
@@ -822,7 +822,7 @@ void EventSceneMinaTalk_Init(struct EwramData_EntityData *entity)
  * area music 0x26 and either returns to waiting or (MINA_TALK_STATE_RETURN) walks off until it
  * is 0x30 px past the player.
  */
-s32 EventSceneMinaTalk_Update(struct EwramData_EntityData *entity)
+s32 EventSceneMinaTalk_Update(struct Entity *entity)
 {
     s32 result = 0;
     struct EwramData *ewram = gEwramData;
@@ -968,7 +968,7 @@ static inline void NextEntry(struct ConversationState *state, u8 *index, struct 
  * MINA_HINT_ALTAR_DEMON / MINA_HINT_TWISTED_SPACE while flags FLAG_WARP_ROOM_USED / FLAG_FLOATING_GARDEN_ROOM5
  * are set.
  */
-void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity)
+void EventSceneMinaTalk_PickConversation(struct Entity *entity)
 {
     entity->ext.event27.textId = 0;
     if (GameFlag_IsSomaAwakened())
@@ -1168,7 +1168,7 @@ void Conversation_Reset(void)
  * @brief Let Soma ask how Mina is; her answer gets worse with the event
  * flags FLAG_MET_HAMMER and FLAG_YOKO_RESCUED.
  */
-void EventSceneMinaTalk_PickHowAreYou(struct EwramData_EntityData *entity)
+void EventSceneMinaTalk_PickHowAreYou(struct Entity *entity)
 {
     struct ConversationState *state = (struct ConversationState *)&gEwramData->sharedScratchBuffer[0x500];
     entity->ext.event27.textId = TEXT_MINA_HOW_ARE_YOU;
@@ -1190,7 +1190,7 @@ void EventSceneMinaTalk_PickHowAreYou(struct EwramData_EntityData *entity)
  * @brief Update of event scene variant 28 (sEventSceneUpdateFuncs[28]); returns
  * the player input mask.
  */
-s32 EventSceneUnconsciousYoko_Update(struct EwramData_EntityData *entity)
+s32 EventSceneUnconsciousYoko_Update(struct Entity *entity)
 {
     s32 result = 0;
     struct EwramData *ewram = gEwramData;
@@ -1238,7 +1238,7 @@ s32 EventSceneUnconsciousYoko_Update(struct EwramData_EntityData *entity)
 }
 
 /* After the awakening Yoko sometimes hallucinates, otherwise she is asleep. */
-void EventSceneUnconsciousYoko_PickScript(struct EwramData_EntityData *entity)
+void EventSceneUnconsciousYoko_PickScript(struct Entity *entity)
 {
     entity->ext.event28.textId = 0;
     if (GameFlag_IsSomaAwakened() && (RandomNumberGenerator() & 15) <= 3)
@@ -1257,7 +1257,7 @@ void EventSceneUnconsciousYoko_PickScript(struct EwramData_EntityData *entity)
 /**
  * @brief Init of EVENT_SCENE_UNCONSCIOUS_YOKO (sEventSceneCreateFuncs).
  */
-void EventSceneUnconsciousYoko_Init(struct EwramData_EntityData *entity)
+void EventSceneUnconsciousYoko_Init(struct Entity *entity)
 {
     if (!GameFlag_GetMask(FLAG_PROLOGUE_DONE))
         entity->deleteRequested = 1;

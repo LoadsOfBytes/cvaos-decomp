@@ -1538,7 +1538,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
  * and request the enemy name text from sEnemyNameTextIds[enemy id] unless
  * messages are blocked. Called by Hit_ResolveDamage.
  */
-void Hud_RequestEnemyName(struct EwramData_EntityData *enemy)
+void Hud_RequestEnemyName(struct Entity *enemy)
 {
     u16 hudMessageId;
     struct GameState *gameState;

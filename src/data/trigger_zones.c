@@ -6,9 +6,9 @@
 #include "types.h"
 #include "data/object_data.h"
 
-void TriggerZone_ApplyTriggerVelocity(struct EwramData_EntityData *entity, struct TriggerZoneTrigger *trigger);
-void TriggerZone_SetPlayerTriggerFlag(struct EwramData_EntityData *entity, struct TriggerZoneTrigger *trigger);
-void TriggerZone_LaunchPlayerTrigger(struct EwramData_EntityData *entity, struct TriggerZoneTrigger *trigger);
+void TriggerZone_ApplyTriggerVelocity(struct Entity *entity, struct TriggerZoneTrigger *trigger);
+void TriggerZone_SetPlayerTriggerFlag(struct Entity *entity, struct TriggerZoneTrigger *trigger);
+void TriggerZone_LaunchPlayerTrigger(struct Entity *entity, struct TriggerZoneTrigger *trigger);
 
 struct TriggerZoneTrigger sTriggerZone0Triggers[] = {
     { .type = TRIGGER_ZONE_LAUNCH, .x = 0x158, .y = 0x440, .width = 0x30, .height = 0x90 },
@@ -37,7 +37,7 @@ struct TriggerZoneTrigger *sTriggerZoneTriggerLists[] = {
     sTriggerZone2Triggers,
 };
 
-void (*sTriggerZoneTriggerFuncs[])(struct EwramData_EntityData *, struct TriggerZoneTrigger *) = {
+void (*sTriggerZoneTriggerFuncs[])(struct Entity *, struct TriggerZoneTrigger *) = {
     [TRIGGER_ZONE_VELOCITY] = TriggerZone_ApplyTriggerVelocity,
     [TRIGGER_ZONE_PLAYER_FLAG] = TriggerZone_SetPlayerTriggerFlag,
     [TRIGGER_ZONE_LAUNCH] = TriggerZone_LaunchPlayerTrigger,

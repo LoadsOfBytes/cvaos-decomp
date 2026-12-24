@@ -9,7 +9,7 @@
 
 extern void SharedObjPalette_RestoreAll(void);
 extern void SharedObjPalette_Release(void *palette, u8 variant);
-extern void Enemy_DropRewards(struct EwramData_EntityData *entity);
+extern void Enemy_DropRewards(struct Entity *entity);
 extern s8 ObjPalette_FindOrLoadVariant(void *palette, u8 variant);
 extern s8 ObjPalette_FindOrLoad(void *palette);
 

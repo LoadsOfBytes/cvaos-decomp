@@ -24,11 +24,11 @@
 #include "constants/attack_attributes.h"
 #include "constants/room_entities.h"
 
-void Succubus_UpdateWalk(struct EwramData_EntityData *entity);
-void Succubus_UpdateAttack(struct EwramData_EntityData *entity);
-u8 Succubus_LoadGraphics(struct EwramData_EntityData *);
-void Succubus_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Succubus_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
+void Succubus_UpdateWalk(struct Entity *entity);
+void Succubus_UpdateAttack(struct Entity *entity);
+u8 Succubus_LoadGraphics(struct Entity *);
+void Succubus_DamagePlayerOnContact(struct Entity *entity);
+void Succubus_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
 
 /* States of Succubus (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -63,7 +63,7 @@ enum {
  * contact test unless dying or holding is set. The "previous frame" compared
  * before Entity_UpdateBoxes is uninitialised in the original.
  */
-void EnemySuccubusUpdate(struct EwramData_EntityData *entity)
+void EnemySuccubusUpdate(struct Entity *entity)
 {
     struct HitResult result;
     u8 previous;
@@ -107,7 +107,7 @@ void EnemySuccubusUpdate(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&result, entity);
 }
 
-void EnemySuccubusCreate(struct EwramData_EntityData *entity)
+void EnemySuccubusCreate(struct Entity *entity)
 {
     if (!Succubus_LoadGraphics(entity))
     {
@@ -157,7 +157,7 @@ void EnemySuccubusCreate(struct EwramData_EntityData *entity)
  * via Afterimage_Create, SUCCUBUS_WALK_PAUSE for 40 frames) once per landing (dodgeChecked);
  * attacks (SUCCUBUS_STATE_ATTACK) at random when the player is in the 0x50 box.
  */
-void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
+void Succubus_UpdateWalk(struct Entity *entity)
 {
     s32 found2;
     s32 land;
@@ -333,7 +333,7 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
  * (grabbed) hold the player (SUCCUBUS_ATTACK_GRAB.., sound 0x7B), then let go (grabbed
  * = holding = 0) and return to state SUCCUBUS_STATE_WALK.
  */
-void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
+void Succubus_UpdateAttack(struct Entity *entity)
 {
     s32 dx;
     s32 v;
@@ -403,7 +403,7 @@ void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
         gEwramData->playerState.enemyTarget->flipX = entity->flipX;
         if (entity->timer)
         {
-            struct EwramData_EntityData *player;
+            struct Entity *player;
             s32 y;
             if (entity->flipX)
                 dx = -0xC0000;
@@ -493,7 +493,7 @@ void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief Hit: resolve the damage, flash, wake it (provoked = 1), subtract and
  * show the damage; at HP <= 0 drop the rewards and die (state SUCCUBUS_STATE_FRAGMENT_DEATH).
  */
-void Succubus_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Succubus_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
@@ -523,7 +523,7 @@ void Succubus_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
 /**
  * @brief 946C4 | Same as LegionWalkingCorpse_LoadGraphics.
  */
-u8 Succubus_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Succubus_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sLilithSuccubusGfx, 0);
 
@@ -540,7 +540,7 @@ u8 Succubus_LoadGraphics(struct EwramData_EntityData *entity)
  * 0, 0) at the entity position; otherwise grab the player (grabbed = holding =
  * 1, escape presses = 0).
  */
-void Succubus_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Succubus_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 

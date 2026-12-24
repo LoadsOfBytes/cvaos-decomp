@@ -19,7 +19,7 @@
 - Clone [agbcc](https://github.com/jiangzhengwenjz/agbcc) by running this command : `git clone https://github.com/jiangzhengwenjz/agbcc`
 - Enter the agbcc folder (run `cd agbcc`)
   - Build it (run `./build.sh`)
-  - Install it to this repo (`./install.sh path/to/cvaos`)
+  - Install it to this repo (`./install.sh path/to/cvaos-decomp`)
 - Locate yourself in the decompilation root, and then build preproc (run `cd tools/preproc && make`)
 
 ## Build

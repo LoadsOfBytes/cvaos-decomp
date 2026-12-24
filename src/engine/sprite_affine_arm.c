@@ -72,7 +72,7 @@ static inline void Rotate(s32 *dst, s32 *src, s32 *origin, struct Matrix2 *matri
  * @param entity Entity with a sprite
  * @return s32 1 if drawn, 0 without a sheet or when out of objects
  */
-s32 Sprite_DrawPartsAffineArm(struct EwramData_EntityData *entity)
+s32 Sprite_DrawPartsAffineArm(struct Entity *entity)
 {
     struct Matrix2 matrix;
     s32 origin[2];

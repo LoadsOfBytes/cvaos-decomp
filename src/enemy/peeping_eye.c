@@ -29,16 +29,16 @@
 /* Peeping Eye: main update, creation, movement and animation, the hit reaction
  * and its parts (eyeball, pupil and the chain of six links). */
 
-struct EwramData_EntityData *EnemyPeepingEyeCreateEyeball(struct EwramData_EntityData *);
-struct EwramData_EntityData *PeepingEye_CreatePupil(struct EwramData_EntityData *);
-u8 PeepingEye_LoadGraphics(struct EwramData_EntityData *);
-void PeepingEye_UpdateIdle(struct EwramData_EntityData *);
-void PeepingEye_DamagePlayerOnContact(struct EwramData_EntityData *);
-void PeepingEye_UpdateMove(struct EwramData_EntityData *entity);
-void PeepingEye_UpdatePreview(struct EwramData_EntityData *entity);
-void PeepingEye_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-struct EwramData_EntityData *PeepingEye_CreateChainLink(struct EwramData_EntityData *owner, struct EwramData_EntityData *previous, s32 index);
-void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity);
+struct Entity *EnemyPeepingEyeCreateEyeball(struct Entity *);
+struct Entity *PeepingEye_CreatePupil(struct Entity *);
+u8 PeepingEye_LoadGraphics(struct Entity *);
+void PeepingEye_UpdateIdle(struct Entity *);
+void PeepingEye_DamagePlayerOnContact(struct Entity *);
+void PeepingEye_UpdateMove(struct Entity *entity);
+void PeepingEye_UpdatePreview(struct Entity *entity);
+void PeepingEye_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+struct Entity *PeepingEye_CreateChainLink(struct Entity *owner, struct Entity *previous, s32 index);
+void PeepingEyeChainLink_Update(struct Entity *entity);
 
 /* Animations are (frame, duration) byte pairs ending with frame 0xFF:
  * the opening animation and the idle/look-up/look-down/hit set. */
@@ -94,7 +94,7 @@ enum {
 
 /* Peeping Eye: dispatch the states, draw the frame chosen by the movement
  * code and fall apart when killed. */
-void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
+void EnemyPeepingEyeUpdate(struct Entity *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
     struct SingleFrameAnimation animation = sPeepingEyeFrameAnim;
@@ -172,10 +172,10 @@ void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
 
 /* Create the Peeping Eye with its eyeball, pupil and a chain of six links
  * that swing in one of two random directions. */
-void EnemyPeepingEyeCreate(struct EwramData_EntityData *entity)
+void EnemyPeepingEyeCreate(struct Entity *entity)
 {
     struct SpriteBox box = { -7, -7, 14, 14 };
-    struct EwramData_EntityData *link;
+    struct Entity *link;
     s32 reverse;
     s32 i;
 
@@ -265,7 +265,7 @@ void EnemyPeepingEyeCreate(struct EwramData_EntityData *entity)
 
 /* Peeping Eye movement: wait for the player, open the eye, then keep
  * flying to random points around the player (room coordinates). */
-void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
+void PeepingEye_UpdateMove(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     u8 index;
@@ -435,7 +435,7 @@ enum {
 /* Opening and idle/look animations without movement: PEEPING_EYE_STATE_PREVIEW of
  * EnemyPeepingEyeUpdate, chosen by EnemyPeepingEyeCreate when
  * bestiaryPreview is set. */
-void PeepingEye_UpdatePreview(struct EwramData_EntityData *entity)
+void PeepingEye_UpdatePreview(struct Entity *entity)
 {
     const u8 *anim;
     u8 index;
@@ -493,7 +493,7 @@ void PeepingEye_UpdatePreview(struct EwramData_EntityData *entity)
     }
 }
 
-void PeepingEye_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void PeepingEye_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
     s32 hp;
@@ -518,9 +518,9 @@ void PeepingEye_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
 
 /* Peeping Eye pupil: while the eye is open, turn towards the target,
  * moving the offset from the owner by at most 0x4000 per frame. */
-void PeepingEyePupil_Update(struct EwramData_EntityData *entity)
+void PeepingEyePupil_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.peepingEye.owner;
+    struct Entity *owner = entity->ext.peepingEye.owner;
     struct HitResult result;
     if (entity->state == PEEPING_EYE_PART_STATE_ACTIVE)
     {
@@ -595,9 +595,9 @@ void PeepingEyePupil_Update(struct EwramData_EntityData *entity)
 }
 
 /* Peeping Eye eyeball: follow the owner while it is in state 6. */
-void PeepingEyeEyeball_Update(struct EwramData_EntityData *entity)
+void PeepingEyeEyeball_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.peepingEye.owner;
+    struct Entity *owner = entity->ext.peepingEye.owner;
     struct HitResult result;
     if (entity->state == PEEPING_EYE_PART_STATE_ACTIVE)
     {
@@ -631,9 +631,9 @@ void PeepingEyeEyeball_Update(struct EwramData_EntityData *entity)
 
 /* Create link `index` of the Peeping Eye's chain, attached to `previous`.
  * The last link (5) gets its own affine transformation slot. */
-struct EwramData_EntityData *PeepingEye_CreateChainLink(struct EwramData_EntityData *owner, struct EwramData_EntityData *previous, s32 index)
+struct Entity *PeepingEye_CreateChainLink(struct Entity *owner, struct Entity *previous, s32 index)
 {
-    struct EwramData_EntityData *link = Entity_CreateObject(PeepingEyeChainLink_Update);
+    struct Entity *link = Entity_CreateObject(PeepingEyeChainLink_Update);
 
     if (link != NULL)
     {
@@ -671,10 +671,10 @@ struct EwramData_EntityData *PeepingEye_CreateChainLink(struct EwramData_EntityD
 /* Update one link of the Peeping Eye's chain: swing, extend towards the
  * full length while the owner is extended, follow the previous link and
  * break apart (with a debris effect) once the owner dies. */
-void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity)
+void PeepingEyeChainLink_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.peepingEye.owner;
-    struct EwramData_EntityData *previous = entity->ext.peepingEyeLink.prevLink;
+    struct Entity *owner = entity->ext.peepingEye.owner;
+    struct Entity *previous = entity->ext.peepingEyeLink.prevLink;
     s32 angle;
     s32 x, y;
     struct HitResult result;
@@ -781,9 +781,9 @@ void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 88D28 | Like EnemyPeepingEyeCreateEyeball, but frame 0x10.
  */
-struct EwramData_EntityData *PeepingEye_CreatePupil(struct EwramData_EntityData *entity)
+struct Entity *PeepingEye_CreatePupil(struct Entity *entity)
 {
-    struct EwramData_EntityData *child = Entity_CreateObject(PeepingEyePupil_Update);
+    struct Entity *child = Entity_CreateObject(PeepingEyePupil_Update);
 
     if (child != NULL)
     {
@@ -807,9 +807,9 @@ struct EwramData_EntityData *PeepingEye_CreatePupil(struct EwramData_EntityData 
  * Eye's position, one layer above, with its palette, frame 0xF and the parent
  * in owner; returns it (NULL when no slot is free).
  */
-struct EwramData_EntityData *EnemyPeepingEyeCreateEyeball(struct EwramData_EntityData *entity)
+struct Entity *EnemyPeepingEyeCreateEyeball(struct Entity *entity)
 {
-    struct EwramData_EntityData *child = Entity_CreateObject(PeepingEyeEyeball_Update);
+    struct Entity *child = Entity_CreateObject(PeepingEyeEyeball_Update);
 
     if (child != NULL)
     {
@@ -831,7 +831,7 @@ struct EwramData_EntityData *EnemyPeepingEyeCreateEyeball(struct EwramData_Entit
 /**
  * @brief 88E08 | Same as LegionWalkingCorpse_LoadGraphics.
  */
-u8 PeepingEye_LoadGraphics(struct EwramData_EntityData *entity)
+u8 PeepingEye_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sPeepingEyeGfx, 0);
 
@@ -847,7 +847,7 @@ u8 PeepingEye_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 88E54 | Sub-state 0: start the animation (Anim_StartIndexed with
  * 0, 0, 0) and advance the sub-state.
  */
-void PeepingEye_UpdateIdle(struct EwramData_EntityData *entity)
+void PeepingEye_UpdateIdle(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
@@ -859,7 +859,7 @@ void PeepingEye_UpdateIdle(struct EwramData_EntityData *entity)
 /**
  * @brief 88E78 | Same as Enemy_DamagePlayerOnContact.
  */
-void PeepingEye_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void PeepingEye_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

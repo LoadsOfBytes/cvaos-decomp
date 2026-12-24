@@ -36,27 +36,27 @@
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 extern void *memset(void *dst, int value, unsigned long size);
 
-void BigGolem_UpdateWalk(struct EwramData_EntityData *entity);
-void BigGolem_UpdateAttack(struct EwramData_EntityData *entity);
-u8 BigGolem_LoadGraphics(struct EwramData_EntityData *entity);
-void BigGolemPart_Update(struct EwramData_EntityData *entity);
-void BigGolemPart_OnContact(struct EwramData_EntityData *entity);
-void BigGolemPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void BigGolem_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void BigGolem_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void BigGolem_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration);
-void BigGolem_UpdateParts(struct EwramData_EntityData *entity, s8 *order);
-void BigGolem_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex);
-void BigGolem_FaceTarget(struct EwramData_EntityData *entity);
-void BigGolem_AttachPartEased(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration);
-void BigGolem_RecenterOnParts(struct EwramData_EntityData *entity, s32 partIndex0, s32 partIndex1);
-void BigGolem_SetPartYOffset(struct EwramData_EntityData *entity, s32 partIndex, s32 offsetY);
-void BigGolem_SaveParts(struct EwramData_EntityData *entity);
-void BigGolem_RestoreParts(struct EwramData_EntityData *entity);
-void BigGolem_SpawnRock(struct EwramData_EntityData *parent, s32 x, s32 y, s32 vx, s32 vy);
-void BigGolemRock_Update(struct EwramData_EntityData *);
-void BigGolemRock_DamagePlayerOnContact(struct EwramData_EntityData *);
-void BigGolemRock_OnKilled(struct EwramData_EntityData *, s32, u16 *);
+void BigGolem_UpdateWalk(struct Entity *entity);
+void BigGolem_UpdateAttack(struct Entity *entity);
+u8 BigGolem_LoadGraphics(struct Entity *entity);
+void BigGolemPart_Update(struct Entity *entity);
+void BigGolemPart_OnContact(struct Entity *entity);
+void BigGolemPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void BigGolem_DamagePlayerOnContact(struct Entity *entity);
+void BigGolem_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void BigGolem_AttachPart(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration);
+void BigGolem_UpdateParts(struct Entity *entity, s8 *order);
+void BigGolem_ResetPartAngles(struct Entity *entity, s32 partIndex);
+void BigGolem_FaceTarget(struct Entity *entity);
+void BigGolem_AttachPartEased(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration);
+void BigGolem_RecenterOnParts(struct Entity *entity, s32 partIndex0, s32 partIndex1);
+void BigGolem_SetPartYOffset(struct Entity *entity, s32 partIndex, s32 offsetY);
+void BigGolem_SaveParts(struct Entity *entity);
+void BigGolem_RestoreParts(struct Entity *entity);
+void BigGolem_SpawnRock(struct Entity *parent, s32 x, s32 y, s32 vx, s32 vy);
+void BigGolemRock_Update(struct Entity *);
+void BigGolemRock_DamagePlayerOnContact(struct Entity *);
+void BigGolemRock_OnKilled(struct Entity *, s32, u16 *);
 
 /* Big Golem update (like EnemyGolemUpdate): screen/hit checks unless dying;
  * BIG_GOLEM_STATE_WALK / _ATTACK (BigGolem_UpdateWalk / BigGolem_UpdateAttack), BIG_GOLEM_STATE_DEATH: dust every 4th frame
@@ -136,7 +136,7 @@ enum {
     BIG_GOLEM_PART_STATE_DEATH = 1,
 };
 
-void EnemyBigGolemUpdate(struct EwramData_EntityData *entity)
+void EnemyBigGolemUpdate(struct Entity *entity)
 {
     struct HitResult results[3];
 
@@ -185,7 +185,7 @@ static inline s32 Angle(s32 angle)
     return angle;
 }
 
-void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
+void EnemyBigGolemCreate(struct Entity *entity)
 {
     u8 frames[14];
     u8 anchors[14];
@@ -195,7 +195,7 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
     s8 altPalette[14];
     s32 i;
     s32 index;
-    struct EwramData_EntityData *part;
+    struct Entity *part;
     s32 *parts; /* struct BigGolemPart viewed as 14 words */
     const s16 *pose;
     const s32 *angles;
@@ -520,7 +520,7 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
  * golem is damaged, shift weight from foot to foot, stomp (dust, shake) and
  * turn at walls.
  */
-void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
+void BigGolem_UpdateWalk(struct Entity *entity)
 {
     s32 dx, dx2; /* dust offsets; dx is also the wall probe offset */
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
@@ -879,7 +879,7 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
  * @brief Attack state machine (BIG_GOLEM_STATE_ATTACK): punch (substates 0-19, two variants
  * chosen at random) and rock throw (substates 20-39).
  */
-void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
+void BigGolem_UpdateAttack(struct Entity *entity)
 {
     s8 orderA[14];
     s8 orderB[14];
@@ -1301,7 +1301,7 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
  * easingState (1: wait for half of interpolationDuration, 2: slow down until
  * interpolationDuration reaches interpolationDurationLimit). Parts 5 and 12
  * also turn toward their resting angle. */
-void BigGolem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
+void BigGolem_UpdatePart(struct Entity *entity, s32 index)
 {
     struct BigGolemPart *parts = entity->ext.bigGolem.parts;
     const s16 *pose = sBigGolemPartPoses[entity->ext.joint.pose];
@@ -1444,7 +1444,7 @@ void BigGolem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
  * around mirror the x offsets of all 14 parts and the angle rotationAngle of parts
  * 2, 4, 5, 8, 12 and 13.
  */
-void BigGolem_FaceTarget(struct EwramData_EntityData *entity)
+void BigGolem_FaceTarget(struct Entity *entity)
 {
     u32 flipX = entity->flipX;
     struct BigGolemPart *parts;
@@ -1471,7 +1471,7 @@ void BigGolem_FaceTarget(struct EwramData_EntityData *entity)
  * (mirrored when facing right); a angleSpec with |angleSpec| > 0xFFFF is an
  * absolute angle, also copied to swingAngle.
  */
-void BigGolem_AttachPartAbsolute(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration)
+void BigGolem_AttachPartAbsolute(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration)
 {
     struct BigGolemPart *parts = entity->ext.bigGolem.parts;
     struct BigGolemPart *part = ELEMENT_AT(parts, partIndex);
@@ -1538,7 +1538,7 @@ void BigGolem_AttachPartAbsolute(struct EwramData_EntityData *entity, s32 partIn
  * 0x10000 (swingAngle) and the swing base targetSwingAngle from angleSpec
  * (mirrored when facing right).
  */
-void BigGolem_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration)
+void BigGolem_AttachPart(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration)
 {
     struct BigGolemPart *parts = entity->ext.bigGolem.parts;
     struct BigGolemPart *part = ELEMENT_AT(parts, partIndex);
@@ -1595,7 +1595,7 @@ void BigGolem_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32
 }
 
 /* Flash and reduce the shared HP; end the boss encounter at zero HP. */
-void BigGolem_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit, s32 damage)
+void BigGolem_OnDamaged(struct Entity *entity, s32 attacker, u16 *hit, s32 damage)
 {
     entity->hitFlashTimer = 8;
     entity->hp -= damage;
@@ -1622,10 +1622,10 @@ void BigGolem_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *
 
 /* Contact from parts 12/13 during the parent's early attack substates
  * also pushes the player horizontally away and upwards. */
-void BigGolemPart_OnContact(struct EwramData_EntityData *entity)
+void BigGolemPart_OnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contact;
-    struct EwramData_EntityData *parent = entity->ext.jointPart.owner;
+    struct Entity *parent = entity->ext.jointPart.owner;
     contact.attack = entity->attack;
     contact.attributes = 0;
     contact.unused = 0;
@@ -1664,13 +1664,13 @@ enum {
  * @brief Part entity update: follow its joint of the parent golem (palette,
  * flip, position), handle the weapon/contact boxes and the death motion.
  */
-void BigGolemPart_Update(struct EwramData_EntityData *entity)
+void BigGolemPart_Update(struct Entity *entity)
 {
     struct HitResult result;
     u8 timers[14];
     s16 offsets[14];
     struct HitBoxBytes box;
-    struct EwramData_EntityData *parent = entity->ext.bigGolemPart.owner;
+    struct Entity *parent = entity->ext.bigGolemPart.owner;
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct BigGolemPart *parts;
     s32 x, y, size;
@@ -1871,10 +1871,10 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
  * shared object graphics and a contact box (BigGolemRock_DamagePlayerOnContact);
  * deleted again when the graphics are missing.
  */
-void BigGolem_SpawnRock(struct EwramData_EntityData *parent, s32 x, s32 y, s32 vx, s32 vy)
+void BigGolem_SpawnRock(struct Entity *parent, s32 x, s32 y, s32 vx, s32 vy)
 {
     struct SpriteBox collision = { -4, -4, 8, 8 };
-    struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, BigGolemRock_Update);
+    struct Entity *shot = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, BigGolemRock_Update);
     if (shot != NULL)
     {
         s32 tiles = ObjGfx_Find(sCommonObjectGfx);
@@ -1911,7 +1911,7 @@ void BigGolem_SpawnRock(struct EwramData_EntityData *parent, s32 x, s32 y, s32 v
  * @brief ACEC4 | Move the entity by the mean x of parts partIndex0 and
  * partIndex1 and shift all parts back by the same amount.
  */
-void BigGolem_RecenterOnParts(struct EwramData_EntityData *entity, s32 partIndex0, s32 partIndex1)
+void BigGolem_RecenterOnParts(struct Entity *entity, s32 partIndex0, s32 partIndex1)
 {
     struct BigGolemPart *parts = entity->ext.bigGolem.parts;
     s32 shift = (parts[partIndex0].offsetX + parts[partIndex1].offsetX) / 2;
@@ -1925,7 +1925,7 @@ void BigGolem_RecenterOnParts(struct EwramData_EntityData *entity, s32 partIndex
 /**
  * @brief ACF00 | Set the y offset of part partIndex.
  */
-void BigGolem_SetPartYOffset(struct EwramData_EntityData *entity, s32 partIndex, s32 offsetY)
+void BigGolem_SetPartYOffset(struct Entity *entity, s32 partIndex, s32 offsetY)
 {
     entity->ext.bigGolem.parts[partIndex].offsetY = offsetY;
 }
@@ -1933,7 +1933,7 @@ void BigGolem_SetPartYOffset(struct EwramData_EntityData *entity, s32 partIndex,
 /**
  * @brief ACF10 | Unless timer is 0, run BigGolem_UpdatePart on parts 0..13.
  */
-void BigGolem_UpdateAllParts(struct EwramData_EntityData *entity)
+void BigGolem_UpdateAllParts(struct Entity *entity)
 {
     s32 i;
 
@@ -1948,7 +1948,7 @@ void BigGolem_UpdateAllParts(struct EwramData_EntityData *entity)
  * @brief ACF30 | Unless timer is 0, run BigGolem_UpdatePart on the 14 parts
  * listed in order.
  */
-void BigGolem_UpdateParts(struct EwramData_EntityData *entity, s8 *order)
+void BigGolem_UpdateParts(struct Entity *entity, s8 *order)
 {
     s32 i;
 
@@ -1963,7 +1963,7 @@ void BigGolem_UpdateParts(struct EwramData_EntityData *entity, s8 *order)
  * @brief Clear the swing base targetSwingAngle and angle swingAngle of part
  * index.
  */
-void BigGolem_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex)
+void BigGolem_ResetPartAngles(struct Entity *entity, s32 partIndex)
 {
     struct BigGolemPart *parts = entity->ext.bigGolem.parts;
 
@@ -1975,7 +1975,7 @@ void BigGolem_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex
  * @brief ACF6C | BigGolem_AttachPartAbsolute with half of duration, then set
  * easingState = 1 and interpolationDurationLimit = duration of part partIndex.
  */
-void BigGolem_AttachPartAbsoluteEased(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration)
+void BigGolem_AttachPartAbsoluteEased(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration)
 {
     struct BigGolemPart *parts;
 
@@ -1989,7 +1989,7 @@ void BigGolem_AttachPartAbsoluteEased(struct EwramData_EntityData *entity, s32 p
  * @brief ACFA0 | Same as BigGolem_AttachPartAbsoluteEased with
  * BigGolem_AttachPart.
  */
-void BigGolem_AttachPartEased(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration)
+void BigGolem_AttachPartEased(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration)
 {
     struct BigGolemPart *parts;
 
@@ -2003,7 +2003,7 @@ void BigGolem_AttachPartEased(struct EwramData_EntityData *entity, s32 partIndex
  * @brief ACFD4 | Save the offsets of all parts (offsetX/offsetY ->
  * savedOffsetX/savedOffsetY).
  */
-void BigGolem_SaveParts(struct EwramData_EntityData *entity)
+void BigGolem_SaveParts(struct Entity *entity)
 {
     struct BigGolemPart *parts = entity->ext.bigGolem.parts;
     s32 i;
@@ -2018,7 +2018,7 @@ void BigGolem_SaveParts(struct EwramData_EntityData *entity)
 /**
  * @brief ACFF0 | Restore the offsets saved by BigGolem_SaveParts.
  */
-void BigGolem_RestoreParts(struct EwramData_EntityData *entity)
+void BigGolem_RestoreParts(struct Entity *entity)
 {
     struct BigGolemPart *parts = entity->ext.bigGolem.parts;
     s32 i;
@@ -2032,9 +2032,9 @@ void BigGolem_RestoreParts(struct EwramData_EntityData *entity)
 
 /* Route damage through the parent at this part's position, restoring its
  * coordinates afterwards. Parts 12/13 play a guarded-hit sound. */
-void BigGolemPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void BigGolemPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    struct EwramData_EntityData *parent = entity->ext.jointPart.owner;
+    struct Entity *parent = entity->ext.jointPart.owner;
     s32 x, y, damage;
     if (entity->ext.jointPart.index == 12 || entity->ext.jointPart.index == 13)
     {
@@ -2043,7 +2043,7 @@ void BigGolemPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
         parent->posX.whole = entity->posX.whole;
         parent->posY.whole = entity->posY.whole;
         Player_CalculateAttackPower(hit[2]);
-        Hit_ResolveDamage(parent, (struct EwramData_EntityData *)attacker, hit, 0);
+        Hit_ResolveDamage(parent, (struct Entity *)attacker, hit, 0);
         parent->posX.whole = x;
         parent->posY.whole = y;
         PlaySong(SE_METAL_HIT);
@@ -2055,7 +2055,7 @@ void BigGolemPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
         parent->posX.whole = entity->posX.whole;
         parent->posY.whole = entity->posY.whole;
         damage = Player_CalculateAttackPower(hit[2]);
-        damage = Hit_ResolveDamage(parent, (struct EwramData_EntityData *)attacker, hit, damage);
+        damage = Hit_ResolveDamage(parent, (struct Entity *)attacker, hit, damage);
         parent->posX.whole = x;
         parent->posY.whole = y;
         damage = (s16)damage;
@@ -2068,10 +2068,10 @@ void BigGolemPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
  * @brief AD0B8 | State 0: fall (max 0x40000) with a hitbox owned by
  * ENTITY_OWNER; delete when off screen.
  */
-void BigGolemRock_Update(struct EwramData_EntityData *entity)
+void BigGolemRock_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *golem = ENTITY_OWNER(entity);
+    struct Entity *golem = ENTITY_OWNER(entity);
 
     if (entity->state == OBJ_STATE_INIT)
     {
@@ -2086,7 +2086,7 @@ void BigGolemRock_Update(struct EwramData_EntityData *entity)
 /**
  * @brief AD0F8 | Same as Enemy_DamagePlayerOnContact.
  */
-void BigGolemRock_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void BigGolemRock_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -2094,7 +2094,7 @@ void BigGolemRock_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief Same as GolemDebris_OnKilled: hit effect, two falling pieces, delete.
  */
-void BigGolemRock_OnKilled(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void BigGolemRock_OnKilled(struct Entity *entity, s32 attacker, u16 *hit)
 {
     s32 jitterX;
     s32 jitterY;
@@ -2113,7 +2113,7 @@ void BigGolemRock_OnKilled(struct EwramData_EntityData *entity, s32 attacker, u1
 }
 
 /* Big Golem graphics: allocate tiles and two palette variants. */
-u8 BigGolem_LoadGraphics(struct EwramData_EntityData *entity)
+u8 BigGolem_LoadGraphics(struct Entity *entity)
 {
     s32 tiles = ObjGfx_LoadResource(sBigGolemGfx, 0);
     if (tiles < 0)
@@ -2129,7 +2129,7 @@ u8 BigGolem_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief AD234 | Same as Enemy_DamagePlayerOnContact.
  */
-void BigGolem_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void BigGolem_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -2137,9 +2137,9 @@ void BigGolem_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief AD260 | Same as Manticore_OnHit.
  */
-void BigGolem_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void BigGolem_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s16 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s16 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     Entity_ShowDamage(entity, damage, 0);
     BigGolem_OnDamaged(entity, attacker, hit, damage);

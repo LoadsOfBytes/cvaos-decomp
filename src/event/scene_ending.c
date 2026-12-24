@@ -23,7 +23,7 @@
 #include "syscalls.h"
 #include "sound.h"
 
-void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity);
+void EventSceneEnding_UpdateTransformation(struct Entity *entity);
 
 /* entity->subState of EventSceneEnding_PlayTransformation */
 enum {
@@ -65,7 +65,7 @@ static inline void SetBlendAlpha(u16 alpha)
  * EventSceneEnding_UpdateTransformation with brightness fade-in, wait, fade
  * to white and clear the maps; return 1 when done.
  */
-s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
+s32 EventSceneEnding_PlayTransformation(struct Entity *entity)
 {
     s32 done = 0;
     switch (entity->subState)
@@ -175,9 +175,9 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
  * sEventSceneEndingGfx, palette 14), optionally with an affine slot at scale
  * 0x12000; return NULL on failure.
  */
-struct EwramData_EntityData *EventSceneEnding_CreateEffectSprite(s32 affine)
+struct Entity *EventSceneEnding_CreateEffectSprite(s32 affine)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
     if (entity)
     {
         s32 slot = ObjGfx_LoadResource(sEventSceneEndingGfx, 0);
@@ -210,7 +210,7 @@ struct EwramData_EntityData *EventSceneEnding_CreateEffectSprite(s32 affine)
 /* Delayed fragments spiral away, alternating their direction of rotation. */
 static inline void flashAt(s16 x, s16 y)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingFlash_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingFlash_Update);
     if (effect)
     {
         if (!Entity_LoadGraphics(effect, sEventSceneEndingGfx, sEventSceneEndingPalette, 0, sEventSceneEndingSpriteSheet))
@@ -235,7 +235,7 @@ enum {
  * @brief After its delay, flash in and move along its random angle with a
  * trail, then fade out.
  */
-void EventSceneEndingOrbitFragment_Update(struct EwramData_EntityData *entity)
+void EventSceneEndingOrbitFragment_Update(struct Entity *entity)
 {
     s32 stage = entity->state;
     switch (stage)
@@ -291,13 +291,13 @@ void EventSceneEndingOrbitFragment_Update(struct EwramData_EntityData *entity)
  * @brief Spawn the nine delayed fragments of sEventSceneEndingTimedFragments
  * (EventSceneEndingOrbitFragment_Update) around the owner position.
  */
-void EventSceneEnding_SpawnOrbitFragments(struct EwramData_EntityData *owner)
+void EventSceneEnding_SpawnOrbitFragments(struct Entity *owner)
 {
     const struct TimedFragment *item = sEventSceneEndingTimedFragments;
     s32 index;
     for (index = 0; index < 9; index++, item++)
     {
-        struct EwramData_EntityData *entity = EventSceneEnding_CreateEffectSprite(1);
+        struct Entity *entity = EventSceneEnding_CreateEffectSprite(1);
         if (entity)
         {
             entity->updateFunc = EventSceneEndingOrbitFragment_Update;
@@ -319,9 +319,9 @@ void EventSceneEnding_SpawnOrbitFragments(struct EwramData_EntityData *owner)
 /**
  * @brief Fall, then bob on a sine until the owner sets flag 2, then leave.
  */
-void EventSceneEndingFloatingFragment_Update(struct EwramData_EntityData *entity)
+void EventSceneEndingFloatingFragment_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 stage = entity->state;
     s32 state = (u8)stage;
     if (state == ENDING_FRAGMENT_STATE_RISE)
@@ -393,9 +393,9 @@ void EventSceneEndingFloatingFragment_Update(struct EwramData_EntityData *entity
  * @brief Spawn a falling then floating fragment
  * (EventSceneEndingFloatingFragment_Update) at (x, y) with a random frame.
  */
-void EventSceneEnding_SpawnFloatingFragment(struct EwramData_EntityData *owner, s16 x, s16 y, s32 alternate)
+void EventSceneEnding_SpawnFloatingFragment(struct Entity *owner, s16 x, s16 y, s32 alternate)
 {
-    struct EwramData_EntityData *entity = EventSceneEnding_CreateEffectSprite(1);
+    struct Entity *entity = EventSceneEnding_CreateEffectSprite(1);
     if (entity)
     {
         u16 flags;
@@ -426,9 +426,9 @@ void EventSceneEnding_SpawnFloatingFragment(struct EwramData_EntityData *owner, 
  * @brief Spawn a drifting fragment (EventSceneEndingEffect_UpdateBallistic) at
  * (x, y), mirrored when reverse is set.
  */
-struct EwramData_EntityData *EventSceneEnding_SpawnDriftFragment(s16 x, s16 y, s32 reverse, s32 alternate)
+struct Entity *EventSceneEnding_SpawnDriftFragment(s16 x, s16 y, s32 reverse, s32 alternate)
 {
-    struct EwramData_EntityData *effect = EventSceneEnding_CreateEffectSprite(0);
+    struct Entity *effect = EventSceneEnding_CreateEffectSprite(0);
     struct FragmentFrames frames = sEventSceneEndingFragmentFrames;
     if (effect)
     {
@@ -461,7 +461,7 @@ struct EwramData_EntityData *EventSceneEnding_SpawnDriftFragment(s16 x, s16 y, s
  * @brief After its delay, show the spark and move it with acceleration; delete
  * outside the box.
  */
-void EventSceneEndingSpark_Update(struct EwramData_EntityData *entity)
+void EventSceneEndingSpark_Update(struct Entity *entity)
 {
     if (entity->state == ENDING_SPARK_STATE_DELAY)
     {
@@ -485,7 +485,7 @@ void EventSceneEndingSpark_Update(struct EwramData_EntityData *entity)
 /* Initial flash followed by three delayed, randomly varied fragments. */
 static inline void flashAt2(s16 x, s16 y)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingFlash_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingFlash_Update);
     if (effect)
     {
         if (!Entity_LoadGraphics(effect, sEventSceneEndingGfx, sEventSceneEndingPalette, 0, sEventSceneEndingSpriteSheet))
@@ -510,7 +510,7 @@ void EventSceneEnding_SpawnSparkBurst(s16 x, s16 y)
     flashAt2(x, y);
     for (count = 0; count < 3; count++)
     {
-        struct EwramData_EntityData *effect = EventSceneEnding_CreateEffectSprite(0);
+        struct Entity *effect = EventSceneEnding_CreateEffectSprite(0);
         if (effect)
         {
             effect->updateFunc = EventSceneEndingSpark_Update;
@@ -532,7 +532,7 @@ void EventSceneEnding_SpawnSparkBurst(s16 x, s16 y)
 /* Initial flash followed by three delayed, randomly varied fragments. */
 static inline void flashAt3(s16 x, s16 y, s32 animation)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingFlash_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingFlash_Update);
     if (effect)
     {
         if (!Entity_LoadGraphics(effect, sEventSceneEndingGfx, sEventSceneEndingPalette, 0, sEventSceneEndingSpriteSheet))
@@ -559,7 +559,7 @@ void EventSceneEnding_SpawnSparkBurstSmall(s16 x, s16 y)
     flashAt3(x, y, animations.frame[RandomNumberGenerator() % 5]);
     for (count = 0; count < 2; count++)
     {
-        struct EwramData_EntityData *effect = EventSceneEnding_CreateEffectSprite(0);
+        struct Entity *effect = EventSceneEnding_CreateEffectSprite(0);
         if (effect)
         {
             effect->updateFunc = EventSceneEndingSpark_Update;
@@ -581,7 +581,7 @@ void EventSceneEnding_SpawnSparkBurstSmall(s16 x, s16 y)
 /* Play fifteen timed burst positions; the state selects the burst variant. */
 static inline void flashAt4(s16 x, s16 y, s32 animation)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingFlash_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingFlash_Update);
     if (effect)
     {
         if (!Entity_LoadGraphics(effect, sEventSceneEndingGfx, sEventSceneEndingPalette, 0, sEventSceneEndingSpriteSheet))
@@ -608,7 +608,7 @@ enum {
  * step delays of sEventSceneEndingBurstPositions spawn spark bursts at the
  * listed positions.
  */
-void EventSceneEndingEmitterA_Update(struct EwramData_EntityData *entity)
+void EventSceneEndingEmitterA_Update(struct Entity *entity)
 {
     struct BurstPosition positions[15];
     s32 stage;
@@ -649,7 +649,7 @@ void EventSceneEndingEmitterA_Update(struct EwramData_EntityData *entity)
  * @brief Emitter callback 1: step through sEventSceneEndingEmitterBSteps
  * spawning small spark bursts.
  */
-void EventSceneEndingEmitterB_Update(struct EwramData_EntityData *entity)
+void EventSceneEndingEmitterB_Update(struct Entity *entity)
 {
     struct EffectStep steps[10];
     s32 stage;
@@ -682,7 +682,7 @@ void EventSceneEndingEmitterB_Update(struct EwramData_EntityData *entity)
  * @brief Emitter callback 2: step through sEventSceneEndingEmitterCSequence
  * spawning spark bursts.
  */
-void EventSceneEndingEmitterC_Update(struct EwramData_EntityData *entity)
+void EventSceneEndingEmitterC_Update(struct Entity *entity)
 {
     struct EffectSequence sequence = sEventSceneEndingEmitterCSequence;
     s32 stage = entity->state;
@@ -711,7 +711,7 @@ void EventSceneEndingEmitterC_Update(struct EwramData_EntityData *entity)
  * @brief Emitter callback 3: step through sEventSceneEndingEmitterDSteps
  * spawning small spark bursts.
  */
-void EventSceneEndingEmitterD_Update(struct EwramData_EntityData *entity)
+void EventSceneEndingEmitterD_Update(struct Entity *entity)
 {
     struct EffectStep steps[10];
     s32 stage;
@@ -744,7 +744,7 @@ void EventSceneEndingEmitterD_Update(struct EwramData_EntityData *entity)
  * @brief Emitter callback 4: step through sEventSceneEndingEmitterESequence
  * spawning flashes.
  */
-void EventSceneEndingEmitterE_Update(struct EwramData_EntityData *entity)
+void EventSceneEndingEmitterE_Update(struct Entity *entity)
 {
     struct EffectSequence sequence = sEventSceneEndingEmitterESequence;
     s32 stage = entity->state;
@@ -764,7 +764,7 @@ void EventSceneEndingEmitterE_Update(struct EwramData_EntityData *entity)
         s32 x = (s16)(step->x + entity->posX.split.pixel);
         s32 y = (s16)(step->y + (u16)entity->posY.split.pixel);
         u32 animation = RandomNumberGenerator() & 3;
-        struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingFlash_Update);
+        struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingFlash_Update);
         if (effect)
         {
             if (!Entity_LoadGraphics(effect, sEventSceneEndingGfx, sEventSceneEndingPalette, 0, sEventSceneEndingSpriteSheet))
@@ -785,7 +785,7 @@ void EventSceneEndingEmitterE_Update(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
 }
 
-static inline void EndingPiece_SetMotion(struct EwramData_EntityData *entity, u32 variant, s32 xSpeed, s32 ySpeed)
+static inline void EndingPiece_SetMotion(struct Entity *entity, u32 variant, s32 xSpeed, s32 ySpeed)
 {
     entity->accelX.whole = 0x800;
     entity->accelY.whole = -0x100;
@@ -796,7 +796,7 @@ static inline void EndingPiece_SetMotion(struct EwramData_EntityData *entity, u3
  * @brief After its delay, spawn spinning pieces
  * (EventSceneEndingEffect_UpdateSpinning) with random frames.
  */
-void EventSceneEndingPieceEmitter_Update(struct EwramData_EntityData *entity)
+void EventSceneEndingPieceEmitter_Update(struct Entity *entity)
 {
     u8 frames[4];
     u32 variant;
@@ -812,7 +812,7 @@ void EventSceneEndingPieceEmitter_Update(struct EwramData_EntityData *entity)
         break;
     case PIECE_EMITTER_STATE_EMIT:
     {
-        struct EwramData_EntityData *effect = EventSceneEnding_CreateEffectSprite(1);
+        struct Entity *effect = EventSceneEnding_CreateEffectSprite(1);
         if (effect)
         {
             effect->updateFunc = EventSceneEndingEffect_UpdateSpinning;
@@ -845,9 +845,9 @@ enum {
  * @brief Place a ring point on its ellipse around its centre and follow the
  * owner phases.
  */
-void EventSceneEndingOrbitRing_Update(struct EwramData_EntityData *entity)
+void EventSceneEndingOrbitRing_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 stage = entity->state;
     if ((u8)stage == ENDING_RING_STATE_ORBIT)
     {
@@ -908,7 +908,7 @@ void EventSceneEndingOrbitRing_Update(struct EwramData_EntityData *entity)
  * @brief Spawn the twenty ring points of sEventSceneEndingOrbitPoints
  * (EventSceneEndingOrbitRing_Update) around (x, y).
  */
-void EventSceneEnding_SpawnOrbitRing(struct EwramData_EntityData *owner, s16 x, s16 y)
+void EventSceneEnding_SpawnOrbitRing(struct Entity *owner, s16 x, s16 y)
 {
     struct EndingOrbitPoint points[20];
     struct EndingOrbitPoint *point;
@@ -918,7 +918,7 @@ void EventSceneEnding_SpawnOrbitRing(struct EwramData_EntityData *owner, s16 x, 
     point = points;
     do
     {
-        struct EwramData_EntityData *effect = EventSceneEnding_CreateEffectSprite(1);
+        struct Entity *effect = EventSceneEnding_CreateEffectSprite(1);
         if (effect)
         {
             u32 random, radius;
@@ -962,7 +962,7 @@ void EventSceneEnding_SpawnOrbitRing(struct EwramData_EntityData *owner, s16 x, 
  * @brief Unreferenced variant of EventSceneEndingPieceEmitter_Update using
  * EventSceneEndingEffect_UpdateSpinningKeepSlot.
  */
-void EventSceneEndingPieceEmitterAlt_Update(struct EwramData_EntityData *entity)
+void EventSceneEndingPieceEmitterAlt_Update(struct Entity *entity)
 {
     u8 frames[5];
     u32 variant;
@@ -978,7 +978,7 @@ void EventSceneEndingPieceEmitterAlt_Update(struct EwramData_EntityData *entity)
         break;
     case PIECE_EMITTER_STATE_EMIT:
     {
-        struct EwramData_EntityData *effect = EventSceneEnding_CreateEffectSprite(1);
+        struct Entity *effect = EventSceneEnding_CreateEffectSprite(1);
         if (effect)
         {
             effect->updateFunc = EventSceneEndingEffect_UpdateSpinningKeepSlot;
@@ -1004,9 +1004,9 @@ void EventSceneEndingPieceEmitterAlt_Update(struct EwramData_EntityData *entity)
  * @brief Unreferenced: as EventSceneEnding_SpawnDriftFragment with a faster
  * horizontal start velocity.
  */
-struct EwramData_EntityData *EventSceneEnding_SpawnFastDriftFragment(u16 x, u16 y, s32 reverse, s32 alternate)
+struct Entity *EventSceneEnding_SpawnFastDriftFragment(u16 x, u16 y, s32 reverse, s32 alternate)
 {
-    struct EwramData_EntityData *effect = EventSceneEnding_CreateEffectSprite(0);
+    struct Entity *effect = EventSceneEnding_CreateEffectSprite(0);
     struct FragmentFrames frames = sEventSceneEndingFragmentFrames;
     if (effect)
     {
@@ -1047,9 +1047,9 @@ enum {
  * @brief Central effect: follow the owner timer, spawn spark bursts at set
  * times and scale with the owner radius.
  */
-void EventSceneEndingCenterEffect_Update(struct EwramData_EntityData *entity)
+void EventSceneEndingCenterEffect_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 offsets[21];
     s32 stage;
     u32 radius;
@@ -1150,10 +1150,10 @@ void EventSceneEndingCenterEffect_Update(struct EwramData_EntityData *entity)
  * @brief Create the central effect sprite (EventSceneEndingCenterEffect_Update)
  * attached to the owner.
  */
-void EventSceneEnding_CreateCenterEffect(struct EwramData_EntityData *owner)
+void EventSceneEnding_CreateCenterEffect(struct Entity *owner)
 {
     EntityFunc callback = EventSceneEndingCenterEffect_Update;
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, callback);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, callback);
     if (effect)
     {
         s32 slot = ObjGfx_LoadResource(sEventSceneEndingGfx, 0);
@@ -1204,9 +1204,9 @@ enum {
 /**
  * @brief Halo: follow the owner, switch frame and scale with the owner radius.
  */
-void EventSceneEndingHalo_Update(struct EwramData_EntityData *entity)
+void EventSceneEndingHalo_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 stage = entity->state;
     s32 scale;
     u32 radius;
@@ -1288,9 +1288,9 @@ void EventSceneEndingHalo_Update(struct EwramData_EntityData *entity)
  * @brief Create the halo sprite (EventSceneEndingHalo_Update) attached to the
  * owner.
  */
-void EventSceneEnding_CreateHalo(struct EwramData_EntityData *owner)
+void EventSceneEnding_CreateHalo(struct Entity *owner)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingHalo_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingHalo_Update);
     if (effect)
     {
         s32 slot = ObjGfx_LoadResource(sEventSceneEndingGfx, 0);
@@ -1331,7 +1331,7 @@ void EventSceneEnding_CreateHalo(struct EwramData_EntityData *owner)
  * @brief Advance the six-step BG/OBJ palette transition of
  * sEventSceneEndingPaletteTransitions by its durations.
  */
-void EventSceneEnding_StepPaletteTransition(struct EwramData_EntityData *entity)
+void EventSceneEnding_StepPaletteTransition(struct Entity *entity)
 {
     u8 *index = &EVENT30_PALETTE_STEP(entity);
     const struct PaletteTransition *step = &sEventSceneEndingPaletteTransitions[*index];
@@ -1357,7 +1357,7 @@ void EventSceneEnding_StepPaletteTransition(struct EwramData_EntityData *entity)
 static inline void emitCenter(s16 x, s16 y, u32 index)
 {
     EntityFunc callbacks[5] = { EventSceneEndingEmitterA_Update, EventSceneEndingEmitterB_Update, EventSceneEndingEmitterC_Update, EventSceneEndingEmitterD_Update, EventSceneEndingEmitterE_Update };
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, callbacks[index]);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, callbacks[index]);
     if (child)
     {
         child->posX.split.pixel = x;
@@ -1402,7 +1402,7 @@ enum {
 /* EventSceneEnding_UpdateTransformation: multi-phase scene transition with per-scanline affine
    distortion. The callback table of emitCenter is the only .rodata of this file
    (linked at 0x08118B34). */
-void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
+void EventSceneEnding_UpdateTransformation(struct Entity *entity)
 {
     struct BgAffineDstData *out = (struct BgAffineDstData *)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
     s32 displacement = 0;
@@ -1663,7 +1663,7 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
             EntityDeleteGroup(128);
             for (slot = 223; slot >= 0; slot--)
             {
-                struct EwramData_EntityData *child = &gEwramData->entityData[slot];
+                struct Entity *child = &gEwramData->entityData[slot];
                 if (child->group == 1)
                 {
                     ObjAffine_Free(child->affineIndex);
@@ -1694,7 +1694,7 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
             }
             if (entity->ext.event30.timer == 96)
             {
-                struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingPieceEmitter_Update);
+                struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingPieceEmitter_Update);
                 if (child)
                 {
                     child->posX.split.pixel = 140;

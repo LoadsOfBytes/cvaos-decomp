@@ -184,13 +184,13 @@ u32 RandomNumberGenerator2(void)
  * @brief B00 | Create a new entity
  * 
  * @param updateFunc Pointer to entity update function
- * @return struct EwramData_EntityData* Pointer to new entity
+ * @return struct Entity* Pointer to new entity
  */
-struct EwramData_EntityData *EntityCreate(EntityFunc updateFunc)
+struct Entity *EntityCreate(EntityFunc updateFunc)
 {
-    struct EwramData_EntityData *newEntity;
+    struct Entity *newEntity;
     s32 slot;
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
 
     newEntity = NULL;
     slot = 0;
@@ -203,7 +203,7 @@ struct EwramData_EntityData *EntityCreate(EntityFunc updateFunc)
             continue;
         }
 
-        DMA_FILL_32(3, 0, entity, sizeof(struct EwramData_EntityData));
+        DMA_FILL_32(3, 0, entity, sizeof(struct Entity));
         entity->spriteSlot = 0xFF;
         entity->drawNext = 0xFE;
         entity->drawPrev = 0xFE;
@@ -225,8 +225,8 @@ struct EwramData_EntityData *EntityCreate(EntityFunc updateFunc)
  */
 void Entity_UpdateAll(void)
 {
-    struct EwramData_EntityData *entityData;
-    struct EwramData_EntityData *entity;
+    struct Entity *entityData;
+    struct Entity *entity;
     s32 slot;
 
     entityData = gEwramData->entityData;
@@ -243,7 +243,7 @@ void Entity_UpdateAll(void)
                 {
                     Sprite_Free(entity, 0);
                     Hit_Disable(entity);
-                    DMA_FILL_32(3, 0, entity, sizeof(struct EwramData_EntityData));
+                    DMA_FILL_32(3, 0, entity, sizeof(struct Entity));
                     entity->spriteSlot = 0xFF;
                 }
             }
@@ -265,9 +265,9 @@ void Entity_UpdateAll(void)
 
 /* Byte distance divided by the entity size: the original calls __udivsi3 here,
  * which plain pointer subtraction does not produce. */
-static inline u8 EntityGetSlot_Inline(struct EwramData_EntityData *entity)
+static inline u8 EntityGetSlot_Inline(struct Entity *entity)
 {
-    return ((u8 *)entity - (u8 *)&gEwramData->entityData[0]) / sizeof(struct EwramData_EntityData);
+    return ((u8 *)entity - (u8 *)&gEwramData->entityData[0]) / sizeof(struct Entity);
 }
 
 /**
@@ -275,11 +275,11 @@ static inline u8 EntityGetSlot_Inline(struct EwramData_EntityData *entity)
  *
  * @param entity Entity (drawNext/drawPrev become 0xFE = not linked)
  */
-void Entity_RemoveFromDrawList(struct EwramData_EntityData *entity)
+void Entity_RemoveFromDrawList(struct Entity *entity)
 {
     u8 slot;
-    struct EwramData_EntityData *prev;
-    struct EwramData_EntityData *next;
+    struct Entity *prev;
+    struct Entity *next;
 
     slot = EntityGetSlot_Inline(entity);
     if (slot == gEwramData->drawListHead)
@@ -310,8 +310,8 @@ void Entity_RemoveFromDrawList(struct EwramData_EntityData *entity)
  */
 void Entity_UpdateReserved(void)
 {
-    struct EwramData_EntityData *entityData;
-    struct EwramData_EntityData *entity;
+    struct Entity *entityData;
+    struct Entity *entity;
     s32 slot;
 
     entityData = gEwramData->entityData;
@@ -326,7 +326,7 @@ void Entity_UpdateReserved(void)
             {
                 Sprite_Free(entity, 0);
                 Hit_Disable(entity);
-                DMA_FILL_32(3, 0, entity, sizeof(struct EwramData_EntityData));
+                DMA_FILL_32(3, 0, entity, sizeof(struct Entity));
                 entity->spriteSlot = 0xFF;
             }
         }
@@ -351,7 +351,7 @@ void Entity_UpdateReserved(void)
  */
 void EntityDeleteAll(void)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     s32 slot;
 
     entity = gEwramData->entityData;
@@ -360,7 +360,7 @@ void EntityDeleteAll(void)
 
     for (slot = 0; slot < 0xE0; slot++, entity++)
     {
-        DMA_FILL_32(3, 0, entity, sizeof(struct EwramData_EntityData));
+        DMA_FILL_32(3, 0, entity, sizeof(struct Entity));
         entity->spriteSlot = 0xFF;
         entity->drawNext = 0xFE;
         entity->drawPrev = 0xFE;
@@ -373,13 +373,13 @@ void EntityDeleteAll(void)
  * @param minSlot Minimum entity slot to check
  * @param maxSlot Maximum entity slot to check
  * @param updateFunc Pointer to entity update function
- * @return struct EwramData_EntityData* Pointer to new entity
+ * @return struct Entity* Pointer to new entity
  */
-struct EwramData_EntityData *EntityCreateInRange(s32 minSlot, s32 maxSlot, EntityFunc updateFunc)
+struct Entity *EntityCreateInRange(s32 minSlot, s32 maxSlot, EntityFunc updateFunc)
 {
-    struct EwramData_EntityData *newEntity;
+    struct Entity *newEntity;
     s32 slot;
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
 
     newEntity = NULL;
     slot = minSlot;
@@ -392,7 +392,7 @@ struct EwramData_EntityData *EntityCreateInRange(s32 minSlot, s32 maxSlot, Entit
             continue;
         }
 
-        DMA_FILL_32(3, 0, entity, sizeof(struct EwramData_EntityData));
+        DMA_FILL_32(3, 0, entity, sizeof(struct Entity));
         entity->spriteSlot = 0xFF;
         entity->drawNext = 0xFE;
         entity->drawPrev = 0xFE;
@@ -410,11 +410,11 @@ struct EwramData_EntityData *EntityCreateInRange(s32 minSlot, s32 maxSlot, Entit
  * 
  * @param entity Entity to delete
  */
-void EntityDelete(struct EwramData_EntityData *entity)
+void EntityDelete(struct Entity *entity)
 {
     Sprite_Free(entity, 0);
     Hit_Disable(entity);
-    DMA_FILL_32(3, 0, entity, sizeof(struct EwramData_EntityData));
+    DMA_FILL_32(3, 0, entity, sizeof(struct Entity));
     entity->spriteSlot = 0xFF;
 }
 
@@ -423,7 +423,7 @@ void EntityDelete(struct EwramData_EntityData *entity)
  */
 void EntityFreeAll(void)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     s32 slot;
 
     entity = gEwramData->entityData;
@@ -432,7 +432,7 @@ void EntityFreeAll(void)
     {
         Sprite_Free(entity, 0);
         Hit_Disable(entity);
-        DMA_FILL_32(3, 0, entity, sizeof(struct EwramData_EntityData));
+        DMA_FILL_32(3, 0, entity, sizeof(struct Entity));
         entity->spriteSlot = 0xFF;
     }
 }
@@ -447,7 +447,7 @@ s32 EntityDeleteGroup(u8 group)
 {
     s32 count;
     s32 slot;
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
 
     count = 0;
     if (group != 0)
@@ -459,7 +459,7 @@ s32 EntityDeleteGroup(u8 group)
             {
                 Sprite_Free(entity, 0);
                 Hit_Disable(entity);
-                DMA_FILL_32(3, 0, entity, sizeof(struct EwramData_EntityData));
+                DMA_FILL_32(3, 0, entity, sizeof(struct Entity));
                 entity->spriteSlot = 0xFF;
                 count += 1;
             }
@@ -472,7 +472,7 @@ s32 EntityDeleteGroup(u8 group)
  * @brief F38 | To document
  * 
  */
-void EntityUpdateNothing(struct EwramData_EntityData *entity)
+void EntityUpdateNothing(struct Entity *entity)
 {
     return;
 }
@@ -483,7 +483,7 @@ void EntityUpdateNothing(struct EwramData_EntityData *entity)
  * @param entity Entity
  * @return u8 Entity slot
  */
-u8 EntityGetSlot(struct EwramData_EntityData *entity)
+u8 EntityGetSlot(struct Entity *entity)
 {
     return EntityGetSlot_Inline(entity);
 }
@@ -497,7 +497,7 @@ void Entity_ScrollWithBg(s32 bg)
 {
     s32 dx;
     s32 dy;
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     s32 slot;
 
     dx = -gEwramData->bgInfo[bg].xVel.whole;
@@ -520,9 +520,9 @@ void Entity_ScrollWithBg(s32 bg)
  *
  * @param entity Entity
  */
-void Entity_AddToDrawList(struct EwramData_EntityData *entity)
+void Entity_AddToDrawList(struct Entity *entity)
 {
-    struct EwramData_EntityData *next;
+    struct Entity *next;
 
     entity->drawNext = gEwramData->drawListHead;
     gEwramData->drawListHead = EntityGetSlot_Inline(entity);

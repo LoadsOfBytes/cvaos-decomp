@@ -22,17 +22,17 @@
 #include "constants/attack_attributes.h"
 #include "math_inline.h"
 
-void ZombieSoldier_UpdateWalk(struct EwramData_EntityData *entity);
-void ZombieSoldier_UpdateAttack(struct EwramData_EntityData *entity);
-void ZombieSoldier_SpawnPiece(struct EwramData_EntityData *entity, s32 x, s32 y, s32 vx, s32 vy, s32 frame);
-u8 ZombieSoldier_LoadGraphics(struct EwramData_EntityData *entity);
-void ZombieSoldier_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void ZombieSoldier_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void ZombieSoldier_ThrowGrenade(struct EwramData_EntityData *owner, s32 x, s32 y, s32 velX, s32 velY);
-void ZombieSoldierGrenade_Update(struct EwramData_EntityData *);
-void ZombieSoldierGrenade_DamagePlayerOnContact(struct EwramData_EntityData *);
-void ZombieSoldierGrenade_OnHit(struct EwramData_EntityData *, s32, u16 *);
-void ZombieSoldierPiece_Update(struct EwramData_EntityData *entity);
+void ZombieSoldier_UpdateWalk(struct Entity *entity);
+void ZombieSoldier_UpdateAttack(struct Entity *entity);
+void ZombieSoldier_SpawnPiece(struct Entity *entity, s32 x, s32 y, s32 vx, s32 vy, s32 frame);
+u8 ZombieSoldier_LoadGraphics(struct Entity *entity);
+void ZombieSoldier_DamagePlayerOnContact(struct Entity *entity);
+void ZombieSoldier_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void ZombieSoldier_ThrowGrenade(struct Entity *owner, s32 x, s32 y, s32 velX, s32 velY);
+void ZombieSoldierGrenade_Update(struct Entity *);
+void ZombieSoldierGrenade_DamagePlayerOnContact(struct Entity *);
+void ZombieSoldierGrenade_OnHit(struct Entity *, s32, u16 *);
+void ZombieSoldierPiece_Update(struct Entity *entity);
 
 /* States of ZombieSoldier (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -64,7 +64,7 @@ enum {
  * away from the facing), 3 animation only. The 0x30-byte stack buffer is unused
  * in the original.
  */
-void EnemyZombieSoldierUpdate(struct EwramData_EntityData *entity)
+void EnemyZombieSoldierUpdate(struct Entity *entity)
 {
     struct HitResult results[3];
     s32 x, y, vx;
@@ -110,7 +110,7 @@ void EnemyZombieSoldierUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 92868 | Same as EnemySkeletonKnightCreate.
  */
-void EnemyZombieSoldierCreate(struct EwramData_EntityData *entity)
+void EnemyZombieSoldierCreate(struct Entity *entity)
 {
     if (!ZombieSoldier_LoadGraphics(entity))
     {
@@ -142,7 +142,7 @@ void EnemyZombieSoldierCreate(struct EwramData_EntityData *entity)
  * animation 2); otherwise walks at 0x4000 / frame. Stopped in the air
  * (animStep 0 / 4); moves via Entity_MoveWithCollision.
  */
-void ZombieSoldier_UpdateWalk(struct EwramData_EntityData *entity)
+void ZombieSoldier_UpdateWalk(struct Entity *entity)
 {
     if (entity->subState != 0)
         return;
@@ -182,7 +182,7 @@ void ZombieSoldier_UpdateWalk(struct EwramData_EntityData *entity)
  * ZOMBIE_SOLDIER_ATTACK_GRENADE_THROW, throw a grenade (ZombieSoldier_ThrowGrenade); then back to the walk
  * state.
  */
-void ZombieSoldier_UpdateAttack(struct EwramData_EntityData *entity)
+void ZombieSoldier_UpdateAttack(struct Entity *entity)
 {
     s32 ky = -0x250000;
 
@@ -246,9 +246,9 @@ void ZombieSoldier_UpdateAttack(struct EwramData_EntityData *entity)
  * set palette, timer 0x28, ZOMBIE_SOLDIER_STATE_DEATH). Same template as
  * WingedSkeleton_OnHit.
  */
-void ZombieSoldier_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void ZombieSoldier_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
     entity->hp = Hp_Subtract(entity->hp, damage);
@@ -270,9 +270,9 @@ void ZombieSoldier_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
  * contact ZombieSoldierGrenade_DamagePlayerOnContact, hit
  * ZombieSoldierGrenade_OnHit.
  */
-void ZombieSoldier_ThrowGrenade(struct EwramData_EntityData *owner, s32 x, s32 y, s32 velX, s32 velY)
+void ZombieSoldier_ThrowGrenade(struct Entity *owner, s32 x, s32 y, s32 velX, s32 velY)
 {
-    struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ZombieSoldierGrenade_Update);
+    struct Entity *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ZombieSoldierGrenade_Update);
     struct SpriteBox box = { -2, -2, 4, 4 };
     if (shot != NULL)
     {
@@ -311,7 +311,7 @@ void ZombieSoldier_ThrowGrenade(struct EwramData_EntityData *owner, s32 x, s32 y
  * 3); ZOMBIE_SOLDIER_GRENADE_STATE_BURST also grows a centred hit box (corner -2 - frame / 2) for 15
  * frames and dies after 0x17 frames.
  */
-void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
+void ZombieSoldierGrenade_Update(struct Entity *entity)
 {
     struct HitResult result;
     struct HitBoxBits rect = { -12, -12, 24, 24 };
@@ -422,9 +422,9 @@ void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 92FCC | Same as ZombieOfficer_SpawnPiece.
  */
-void ZombieSoldier_SpawnPiece(struct EwramData_EntityData *entity, s32 x, s32 y, s32 vx, s32 vy, s32 frame)
+void ZombieSoldier_SpawnPiece(struct Entity *entity, s32 x, s32 y, s32 vx, s32 vy, s32 frame)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ZombieSoldierPiece_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ZombieSoldierPiece_Update);
 
     if (child != NULL)
     {
@@ -449,7 +449,7 @@ void ZombieSoldier_SpawnPiece(struct EwramData_EntityData *entity, s32 x, s32 y,
 /**
  * @brief 93078 | Fall (max 0x80000); delete below y floorY.
  */
-void ZombieSoldierPiece_Update(struct EwramData_EntityData *entity)
+void ZombieSoldierPiece_Update(struct Entity *entity)
 {
     EntityAccelerateAndMove(entity, 0x80000);
     if (entity->posY.whole > entity->ext.zombiePiece.floorY)
@@ -460,7 +460,7 @@ void ZombieSoldierPiece_Update(struct EwramData_EntityData *entity)
  * @brief 93098 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1); from
  * ZOMBIE_SOLDIER_GRENADE_STATE_BOUNCE go to ZOMBIE_SOLDIER_GRENADE_STATE_EXPLODE with sound 0x76.
  */
-void ZombieSoldierGrenade_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void ZombieSoldierGrenade_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -482,7 +482,7 @@ void ZombieSoldierGrenade_DamagePlayerOnContact(struct EwramData_EntityData *ent
 /**
  * @brief 930E0 | Hit: hit effect, sound 0x76, ZOMBIE_SOLDIER_GRENADE_STATE_EXPLODE.
  */
-void ZombieSoldierGrenade_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void ZombieSoldierGrenade_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
     PlaySong(SE_PROJECTILE_IMPACT);
@@ -494,7 +494,7 @@ void ZombieSoldierGrenade_OnHit(struct EwramData_EntityData *entity, s32 attacke
 /**
  * @brief 93100 | Load the graphics of Zombie Soldier; 0 when no slot is free.
  */
-u8 ZombieSoldier_LoadGraphics(struct EwramData_EntityData *entity)
+u8 ZombieSoldier_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sZombieSoldierGfx, 0);
 
@@ -510,7 +510,7 @@ u8 ZombieSoldier_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 9314C | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
-void ZombieSoldier_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void ZombieSoldier_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

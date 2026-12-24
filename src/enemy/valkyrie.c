@@ -23,9 +23,9 @@
 #include "constants/songs.h"
 #include "math_inline.h"
 
-u8 Valkyrie_LoadGraphics(struct EwramData_EntityData *entity);
-void Valkyrie_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Valkyrie_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hitData);
+u8 Valkyrie_LoadGraphics(struct Entity *entity);
+void Valkyrie_DamagePlayerOnContact(struct Entity *entity);
+void Valkyrie_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hitData);
 
 /* States of Valkyrie (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -59,7 +59,7 @@ enum {
  * (Hit_EnableContact when a box record has a value > 1 at offset 4, else
  * Hit_Enable), layer 3; state VALKYRIE_STATE_ANIM_ONLY instead when bestiaryPreview is set.
  */
-void EnemyValkyrieCreate(struct EwramData_EntityData *entity)
+void EnemyValkyrieCreate(struct Entity *entity)
 {
     if (!Valkyrie_LoadGraphics(entity))
     {
@@ -88,7 +88,7 @@ void EnemyValkyrieCreate(struct EwramData_EntityData *entity)
  * within 0x78 px or the Valkyrie is damaged, then fly to a point 0x40 px
  * beside the target and start the attack (state VALKYRIE_STATE_ATTACK).
  */
-void Valkyrie_UpdateApproach(struct EwramData_EntityData *entity)
+void Valkyrie_UpdateApproach(struct Entity *entity)
 {
     s32 x;
     s32 difference;
@@ -135,7 +135,7 @@ void Valkyrie_UpdateApproach(struct EwramData_EntityData *entity)
  * @brief Attack state machine (VALKYRIE_STATE_ATTACK): spear thrust (animation 1) with damped
  * flight, then back to state VALKYRIE_STATE_APPROACH.
  */
-void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
+void Valkyrie_UpdateAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -228,7 +228,7 @@ void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief Recoil state machine (VALKYRIE_STATE_RECOIL): fly up and away from the target,
  * slowing down, then resume.
  */
-void Valkyrie_UpdateRecoil(struct EwramData_EntityData *entity)
+void Valkyrie_UpdateRecoil(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -256,7 +256,7 @@ void Valkyrie_UpdateRecoil(struct EwramData_EntityData *entity)
     }
 }
 
-u8 Valkyrie_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Valkyrie_LoadGraphics(struct Entity *entity)
 {
     s32 graphics = ObjGfx_LoadResource(sValkyrieGfx, 0);
     u16 x;
@@ -284,7 +284,7 @@ u8 Valkyrie_LoadGraphics(struct EwramData_EntityData *entity)
  * rewards and die (song 0x1CD, animation 2, VALKYRIE_STATE_DEATH); type 0x29 hit by a
  * hit of type 3 / 4 during the attack recoils (state VALKYRIE_STATE_RECOIL).
  */
-void Valkyrie_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hitData)
+void Valkyrie_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hitData)
 {
     struct EntityHit *hit = &attacker->hit;
     s32 damage = Hit_ResolveDamage(entity, attacker, hitData, Player_CalculateAttackPower(hitData[2]));
@@ -315,7 +315,7 @@ void Valkyrie_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
  * @brief Contact: Player_ApplyContactDamage with half the attack, the full
  * attack during the thrust frames (VALKYRIE_STATE_ATTACK, animation 1, steps 4..6).
  */
-void Valkyrie_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Valkyrie_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage effect;
     effect.attack = entity->attack >> 1;
@@ -330,7 +330,7 @@ void Valkyrie_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     Player_ApplyContactDamage(&effect);
 }
 
-void EnemyValkyrieUpdate(struct EwramData_EntityData *entity)
+void EnemyValkyrieUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (Entity_IsNearScreen(entity))

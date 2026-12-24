@@ -5,7 +5,7 @@
 
 /*
  * Per-entity-type views of the entity work area 0x4F4..0x50F
- * (EwramData_EntityData.ext, union EntityWork in structs/ewram.h).
+ * (Entity.ext, union EntityWork in structs/ewram.h).
  * Each structure covers the whole area from 0x4F4; offsets in the comments
  * are entity offsets as in ewram.h. Bytes 0x4F4 / 0x4F5 hold ENTITY_INDEX /
  * ENTITY_PARENT_INDEX and 0x4F8 ENTITY_OWNER for most entities (raw view);
@@ -84,7 +84,7 @@ struct ImpWork {
  */
 struct PeepingEyeWork {
     /* 0x4F4 */ u8 pad_4F4[0x500 - 0x4F4];
-    /* 0x500 */ struct EwramData_EntityData *owner;
+    /* 0x500 */ struct Entity *owner;
 };
 
 /* Tsuchinoko: HP at creation (Tsuchinoko_UpdateJump jumps more often below
@@ -245,7 +245,7 @@ enum {
  */
 struct MimicTriggerWork {
     /* 0x4F4 */ u8 pad_4F4[0x500 - 0x4F4];
-    /* 0x500 */ struct EwramData_EntityData *owner;
+    /* 0x500 */ struct Entity *owner;
 };
 
 /* Sky Fish (EnemySkyFishCreate, SkyFish_UpdateFly): darting flag (1 while it
@@ -267,7 +267,7 @@ struct SkyFishWork {
  */
 struct YellowSoulWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *owner;
+    /* 0x4F8 */ struct Entity *owner;
     /* 0x4FC */ u8 pad_4FC[0x4FE - 0x4FC];
     /* 0x4FE */ u16 param;
     /* 0x500 */ s32 value;
@@ -353,8 +353,8 @@ struct EctoplasmWork {
  */
 struct Event09Work {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *actor5;
-    /* 0x4FC */ struct EwramData_EntityData *actor1;
+    /* 0x4F8 */ struct Entity *actor5;
+    /* 0x4FC */ struct Entity *actor1;
     /* 0x500 */ s32 scaleX;
     /* 0x504 */ s32 scaleY;
 };
@@ -396,7 +396,7 @@ struct SkullArcherWork {
  */
 struct SkullArcherArrowWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
-    /* 0x4FC */ struct EwramData_EntityData *owner;
+    /* 0x4FC */ struct Entity *owner;
 };
 
 /* Skull Millione family (SkullMillioneFamily_*): variant (index into
@@ -481,7 +481,7 @@ struct RipperWork {
 /* Projectile (Ripper_CreateProjectile, RipperProjectile_Update): its Ripper. */
 struct RipperProjectileWork {
     /* 0x4F4 */ u8 pad_4F4[0x508 - 0x4F4];
-    /* 0x508 */ struct EwramData_EntityData *owner;
+    /* 0x508 */ struct Entity *owner;
 };
 
 /* Waiter Skeleton (WaiterSkeleton_*): flags - bit 0 the tray was thrown, bit
@@ -509,7 +509,7 @@ struct WaiterTrayWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ u16 anim;
     /* 0x4FA */ u8 pad_4FA[0x4FC - 0x4FA];
-    /* 0x4FC */ struct EwramData_EntityData *owner;
+    /* 0x4FC */ struct Entity *owner;
     /* 0x500 */ u8 pad_500[0x504 - 0x500];
     /* 0x504 */ s32 angle;
 };
@@ -541,7 +541,7 @@ struct GhostDancerWork {
 struct MedusaHeadWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
     /* 0x4FC */ u32 childCount;
-    /* 0x500 */ struct EwramData_EntityData *spawner;
+    /* 0x500 */ struct Entity *spawner;
     /* 0x504 */ u8 waveUp;
     /* 0x505 */ u8 waveFrame;
     /* 0x506 */ s8 waveLength;
@@ -792,7 +792,7 @@ struct JointWork {
  */
 struct JointPartWork {
     /* 0x4F4 */ u8 pad_4F4[0x500 - 0x4F4];
-    /* 0x500 */ struct EwramData_EntityData *owner;
+    /* 0x500 */ struct Entity *owner;
     /* 0x504 */ s8 index; /* own part index */
     /* 0x505 */ s8 anchor;
 };
@@ -820,7 +820,7 @@ struct JointAttackWork {
  */
 struct BlueSoulWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *owner;
+    /* 0x4F8 */ struct Entity *owner;
     /* 0x4FC */ s16 id;
     /* 0x4FE */ s16 param;
     /* 0x500 */ s32 value;
@@ -954,7 +954,7 @@ struct StolasEffectWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ s32 castAngle;
     /* 0x4FC */ u8 pad_4FC[0x500 - 0x4FC];
-    /* 0x500 */ struct EwramData_EntityData *owner;
+    /* 0x500 */ struct Entity *owner;
 };
 
 /* Worm (Worm_Init builds a root entity and a chain of segments): every
@@ -968,8 +968,8 @@ struct StolasEffectWork {
  */
 struct WormWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *root;
-    /* 0x4FC */ struct EwramData_EntityData *previous;
+    /* 0x4F8 */ struct Entity *root;
+    /* 0x4FC */ struct Entity *previous;
     /* 0x500 */ u8 aggressive;
     /* 0x501 */ u8 turnTimer;
     /* 0x502 */ u8 segmentIndex;
@@ -1014,7 +1014,7 @@ struct RedSoulHistoryWork {
  */
 struct AxeArmorTrailWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *owner;
+    /* 0x4F8 */ struct Entity *owner;
     /* 0x4FC */ s8 hit;
     /* 0x4FD */ u8 pad_4FD[0x4FE - 0x4FD];
     /* 0x4FE */ s16 slot;
@@ -1025,13 +1025,13 @@ struct AxeArmorTrailWork {
 
 struct RedSoulWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *owner;
+    /* 0x4F8 */ struct Entity *owner;
     /* 0x4FC */ u8 hit;
     /* 0x4FD */ u8 pad_4FD[0x4FE - 0x4FD];
     /* 0x4FE */ s16 slot;
     /* 0x500 */ s16 id;
     /* 0x502 */ u16 param;
-    /* 0x504 */ struct EwramData_EntityData *anchor;
+    /* 0x504 */ struct Entity *anchor;
     /* 0x508 */ u8 pad_508[0x50A - 0x508];
     /* 0x50A */ s16 anchorTimer;
 };
@@ -1042,7 +1042,7 @@ struct RedSoulWork {
  */
 struct RedSoulAnchorWork {
     /* 0x4F4 */ u8 pad_4F4[0x504 - 0x4F4];
-    /* 0x504 */ struct EwramData_EntityData *target;
+    /* 0x504 */ struct Entity *target;
     /* 0x508 */ u8 targetDead;
 };
 
@@ -1390,7 +1390,7 @@ struct BigGolemPartWork {
     /* 0x4F4 */ s32 spin;
     /* 0x4F8 */ u8 pad_4F8[0x4FC - 0x4F8];
     /* 0x4FC */ u32 angle;
-    /* 0x500 */ struct EwramData_EntityData *owner;
+    /* 0x500 */ struct Entity *owner;
     /* 0x504 */ u8 pad_504[0x508 - 0x504];
     /* 0x508 */ s32 floorY;
 };
@@ -1511,9 +1511,9 @@ struct CockatriceBeamWork {
  */
 struct Event03Work {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *actor0;
-    /* 0x4FC */ struct EwramData_EntityData *actor1;
-    /* 0x500 */ struct EwramData_EntityData *actor8;
+    /* 0x4F8 */ struct Entity *actor0;
+    /* 0x4FC */ struct Entity *actor1;
+    /* 0x500 */ struct Entity *actor8;
     /* 0x504 */ u16 progress;
 };
 
@@ -1527,7 +1527,7 @@ struct Event03OrbWork {
     /* 0x4FC */ u32 heading;
     /* 0x500 */ s32 turnRate;
     /* 0x504 */ s32 speed;
-    /* 0x508 */ struct EwramData_EntityData *target;
+    /* 0x508 */ struct Entity *target;
 };
 
 /* Parts (EventScenePrologueBattle_Spawn*Part, *Part_Update): spawn flags (bit 1 hidden,
@@ -1764,13 +1764,13 @@ struct GladiatorShotWork {
  */
 struct AltairWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *carried;
+    /* 0x4F8 */ struct Entity *carried;
     /* 0x4FC */ u8 flightPhase;
     /* 0x4FD */ u8 pad_4FD[0x500 - 0x4FD];
     /* 0x500 */ u8 carrying;
     /* 0x501 */ u8 dropReady;
     /* 0x502 */ s16 spawnCount;
-    /* 0x504 */ struct EwramData_EntityData *spawner;
+    /* 0x504 */ struct Entity *spawner;
 };
 
 /* Drop counter: Altair_CreateCarriedEnemy counts each carried enemy on the
@@ -1790,7 +1790,7 @@ struct AltairDropWork {
  * Feather: random spin and a speed set when it starts to fall; never read.
  */
 struct AltairFeatherWork {
-    /* 0x4F4 */ struct EwramData_EntityData *owner;
+    /* 0x4F4 */ struct Entity *owner;
     /* 0x4F8 */ u16 swaySpeed;
     /* 0x4FA */ u16 swayPhase;
     /* 0x4FC */ u8 pad_4FC[0x508 - 0x4FC];
@@ -1839,7 +1839,7 @@ struct DevilProjectileWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ s32 offsetX;
     /* 0x4FC */ u32 offsetY;
-    /* 0x500 */ struct EwramData_EntityData *owner;
+    /* 0x500 */ struct Entity *owner;
     /* 0x504 */ u8 release;
 };
 
@@ -1851,7 +1851,7 @@ struct DevilChargeWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ s32 offsetX;
     /* 0x4FC */ u32 offsetY;
-    /* 0x500 */ struct EwramData_EntityData *owner;
+    /* 0x500 */ struct Entity *owner;
 };
 
 /* Work slots of the Skeleton enemy (EnemySkeletonCreate /
@@ -2011,9 +2011,9 @@ struct DiscArmorHandWork {
  * in the pointer-typed spawnParam0 field).
  */
 struct DiscArmorDiscWork {
-    /* 0x4F4 */ struct EwramData_EntityData *owner;
+    /* 0x4F4 */ struct Entity *owner;
     /* 0x4F8 */ s32 angle;
-    /* 0x4FC */ struct EwramData_EntityData *ring;
+    /* 0x4FC */ struct Entity *ring;
     /* 0x500 */ s32 orbitAngle;
     /* 0x504 */ s32 turn;
     /* 0x508 */ s32 radius;
@@ -2141,9 +2141,9 @@ struct AfterimageWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ union {
         s32 value;
-        struct EwramData_EntityData *ptr;
+        struct Entity *ptr;
     } history;
-    /* 0x4FC */ struct EwramData_EntityData *owner;
+    /* 0x4FC */ struct Entity *owner;
     /* 0x500 */ u8 pad_500[0x502 - 0x500];
     /* 0x502 */ u16 delay;
     /* 0x504 */ s32 flags;
@@ -2170,7 +2170,7 @@ struct UneSpawnerWork {
  */
 struct UneWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
-    /* 0x4FC */ struct EwramData_EntityData *spawner;
+    /* 0x4FC */ struct Entity *spawner;
     /* 0x500 */ s32 original;
     /* 0x504 */ s32 spreadTimer;
 };
@@ -2190,7 +2190,7 @@ struct WingedSkeletonSpawnerWork {
  */
 struct WingedSkeletonWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
-    /* 0x4FC */ struct EwramData_EntityData *spawner;
+    /* 0x4FC */ struct Entity *spawner;
     /* 0x500 */ u8 blocked;
 };
 
@@ -2204,7 +2204,7 @@ struct ZombieWork {
     /* 0x4F8 */ s8 debrisSpawned;
     /* 0x4F9 */ u8 spriteSpawned;
     /* 0x4FA */ u8 pad_4FA[0x4FC - 0x4FA];
-    /* 0x4FC */ struct EwramData_EntityData *spawner;
+    /* 0x4FC */ struct Entity *spawner;
     /* 0x500 */ s32 timer;
 };
 
@@ -2238,21 +2238,21 @@ struct TritonWork {
     /* 0x4FC */ u8 thrust;
     /* 0x4FD */ u8 nextState;
     /* 0x4FE */ u8 pad_4FE[0x500 - 0x4FE];
-    /* 0x500 */ struct EwramData_EntityData *spear;
+    /* 0x500 */ struct Entity *spear;
 };
 
 /* Triton spear (Triton_CreateSpear, TritonSpear_Update): the Triton holding it and its affine angle.
  */
 struct TritonSpearWork {
     /* 0x4F4 */ u8 pad_4F4[0x500 - 0x4F4];
-    /* 0x500 */ struct EwramData_EntityData *owner;
+    /* 0x500 */ struct Entity *owner;
     /* 0x504 */ s32 angle;
 };
 
 /* Triton homing shot: the Triton that fired it. */
 struct TritonShotWork {
     /* 0x4F4 */ u8 pad_4F4[0x500 - 0x4F4];
-    /* 0x500 */ struct EwramData_EntityData *owner;
+    /* 0x500 */ struct Entity *owner;
 };
 
 /* Triton wave particles: sway angle and
@@ -2279,7 +2279,7 @@ struct MermanWork {
     /* 0x4F9 */ s8 swimMode;
     /* 0x4FA */ s8 landSplashed;
     /* 0x4FB */ u8 walkCount;
-    /* 0x4FC */ struct EwramData_EntityData *spawner;
+    /* 0x4FC */ struct Entity *spawner;
     /* 0x500 */ s16 homeX;
     /* 0x502 */ s16 homeY;
     /* 0x504 */ u8 unusedMode;
@@ -2359,7 +2359,7 @@ struct GreatArmorSlashWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
     /* 0x4FC */ s8 unusedKind;
     /* 0x4FD */ u8 pad_4FD[0x500 - 0x4FD];
-    /* 0x500 */ struct EwramData_EntityData *owner;
+    /* 0x500 */ struct Entity *owner;
 };
 
 /* Manticore: the tail tip entity and the shot attack
@@ -2368,7 +2368,7 @@ struct GreatArmorSlashWork {
  */
 struct ManticoreWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *tailTip;
+    /* 0x4F8 */ struct Entity *tailTip;
     /* 0x4FC */ u8 pad_4FC[0x508 - 0x4FC];
     /* 0x508 */ u8 shotCount;
     /* 0x509 */ u8 shotTotal;
@@ -2384,14 +2384,14 @@ struct ManticoreWork {
  */
 struct ManticoreTailWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
-    /* 0x4FC */ struct EwramData_EntityData *anchor;
+    /* 0x4FC */ struct Entity *anchor;
     /* 0x500 */ u8 kind;
     /* 0x501 */ u8 updated;
     /* 0x502 */ u8 timer;
     /* 0x503 */ u8 step;
     /* 0x504 */ union {
         s32 value;
-        struct EwramData_EntityData *next;
+        struct Entity *next;
     } link;
 };
 
@@ -2602,7 +2602,7 @@ struct WhiteDragonAimWork {
  */
 struct WhiteDragonSegmentWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
-    /* 0x4FC */ struct EwramData_EntityData *prev;
+    /* 0x4FC */ struct Entity *prev;
     /* 0x500 */ s8 index;
 };
 
@@ -2628,7 +2628,7 @@ struct Event15Work {
  */
 struct Event23Work {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *actor;
+    /* 0x4F8 */ struct Entity *actor;
 };
 
 /* Event scene 24 (EventSceneEndingWakeUp_Update): the answer of the yes / no question. */
@@ -2643,7 +2643,7 @@ struct Event24Work {
 struct Event26Work {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ s32 textId;
-    /* 0x4FC */ struct EwramData_EntityData *actor;
+    /* 0x4FC */ struct Entity *actor;
 };
 
 /* Event scene 27 (town character, EventSceneMinaTalk_*): text id of the picked
@@ -2668,7 +2668,7 @@ struct Event28Work {
  */
 struct Event31Work {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *blockHolder;
+    /* 0x4F8 */ struct Entity *blockHolder;
     /* 0x4FC */ s16 paletteTick;
     /* 0x4FE */ s16 paletteStep;
 };
@@ -2734,7 +2734,7 @@ struct ParticleAttachWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ u8 anim;
     /* 0x4F9 */ u8 pad_4F9[0x4FC - 0x4F9];
-    /* 0x4FC */ struct EwramData_EntityData *parent;
+    /* 0x4FC */ struct Entity *parent;
 };
 
 /* Player effect sets (Player_SpawnEffectSet, PlayerEffectSetPart_Update):
@@ -2808,7 +2808,7 @@ struct LegionWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ union {
         s32 value;
-        struct EwramData_EntityData *ptr;
+        struct Entity *ptr;
     } data;
     /* 0x4FC */ u8 introStep;
     /* 0x4FD */ u8 introArrived;
@@ -2840,7 +2840,7 @@ enum {
  * to the fragments they shed, their kind / quadrant and a tick counter.
  */
 struct LegionPartWork {
-    /* 0x4F4 */ struct EwramData_EntityData *owner;
+    /* 0x4F4 */ struct Entity *owner;
     /* 0x4F8 */ s32 offsetX;
     /* 0x4FC */ u32 offsetY;
     /* 0x500 */ s32 tiles;
@@ -2873,7 +2873,7 @@ struct LegionShellWork {
     /* 0x500 */ u8 delay;
     /* 0x501 */ s8 kind;
     /* 0x502 */ s16 angle;
-    /* 0x504 */ struct EwramData_EntityData *center;
+    /* 0x504 */ struct Entity *center;
 };
 
 /* Headhunter main entity: intro step (Headhunter AI TU); form phase (defeat
@@ -2915,7 +2915,7 @@ enum {
  * random) and the shared ObjGfx slot (copied from ext.headhunter.graphics).
  */
 struct HeadhunterEffectWork {
-    /* 0x4F4 */ struct EwramData_EntityData *source;
+    /* 0x4F4 */ struct Entity *source;
     /* 0x4F8 */ u8 pad_4F8[0x4FF - 0x4F8];
     /* 0x4FF */ s8 frame;
     /* 0x500 */ s32 graphics;
@@ -2948,7 +2948,7 @@ struct HeadhunterWhipWork {
  */
 struct HeadhunterWhipSegmentWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
-    /* 0x4FC */ struct EwramData_EntityData *tip;
+    /* 0x4FC */ struct Entity *tip;
     /* 0x500 */ u8 pad_500[0x504 - 0x500];
     /* 0x504 */ s8 index;
 };
@@ -2958,7 +2958,7 @@ struct HeadhunterWhipSegmentWork {
  * corner 0..3); slash arcs keep the Headhunter in owner.
  */
 struct HeadhunterChildWork {
-    /* 0x4F4 */ struct EwramData_EntityData *owner;
+    /* 0x4F4 */ struct Entity *owner;
     /* 0x4F8 */ u8 pad_4F8[0x504 - 0x4F8];
     /* 0x504 */ u8 kind;
 };
@@ -3090,14 +3090,14 @@ enum {
  */
 struct BalorePartWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
-    /* 0x4FC */ struct EwramData_EntityData *body;
+    /* 0x4FC */ struct Entity *body;
     /* 0x500 */ u8 anim;
 };
 
 /* Balore hands' hit boxes: pointer to their hand. */
 struct BaloreHitBoxWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *hand;
+    /* 0x4F8 */ struct Entity *hand;
 };
 
 /* Balore hands (body pointer in ext.balorePart.body): arm length (16.16, the
@@ -3132,7 +3132,7 @@ struct BaloreEffectWork {
  */
 struct BalorePieceWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
-    /* 0x4FC */ struct EwramData_EntityData *owner;
+    /* 0x4FC */ struct Entity *owner;
     /* 0x500 */ s16 angle;
     /* 0x502 */ s16 radius;
     /* 0x504 */ u8 index;
@@ -3199,7 +3199,7 @@ struct SavePointPromptWork {
  */
 struct SavePointPartWork {
     /* 0x4F4 */ u8 pad_4F4[0x500 - 0x4F4];
-    /* 0x500 */ struct EwramData_EntityData *owner;
+    /* 0x500 */ struct Entity *owner;
 };
 
 /* Save point orbit lights (SavePoint_UpdateOrbitLight; owner in
@@ -3236,7 +3236,7 @@ struct ChaosWork {
     /* 0x500 */ u8 pad_500[0x504 - 0x500];
     /* 0x504 */ union {
         s32 value;
-        struct EwramData_EntityData *ptr;
+        struct Entity *ptr;
     } data;
 };
 
@@ -3258,7 +3258,7 @@ struct Chaos2Work {
  * created them (the core, or the part / orb for their own effects).
  */
 struct ChaosChildWork {
-    /* 0x4F4 */ struct EwramData_EntityData *link;
+    /* 0x4F4 */ struct Entity *link;
     /* 0x4F8 */ s32 lifetime; /* Chaos2SummonedPart_Update: frames alive (breaks after 1500) */
 };
 
@@ -3420,7 +3420,7 @@ struct SolidObjectWork {
  */
 struct SkillHomingWork {
     /* 0x4F4 */ u8 pad_4F4[0x504 - 0x4F4];
-    /* 0x504 */ struct EwramData_EntityData *target;
+    /* 0x504 */ struct Entity *target;
     /* 0x508 */ s32 speed;
     /* 0x50C */ u8 pad_50C[0x50E - 0x50C];
     /* 0x50E */ s16 unused;
@@ -3712,7 +3712,7 @@ struct FloorSwitchGateWork {
 /* Object 0x35 child: the floor switch. */
 struct FloorSwitchGateChildWork {
     /* 0x4F4 */ u8 pad_4F4[0x504 - 0x4F4];
-    /* 0x504 */ struct EwramData_EntityData *owner;
+    /* 0x504 */ struct Entity *owner;
 };
 
 /* Object 0x36 (rotating BG-affine platform, Object36*): rotation angle,
@@ -3790,7 +3790,7 @@ struct LegionWalkingCorpseSpawnerWork {
 /* Object 0x25 children: the spawner (decremented when the child is deleted). */
 struct LegionWalkingCorpseWork {
     /* 0x4F4 */ u8 pad_4F4[0x500 - 0x4F4];
-    /* 0x500 */ struct EwramData_EntityData *spawner;
+    /* 0x500 */ struct Entity *spawner;
 };
 
 /* Elevator (object 0x17, ElevatorUpdate): frames up / down has been held on
@@ -3869,7 +3869,7 @@ enum {
 /* Object 0x22 falling part: the platform. */
 struct InputChallengePlatformPartWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
-    /* 0x4FC */ struct EwramData_EntityData *owner;
+    /* 0x4FC */ struct Entity *owner;
 };
 
 /* Object 0x07 (BG decoration): the palette-animation variant clears frame
@@ -4210,7 +4210,7 @@ struct StatusIconWork {
  */
 struct WeaponWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *owner;
+    /* 0x4F8 */ struct Entity *owner;
     /* 0x4FC */ s8 id;
     /* 0x4FD */ u8 endTime;
     /* 0x4FE */ u8 pad_4FE[0x500 - 0x4FE];
@@ -4237,7 +4237,7 @@ struct WhipChainWork {
     /* 0x4F8 */ u8 pad_4F8[0x500 - 0x4F8];
     /* 0x500 */ s16 active;
     /* 0x502 */ s16 settle;
-    /* 0x504 */ struct EwramData_EntityData *owner;
+    /* 0x504 */ struct Entity *owner;
 };
 
 /* Whip hit segments created by Whip_CreateChain: index of the node they
@@ -4292,7 +4292,7 @@ struct PendulumPlatformPartWork {
     /* 0x4F4 */ u8 pad_4F4[0x502 - 0x4F4];
     /* 0x502 */ s8 index;
     /* 0x503 */ u8 pad_503[0x504 - 0x503];
-    /* 0x504 */ struct EwramData_EntityData *pivot;
+    /* 0x504 */ struct Entity *pivot;
 };
 
 /* Event scene 04 actor: position in the animation list sEventSceneMeetGrahamAnimList (0xFF
@@ -4400,7 +4400,7 @@ struct SoulPickupWork {
  */
 struct SoulContainerWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
-    /* 0x4FC */ struct EwramData_EntityData *soul;
+    /* 0x4FC */ struct Entity *soul;
     /* 0x500 */ u8 palette;
 };
 
@@ -4410,7 +4410,7 @@ struct SoulContainerWork {
  */
 struct HomingOrbWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *target;
+    /* 0x4F8 */ struct Entity *target;
     /* 0x4FC */ u32 angle;
     /* 0x500 */ s32 turn;
     /* 0x504 */ s32 speed;
@@ -4454,7 +4454,7 @@ struct WarpRoomUnusedPartWork {
     /* 0x4F8 */ u16 riseFrame;
     /* 0x4FA */ u8 pad_4FA[0x4FB - 0x4FA];
     /* 0x4FB */ u8 affine;
-    /* 0x4FC */ struct EwramData_EntityData *parent;
+    /* 0x4FC */ struct Entity *parent;
     /* 0x500 */ s32 scale;
 };
 
@@ -4485,7 +4485,7 @@ struct PeepingEyeLinkWork {
     /* 0x4F8 */ s32 length;
     /* 0x4FC */ s32 maxLength;
     /* 0x500 */ u8 pad_500[0x504 - 0x500];
-    /* 0x504 */ struct EwramData_EntityData *prevLink;
+    /* 0x504 */ struct Entity *prevLink;
 };
 
 /* Lilith's shot: its two afterimage entities (ended together with the shot)
@@ -4493,8 +4493,8 @@ struct PeepingEyeLinkWork {
  */
 struct LilithShotWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ struct EwramData_EntityData *trail0;
-    /* 0x4FC */ struct EwramData_EntityData *trail1;
+    /* 0x4F8 */ struct Entity *trail0;
+    /* 0x4FC */ struct Entity *trail1;
     /* 0x500 */ s32 angle;
 };
 
@@ -4507,7 +4507,7 @@ struct BatWork {
 /* Dryad seed: the attacker that knocked it away; never read. */
 struct DryadSeedWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
-    /* 0x4FC */ struct EwramData_EntityData *unusedAttacker;
+    /* 0x4FC */ struct Entity *unusedAttacker;
 };
 
 /* Axe Armor's thrown axe (AxeArmorAxe_Update): affine angle and spin step. */

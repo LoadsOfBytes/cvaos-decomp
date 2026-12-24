@@ -45,7 +45,7 @@ extern s16 Collision_GetPushUp(s32 x, s32 y);
 extern s32 Collision_GetPushUpWide(s32 x, s32 y) asm("Collision_GetPushUp");
 s16 Collision_GetPushUpFiltered(s32 x, s32 y, s32 mode);
 s32 Collision_IsPointSolid(s32 x, s32 y); // TODO: returns s32 or s16?
-u8 Collision_GetTileAtEntity(struct EwramData_EntityData *entity, s32 dx, s32 dy);
+u8 Collision_GetTileAtEntity(struct Entity *entity, s32 dx, s32 dy);
 extern u8 Collision_GetTileOnScreen(s32 x, s32 y);
 /* The same function for callers that were compiled without a prototype
  * (implicit int): result and arguments are not narrowed. */
@@ -68,16 +68,16 @@ extern s16 Collision_GetPushLeftFiltered(s32 x, s32 y, s32 mode);
 extern s32 Collision_GetPushLeftFilteredWide(s32 x, s32 y, s32 mode) asm("Collision_GetPushLeftFiltered");
 s16 Collision_GetPushRightFiltered(s32 x, s32 y, s32 mode);
 s16 Collision_GetGroundOffsetFiltered(s32 x, s32 y, s32 mode);
-extern s16 GetEntityRoomXPositionInteger(struct EwramData_EntityData *entity);
-extern s16 GetEntityRoomYPositionInteger(struct EwramData_EntityData *entity);
-extern u32 GetEntityRoomXPositionWhole(struct EwramData_EntityData *entity);
-extern u32 GetEntityRoomYPositionWhole(struct EwramData_EntityData *entity);
+extern s16 GetEntityRoomXPositionInteger(struct Entity *entity);
+extern s16 GetEntityRoomYPositionInteger(struct Entity *entity);
+extern u32 GetEntityRoomXPositionWhole(struct Entity *entity);
+extern u32 GetEntityRoomYPositionWhole(struct Entity *entity);
 /* The same functions for callers that were compiled without a prototype
  * (implicit int). */
-extern s32 GetEntityRoomXPositionIntegerWide(struct EwramData_EntityData *entity) asm("GetEntityRoomXPositionInteger");
-extern s32 GetEntityRoomYPositionIntegerWide(struct EwramData_EntityData *entity) asm("GetEntityRoomYPositionInteger");
-extern s32 GetEntityRoomXPositionWholeWide(struct EwramData_EntityData *entity) asm("GetEntityRoomXPositionWhole");
-extern s32 GetEntityRoomYPositionWholeWide(struct EwramData_EntityData *entity) asm("GetEntityRoomYPositionWhole");
+extern s32 GetEntityRoomXPositionIntegerWide(struct Entity *entity) asm("GetEntityRoomXPositionInteger");
+extern s32 GetEntityRoomYPositionIntegerWide(struct Entity *entity) asm("GetEntityRoomYPositionInteger");
+extern s32 GetEntityRoomXPositionWholeWide(struct Entity *entity) asm("GetEntityRoomXPositionWhole");
+extern s32 GetEntityRoomYPositionWholeWide(struct Entity *entity) asm("GetEntityRoomYPositionWhole");
 void Collision_SetBlock(s32 arg0, s32 arg1);
 void Collision_ClearBlock(s32 arg0, s32 arg1);
 void Collision_ClearAllBlocks(void);

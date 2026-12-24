@@ -28,9 +28,9 @@
 #include "entity_hit.h"
 #include "entity_inline.h"
 
-s32 Nemesis_LoadGraphics(struct EwramData_EntityData *entity);
+s32 Nemesis_LoadGraphics(struct Entity *entity);
 
-void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity);
+void Nemesis_UpdateAppearance(struct Entity *entity);
 
 /* Nemesis_UpdatePositioning: twin of Alastor_UpdateApproach (approach a point
  * near the player and rock); deeper vertical target (+48/16), palette call in
@@ -39,8 +39,8 @@ void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity);
 
 extern void *memcpy(void *, const void *, unsigned long);
 
-void Nemesis_DeleteAfterimages(struct EwramData_EntityData *);
-void NemesisPartner_Update(struct EwramData_EntityData *);
+void Nemesis_DeleteAfterimages(struct Entity *);
+void NemesisPartner_Update(struct Entity *);
 
 /* States of Nemesis (entity->state). */
 enum {
@@ -107,7 +107,7 @@ enum {
  * Nemesis_UpdateAppearance, Nemesis_CreateAfterimages and
  * Nemesis_SetAfterimagesHidden(1).
  */
-void EnemyNemesisCreate(struct EwramData_EntityData *entity)
+void EnemyNemesisCreate(struct Entity *entity)
 {
     if (!Nemesis_LoadGraphics(entity))
     {
@@ -145,7 +145,7 @@ void EnemyNemesisCreate(struct EwramData_EntityData *entity)
  * @brief Find or load graphics and palette, attach the sprite and allocate an
  * affine slot; return 0 on failure, 1 on success.
  */
-s32 Nemesis_LoadGraphics(struct EwramData_EntityData *entity)
+s32 Nemesis_LoadGraphics(struct Entity *entity)
 {
     u8 *graphics = sNemesisGfx;
     s32 gfx = ObjGfx_Find(graphics);
@@ -181,7 +181,7 @@ s32 Nemesis_LoadGraphics(struct EwramData_EntityData *entity)
  * else only collides (unless NEMESIS_FLAG_DEAD). Runs the state (0..6), then
  * collision unless NEMESIS_FLAG_DEAD.
  */
-void EnemyNemesisUpdate(struct EwramData_EntityData *entity)
+void EnemyNemesisUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -254,9 +254,9 @@ enum {
  * @brief Hide the entity and partner until the proximity check succeeds, then
  * run the timed blinking appearance sequence and enter state NEMESIS_STATE_POSITIONING.
  */
-void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity)
+void Nemesis_UpdateAppearance(struct Entity *entity)
 {
-    struct EwramData_EntityData *other = &gEwramData->entityData[entity->ext.nemesis.partnerIndex];
+    struct Entity *other = &gEwramData->entityData[entity->ext.nemesis.partnerIndex];
     s32 x;
 
     switch (entity->subState)
@@ -335,7 +335,7 @@ void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity)
  * @brief Turn and approach a point near the target, rock the affine angle and
  * enter attack selection when both axis tolerances are reached.
  */
-void Nemesis_UpdatePositioning(struct EwramData_EntityData *entity)
+void Nemesis_UpdatePositioning(struct Entity *entity)
 {
     struct
     {
@@ -426,7 +426,7 @@ void Nemesis_UpdatePositioning(struct EwramData_EntityData *entity)
 #undef ABS
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-static inline void SetState(struct EwramData_EntityData *entity, u8 state)
+static inline void SetState(struct Entity *entity, u8 state)
 {
     if (entity->state != state)
     {
@@ -449,9 +449,9 @@ enum {
  * @brief Read the randomized attack sequence, coordinate partner NEMESIS_PARTNER_STATE_ATTACK with
  * angular transitions and dispatch the selected attack state.
  */
-void Nemesis_UpdateAttackSelection(struct EwramData_EntityData *entity)
+void Nemesis_UpdateAttackSelection(struct Entity *entity)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[entity->ext.nemesis.partnerIndex];
+    struct Entity *part = &gEwramData->entityData[entity->ext.nemesis.partnerIndex];
     s32 speed = 0x20000;
     s32 target = 0xD800;
 
@@ -536,7 +536,7 @@ void Nemesis_UpdateAttackSelection(struct EwramData_EntityData *entity)
  * @brief Derive signed X and byte Y box offsets from the current angle and
  * install the same packed attack and body box.
  */
-void Nemesis_UpdateRotatedBoxes(struct EwramData_EntityData *entity)
+void Nemesis_UpdateRotatedBoxes(struct Entity *entity)
 {
     s8 x = FixedMultiply(Sin(entity->ext.nemesis.angle + ANGLE_180), 0x100000) >> 16;
     u8 y = FixedMultiply(Cos(entity->ext.nemesis.angle), 0x80000) >> 16;
@@ -550,7 +550,7 @@ void Nemesis_UpdateRotatedBoxes(struct EwramData_EntityData *entity)
 
 /* Turning attack: three passes, then return to the ordinary state. */
 
-static inline s16 GetTurn(struct EwramData_EntityData *e)
+static inline s16 GetTurn(struct Entity *e)
 {
     return e->ext.nemesis.turn;
 }
@@ -558,7 +558,7 @@ static inline s16 GetTurn(struct EwramData_EntityData *e)
  * @brief Run three table-driven turning passes with translation and affine
  * rotation, then pause and return to positioning NEMESIS_STATE_POSITIONING.
  */
-void Nemesis_UpdateTurningAttack(struct EwramData_EntityData *entity)
+void Nemesis_UpdateTurningAttack(struct Entity *entity)
 {
     s32 frames = 14;
     u16 turn[3];
@@ -634,7 +634,7 @@ void Nemesis_UpdateTurningAttack(struct EwramData_EntityData *entity)
  * @brief Distribute each movement-table step over its frame count, update
  * rotation and boxes, and return to positioning after the terminator and pause.
  */
-void Nemesis_UpdateScriptedAttack(struct EwramData_EntityData *entity)
+void Nemesis_UpdateScriptedAttack(struct Entity *entity)
 {
     const struct NemesisAttackStep *table = sNemesisScriptedAttackSteps;
     const struct NemesisAttackStep *step = &table[entity->ext.nemesis.attackStep];
@@ -699,7 +699,7 @@ void Nemesis_UpdateScriptedAttack(struct EwramData_EntityData *entity)
  * @brief Spin in place, aim toward the target, lunge for the computed timer and
  * return to positioning; update rotation and boxes throughout.
  */
-void Nemesis_UpdateSpinLunge(struct EwramData_EntityData *entity)
+void Nemesis_UpdateSpinLunge(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 targetX, targetY, dist;
@@ -789,9 +789,9 @@ enum {
  * @brief Move along an arc while the partner reacts, then await partner NEMESIS_PARTNER_STATE_HIDDEN
  * and return to positioning or death according to health.
  */
-void Nemesis_UpdatePartnerFlight(struct EwramData_EntityData *entity)
+void Nemesis_UpdatePartnerFlight(struct Entity *entity)
 {
-    struct EwramData_EntityData *partner = &gEwramData->entityData[entity->ext.nemesis.partnerIndex];
+    struct Entity *partner = &gEwramData->entityData[entity->ext.nemesis.partnerIndex];
     s32 angle, speedX, speedY;
     s16 t;
 
@@ -849,7 +849,7 @@ void Nemesis_UpdatePartnerFlight(struct EwramData_EntityData *entity)
  * @brief Delete afterimages, fall and emit effects; free the affine slot and
  * request deletion of self and partner at the Y or timer limit.
  */
-void Nemesis_UpdateDeath(struct EwramData_EntityData *entity)
+void Nemesis_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -887,9 +887,9 @@ void Nemesis_UpdateDeath(struct EwramData_EntityData *entity)
  * requires it, start partner reaction and NEMESIS_STATE_PARTNER_FLIGHT, then reveal self and
  * afterimages.
  */
-void Nemesis_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
+void Nemesis_OnHit(struct Entity *entity, s32 hit, u16 *data)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)hit, data, Player_CalculateAttackPower(data[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)hit, data, Player_CalculateAttackPower(data[2]));
 
     /* hp read before the sign extension, as in Werewolf_OnHit */
     entity->hp = Hp_Subtract(entity->hp, damage);
@@ -921,10 +921,10 @@ void Nemesis_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
  * @brief Allocate and attach the linked partner, store mutual slot references
  * and run its first update; return 0 if allocation or sprite attachment fails.
  */
-s32 Nemesis_CreatePartner(struct EwramData_EntityData *parent)
+s32 Nemesis_CreatePartner(struct Entity *parent)
 {
     EntityFunc update = NemesisPartner_Update;
-    struct EwramData_EntityData *e = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, update);
+    struct Entity *e = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, update);
 
     if (e == NULL)
         return 0;
@@ -950,9 +950,9 @@ s32 Nemesis_CreatePartner(struct EwramData_EntityData *parent)
  * @brief Follow the owner in the initial pose or execute owner-triggered
  * attack/reaction poses and a timed blinking return to hidden NEMESIS_PARTNER_STATE_HIDDEN.
  */
-void NemesisPartner_Update(struct EwramData_EntityData *entity)
+void NemesisPartner_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     if (Enemy_IsStunned(entity))
         return;
     switch (entity->state)
@@ -1038,11 +1038,11 @@ void NemesisPartner_Update(struct EwramData_EntityData *entity)
  * by HitBox_GetBoxes; OBJ_STATE_INIT first takes the loaded graphics sCommonObjectGfx
  * (palette 7, animation 0).
  */
-void Effect_FollowParentHitBox(struct EwramData_EntityData *entity)
+void Effect_FollowParentHitBox(struct Entity *entity)
 {
     struct SpriteBox attackBox;
     struct SpriteBox bodyBox;
-    struct EwramData_EntityData *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
     HitBox_GetBoxes(&attackBox, &bodyBox, parent);
     switch (entity->state)
@@ -1066,7 +1066,7 @@ void Effect_FollowParentHitBox(struct EwramData_EntityData *entity)
 /**
  * @brief Set hidden on each nonzero slot in the three stored afterimage slots.
  */
-void Nemesis_SetAfterimagesHidden(struct EwramData_EntityData *entity, s32 hidden)
+void Nemesis_SetAfterimagesHidden(struct Entity *entity, s32 hidden)
 {
     u8 children[3] = {
         entity->ext.nemesis.afterimage0,
@@ -1078,7 +1078,7 @@ void Nemesis_SetAfterimagesHidden(struct EwramData_EntityData *entity, s32 hidde
     for (i = 0; i < 3; i++)
         if (children[i] != 0)
         {
-            struct EwramData_EntityData *child = &gEwramData->entityData[children[i]];
+            struct Entity *child = &gEwramData->entityData[children[i]];
             child->hidden = hidden;
         }
 }
@@ -1087,7 +1087,7 @@ void Nemesis_SetAfterimagesHidden(struct EwramData_EntityData *entity, s32 hidde
  * @brief Request deletion of each nonzero slot in the three stored afterimage
  * slots.
  */
-void Nemesis_DeleteAfterimages(struct EwramData_EntityData *entity)
+void Nemesis_DeleteAfterimages(struct Entity *entity)
 {
     u8 children[3] = {
         entity->ext.nemesis.afterimage0,
@@ -1099,7 +1099,7 @@ void Nemesis_DeleteAfterimages(struct EwramData_EntityData *entity)
     for (i = 0; i < 3; i++)
         if (children[i] != 0)
         {
-            struct EwramData_EntityData *child = &gEwramData->entityData[children[i]];
+            struct Entity *child = &gEwramData->entityData[children[i]];
             child->deleteRequested = 1;
         }
 }
@@ -1107,7 +1107,7 @@ void Nemesis_DeleteAfterimages(struct EwramData_EntityData *entity)
 /**
  * @brief Bestiary preview (NEMESIS_STATE_PREVIEW): Nemesis does nothing.
  */
-void Nemesis_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void Nemesis_UpdateBestiaryPreview(struct Entity *entity)
 {
 }
 
@@ -1115,7 +1115,7 @@ void Nemesis_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * @brief Submit the entity attack contact record with mode fields 0, 0, 0. Same
  * as Enemy_DamagePlayerOnContact.
  */
-void Nemesis_OnContact(struct EwramData_EntityData *entity)
+void Nemesis_OnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -1124,7 +1124,7 @@ void Nemesis_OnContact(struct EwramData_EntityData *entity)
  * @brief Create three afterimages with zero countdown, history indices 9, 12
  * and 6, and flag 2; store their slots.
  */
-void Nemesis_CreateAfterimages(struct EwramData_EntityData *entity)
+void Nemesis_CreateAfterimages(struct Entity *entity)
 {
     entity->ext.nemesis.afterimage0 = EntityGetSlot(Afterimage_Create(entity, 0, 9, 2));
     entity->ext.nemesis.afterimage1 = EntityGetSlot(Afterimage_Create(entity, 0, 0xC, 2));

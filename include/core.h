@@ -26,18 +26,18 @@ s32 Sin(s32 angle);
 
 u32 RandomNumberGenerator(void);
 u32 RandomNumberGenerator2(void);
-struct EwramData_EntityData *EntityCreate(EntityFunc updateFunc);
+struct Entity *EntityCreate(EntityFunc updateFunc);
 void Entity_UpdateAll(void);
-void Entity_RemoveFromDrawList(struct EwramData_EntityData *entity);
+void Entity_RemoveFromDrawList(struct Entity *entity);
 void Entity_UpdateReserved(void);
 void EntityDeleteAll(void);
-struct EwramData_EntityData *EntityCreateInRange(s32 minSlot, s32 maxSlot, EntityFunc updateFunc);
-void EntityDelete(struct EwramData_EntityData *entity);
+struct Entity *EntityCreateInRange(s32 minSlot, s32 maxSlot, EntityFunc updateFunc);
+void EntityDelete(struct Entity *entity);
 void EntityFreeAll(void);
 s32 EntityDeleteGroup(u8 group);
-void EntityUpdateNothing(struct EwramData_EntityData *entity);
-u8 EntityGetSlot(struct EwramData_EntityData *entity);
+void EntityUpdateNothing(struct Entity *entity);
+u8 EntityGetSlot(struct Entity *entity);
 void Entity_ScrollWithBg(s32 bg);
-void Entity_AddToDrawList(struct EwramData_EntityData *entity);
+void Entity_AddToDrawList(struct Entity *entity);
 
 #endif /* CORE_H */

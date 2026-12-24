@@ -37,10 +37,10 @@
 
 void PauseMenu_DrawPageList(void);
 void PauseMenu_Exit(void);
-void MenuCursor_DrawScrollArrows(struct EwramData_EntityData *entity);
+void MenuCursor_DrawScrollArrows(struct Entity *entity);
 void Cursor_DrawWithOptionalBob(s32 bob);
 
-typedef s32 (*MenuPageFunc)(struct EwramData_EntityData *ent);
+typedef s32 (*MenuPageFunc)(struct Entity *ent);
 
 struct SoulTypeIcons;
 
@@ -70,7 +70,7 @@ void MenuText_ClearAndPrint(s32 index)
 /**
  * @brief Clear the menu page cursor bytes category..item.
  */
-void MenuPage_Reset(struct EwramData_EntityData *entity)
+void MenuPage_Reset(struct Entity *entity)
 {
     entity->ext.menuPage.category = 0;
     entity->ext.menuPage.count = 0;
@@ -335,7 +335,7 @@ enum {
  */
 s32 PauseMenu_Update(struct GameState *gameState)
 {
-    struct EwramData_EntityData *ent;
+    struct Entity *ent;
     s32 ret;
     s32 repeated;
     s32 new;
@@ -498,7 +498,7 @@ void PauseMenu_Exit(void)
 {
     struct RoomBgLayerDefinition *layer;
     s32 i;
-    struct EwramData_EntityData *ent = &gEwramData->entityData[18];
+    struct Entity *ent = &gEwramData->entityData[18];
     struct GameState *g = &gEwramData->gameState;
     struct RoomDefinition *room = g->currentRoomDefinition;
 
@@ -588,7 +588,7 @@ void PauseMenu_DrawPageList(void)
  * not 0, the down arrow (flipped) at y 0x6C when bytes (row count?)
  * > top + 8.
  */
-void MenuCursor_DrawScrollArrows(struct EwramData_EntityData *entity)
+void MenuCursor_DrawScrollArrows(struct Entity *entity)
 {
     entity->posX.split.pixel = 8;
     entity->animFrame = 0x18;
@@ -611,7 +611,7 @@ void MenuCursor_DrawScrollArrows(struct EwramData_EntityData *entity)
  * cursor - top, bobbing 3 px with frameCounter, then the scroll arrows
  * and at (0x80, 0x38) the frame chosen by STATUS_EFFECT_PETRIFY / CURSE / POISON.
  */
-void ItemMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData *entity)
+void ItemMenu_DrawCursor(struct PlayerStatus *menu, struct Entity *entity)
 {
     s32 index = entity->ext.menuPageList.bytes[1] - entity->ext.menuPageList.bytes[2];
     u32 t = gEwramData->frameCounter >> 1;
@@ -649,7 +649,7 @@ void ItemMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData 
  * then at x 0xAC the four frames sButtonConfigCursorFrames[pageButtons[0..3]] at y
  * 0x24 + 16 * i.
  */
-void ButtonConfigMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData *entity)
+void ButtonConfigMenu_DrawCursor(struct PlayerStatus *menu, struct Entity *entity)
 {
     u32 t = gEwramData->frameCounter >> 1;
     s32 jitter;
@@ -684,7 +684,7 @@ enum {
  * columns 128 px apart by bit 0 of top, row cursor; 2 = as
  * ItemMenu_DrawCursor with the scroll arrows.
  */
-void BestiaryMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData *entity)
+void BestiaryMenu_DrawCursor(struct PlayerStatus *menu, struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -727,7 +727,7 @@ void BestiaryMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityD
  * @brief 47F34 | Load the language dependent graphics set into gfxSlot and set
  * up five ObjPalette_LoadRange entries (1, k) = 10..14 of sMenuCursorPalette.
  */
-void MenuCursor_LoadGraphics(struct EwramData_EntityData *entity)
+void MenuCursor_LoadGraphics(struct Entity *entity)
 {
     u8 *set;
 
@@ -755,7 +755,7 @@ void MenuCursor_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief Place and draw the menu cursor (entity 18) at the selected row, or
  * the bobbing yes/no cursor plus the row marker during confirmation.
  */
-void Shop_DrawListCursor(struct EwramData_EntityData *entity)
+void Shop_DrawListCursor(struct Entity *entity)
 {
     if (entity->stage == 0)
     {
@@ -783,7 +783,7 @@ void Shop_DrawListCursor(struct EwramData_EntityData *entity)
  */
 void Cursor_Draw(void)
 {
-    struct EwramData_EntityData *cursor = &gEwramData->entityData[18];
+    struct Entity *cursor = &gEwramData->entityData[18];
     u32 t;
     s32 jitter;
 
@@ -804,7 +804,7 @@ void Cursor_Draw(void)
  */
 void Cursor_DrawWithOptionalBob(s32 bob)
 {
-    struct EwramData_EntityData *cursor = &gEwramData->entityData[18];
+    struct Entity *cursor = &gEwramData->entityData[18];
 
     cursor->animFrame = 0x1E;
     cursor->palette = 13;
@@ -895,8 +895,8 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
     switch (e->state)
     {
     case SOUL_TYPE_SELECTOR_STATE_INIT:
-        Sprite_Attach((struct EwramData_EntityData *)e, sMenuSpriteSheet, (&ew->entityData[18])->ext.menu.gfxSlot, 0xD);
-        Anim_StartIndexed((struct EwramData_EntityData *)e, 0, 0, 1);
+        Sprite_Attach((struct Entity *)e, sMenuSpriteSheet, (&ew->entityData[18])->ext.menu.gfxSlot, 0xD);
+        Anim_StartIndexed((struct Entity *)e, 0, 0, 1);
         e->matrix[0] = ObjAffine_Alloc(2);
         e->matrix[1] = ObjAffine_Alloc(2);
         e->matrix[2] = ObjAffine_Alloc(2);
@@ -976,13 +976,13 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         if (found)
         {
             e->owned = 1;
-            Anim_Update((struct EwramData_EntityData *)e);
-            Sprite_Draw((struct EwramData_EntityData *)e);
+            Anim_Update((struct Entity *)e);
+            Sprite_Draw((struct Entity *)e);
         }
         if (!found)
         {
             e->owned = 0;
-            Sprite_Draw((struct EwramData_EntityData *)e);
+            Sprite_Draw((struct Entity *)e);
         }
 
         switch (e->sel)
@@ -1034,12 +1034,12 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         if (found2)
         {
             e->owned = 1;
-            Sprite_Draw((struct EwramData_EntityData *)e);
+            Sprite_Draw((struct Entity *)e);
         }
         if (!found2)
         {
             e->owned = 0;
-            Sprite_Draw((struct EwramData_EntityData *)e);
+            Sprite_Draw((struct Entity *)e);
         }
 
         switch (e->sel)
@@ -1094,12 +1094,12 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         if (found2)
         {
             e->owned = 1;
-            Sprite_Draw((struct EwramData_EntityData *)e);
+            Sprite_Draw((struct Entity *)e);
         }
         if (!found2)
         {
             e->owned = 0;
-            Sprite_Draw((struct EwramData_EntityData *)e);
+            Sprite_Draw((struct Entity *)e);
         }
 
         if (e->state == SOUL_TYPE_SELECTOR_STATE_ROTATE)
@@ -1179,7 +1179,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
  * point unusedSpin and the rotation step that way (negative for -1); in SOUL_TYPE_SELECTOR_STATE_ROTATE a
  * change of a set direction marks byte 0x51C. Next state.
  */
-void SoulTypeSelector_SetDirection(struct EwramData_EntityData *entity, s8 dir)
+void SoulTypeSelector_SetDirection(struct Entity *entity, s8 dir)
 {
     if (ENTITY_DIR(entity) != 0 && entity->state == SOUL_TYPE_SELECTOR_STATE_ROTATE && ENTITY_DIR(entity) != dir)
         ENTITY_TURNED(entity) = 1;

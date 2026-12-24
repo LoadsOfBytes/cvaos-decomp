@@ -25,23 +25,23 @@
 #include "bg_and_collision.h"
 #include "math_inline.h"
 
-s32 Imp_LoadGraphics(struct EwramData_EntityData *entity);
+s32 Imp_LoadGraphics(struct Entity *entity);
 
-void Imp_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
-void Imp_UpdateFlight(struct EwramData_EntityData *entity);
-void Imp_UpdateAttack(struct EwramData_EntityData *entity);
-void Imp_UpdateGrab(struct EwramData_EntityData *entity);
-void Imp_UpdateDeath(struct EwramData_EntityData *entity);
-s32 Imp_SpawnDeathPiece(struct EwramData_EntityData *entity);
-void TinyDevil_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void TinyDevil_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
-void TinyDevil_UpdateDeath(struct EwramData_EntityData *entity);
-void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity);
-void TinyDevil_UpdateAttack(struct EwramData_EntityData *entity);
-s32 Entity_IsNearScreenEdge(struct EwramData_EntityData *entity, s32 margin);
-struct EwramData_EntityData *TinyDevil_SpawnProjectile(struct EwramData_EntityData *entity);
-void TinyDevilProjectile_Update(struct EwramData_EntityData *entity);
-void TinyDevilProjectile_OnContact(struct EwramData_EntityData *entity);
+void Imp_UpdateBestiaryPreview(struct Entity *entity);
+void Imp_UpdateFlight(struct Entity *entity);
+void Imp_UpdateAttack(struct Entity *entity);
+void Imp_UpdateGrab(struct Entity *entity);
+void Imp_UpdateDeath(struct Entity *entity);
+s32 Imp_SpawnDeathPiece(struct Entity *entity);
+void TinyDevil_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void TinyDevil_UpdateBestiaryPreview(struct Entity *entity);
+void TinyDevil_UpdateDeath(struct Entity *entity);
+void TinyDevil_UpdateFlight(struct Entity *entity);
+void TinyDevil_UpdateAttack(struct Entity *entity);
+s32 Entity_IsNearScreenEdge(struct Entity *entity, s32 margin);
+struct Entity *TinyDevil_SpawnProjectile(struct Entity *entity);
+void TinyDevilProjectile_Update(struct Entity *entity);
+void TinyDevilProjectile_OnContact(struct Entity *entity);
 
 /* Tiny Devil update and states from 0x080C47F8. */
 
@@ -123,7 +123,7 @@ enum {
  * bestiaryPreview is set. Ends (deleteRequested) when Imp_CreateGrabIndicator
  * fails.
  */
-void EnemyImpCreate(struct EwramData_EntityData *entity)
+void EnemyImpCreate(struct Entity *entity)
 {
     if (!Imp_LoadGraphics(entity))
     {
@@ -152,7 +152,7 @@ void EnemyImpCreate(struct EwramData_EntityData *entity)
  * @brief Find or load graphics and palette, attach the sprite and start
  * animation 0; return 0 on failure, 1 on success.
  */
-s32 Imp_LoadGraphics(struct EwramData_EntityData *entity)
+s32 Imp_LoadGraphics(struct Entity *entity)
 {
     void *palette = sImpTinyDevilPalette;
     void *sprite = sImpTinyDevilSpriteSheet;
@@ -188,7 +188,7 @@ s32 Imp_LoadGraphics(struct EwramData_EntityData *entity)
  * Imp_UpdateDeath), then Entity_AnimateWithBoxes and collision unless the state
  * became 0xFF or 3.
  */
-void EnemyImpUpdate(struct EwramData_EntityData *entity)
+void EnemyImpUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -241,7 +241,7 @@ void EnemyImpUpdate(struct EwramData_EntityData *entity)
  * @brief Approach and brake near the target, bob vertically and enter attack
  * state IMP_STATE_ATTACK when the flight countdown expires on screen.
  */
-void Imp_UpdateFlight(struct EwramData_EntityData *entity)
+void Imp_UpdateFlight(struct Entity *entity)
 {
     s32 dx = Entity_GetTargetDistanceX(entity);
     s32 dy = Entity_GetTargetDistanceY(entity);
@@ -407,7 +407,7 @@ void Imp_UpdateFlight(struct EwramData_EntityData *entity)
  * @brief Spring sideways, accelerate toward the target offset, then brake both
  * axes and advance to grab IMP_STATE_GRAB.
  */
-void Imp_UpdateAttack(struct EwramData_EntityData *entity)
+void Imp_UpdateAttack(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 targetX = Target_GetX(entity) + bg->xPos.whole;
@@ -501,13 +501,13 @@ void Imp_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief Follow an offset from the target, alternate forced player input, and
  * detach after enough qualifying new-input events; then return to flight.
  */
-void Imp_UpdateGrab(struct EwramData_EntityData *entity)
+void Imp_UpdateGrab(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 targetX = Target_GetX(entity) + bg->xPos.whole;
     s32 targetY = Target_GetY(entity) + bg->yPos.whole - 0x200000;
     struct InputData *input = &gEwramData->inputData;
-    struct EwramData_EntityData *other = &gEwramData->entityData[entity->ext.imp.linkIndex];
+    struct Entity *other = &gEwramData->entityData[entity->ext.imp.linkIndex];
 
     Entity_FaceTarget(entity);
     switch (entity->subState)
@@ -577,9 +577,9 @@ void Imp_UpdateGrab(struct EwramData_EntityData *entity)
  * @brief Drop rewards, delete the grab indicator, spawn a falling piece and
  * fall while running the fragment-death effect.
  */
-void Imp_UpdateDeath(struct EwramData_EntityData *entity)
+void Imp_UpdateDeath(struct Entity *entity)
 {
-    struct EwramData_EntityData *other = &gEwramData->entityData[entity->ext.imp.linkIndex];
+    struct Entity *other = &gEwramData->entityData[entity->ext.imp.linkIndex];
 
     switch (entity->subState)
     {
@@ -608,12 +608,12 @@ void Imp_UpdateDeath(struct EwramData_EntityData *entity)
  * and time-stop test allow it; otherwise submit the contact record outside grab
  * state.
  */
-void Imp_OnContact(struct EwramData_EntityData *entity)
+void Imp_OnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
     s32 decoy = 0;
-    struct EwramData_EntityData *target;
-    struct EwramData_EntityData *player;
+    struct Entity *target;
+    struct Entity *player;
 
     contactDamage.attack = entity->attack;
     contactDamage.attributes = decoy;
@@ -641,7 +641,7 @@ void Imp_OnContact(struct EwramData_EntityData *entity)
  * @brief Initialize hidden, show animation 3 when activated and follow 40
  * pixels above the target; hide again when released.
  */
-void ImpGrabIndicator_Update(struct EwramData_EntityData *entity)
+void ImpGrabIndicator_Update(struct Entity *entity)
 {
     void *palette = sImpTinyDevilPalette;
     void *sprite = sImpTinyDevilSpriteSheet;
@@ -680,12 +680,12 @@ void ImpGrabIndicator_Update(struct EwramData_EntityData *entity)
  * @brief Start below the owner with 1.5 times its vertical velocity, fall,
  * apply the visibility table and delete after the timer or screen-Y limit.
  */
-void ImpDeathPiece_Update(struct EwramData_EntityData *entity)
+void ImpDeathPiece_Update(struct Entity *entity)
 {
     void *palette = sImpTinyDevilPalette;
     void *sprite = sImpTinyDevilSpriteSheet;
     u8 *graphics = sImpTinyDevilGfx;
-    struct EwramData_EntityData *other = &gEwramData->entityData[entity->ext.imp.linkIndex];
+    struct Entity *other = &gEwramData->entityData[entity->ext.imp.linkIndex];
     s32 gfx;
 
     switch (entity->state)
@@ -719,7 +719,7 @@ void ImpDeathPiece_Update(struct EwramData_EntityData *entity)
  * @brief Clear velocity and acceleration, face the target and reset state IMP_STATE_FLIGHT
  * with zero stage and substate.
  */
-void Imp_ResetFlight(struct EwramData_EntityData *entity)
+void Imp_ResetFlight(struct Entity *entity)
 {
     entity->velX.whole = 0;
     entity->velY.whole = 0;
@@ -735,7 +735,7 @@ void Imp_ResetFlight(struct EwramData_EntityData *entity)
  * @brief Start animation 0 once and then advance it. Bestiary preview
  * (IMP_STATE_PREVIEW).
  */
-void Imp_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void Imp_UpdateBestiaryPreview(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -752,9 +752,9 @@ void Imp_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * @brief Resolve damage, subtract health, show damage and flash; start the
  * death sequence on lethal damage.
  */
-void Imp_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Imp_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
     entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     entity->hitFlashTimer = 8;
@@ -769,10 +769,10 @@ void Imp_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
  * @brief Create the indicator callback in effect slots and store its slot in
  * the parent; return 1 on success, otherwise 0.
  */
-s32 Imp_CreateGrabIndicator(struct EwramData_EntityData *entity)
+s32 Imp_CreateGrabIndicator(struct Entity *entity)
 {
     s32 created = 0;
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ImpGrabIndicator_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ImpGrabIndicator_Update);
 
     if (child != NULL)
     {
@@ -786,10 +786,10 @@ s32 Imp_CreateGrabIndicator(struct EwramData_EntityData *entity)
  * @brief Create a falling death piece with the parent slot in its owner field;
  * return 1 on success, otherwise 0.
  */
-s32 Imp_SpawnDeathPiece(struct EwramData_EntityData *entity)
+s32 Imp_SpawnDeathPiece(struct Entity *entity)
 {
     s32 created = 0;
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ImpDeathPiece_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ImpDeathPiece_Update);
 
     if (child != NULL)
     {
@@ -804,7 +804,7 @@ s32 Imp_SpawnDeathPiece(struct EwramData_EntityData *entity)
  * when that fails), sprite 1, hit boxes, layer 4, state TINY_DEVIL_STATE_FLIGHT; TINY_DEVIL_STATE_PREVIEW
  * instead when bestiaryPreview is set.
  */
-void EnemyTinyDevilCreate(struct EwramData_EntityData *entity)
+void EnemyTinyDevilCreate(struct Entity *entity)
 {
     void *palette = sImpTinyDevilPalette;
     void *sprite = sImpTinyDevilSpriteSheet;
@@ -837,7 +837,7 @@ void EnemyTinyDevilCreate(struct EwramData_EntityData *entity)
  * run the state (1 TinyDevil_UpdateFlight, 2 TinyDevil_UpdateAttack), Entity_AnimateWithBoxes and
  * Enemy_CheckHitPlayer.
  */
-void EnemyTinyDevilUpdate(struct EwramData_EntityData *entity)
+void EnemyTinyDevilUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -882,7 +882,7 @@ void EnemyTinyDevilUpdate(struct EwramData_EntityData *entity)
  * @brief Oscillate around the target using randomized axis turning points;
  * enter attack state TINY_DEVIL_STATE_ATTACK when the flight countdown expires on screen.
  */
-void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
+void TinyDevil_UpdateFlight(struct Entity *entity)
 {
     s32 dx = Entity_GetTargetDistanceX(entity);
     s32 dy = Entity_GetTargetDistanceY(entity);
@@ -1066,7 +1066,7 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
  * @brief Spring sideways and upward, abort near a screen edge or create a
  * projectile after the delay, then return to flight.
  */
-void TinyDevil_UpdateAttack(struct EwramData_EntityData *entity)
+void TinyDevil_UpdateAttack(struct Entity *entity)
 {
     s32 dx;
 
@@ -1133,7 +1133,7 @@ void TinyDevil_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief Drop rewards, restore the palette and fall while running the fragment-
  * death effect; request deletion below Y 170.
  */
-void TinyDevil_UpdateDeath(struct EwramData_EntityData *entity)
+void TinyDevil_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -1162,12 +1162,12 @@ void TinyDevil_UpdateDeath(struct EwramData_EntityData *entity)
  * @brief Create the projectile, aim toward the target offset, enable its attack
  * box and allocate an affine slot; return NULL after cleanup on failure.
  */
-struct EwramData_EntityData *TinyDevil_SpawnProjectile(struct EwramData_EntityData *entity)
+struct Entity *TinyDevil_SpawnProjectile(struct Entity *entity)
 {
     void *palette = sImpTinyDevilPalette;
     void *sprite = sImpTinyDevilSpriteSheet;
     u8 *graphics = sImpTinyDevilGfx;
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, TinyDevilProjectile_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, TinyDevilProjectile_Update);
     s32 targetX;
     s32 targetY;
     s32 slot;
@@ -1219,7 +1219,7 @@ struct EwramData_EntityData *TinyDevil_SpawnProjectile(struct EwramData_EntityDa
  * rotation enabled; free the affine slot and request deletion after the flight
  * timer.
  */
-void TinyDevilProjectile_Update(struct EwramData_EntityData *entity)
+void TinyDevilProjectile_Update(struct Entity *entity)
 {
     if (Enemy_PreUpdate(entity))
         return;
@@ -1263,7 +1263,7 @@ void TinyDevilProjectile_Update(struct EwramData_EntityData *entity)
  * @brief Start animation 1 once, then advance it. Bestiary preview
  * (TINY_DEVIL_STATE_PREVIEW).
  */
-void TinyDevil_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void TinyDevil_UpdateBestiaryPreview(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
@@ -1276,7 +1276,7 @@ void TinyDevil_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 /**
  * @brief Apply damage and reset to death TINY_DEVIL_STATE_DEATH on lethal damage.
  */
-void TinyDevil_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void TinyDevil_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -1290,7 +1290,7 @@ void TinyDevil_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
  * @brief Submit the attack contact record, free the affine slot and request
  * projectile deletion.
  */
-void TinyDevilProjectile_OnContact(struct EwramData_EntityData *entity)
+void TinyDevilProjectile_OnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -1309,7 +1309,7 @@ void TinyDevilProjectile_OnContact(struct EwramData_EntityData *entity)
  * @brief Return 1 outside the inclusive inset rectangle of the 240x160 screen,
  * otherwise 0; the inset is supplied in pixels.
  */
-s32 Entity_IsNearScreenEdge(struct EwramData_EntityData *entity, s32 margin)
+s32 Entity_IsNearScreenEdge(struct Entity *entity, s32 margin)
 {
     if ((s16)entity->posX.split.pixel >= margin && (s16)entity->posX.split.pixel <= 240 - margin
         && (s16)entity->posY.split.pixel >= margin && (s16)entity->posY.split.pixel <= 160 - margin)

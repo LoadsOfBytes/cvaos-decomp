@@ -27,28 +27,28 @@ extern const struct RedSoulInfo sSomaRedSoulInfo[]; /* Soma (currentCharacter ==
 
 extern u8 RedSoul_GetCastAnim(s32 pose);
 extern u8 RedSoul_GetActiveLimit(void);
-extern struct EwramData_EntityData *Player_GetSelectedOrNearestTarget(struct EwramData_EntityData *entity);
-extern s32 Entity_IsOffscreenOrInactive(struct EwramData_EntityData *entity, s32 margin);
-extern void Entity_SetAttackBoxFromFrame(struct EwramData_EntityData *entity);
-extern void RedSoul_RemoveActiveEntity(struct EwramData_EntityData *soul);
-extern void RedSoulEffect_UpdateAccelerated(struct EwramData_EntityData *entity);
-extern void SoulBoneFragment_Update(struct EwramData_EntityData *entity);
-extern void SoulAttack_MarkHit(struct EwramData_EntityData *entity);
-extern void RedSoul_AnchorToHitTargetTimed(struct EwramData_EntityData *entity, struct EwramData_EntityData *target); // TODO: verify types
-extern void Soul_DrawWithPaletteInvert(struct EwramData_EntityData *entity);
-extern void Effect_UpdateBallisticDebris(struct EwramData_EntityData *entity);
-extern void BoneSoul_OnPlayerContact(struct EwramData_EntityData *entity);
-extern void SkillMermanDropletUpdate(struct EwramData_EntityData *entity);
-extern void Entity_DrawWithVelocityCopies(struct EwramData_EntityData *entity);
-extern void RedSoul_AnchorToHitTarget(struct EwramData_EntityData *entity, struct EwramData_EntityData *target);
-extern void SkillCockatriceDraw(struct EwramData_EntityData *entity);
+extern struct Entity *Player_GetSelectedOrNearestTarget(struct Entity *entity);
+extern s32 Entity_IsOffscreenOrInactive(struct Entity *entity, s32 margin);
+extern void Entity_SetAttackBoxFromFrame(struct Entity *entity);
+extern void RedSoul_RemoveActiveEntity(struct Entity *soul);
+extern void RedSoulEffect_UpdateAccelerated(struct Entity *entity);
+extern void SoulBoneFragment_Update(struct Entity *entity);
+extern void SoulAttack_MarkHit(struct Entity *entity);
+extern void RedSoul_AnchorToHitTargetTimed(struct Entity *entity, struct Entity *target); // TODO: verify types
+extern void Soul_DrawWithPaletteInvert(struct Entity *entity);
+extern void Effect_UpdateBallisticDebris(struct Entity *entity);
+extern void BoneSoul_OnPlayerContact(struct Entity *entity);
+extern void SkillMermanDropletUpdate(struct Entity *entity);
+extern void Entity_DrawWithVelocityCopies(struct Entity *entity);
+extern void RedSoul_AnchorToHitTarget(struct Entity *entity, struct Entity *target);
+extern void SkillCockatriceDraw(struct Entity *entity);
 
 extern const struct RedSoulInfo *RedSoul_GetLastUsedInfo(void);
 extern const struct RedSoulInfo *RedSoul_GetInfo(u8 soul);
-extern u32 Entity_StepAngleTowardPoint(struct EwramData_EntityData *entity, s32 x, s32 y, s32 angle, s32 turn);
-extern u16 Entity_AngleToPoint(struct EwramData_EntityData *entity, s32 x, s32 y);
+extern u32 Entity_StepAngleTowardPoint(struct Entity *entity, s32 x, s32 y, s32 angle, s32 turn);
+extern u16 Entity_AngleToPoint(struct Entity *entity, s32 x, s32 y);
 /* The same function for callers that were compiled without a prototype
  * (implicit int): result and arguments are not narrowed. */
-extern s32 Entity_AngleToPointWide(struct EwramData_EntityData *entity, s32 x, s32 y) asm("Entity_AngleToPoint");
+extern s32 Entity_AngleToPointWide(struct Entity *entity, s32 x, s32 y) asm("Entity_AngleToPoint");
 
 #endif /* RED_SOUL_SKILLS_SHARED_H */

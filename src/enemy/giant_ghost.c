@@ -24,17 +24,17 @@
 #include "entity_hit.h"
 #include "math_inline.h"
 
-void GiantGhost_UpdateMove(struct EwramData_EntityData *);
-void GiantGhost_UpdateAttack(struct EwramData_EntityData *);
+void GiantGhost_UpdateMove(struct Entity *);
+void GiantGhost_UpdateAttack(struct Entity *);
 void GiantGhost_SpawnFragment(s32, s32, s32, s32, s32, s32);
-u8 GiantGhost_LoadGraphics(struct EwramData_EntityData *entity);
-void GiantGhostAura_Update(struct EwramData_EntityData *entity);
-void GiantGhostHandA_Update(struct EwramData_EntityData *entity);
-void GiantGhostHandB_Update(struct EwramData_EntityData *entity);
-void GiantGhost_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void GiantGhost_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *other, u16 *hit);
-void GiantGhost_SpawnAuraTrail(struct EwramData_EntityData *, s32, s32);
-void GiantGhostAuraTrail_Update(struct EwramData_EntityData *);
+u8 GiantGhost_LoadGraphics(struct Entity *entity);
+void GiantGhostAura_Update(struct Entity *entity);
+void GiantGhostHandA_Update(struct Entity *entity);
+void GiantGhostHandB_Update(struct Entity *entity);
+void GiantGhost_DamagePlayerOnContact(struct Entity *entity);
+void GiantGhost_OnHit(struct Entity *entity, struct Entity *other, u16 *hit);
+void GiantGhost_SpawnAuraTrail(struct Entity *, s32, s32);
+void GiantGhostAuraTrail_Update(struct Entity *);
 
 /* States of GiantGhost (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -63,7 +63,7 @@ enum {
 };
 
 /* Dispatch Giant Ghost states and emit particles during its death fade. */
-void EnemyGiantGhostUpdate(struct EwramData_EntityData *entity)
+void EnemyGiantGhostUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (Enemy_PreUpdate(entity))
@@ -106,10 +106,10 @@ void EnemyGiantGhostUpdate(struct EwramData_EntityData *entity)
  * 3; otherwise box slot 8 (Hit_EnableContact when Anim_GetMaxBoxCount > 1),
  * state GIANT_GHOST_STATE_MOVE and GiantGhost_ResetAnimation. Any failed allocation deletes it.
  */
-void EnemyGiantGhostCreate(struct EwramData_EntityData *entity)
+void EnemyGiantGhostCreate(struct Entity *entity)
 {
     s32 i;
-    struct EwramData_EntityData *part;
+    struct Entity *part;
     u16 palette;
 
     if ((u8)GiantGhost_LoadGraphics(entity) == 0)
@@ -219,7 +219,7 @@ void EnemyGiantGhostCreate(struct EwramData_EntityData *entity)
  * towards the player, 2 coast, 3 brake; 10-13 the same sequence flying away
  * after a hit.  The sprite is hidden while it is vertically off screen.
  */
-void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
+void GiantGhost_UpdateMove(struct Entity *entity)
 {
     s32 hit1;
     s32 hit3;
@@ -381,7 +381,7 @@ enum {
  * (diveX / diveY, 0x20 px up, speed 2 px), brakes for 45 frames and returns
  * to idle (state = 0) after 30 frames.
  */
-void GiantGhost_UpdateAttack(struct EwramData_EntityData *entity)
+void GiantGhost_UpdateAttack(struct Entity *entity)
 {
     struct BgLayerState *bg = gEwramData->bgInfo + 1;
     s32 x;
@@ -477,7 +477,7 @@ void GiantGhost_UpdateAttack(struct EwramData_EntityData *entity)
  * basePalette, death GIANT_GHOST_STATE_DEATH (timer 0x5A) and burst into four random fragments
  * (GiantGhost_SpawnFragment) one layer below.
  */
-void GiantGhost_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *other, u16 *hit)
+void GiantGhost_OnHit(struct Entity *entity, struct Entity *other, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     s32 i;
@@ -518,10 +518,10 @@ static inline s32 Shrink(s32 value, s32 duration)
  * (GiantGhost_SpawnAuraTrail) every 4 frames; when the owner dies (GIANT_GHOST_STATE_DEATH)
  * fade out for 110 frames.
  */
-void GiantGhostAura_Update(struct EwramData_EntityData *entity)
+void GiantGhostAura_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     if (entity->state == GIANT_GHOST_PART_STATE_ACTIVE)
     {
         s32 pulse;
@@ -595,10 +595,10 @@ void GiantGhostAura_Update(struct EwramData_EntityData *entity)
  * player (Target_GetX / Target_GetY) from 1 px in front of the owner. Vanishes
  * (deleteRequested) when the owner enters GIANT_GHOST_STATE_DEATH.
  */
-void GiantGhostHandA_Update(struct EwramData_EntityData *entity)
+void GiantGhostHandA_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     s32 x;
     s32 y;
     u16 angle;
@@ -685,10 +685,10 @@ void GiantGhostHandA_Update(struct EwramData_EntityData *entity)
  * sine speed, swaying around 4 / 0x24 px from the owner and reaching for the
  * player from 4 px in front of / 4 px above the owner.
  */
-void GiantGhostHandB_Update(struct EwramData_EntityData *entity)
+void GiantGhostHandB_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     s32 x;
     s32 y;
     u16 angle;
@@ -774,9 +774,9 @@ void GiantGhostHandB_Update(struct EwramData_EntityData *entity)
  * @brief Spawn a semi-transparent affine trail sprite (animation 6) at (x, y)
  * with the scale of parent (kept in velX / velY); GiantGhostAuraTrail_Update.
  */
-void GiantGhost_SpawnAuraTrail(struct EwramData_EntityData *parent, s32 x, s32 y)
+void GiantGhost_SpawnAuraTrail(struct Entity *parent, s32 x, s32 y)
 {
-    struct EwramData_EntityData *part = Entity_CreateObject(GiantGhostAuraTrail_Update);
+    struct Entity *part = Entity_CreateObject(GiantGhostAuraTrail_Update);
     if (part)
     {
         s32 graphics;
@@ -817,7 +817,7 @@ void GiantGhost_SpawnAuraTrail(struct EwramData_EntityData *parent, s32 x, s32 y
  * @brief Trail update: hide off screen vertically, keep the affine scale, animate;
  * free the matrix and delete when the timer ends.
  */
-void GiantGhostAuraTrail_Update(struct EwramData_EntityData *entity)
+void GiantGhostAuraTrail_Update(struct Entity *entity)
 {
     if ((u16)(entity->posY.split.pixel + 28) > 220)
         entity->hidden = 1;
@@ -838,7 +838,7 @@ void GiantGhostAuraTrail_Update(struct EwramData_EntityData *entity)
  */
 void GiantGhost_SpawnFragment(s32 x, s32 y, s32 vx, s32 vy, s32 priority, s32 type)
 {
-    struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTimedParticle);
+    struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTimedParticle);
     if (part)
     {
         s32 graphics;
@@ -868,7 +868,7 @@ void GiantGhost_SpawnFragment(s32 x, s32 y, s32 vx, s32 vy, s32 priority, s32 ty
  * animation (sGiantGhostPaletteAnim); return 0 when no graphics slot is free,
  * else 1.
  */
-u8 GiantGhost_LoadGraphics(struct EwramData_EntityData *entity)
+u8 GiantGhost_LoadGraphics(struct Entity *entity)
 {
     s32 graphics = ObjGfx_LoadResource(sGiantGhostGfx, 0);
     u8 result;
@@ -889,7 +889,7 @@ u8 GiantGhost_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief Contact: mark it (hitPlayer = 1) and Player_ApplyContactDamage with
  * attribute 0x10 at the entity position.
  */
-void GiantGhost_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void GiantGhost_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage effect;
     effect.attack = entity->attack;

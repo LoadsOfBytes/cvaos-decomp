@@ -24,21 +24,21 @@
 #include "constants/songs.h"
 #include "constants/room_entities.h"
 
-void BeamSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void BeamSkeleton_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
-void BeamSkeleton_UpdateDeath(struct EwramData_EntityData *entity);
-void BeamSkeleton_UpdateFire(struct EwramData_EntityData *entity);
-void BeamSkeleton_UpdatePatrol(struct EwramData_EntityData *entity);
-void BeamSkeleton_UpdateApproach(struct EwramData_EntityData *entity);
-void BeamSkeleton_UpdateIdle(struct EwramData_EntityData *entity);
-void BeamSkeleton_CreateBeam(struct EwramData_EntityData *entity);
-void BeamSkeletonBeamSprite_Update(struct EwramData_EntityData *entity);
-void BeamSkeletonBeam_Update(struct EwramData_EntityData *entity);
-void BeamSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity);
-void Needles_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void NeedlesPart_Update(struct EwramData_EntityData *entity);
-void Needles_UpdateDeath(struct EwramData_EntityData *entity);
-void Needles_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
+void BeamSkeleton_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void BeamSkeleton_UpdateBestiaryPreview(struct Entity *entity);
+void BeamSkeleton_UpdateDeath(struct Entity *entity);
+void BeamSkeleton_UpdateFire(struct Entity *entity);
+void BeamSkeleton_UpdatePatrol(struct Entity *entity);
+void BeamSkeleton_UpdateApproach(struct Entity *entity);
+void BeamSkeleton_UpdateIdle(struct Entity *entity);
+void BeamSkeleton_CreateBeam(struct Entity *entity);
+void BeamSkeletonBeamSprite_Update(struct Entity *entity);
+void BeamSkeletonBeam_Update(struct Entity *entity);
+void BeamSkeleton_SpawnDeathPieces(struct Entity *entity);
+void Needles_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void NeedlesPart_Update(struct Entity *entity);
+void Needles_UpdateDeath(struct Entity *entity);
+void Needles_UpdateBestiaryPreview(struct Entity *entity);
 
 /* Beam Skeleton creation and update dispatcher. */
 
@@ -74,7 +74,7 @@ enum {
     NEEDLES_IDLE_RUN = 1,
 };
 
-void EnemyBeamSkeletonCreate(struct EwramData_EntityData *entity)
+void EnemyBeamSkeletonCreate(struct Entity *entity)
 {
     void *palette = sBeamSkeletonPalette;
     void *sprite = sBeamSkeletonSpriteSheet;
@@ -117,7 +117,7 @@ void EnemyBeamSkeletonCreate(struct EwramData_EntityData *entity)
     entity->ext.beamSkeleton.patrolLeft = x - 64;
 }
 
-void EnemyBeamSkeletonUpdate(struct EwramData_EntityData *entity)
+void EnemyBeamSkeletonUpdate(struct Entity *entity)
 {
     if (entity->state == BEAM_SKELETON_STATE_PREVIEW)
         BeamSkeleton_UpdateBestiaryPreview(entity);
@@ -153,7 +153,7 @@ void EnemyBeamSkeletonUpdate(struct EwramData_EntityData *entity)
  * @brief Patrol state (0): walk within the stored range, turn at terrain
  * or room bounds and enter approach state BEAM_SKELETON_STATE_APPROACH near the target.
  */
-void BeamSkeleton_UpdatePatrol(struct EwramData_EntityData *entity)
+void BeamSkeleton_UpdatePatrol(struct Entity *entity)
 {
     s32 blocked = 0;
     u16 left = entity->ext.beamSkeleton.patrolLeft;
@@ -212,7 +212,7 @@ enum {
  * select firing BEAM_SKELETON_STATE_FIRE when aligned or idle state BEAM_SKELETON_STATE_IDLE from distance
  * and randomness. Return to patrol when the vertical distance is too large.
  */
-void BeamSkeleton_UpdateApproach(struct EwramData_EntityData *entity)
+void BeamSkeleton_UpdateApproach(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -287,7 +287,7 @@ void BeamSkeleton_UpdateApproach(struct EwramData_EntityData *entity)
  * @brief Idle state (2): play animation 0 for a 60-update countdown, then
  * return to approach state BEAM_SKELETON_STATE_APPROACH. Same as Skeleton_UpdateIdle.
  */
-void BeamSkeleton_UpdateIdle(struct EwramData_EntityData *entity)
+void BeamSkeleton_UpdateIdle(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -332,7 +332,7 @@ enum {
  * scale, create beam entities at frame 19 and maintain the beam lifetime flag
  * until recovery.
  */
-void BeamSkeleton_UpdateFire(struct EwramData_EntityData *entity)
+void BeamSkeleton_UpdateFire(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -434,9 +434,9 @@ void BeamSkeleton_UpdateFire(struct EwramData_EntityData *entity)
  * @brief Create a stationary beam sprite and moving contact entity using the
  * owner graphics and affine index.
  */
-void BeamSkeleton_CreateBeam(struct EwramData_EntityData *entity)
+void BeamSkeleton_CreateBeam(struct Entity *entity)
 {
-    struct EwramData_EntityData *beam = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BeamSkeletonBeamSprite_Update);
+    struct Entity *beam = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BeamSkeletonBeamSprite_Update);
     s32 i;
     if (beam != NULL)
     {
@@ -497,9 +497,9 @@ void BeamSkeleton_CreateBeam(struct EwramData_EntityData *entity)
 
 /* Beam Skeleton moving beam and sound maintenance. */
 
-static inline void ResetBeam(struct EwramData_EntityData *entity)
+static inline void ResetBeam(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.beamSkeletonBeam.ownerIndex];
+    struct Entity *owner = &gEwramData->entityData[entity->ext.beamSkeletonBeam.ownerIndex];
     entity->posX.whole = -0xB0000;
     if (entity->flipX)
         entity->posX.whole = -entity->posX.whole;
@@ -527,10 +527,10 @@ enum {
  * Request deletion when the owner beam flag clears or the owner is hidden;
  * the shared affine slot remains owned by the enemy.
  */
-void BeamSkeletonBeam_Update(struct EwramData_EntityData *entity)
+void BeamSkeletonBeam_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.beamSkeletonBeam.ownerIndex];
+    struct Entity *owner = &gEwramData->entityData[entity->ext.beamSkeletonBeam.ownerIndex];
     if (owner->ext.beamSkeleton.beamLevel > 0x400)
         Hit_CheckWithPlayer(&result, entity);
     switch (entity->state)
@@ -605,9 +605,9 @@ void BeamSkeletonBeam_Update(struct EwramData_EntityData *entity)
  * request deletion when the owner beam flag clears or the owner is hidden.
  * Do not free the shared owner affine slot.
  */
-void BeamSkeletonBeamSprite_Update(struct EwramData_EntityData *entity)
+void BeamSkeletonBeamSprite_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.beamSkeletonBeam.ownerIndex];
+    struct Entity *owner = &gEwramData->entityData[entity->ext.beamSkeletonBeam.ownerIndex];
     if (owner->ext.beamSkeleton.beamLevel > 0xFFFE)
     {
         entity->affine = 0;
@@ -626,7 +626,7 @@ void BeamSkeletonBeamSprite_Update(struct EwramData_EntityData *entity)
  * @brief Death state (0xFF): spawn the seven pieces once, drop rewards,
  * restore the palette, free the owner affine slot and request deletion.
  */
-void BeamSkeleton_UpdateDeath(struct EwramData_EntityData *entity)
+void BeamSkeleton_UpdateDeath(struct Entity *entity)
 {
     entity->hidden = 1;
     switch (entity->subState)
@@ -650,13 +650,13 @@ void BeamSkeleton_UpdateDeath(struct EwramData_EntityData *entity)
  * fragments, counting them in the owner field and selecting direction
  * relative to the target.
  */
-void BeamSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity)
+void BeamSkeleton_SpawnDeathPieces(struct Entity *entity)
 {
     s32 i;
     entity->hidden = 1;
     for (i = 0; i < 7; i++)
     {
-        struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateSpriteDebris);
+        struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateSpriteDebris);
         if (part != NULL)
         {
             s32 graphics;
@@ -700,9 +700,9 @@ static inline s32 TooLow(s32 y)
  * from sBeamSkeletonDeathPieceOffsets (the table of BeamSkeleton_UpdateDeath)
  * on the owner's graphics and lets it fly.
  */
-void BeamSkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
+void BeamSkeletonDeathPiece_UpdateUnused(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.beamSkeletonPiece.ownerIndex];
+    struct Entity *owner = &gEwramData->entityData[entity->ext.beamSkeletonPiece.ownerIndex];
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
@@ -760,7 +760,7 @@ void BeamSkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
  * @brief Bestiary state (4): start animation 0 once, then update it. Same as
  * Imp_UpdateBestiaryPreview.
  */
-void BeamSkeleton_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void BeamSkeleton_UpdateBestiaryPreview(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -777,7 +777,7 @@ void BeamSkeleton_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * @brief Apply enemy damage; on defeat enter BEAM_SKELETON_STATE_DEATH, immediately run
  * the death helper and play the death sound.
  */
-void BeamSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void BeamSkeleton_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -789,7 +789,7 @@ void BeamSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
     }
 }
 
-void EnemyNeedlesCreate(struct EwramData_EntityData *entity)
+void EnemyNeedlesCreate(struct Entity *entity)
 {
     void *palette = sNeedlesPalette;
     void *sprite = sNeedlesSpriteSheet;
@@ -828,7 +828,7 @@ enum {
  * @brief Alive state: pause and resume animation with random countdowns.
  * The configured moving variant also bobs vertically and updates X motion.
  */
-void Needles_UpdateIdle(struct EwramData_EntityData *entity)
+void Needles_UpdateIdle(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -892,9 +892,9 @@ enum {
  * @brief Spawn up to five table-configured needle parts with mirrored
  * velocity and offsets; count the live parts in the owner field.
  */
-void Needles_SpawnDeathParts(struct EwramData_EntityData *entity)
+void Needles_SpawnDeathParts(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     const s8 *needle;
     s32 offsetX;
     s32 i;
@@ -934,9 +934,9 @@ void Needles_SpawnDeathParts(struct EwramData_EntityData *entity)
  * @brief Move a needle part under gravity. On bounds, timer-underflow or
  * bottom-Y completion, decrement the owner part count and request deletion.
  */
-void NeedlesPart_Update(struct EwramData_EntityData *entity)
+void NeedlesPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
     if (!Entity_IsInActiveArea(entity) || (u8)--entity->timer == 0xFF
         || entity->posY.split.pixel > 0xAA)
@@ -957,7 +957,7 @@ void NeedlesPart_Update(struct EwramData_EntityData *entity)
  * NEEDLES_STATE_DEATH -> Needles_UpdateDeath, otherwise Needles_UpdateIdle unless
  * Enemy_PreUpdate says otherwise.
  */
-void EnemyNeedlesUpdate(struct EwramData_EntityData *entity)
+void EnemyNeedlesUpdate(struct Entity *entity)
 {
     if (entity->state == NEEDLES_STATE_PREVIEW)
     {
@@ -979,7 +979,7 @@ void EnemyNeedlesUpdate(struct EwramData_EntityData *entity)
  * @brief Death state (2): hide, drop rewards and spawn the five parts.
  * Request deletion after the live-part count reaches zero.
  */
-void Needles_UpdateDeath(struct EwramData_EntityData *entity)
+void Needles_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -1000,7 +1000,7 @@ void Needles_UpdateDeath(struct EwramData_EntityData *entity)
 /**
  * @brief Bestiary state (3): select animation 0 once, then update it.
  */
-void Needles_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void Needles_UpdateBestiaryPreview(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
@@ -1015,7 +1015,7 @@ void Needles_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * @brief Apply enemy damage; on defeat enter death NEEDLES_STATE_DEATH with substate
  * counters reset. Reward drops belong to the death helper.
  */
-void Needles_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Needles_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {

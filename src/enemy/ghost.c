@@ -25,12 +25,12 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
-void Ghost_UpdateFloat(struct EwramData_EntityData *);
-void Ghost_UpdatePreview(struct EwramData_EntityData *);
-void EnemyGhostCreate(struct EwramData_EntityData *);
-u8 Ghost_LoadGraphics(struct EwramData_EntityData *);
-void Ghost_DamagePlayerOnContact(struct EwramData_EntityData *entity, struct EwramData_EntityData *other);
-void Ghost_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
+void Ghost_UpdateFloat(struct Entity *);
+void Ghost_UpdatePreview(struct Entity *);
+void EnemyGhostCreate(struct Entity *);
+u8 Ghost_LoadGraphics(struct Entity *);
+void Ghost_DamagePlayerOnContact(struct Entity *entity, struct Entity *other);
+void Ghost_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
 
 /* States of Ghost (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -53,7 +53,7 @@ enum {
 };
 
 /* Update a Ghost or its timed spawn controller. */
-void EnemyGhostUpdate(struct EwramData_EntityData *entity)
+void EnemyGhostUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state != GHOST_STATE_SPAWNER)
@@ -96,7 +96,7 @@ void EnemyGhostUpdate(struct EwramData_EntityData *entity)
         Enemy_UpdateFragmentDeath(entity);
         if (entity->deleteRequested)
         {
-            struct EwramData_EntityData *controller = ENTITY_OWNER(entity);
+            struct Entity *controller = ENTITY_OWNER(entity);
             if (controller && controller->updateFunc && controller->enemyId == ENEMY_ID_GHOST
                 && controller->ext.ghostSpawner.childCount != 0)
                 controller->ext.ghostSpawner.childCount--;
@@ -117,7 +117,7 @@ void EnemyGhostUpdate(struct EwramData_EntityData *entity)
         }
         if (spawn && entity->ext.ghostSpawner.childCount < entity->spawnParam0)
         {
-            struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
+            struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
             if (child)
             {
                 s32 distance;
@@ -156,7 +156,7 @@ void EnemyGhostUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Initialize a Ghost, a hidden controller or the display-mode animation. */
-void EnemyGhostCreate(struct EwramData_EntityData *entity)
+void EnemyGhostCreate(struct Entity *entity)
 {
     struct SpriteBox box = { -7, -7, 14, 14 };
     if (entity->spawnParam1 != 0)
@@ -195,7 +195,7 @@ void EnemyGhostCreate(struct EwramData_EntityData *entity)
 }
 
 /* Appear, follow a target with damping, then choose a new outward direction. */
-static inline s32 TargetOffsetY(struct EwramData_EntityData *entity, s32 x)
+static inline s32 TargetOffsetY(struct Entity *entity, s32 x)
 {
     if (Abs(x) < 0x600000)
     {
@@ -211,7 +211,7 @@ static inline s32 TargetOffsetY(struct EwramData_EntityData *entity, s32 x)
  * bounce away in a random direction (+-0x1000 around the angle from the
  * target).
  */
-void Ghost_UpdateFloat(struct EwramData_EntityData *entity)
+void Ghost_UpdateFloat(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -282,7 +282,7 @@ void Ghost_UpdateFloat(struct EwramData_EntityData *entity)
  * @brief Contact: Player_ApplyContactDamage with (attack, 0, 0, 0), then bounce
  * off the other entity.
  */
-void Ghost_DamagePlayerOnContact(struct EwramData_EntityData *entity, struct EwramData_EntityData *other)
+void Ghost_DamagePlayerOnContact(struct Entity *entity, struct Entity *other)
 {
     struct PlayerContactDamage effect;
     effect.attack = entity->attack;
@@ -299,7 +299,7 @@ void Ghost_DamagePlayerOnContact(struct EwramData_EntityData *entity, struct Ewr
  * @brief Hit: resolve and show the damage, flash and bounce off the attacker;
  * at HP <= 0 drop the rewards and die (song 0x6E, state GHOST_STATE_FRAGMENT_DEATH).
  */
-void Ghost_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Ghost_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
     s32 hp;
@@ -323,7 +323,7 @@ void Ghost_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
 /**
  * @brief 8A1AC | Same as LegionWalkingCorpse_LoadGraphics.
  */
-u8 Ghost_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Ghost_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sGhostGfx, 0);
 
@@ -339,7 +339,7 @@ u8 Ghost_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief Bestiary preview state (GHOST_STATE_PREVIEW): after the first animation loop
  * animation 1.
  */
-void Ghost_UpdatePreview(struct EwramData_EntityData *entity)
+void Ghost_UpdatePreview(struct Entity *entity)
 {
     if (entity->subState == GHOST_PREVIEW_APPEAR && entity->animDone)
     {

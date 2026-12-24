@@ -7,13 +7,13 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern s32 SavePoint_SpawnOrbitLights(struct EwramData_EntityData *parent);
-extern void SaveWarpRoomWallCreate(struct EwramData_EntityData *entity);
-extern void SaveWarpRoomWallUpdate(struct EwramData_EntityData *entity);
-extern void EmptyObject1ECreate(struct EwramData_EntityData *entity);
-extern void EmptyObject1EUpdate(struct EwramData_EntityData *entity);
-extern s32 SavePoint_SpawnAnimParts(struct EwramData_EntityData *parent);
-extern void SavePointCreate(struct EwramData_EntityData *entity);
-extern void SavePointUpdate(struct EwramData_EntityData *entity);
+extern s32 SavePoint_SpawnOrbitLights(struct Entity *parent);
+extern void SaveWarpRoomWallCreate(struct Entity *entity);
+extern void SaveWarpRoomWallUpdate(struct Entity *entity);
+extern void EmptyObject1ECreate(struct Entity *entity);
+extern void EmptyObject1EUpdate(struct Entity *entity);
+extern s32 SavePoint_SpawnAnimParts(struct Entity *parent);
+extern void SavePointCreate(struct Entity *entity);
+extern void SavePointUpdate(struct Entity *entity);
 
 #endif /* SAVE_POINT_H */

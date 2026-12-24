@@ -24,12 +24,12 @@
 #include "constants/room_entities.h"
 #include "math_inline.h"
 
-void MedusaHead_UpdateFly(struct EwramData_EntityData *entity);
-void MedusaHead_UpdateIdle(struct EwramData_EntityData *entity);
-void EnemyMedusaHeadCreate(struct EwramData_EntityData *entity);
-s32 MedusaHead_LoadGraphics(struct EwramData_EntityData *entity);
-void MedusaHead_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void MedusaHead_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+void MedusaHead_UpdateFly(struct Entity *entity);
+void MedusaHead_UpdateIdle(struct Entity *entity);
+void EnemyMedusaHeadCreate(struct Entity *entity);
+s32 MedusaHead_LoadGraphics(struct Entity *entity);
+void MedusaHead_DamagePlayerOnContact(struct Entity *entity);
+void MedusaHead_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* States of MedusaHead (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -49,11 +49,11 @@ enum {
  * / Target_GetFlipXOrOpposite, y 64..127, template hp / mp from
  * sEnemyData.
  */
-void EnemyMedusaHeadUpdate(struct EwramData_EntityData *entity)
+void EnemyMedusaHeadUpdate(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *parent;
-    struct EwramData_EntityData *head;
+    struct Entity *parent;
+    struct Entity *head;
     s32 x;
 
     if (entity->state != MEDUSA_HEAD_STATE_SPAWNER)
@@ -135,7 +135,7 @@ void EnemyMedusaHeadUpdate(struct EwramData_EntityData *entity)
  * 0xC000..0xFFFF towards it, accelY 0xC00 and a random wave phase
  * (waveUp, waveFrame, waveLength).
  */
-void EnemyMedusaHeadCreate(struct EwramData_EntityData *entity)
+void EnemyMedusaHeadCreate(struct Entity *entity)
 {
     struct SpriteBox box = { -5, -5, 10, 10 };
     u32 r;
@@ -186,7 +186,7 @@ void EnemyMedusaHeadCreate(struct EwramData_EntityData *entity)
  * @brief Flight state (MEDUSA_HEAD_STATE_FLY): weave up and down (velY +- accelY, direction
  * flipped every waveLength frames) while moving horizontally.
  */
-void MedusaHead_UpdateFly(struct EwramData_EntityData *entity)
+void MedusaHead_UpdateFly(struct Entity *entity)
 {
     if (entity->subState != 0)
         return;
@@ -220,9 +220,9 @@ void MedusaHead_UpdateFly(struct EwramData_EntityData *entity)
  * set palette, timer 0x28, state MEDUSA_HEAD_STATE_FRAGMENT_DEATH). Same template as
  * WingedSkeleton_OnHit.
  */
-void MedusaHead_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void MedusaHead_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
     entity->hp = Hp_Subtract(entity->hp, damage);
@@ -244,7 +244,7 @@ void MedusaHead_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
  * sMedusaHeadPalette by MEDUSA_HEAD_PETRIFIES and animation set sMedusaHeadSpriteSheet;
  * returns 0 when ObjGfx_LoadResource fails.
  */
-s32 MedusaHead_LoadGraphics(struct EwramData_EntityData *entity)
+s32 MedusaHead_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sMedusaHeadGfx, 0);
 
@@ -264,7 +264,7 @@ s32 MedusaHead_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 93BCC | Sub-state 0: start the animation (Anim_StartIndexed with
  * 0, 0, 0) and advance the sub-state.
  */
-void MedusaHead_UpdateIdle(struct EwramData_EntityData *entity)
+void MedusaHead_UpdateIdle(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
@@ -277,7 +277,7 @@ void MedusaHead_UpdateIdle(struct EwramData_EntityData *entity)
  * @brief 93BF0 | Player_ApplyContactDamage with (attack, ATTACK_ATTR_PETRIFY
  * when MEDUSA_HEAD_PETRIFIES is set else 0, 0, 1) at the entity position.
  */
-void MedusaHead_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void MedusaHead_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 

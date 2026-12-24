@@ -94,7 +94,7 @@ struct EquippedItemIds {
  * empty slot (0xFF) shows TEXT_NOT_EQUIPPED and hides the icon
  * (MenuItemIcon_SetHidden(1)).
  */
-void EquipmentMenu_ShowSlotDescription(struct PlayerStatus *stats, struct EwramData_EntityData *page)
+void EquipmentMenu_ShowSlotDescription(struct PlayerStatus *stats, struct Entity *page)
 {
     s32 text;
     s32 item;
@@ -197,7 +197,7 @@ enum {
  * draw stat values and comparison indicators, then restore equipment and
  * recalculate.
  */
-void EquipmentMenu_DrawStatPreview(struct EwramData_EntityData *page)
+void EquipmentMenu_DrawStatPreview(struct Entity *page)
 {
     s16 *stats;
     s16 old[6];
@@ -283,7 +283,7 @@ void EquipmentMenu_DrawStatPreview(struct EwramData_EntityData *page)
  * equipped items, then the owned items with their counts (8 rows), and
  * store the number of entries and the item under the cursor in page.
  */
-void EquipmentMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityData *page, s32 slot)
+void EquipmentMenu_DrawList(struct PlayerStatus *stats, struct Entity *page, s32 slot)
 {
     const struct ArmorInfo *table;
     s32 count;
@@ -451,7 +451,7 @@ void EquipmentMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityD
  * EquipmentMenu_DrawList without drawing: number of entries and the item under
  * the cursor.
  */
-void EquipmentMenu_CountList(struct PlayerStatus *stats, struct EwramData_EntityData *page, s32 slot)
+void EquipmentMenu_CountList(struct PlayerStatus *stats, struct Entity *page, s32 slot)
 {
     const struct ArmorInfo *table;
     s32 count;
@@ -573,7 +573,7 @@ void EquipmentMenu_CountList(struct PlayerStatus *stats, struct EwramData_Entity
  * 1 armor, 2 accessory): draw the frame and labels, the item list and the
  * stat preview.
  */
-void EquipmentMenu_Open(struct EwramData_EntityData *page)
+void EquipmentMenu_Open(struct Entity *page)
 {
     struct PlayerStatus *stats;
     s32 i;
@@ -626,7 +626,7 @@ void EquipmentMenu_Open(struct EwramData_EntityData *page)
  *
  * @return -1 when the page is left, 0 otherwise
  */
-s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
+s32 EquipmentMenu_Update(struct Entity *page)
 {
     s32 text;
     s32 type;
@@ -643,7 +643,7 @@ s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
         if (gEwramData->frameCounter & 2)
         {
             struct EwramData *ew = gEwramData;
-            struct EwramData_EntityData *ent = &ew->entityData[18];
+            struct Entity *ent = &ew->entityData[18];
             ew->entityData[18].posX.split.pixel = 0x16;
             ew->entityData[18].posY.split.pixel = page->subState * 16 + 0x2B;
             Sprite_Draw(ent);
@@ -847,7 +847,7 @@ void EquipmentList_Insert(s32 type, s32 item)
  * four-entry list, compact entries and reinsert the current equipped item under
  * the existing rules.
  */
-void EquipmentList_UpdateForEquip(struct EwramData_EntityData *page)
+void EquipmentList_UpdateForEquip(struct Entity *page)
 {
     struct PlayerStatus *stats;
     u8 count;

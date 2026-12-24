@@ -48,7 +48,7 @@
 #include "constants/room_entities.h"
 #include "constants/languages.h"
 
-void (*sObjectCreateFuncs[OBJECT_ID_COUNT])(struct EwramData_EntityData *) = {
+void (*sObjectCreateFuncs[OBJECT_ID_COUNT])(struct Entity *) = {
     [OBJECT_ID_GATE] = GateCreate,
     [OBJECT_ID_PUSH_BLOCK_GROUP] = PushBlockGroupCreate,
     [OBJECT_ID_BOSS_DOOR] = BossDoorCreate,
@@ -175,10 +175,10 @@ EntityFunc sObjectUpdateFuncs[OBJECT_ID_COUNT] = {
  */
 s32 RoomEntity_Spawn(struct RoomEntityRecord *record)
 {
-    struct EwramData_EntityData *child;
-    struct EwramData_EntityData *bonusItem;
-    struct EwramData_EntityData *pickup;
-    struct EwramData_EntityData *modeItem;
+    struct Entity *child;
+    struct Entity *bonusItem;
+    struct Entity *pickup;
+    struct Entity *modeItem;
     const struct EntityTemplate *enemy;
     struct BgLayerState *bg;
     s32 flip;
@@ -230,13 +230,13 @@ s32 RoomEntity_Spawn(struct RoomEntityRecord *record)
 
         case ROOM_ENTITY_KIND_PICKUP_SOURCE:
             child->updateFunc = PickupSource_Update;
-            PickupSource_Init((struct EwramData_EntityData *)child);
+            PickupSource_Init((struct Entity *)child);
             break;
 
         case ROOM_ENTITY_KIND_ITEM:
             if (gEwramData->playerStatus.currentCharacter != 0)
             {
-                EntityDelete((struct EwramData_EntityData *)child);
+                EntityDelete((struct Entity *)child);
                 break;
             }
 
@@ -255,7 +255,7 @@ s32 RoomEntity_Spawn(struct RoomEntityRecord *record)
                     pickup->spawnParam0 = child->spawnParam0;
                 }
             }
-            EntityDelete((struct EwramData_EntityData *)child);
+            EntityDelete((struct Entity *)child);
             break;
 
         case ROOM_ENTITY_KIND_HARD_MODE_ITEM:
@@ -273,13 +273,13 @@ s32 RoomEntity_Spawn(struct RoomEntityRecord *record)
                     }
                 }
             }
-            EntityDelete((struct EwramData_EntityData *)child);
+            EntityDelete((struct Entity *)child);
             break;
 
         case ROOM_ENTITY_KIND_COMPLETION_ITEM:
             if (gEwramData->playerStatus.currentCharacter != 0)
             {
-                EntityDelete((struct EwramData_EntityData *)child);
+                EntityDelete((struct Entity *)child);
                 break;
             }
 
@@ -296,7 +296,7 @@ s32 RoomEntity_Spawn(struct RoomEntityRecord *record)
                     }
                 }
             }
-            EntityDelete((struct EwramData_EntityData *)child);
+            EntityDelete((struct Entity *)child);
             break;
         }
         spawned = 1;
@@ -551,7 +551,7 @@ void RoomEntity_PreloadEnemies(struct RoomEntityRecord *records)
 {
     s32 j;
     s32 i;
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
 
     for (i = 0; records[i].x < 0x7FFF; i++)
     {
@@ -668,7 +668,7 @@ void Room_Load(struct RoomDefinition *room, u16 cameraX, u16 cameraY)
 void Room_UnloadEntities(void)
 {
     s32 i;
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
 
     entity = &gEwramData->entityData[2];
     for (i = 2; i < 0xD0; i++)
@@ -1153,7 +1153,7 @@ void RoomTransition_Begin(struct GameState *gameState)
 void Room_LoadAtPlayerPosition(struct GameState *gameState)
 {
     s32 screenX;
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     struct RoomDefinition *room;
     struct RoomTransitionPart *part;
     struct BgMapMetadata *metadata;
@@ -1263,7 +1263,7 @@ enum {
 s32 RoomTransition_Update(struct GameState *gameState)
 {
     s32 area;
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     s32 i;
     u8 yOffset;
     u8 xOffset;
@@ -1361,7 +1361,7 @@ enum {
  */
 s32 RoomFadeTransition_Update(struct GameState *gameState)
 {
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     struct BgLayerState *bg;
     s32 i;
 

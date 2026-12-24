@@ -29,8 +29,8 @@
 
 extern u8 sConsumableInfo[], sWeaponInfo[], sArmorInfo[];
 
-void Pickup_UpdateDriftingMana(struct EwramData_EntityData *);
-void Pickup_Update(struct EwramData_EntityData *);
+void Pickup_UpdateDriftingMana(struct Entity *);
+void Pickup_Update(struct Entity *);
 
 /* States of DriftingMana (entity->state). */
 enum {
@@ -132,9 +132,9 @@ void Player_RestoreMPPercent(s32 percent)
  * frame, percentage and optional upward velocity; return NULL on allocation
  * failure.
  */
-struct EwramData_EntityData *Pickup_CreateMana(s32 x, s32 y, s32 large, s32 jump)
+struct Entity *Pickup_CreateMana(s32 x, s32 y, s32 large, s32 jump)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Pickup_UpdateDriftingMana);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Pickup_UpdateDriftingMana);
     s32 graphics;
 
     if (entity != NULL)
@@ -172,7 +172,7 @@ struct EwramData_EntityData *Pickup_CreateMana(s32 x, s32 y, s32 large, s32 jump
  * velY >= 0, then sway down (sine of timer) until the ground
  * (Collision_GetPushUp) is hit, wait 200 frames, blink 64 frames and disappear.
  */
-void Pickup_UpdateDriftingMana(struct EwramData_EntityData *entity)
+void Pickup_UpdateDriftingMana(struct Entity *entity)
 {
     struct HitResult res;
     s16 dy;
@@ -227,7 +227,7 @@ void Pickup_UpdateDriftingMana(struct EwramData_EntityData *entity)
  * probe +8 px for enemyId <= 1), or bob on a sine for enemyId > 4; then wait
  * 300 frames, blink 64 and disappear; states 0x63-0x65 flash the palette.
  */
-void Pickup_Update(struct EwramData_EntityData *entity)
+void Pickup_Update(struct Entity *entity)
 {
     struct HitResult res;
     s32 dy;
@@ -313,9 +313,9 @@ void Pickup_Update(struct EwramData_EntityData *entity)
  * @brief Create a table-selected gold pickup with its frame or animation,
  * palette and collection callback; return NULL on entity allocation failure.
  */
-struct EwramData_EntityData *Pickup_CreateGold(s32 x, s32 y, s32 index)
+struct Entity *Pickup_CreateGold(s32 x, s32 y, s32 index)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Pickup_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Pickup_Update);
     if (entity != NULL)
     {
         const struct GoldDrop *info = &sGoldDrops[index];
@@ -427,9 +427,9 @@ static inline s32 LocalId(s32 id)
  * @brief Create gold or an item pickup, resolving ITEM_CATEGORY_BY_ITEM_ID through the global
  * item identifier and optionally selecting PICKUP_STATE_GLOW_START.
  */
-struct EwramData_EntityData *Pickup_CreateItem(s32 x, s32 y, s32 type, s32 id, s32 hidden)
+struct Entity *Pickup_CreateItem(s32 x, s32 y, s32 type, s32 id, s32 hidden)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     struct ItemRecord *info;
     if (type == ITEM_CATEGORY_GOLD)
     {
@@ -470,7 +470,7 @@ struct EwramData_EntityData *Pickup_CreateItem(s32 x, s32 y, s32 type, s32 id, s
  * @brief Apply the pickup type reward, inventory limits, messages, effects and
  * persistence flags; retain the full-inventory path that cancels deletion.
  */
-void Pickup_Collect(struct EwramData_EntityData *e)
+void Pickup_Collect(struct Entity *e)
 {
     struct PlayerStatus *inv = &gEwramData->playerStatus;
     s32 isNew = 0;

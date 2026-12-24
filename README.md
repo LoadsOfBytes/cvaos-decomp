@@ -2,7 +2,7 @@
 
 ![Matching](https://img.shields.io/badge/Matching-byte%20for%20byte%2C%20100%25%20of%20functions%20in%20C-brightgreen)
 ![Naming](https://img.shields.io/badge/Naming-functions%20100%25%20descriptive%20%C2%B7%20fields%2098.2%25-green)
-![Clean C](https://img.shields.io/badge/Clean%20C-99.8%25%20of%20functions-yellowgreen)
+![Clean C](https://img.shields.io/badge/Clean%20C-99.1%25%20of%20functions-yellowgreen)
 ![FAKEMATCH](https://img.shields.io/badge/FAKEMATCH-5%20lines-orange)
 
 The complete game code of *Castlevania: Aria of Sorrow* (Game Boy Advance, USA) as
@@ -18,9 +18,12 @@ decompilation projects, it rebuilds the original ROM **byte for byte**.
 >   AI-generated code, so **please do not submit anything from this repository there**.
 > - Not affiliated with or endorsed by Konami or Nintendo.
 
+**New to the code? Start with [ARCHITECTURE.md](ARCHITECTURE.md)** – what runs when, how
+enemies and rooms work, and what the common names mean.
+
 ## Status
 
-Measured on 2026-12-22 from the build output and source scans.
+Measured on 2026-12-24 from the build output and source scans.
 
 | Area | Progress |
 |---|---|
@@ -33,7 +36,7 @@ Measured on 2026-12-22 from the build output and source scans.
 | Structure fields named | 🔄 98.2 % (3,185 / 3,243); entity and camera positions (16.16 fixed point) read as `posX.whole`, `posX.split.pixel` and `posX.split.subpixel` |
 | Hard-coded ROM and RAM addresses | ✅ none |
 | Per-file compiler flag overrides | ✅ none – all game C files build with plain `-O2` (no `-fno-*` overrides, no build-split files) |
-| Functions free of compiler tricks and `goto` | 🔄 99.8 % of the game code – counts labelled tricks (`FAKEMATCH`), `goto`, and unlabelled matching workarounds; library code such as `m4a` follows the community decompilations and is not counted (see [STATUS.md](STATUS.md#known-limitations)) |
+| Functions free of compiler tricks and `goto` | 🔄 99.1 % of the game code – counts labelled tricks (`FAKEMATCH`), `goto`, and unlabelled matching workarounds (dead stores, matching inline forwarders, `&gEwramData` pointers, scalar field pointer locals, volatile casts, `register`); library code such as `m4a` follows the community decompilations and is not counted (see [STATUS.md](STATUS.md#known-limitations)) |
 | Compiler tricks left (`FAKEMATCH`) | 🔄 5 lines in 4 of 168 C files |
 
 Details, known limitations and planned work: **[STATUS.md](STATUS.md)**.
@@ -62,6 +65,7 @@ More in [INSTALL.md](INSTALL.md).
 
 | Path | Contents |
 |---|---|
+| `ARCHITECTURE.md` | guided tour of the code: the main loop, entities, rooms, a sample enemy, glossary |
 | `src/` | decompiled C: `enemy/`, `object/`, `soul/`, `player/`, `engine/`, `menu/`, `mode/`, `event/`, `debug/`, plus the `m4a` sound engine and GBA library |
 | `include/` | headers: structures, registers, constants, one per module; `include/data/` declares the ROM data |
 | `asm/` | remaining assembly; `asm/data/` holds only `.incbin` references into your baserom for graphics, sound and text (all game tables are C in `src/data/`) |

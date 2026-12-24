@@ -7,27 +7,27 @@
 #include "constants/soul_ids.h"
 #include "constants/soul_state_flags.h"
 
-void SkillFlyingArmorUse(struct EwramData_EntityData *entity);
-void SkillGiantBatUse(struct EwramData_EntityData *entity);
-void SkillBlackPantherUse(struct EwramData_EntityData *entity);
-void SkillBuerUse(struct EwramData_EntityData *entity);
-void Skill_Witch_GiantGhost_Use(struct EwramData_EntityData *entity);
-void SkillFinalGuardUse(struct EwramData_EntityData *entity);
-void SkillGreatArmorUse(struct EwramData_EntityData *entity);
-void SkillCatoblepasUse(struct EwramData_EntityData *entity);
-void SkillBonePillarUse(struct EwramData_EntityData *entity);
-void SkillCagnazzoUse(struct EwramData_EntityData *entity);
-void SkillBigGolemUse(struct EwramData_EntityData *entity);
-void SkillShadowKnightUse(struct EwramData_EntityData *entity);
-void SkillCreakingSkullUse(struct EwramData_EntityData *entity);
-void SkillMedusaHeadUse(struct EwramData_EntityData *entity);
-void SkillPersephoneUse(struct EwramData_EntityData *entity);
-void SkillAluraUneUse(struct EwramData_EntityData *entity);
-void Skill_Devil_Manticore_Curly_Use(struct EwramData_EntityData *entity);
-void SkillSkyFishUse(struct EwramData_EntityData *entity);
-void SkillImpUse(struct EwramData_EntityData *entity);
-void SkillAlastorUse(struct EwramData_EntityData *entity);
-void SkillDeathUse(struct EwramData_EntityData *entity);
+void SkillFlyingArmorUse(struct Entity *entity);
+void SkillGiantBatUse(struct Entity *entity);
+void SkillBlackPantherUse(struct Entity *entity);
+void SkillBuerUse(struct Entity *entity);
+void Skill_Witch_GiantGhost_Use(struct Entity *entity);
+void SkillFinalGuardUse(struct Entity *entity);
+void SkillGreatArmorUse(struct Entity *entity);
+void SkillCatoblepasUse(struct Entity *entity);
+void SkillBonePillarUse(struct Entity *entity);
+void SkillCagnazzoUse(struct Entity *entity);
+void SkillBigGolemUse(struct Entity *entity);
+void SkillShadowKnightUse(struct Entity *entity);
+void SkillCreakingSkullUse(struct Entity *entity);
+void SkillMedusaHeadUse(struct Entity *entity);
+void SkillPersephoneUse(struct Entity *entity);
+void SkillAluraUneUse(struct Entity *entity);
+void Skill_Devil_Manticore_Curly_Use(struct Entity *entity);
+void SkillSkyFishUse(struct Entity *entity);
+void SkillImpUse(struct Entity *entity);
+void SkillAlastorUse(struct Entity *entity);
+void SkillDeathUse(struct Entity *entity);
 
 const struct BlueSoulInfo sBlueSoulInfo[] = {
     [SOUL_NONE] = {

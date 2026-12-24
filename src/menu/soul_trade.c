@@ -158,7 +158,7 @@ static inline s32 FindSlot(s32 top, u8 id)
  * window when needed; select the soul under it. Return 1 when the
  * window scrolled.
  */
-s32 SoulTrade_MoveListCursor(struct EwramData_EntityData *entity, s32 delta)
+s32 SoulTrade_MoveListCursor(struct Entity *entity, s32 delta)
 {
     s16 pos;
 
@@ -224,7 +224,7 @@ static inline void SoulTrade_SetAcknowledge(s32 val_0, s32 val_1)
 }
 
 /* Print the multi-line text at the given cell unless entry is already shown. */
-static inline void SoulTrade_PrintLines(struct EwramData_EntityData *entity, s32 entry, u8 *text, s32 col, s32 baseRow)
+static inline void SoulTrade_PrintLines(struct Entity *entity, s32 entry, u8 *text, s32 col, s32 baseRow)
 {
     u8 *script;
     s32 code;
@@ -257,7 +257,7 @@ static inline void SoulTrade_PrintLines(struct EwramData_EntityData *entity, s32
     }
 }
 
-static inline void SoulTrade_DrawTextEntry(struct EwramData_EntityData *menu, s32 entry)
+static inline void SoulTrade_DrawTextEntry(struct Entity *menu, s32 entry)
 {
     SoulTrade_PrintLines(menu, entry, Text_GetLocalizedEntry(entry), 0, 1);
 }
@@ -298,7 +298,7 @@ enum {
  * @brief Play the cancel sound, return to trade stage 0xA, clear the own offer,
  * send status 2 and delete entity 6.
  */
-void SoulTrade_ResetOffers(struct EwramData_EntityData *entity)
+void SoulTrade_ResetOffers(struct Entity *entity)
 {
     PlaySong(SE_MENU_BACK);
     gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_SELECT_OFFER;
@@ -323,7 +323,7 @@ u32 sSoulDescriptionTextBases[3] = {
  * @brief Reset the offers, reprint the description of the selected soul and
  * continue with the soul list (selection step 2).
  */
-void SoulTrade_ReturnToSoulList(struct EwramData_EntityData *entity)
+void SoulTrade_ReturnToSoulList(struct Entity *entity)
 {
     u32 baseEntry;
 
@@ -339,7 +339,7 @@ void SoulTrade_ReturnToSoulList(struct EwramData_EntityData *entity)
 /**
  * @brief Draw the kind icons of the own and the partner offer.
  */
-void SoulTrade_DrawOfferIcons(struct EwramData_EntityData *entity)
+void SoulTrade_DrawOfferIcons(struct Entity *entity)
 {
     entity->posX.split.pixel = 0xF;
 
@@ -366,7 +366,7 @@ u32 sSoulNameTextBases[] = {
  * @brief Print the names of the own and the partner offered souls when they
  * change; clear the partner line when the partner withdraws.
  */
-void SoulTrade_UpdateOfferNames(struct EwramData_EntityData *entity)
+void SoulTrade_UpdateOfferNames(struct Entity *entity)
 {
     s32 theirKind;
     s32 myKind;
@@ -409,7 +409,7 @@ void SoulTrade_UpdateOfferNames(struct EwramData_EntityData *entity)
  * @brief Clear the windows and print the three soul kind entries (texts
  * TEXT_SOUL_KIND_*) and the offer frames.
  */
-s32 SoulTrade_DrawKindMenu(struct EwramData_EntityData *entity)
+s32 SoulTrade_DrawKindMenu(struct Entity *entity)
 {
     s32 i;
 
@@ -466,7 +466,7 @@ static inline s32 SoulTrade_FindSoulIndex(s32 soul)
  * @brief Choose a soul kind with Up/Down; A opens its soul list when it has
  * tradeable souls (return 1), B cancels (return -1).
  */
-s32 SoulTrade_HandleKindMenuInput(struct EwramData_EntityData *entity)
+s32 SoulTrade_HandleKindMenuInput(struct Entity *entity)
 {
     s32 i;
     u8 firstSoul;
@@ -539,7 +539,7 @@ s32 SoulTrade_HandleKindMenuInput(struct EwramData_EntityData *entity)
 /**
  * @brief Print the description of the selected soul and draw the soul list.
  */
-void SoulTrade_OpenSoulList(struct EwramData_EntityData *entity)
+void SoulTrade_OpenSoulList(struct Entity *entity)
 {
     s32 i;
     s32 baseEntry;
@@ -664,7 +664,7 @@ void SoulTrade_SetupMessageWindow(s32 choice)
  * offers the soul (return 1), B goes back (return -1), Select accepts
  * when an offer exists.
  */
-s32 SoulTrade_HandleSoulListInput(struct EwramData_EntityData *entity)
+s32 SoulTrade_HandleSoulListInput(struct Entity *entity)
 {
     s32 scrolled;
     s16 prevSoul;
@@ -734,7 +734,7 @@ s32 SoulTrade_HandleSoulListInput(struct EwramData_EntityData *entity)
  * @brief Selection steps: kind menu, soul list, then store both offers and
  * return 1; return -1 when cancelled.
  */
-s32 SoulTrade_UpdateSelection(struct EwramData_EntityData *entity)
+s32 SoulTrade_UpdateSelection(struct Entity *entity)
 {
     s32 kindResult;
     s32 listResult;
@@ -799,7 +799,7 @@ static inline void SoulTrade_ExchangeStatusInline(u8 status)
  * @brief Count frames without the peer's answer (waitCounter, reset when it
  * arrives); returns 0 once six frames have passed without it.
  */
-static inline s32 SoulTrade_WaitForPeer(struct EwramData_EntityData *trade, s32 ready)
+static inline s32 SoulTrade_WaitForPeer(struct Entity *trade, s32 ready)
 {
     if (!ready)
     {
@@ -826,8 +826,8 @@ s32 GameModeSoulTradeMenu(void)
     s32 i;
     s32 j;
     s32 k;
-    struct EwramData_EntityData *saveSelect;
-    struct EwramData_EntityData *trade;
+    struct Entity *saveSelect;
+    struct Entity *trade;
     u16 fadeIn;
     u16 fadeOut;
     u32 linked12;
@@ -837,7 +837,7 @@ s32 GameModeSoulTradeMenu(void)
     s32 linked8;
     u32 linked10;
     s32 choice;
-    struct EwramData_EntityData *cursor;
+    struct Entity *cursor;
     s32 peerReady;
 
     saveSelect = &gEwramData->entityData[4];
@@ -1461,7 +1461,7 @@ s32 GameModeSoulTradeMenu(void)
 /**
  * @brief Clear the message window and redraw its frame.
  */
-void SoulTrade_ClearMessageWindow(struct EwramData_EntityData *entity)
+void SoulTrade_ClearMessageWindow(struct Entity *entity)
 {
     s32 i;
 
@@ -1481,7 +1481,7 @@ void SoulTrade_ClearMessageWindow(struct EwramData_EntityData *entity)
  * @brief Print the multi-line text id in the message window unless it is
  * already shown.
  */
-void SoulTrade_PrintDescription(struct EwramData_EntityData *entity, s32 entry)
+void SoulTrade_PrintDescription(struct Entity *entity, s32 entry)
 {
     SoulTrade_PrintLines(entity, entry, Text_GetLocalizedEntry(entry), 0, 1);
 }

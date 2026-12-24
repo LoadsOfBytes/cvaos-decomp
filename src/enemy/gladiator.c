@@ -26,24 +26,24 @@
 #include "constants/songs.h"
 #include "constants/attack_attributes.h"
 
-s32 Gladiator_LoadGraphics(struct EwramData_EntityData *entity);
-void GladiatorBody_Update(struct EwramData_EntityData *entity);
-void GladiatorArm_Update(struct EwramData_EntityData *entity);
-void GladiatorSpinner_Update(struct EwramData_EntityData *entity);
-void GladiatorPart_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void GladiatorPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void Gladiator_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Gladiator_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void Gladiator_SpawnFragments(struct EwramData_EntityData *entity, s32 x, s32 y);
-void GladiatorArm_FireShot(struct EwramData_EntityData *entity, s32 dx, s32 dy, s32 vx, s32 vy);
-void GladiatorShot_Update(struct EwramData_EntityData *entity);
-void GladiatorShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void GladiatorShot_CreateTip(struct EwramData_EntityData *entity);
-void GladiatorShotTip_DamagePlayerOnContact(struct EwramData_EntityData *);
-void GladiatorShotTip_OnHit(struct EwramData_EntityData *, s32, u16 *);
-void GladiatorShotTip_Update(struct EwramData_EntityData *entity);
-void GladiatorFragment_Update(struct EwramData_EntityData *);
-void Gladiator_UpdateDeath(struct EwramData_EntityData *entity);
+s32 Gladiator_LoadGraphics(struct Entity *entity);
+void GladiatorBody_Update(struct Entity *entity);
+void GladiatorArm_Update(struct Entity *entity);
+void GladiatorSpinner_Update(struct Entity *entity);
+void GladiatorPart_DamagePlayerOnContact(struct Entity *entity);
+void GladiatorPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void Gladiator_DamagePlayerOnContact(struct Entity *entity);
+void Gladiator_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void Gladiator_SpawnFragments(struct Entity *entity, s32 x, s32 y);
+void GladiatorArm_FireShot(struct Entity *entity, s32 dx, s32 dy, s32 vx, s32 vy);
+void GladiatorShot_Update(struct Entity *entity);
+void GladiatorShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void GladiatorShot_CreateTip(struct Entity *entity);
+void GladiatorShotTip_DamagePlayerOnContact(struct Entity *);
+void GladiatorShotTip_OnHit(struct Entity *, s32, u16 *);
+void GladiatorShotTip_Update(struct Entity *entity);
+void GladiatorFragment_Update(struct Entity *);
+void Gladiator_UpdateDeath(struct Entity *entity);
 
 /* States of Gladiator (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -75,10 +75,10 @@ enum {
  * (Hit_EnableContact when Anim_GetMaxBoxCount > 1) and state GLADIATOR_STATE_CHARGE. A failed
  * allocation deletes it.
  */
-void EnemyGladiatorCreate(struct EwramData_EntityData *entity)
+void EnemyGladiatorCreate(struct Entity *entity)
 {
     s32 i;
-    struct EwramData_EntityData *part;
+    struct Entity *part;
     u16 palette;
     u32 r;
 
@@ -195,7 +195,7 @@ enum {
  * sGladiatorOffsetsA / sGladiatorOffsetsB (indexed by the animation frame)
  * until the animation ends, then turns around.
  */
-void Gladiator_UpdateCharge(struct EwramData_EntityData *entity)
+void Gladiator_UpdateCharge(struct Entity *entity)
 {
     s16 offsA[12];
     s16 offsB[12];
@@ -296,7 +296,7 @@ void Gladiator_UpdateCharge(struct EwramData_EntityData *entity)
  * hit box (Enemy_DropRewards) and enter the death state GLADIATOR_STATE_DEATH (timer 0x3C, palette
  * from basePalette, gravity 0x1000).
  */
-void Gladiator_OnDamaged(struct EwramData_EntityData *entity, s32 unused1, u16 *unused2, s32 damage)
+void Gladiator_OnDamaged(struct Entity *entity, s32 unused1, u16 *unused2, s32 damage)
 {
     entity->hitFlashTimer = 8;
     entity->hp -= damage;
@@ -326,12 +326,12 @@ void Gladiator_OnDamaged(struct EwramData_EntityData *entity, s32 unused1, u16 *
  * offset. Otherwise animation 4 / 0x11 and, in animation 0xC, a hit box against
  * the owner (Hit_CheckWithPlayerSharedHistory). State 1: blink and expire.
  */
-void GladiatorBody_Update(struct EwramData_EntityData *entity)
+void GladiatorBody_Update(struct Entity *entity)
 {
     struct HitResult result;
     s16 dy[4];
     s16 dx[12];
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
 
     memcpy(dy, sGladiatorBodyDy, sizeof(dy));
     memcpy(dx, sGladiatorBodyDx, sizeof(dx));
@@ -421,12 +421,12 @@ void GladiatorBody_Update(struct EwramData_EntityData *entity)
  * screen) on frame 3 of animation 1 and frames 3 / 9 / 15 of animation 3;
  * otherwise it is hidden in animation 0.
  */
-void GladiatorArm_Update(struct EwramData_EntityData *entity)
+void GladiatorArm_Update(struct Entity *entity)
 {
     struct HitResult result;
     s16 dy[4];
     s16 dx[12];
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
 
     memcpy(dy, sGladiatorBodyDy, sizeof(dy));
     memcpy(dx, sGladiatorArmDx, sizeof(dx));
@@ -548,10 +548,10 @@ void GladiatorArm_Update(struct EwramData_EntityData *entity)
  * owner dies it falls (velY -0xC000, gravity 0x1000) still spinning, blinks for
  * 0x40 frames and releases its affine slot.
  */
-void GladiatorSpinner_Update(struct EwramData_EntityData *entity)
+void GladiatorSpinner_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
 
     if (entity->state == GLADIATOR_SPINNER_STATE_ATTACHED)
     {
@@ -631,10 +631,10 @@ void GladiatorSpinner_Update(struct EwramData_EntityData *entity)
  * then GladiatorShot_CreateTip. Deleted when the graphics or palette allocation
  * fails.
  */
-void GladiatorArm_FireShot(struct EwramData_EntityData *entity, s32 dx, s32 dy, s32 vx, s32 vy)
+void GladiatorArm_FireShot(struct Entity *entity, s32 dx, s32 dy, s32 vx, s32 vy)
 {
     struct SpriteBox box = { -2, -2, 4, 4 };
-    struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, GladiatorShot_Update);
+    struct Entity *shot = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, GladiatorShot_Update);
     s32 tiles;
     u16 palette;
 
@@ -687,7 +687,7 @@ void GladiatorArm_FireShot(struct EwramData_EntityData *entity, s32 dx, s32 dy, 
  * (10) when the probe 8 px ahead hits a wall, and expires after 0xF0 frames.
  * Drawn rotated by the angle (affine slot affineIndex).
  */
-void GladiatorShot_Update(struct EwramData_EntityData *entity)
+void GladiatorShot_Update(struct Entity *entity)
 {
     struct HitResult result;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
@@ -744,10 +744,10 @@ void GladiatorShot_Update(struct EwramData_EntityData *entity)
  * hit callbacks GladiatorShotTip_DamagePlayerOnContact /
  * GladiatorShotTip_OnHit, box HITBOX(-3, -6, 6, 8), one priority level above the owner and placed eight pixels from
  * it along the owner's angle. */
-void GladiatorShot_CreateTip(struct EwramData_EntityData *owner)
+void GladiatorShot_CreateTip(struct Entity *owner)
 {
     struct SpriteBox box = { -3, -6, 6, 8 };
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, GladiatorShotTip_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, GladiatorShotTip_Update);
     s32 graphics;
     s32 x, y;
 
@@ -779,10 +779,10 @@ void GladiatorShot_CreateTip(struct EwramData_EntityData *owner)
     child->posY.whole = y + owner->posY.whole;
 }
 
-void GladiatorShotTip_Update(struct EwramData_EntityData *entity)
+void GladiatorShotTip_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     if (owner != NULL && owner->updateFunc != NULL
         && owner->enemyId == ENEMY_ID_GLADIATOR && entity->state == 0)
     {
@@ -803,12 +803,12 @@ void GladiatorShotTip_Update(struct EwramData_EntityData *entity)
  * @brief Burst into seven fragments at (x, y) with the velocity of entity plus
  * a random part (GladiatorFragment_Update).
  */
-void Gladiator_SpawnFragments(struct EwramData_EntityData *entity, s32 x, s32 y)
+void Gladiator_SpawnFragments(struct Entity *entity, s32 x, s32 y)
 {
     s32 i;
     for (i = 0; i <= 6; i++)
     {
-        struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GladiatorFragment_Update);
+        struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GladiatorFragment_Update);
         if (effect != NULL)
         {
             effect->posX.whole = x;
@@ -830,7 +830,7 @@ void Gladiator_SpawnFragments(struct EwramData_EntityData *entity, s32 x, s32 y)
 /**
  * @brief A1B3C | Hit callback: Player_CalculateAttackPower(hit[2]) and GLADIATOR_SHOT_STATE_DELETE.
  */
-void GladiatorShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void GladiatorShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
     entity->state = GLADIATOR_SHOT_STATE_DELETE;
@@ -839,7 +839,7 @@ void GladiatorShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
 /**
  * @brief A1B50 | Same as GreatArmorShockwave_DamagePlayerOnContact.
  */
-void GladiatorShotTip_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void GladiatorShotTip_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -856,7 +856,7 @@ void GladiatorShotTip_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief A1B80 | Hit callback: Player_CalculateAttackPower(hit[2]) and put the
  * parent (ENTITY_OWNER) into state 1.
  */
-void GladiatorShotTip_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void GladiatorShotTip_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
     ENTITY_OWNER(entity)->state = GLADIATOR_SHOT_STATE_DELETE;
@@ -866,7 +866,7 @@ void GladiatorShotTip_OnHit(struct EwramData_EntityData *entity, s32 attacker, u
  * @brief A1B98 | Slow down and fall; blink (hidden) during the
  * last 0x28 frames of the timer and delete when it runs out.
  */
-void GladiatorFragment_Update(struct EwramData_EntityData *entity)
+void GladiatorFragment_Update(struct Entity *entity)
 {
     EntityDampVelocityX(entity, 0x20);
     EntityAccelerateAndMove(entity, 0x80000);
@@ -882,7 +882,7 @@ void GladiatorFragment_Update(struct EwramData_EntityData *entity)
  * palette variants of 0820AF98 into palette / palette1, the second one also
  * as the palette (basePalette); 0 when the graphics are not loaded. */
 
-s32 Gladiator_LoadGraphics(struct EwramData_EntityData *entity)
+s32 Gladiator_LoadGraphics(struct Entity *entity)
 {
     s32 graphics = ObjGfx_LoadResource(sGladiatorGfx, 0);
     if (graphics < 0)
@@ -897,7 +897,7 @@ s32 Gladiator_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief A1C50 | Same as PopUpTrapSmall_OnPlayerContact.
  */
-void Gladiator_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Gladiator_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -913,9 +913,9 @@ void Gladiator_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief A1C80 | Same as Manticore_OnHit.
  */
-void Gladiator_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Gladiator_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s16 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s16 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     Entity_ShowDamage(entity, (s16)damage, 0);
     Gladiator_OnDamaged(entity, attacker, hit, damage);
@@ -924,7 +924,7 @@ void Gladiator_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
 /**
  * @brief A1CC8 | Same as PopUpTrapSmall_OnPlayerContact.
  */
-void GladiatorPart_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void GladiatorPart_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -940,9 +940,9 @@ void GladiatorPart_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief A1CF8 | Same as ManticoreTail_OnHit.
  */
-void GladiatorPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void GladiatorPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    struct EwramData_EntityData *gladiator = ENTITY_OWNER(entity);
+    struct Entity *gladiator = ENTITY_OWNER(entity);
     s32 oldX = gladiator->posX.whole;
     s32 oldY = gladiator->posY.whole;
     s16 damage;
@@ -951,7 +951,7 @@ void GladiatorPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
     gladiator->posX.whole = entity->posX.whole;
     gladiator->posY.whole = entity->posY.whole;
     attackPower = Player_CalculateAttackPower(hit[2]);
-    damage = Hit_ResolveDamage(ENTITY_OWNER(entity), (struct EwramData_EntityData *)attacker, hit, attackPower);
+    damage = Hit_ResolveDamage(ENTITY_OWNER(entity), (struct Entity *)attacker, hit, attackPower);
     gladiator->posX.whole = oldX;
     gladiator->posY.whole = oldY;
     Entity_ShowDamage(entity, (s16)damage, 0);
@@ -959,7 +959,7 @@ void GladiatorPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
 }
 
 /* Gladiator: dispatch the AI (0), the death (1) and a frozen state (2). */
-void EnemyGladiatorUpdate(struct EwramData_EntityData *entity)
+void EnemyGladiatorUpdate(struct Entity *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
 
@@ -993,7 +993,7 @@ void EnemyGladiatorUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Gladiator death: slide to a stop and fall, sound once. */
-void Gladiator_UpdateDeath(struct EwramData_EntityData *entity)
+void Gladiator_UpdateDeath(struct Entity *entity)
 {
     if (entity->subState == 0)
     {

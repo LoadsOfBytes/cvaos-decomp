@@ -12,6 +12,6 @@ struct EntityBoxes;
 extern void Player_ShowDamage(s32 value, u8 kind);
 extern void HudHPNumber_Create(void);
 
-extern void Entity_ShowDamage(struct EwramData_EntityData *owner, s32 value, u8 kind);
+extern void Entity_ShowDamage(struct Entity *owner, s32 value, u8 kind);
 
 #endif /* DAMAGE_NUMBERS_H */

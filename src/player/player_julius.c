@@ -23,7 +23,7 @@
 #include "data/player_data.h"
 /* from graphics.h (not included: see the module notes) */
 #include "player_physics.h"
-static inline void Hit_SetType(struct EwramData_EntityData *entity, u8 type)
+static inline void Hit_SetType(struct Entity *entity, u8 type)
 {
     entity->hit.type = type;
 }
@@ -32,10 +32,10 @@ static inline void Hit_SetType(struct EwramData_EntityData *entity, u8 type)
 #include "constants/player_states.h"
 #include "constants/soul_ids.h"
 
-void Julius_TryStartDiveAttack(struct EwramData_EntityData *entity);
-void Julius_UpdateVerticalMovement(struct EwramData_EntityData *entity);
-void Julius_UpdateVerticalMovement(struct EwramData_EntityData *entity);
-void Julius_UpdateVerticalMovement(struct EwramData_EntityData *entity);
+void Julius_TryStartDiveAttack(struct Entity *entity);
+void Julius_UpdateVerticalMovement(struct Entity *entity);
+void Julius_UpdateVerticalMovement(struct Entity *entity);
+void Julius_UpdateVerticalMovement(struct Entity *entity);
 
 /* entity->subState of Julius_Update */
 enum {
@@ -48,7 +48,7 @@ enum {
 /* Julius collision with the tile map, the carrying object and moving platforms.
  * Twin of the Soma version in player/player_soma.c. */
 
-static inline void SetJuliusAnimF(struct EwramData_EntityData *entity, u8 anim, s32 flag)
+static inline void SetJuliusAnimF(struct Entity *entity, u8 anim, s32 flag)
 {
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
@@ -62,7 +62,7 @@ static inline void SetJuliusAnimF(struct EwramData_EntityData *entity, u8 anim, 
  * @brief Touch down on the floor: reset the air state and play the landing
  * sound. Returns 0 when the player cannot land or is not landing yet.
  */
-static inline s32 Land(struct EwramData_EntityData *entity, s32 floor)
+static inline s32 Land(struct Entity *entity, s32 floor)
 {
     if (!CanLand(entity, floor))
         return 0;
@@ -77,7 +77,7 @@ static inline s32 Land(struct EwramData_EntityData *entity, s32 floor)
     return 1;
 }
 
-static inline void PlayerCollision(struct EwramData_EntityData *entity)
+static inline void PlayerCollision(struct Entity *entity)
 {
     s32 flag = 0;
     u16 left = 0;
@@ -94,7 +94,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
     s32 count;
     s32 i;
     u32 flagsA, flagsB, flagsC, flagsD, flagsE;
-    struct EwramData_EntityData *object;
+    struct Entity *object;
 
     gIwramData.objectFloorContact = 0;
     x = GetEntityRoomXPositionInteger(entity);
@@ -117,7 +117,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
 
         if (object != NULL)
         {
-            s32 (*push)(struct EwramData_EntityData *, s16, s16) = FUNCS(object)->push;
+            s32 (*push)(struct Entity *, s16, s16) = FUNCS(object)->push;
 
             if (Player_GetSolidObjectFlags() & 1)
                 useObjects = 0;
@@ -407,7 +407,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
  * @brief Resolve Julius collision against the tile map, carrying-object
  * callbacks and moving platforms through the existing inline reconstruction.
  */
-void Julius_ResolveWorldCollision(struct EwramData_EntityData *entity)
+void Julius_ResolveWorldCollision(struct Entity *entity)
 {
     PlayerCollision(entity);
 }
@@ -415,7 +415,7 @@ void Julius_ResolveWorldCollision(struct EwramData_EntityData *entity)
 /* Julius_HandleWhipAttackInput. */
 
 /* Same block as written out in Julius_UpdateKnockbackFromImpulse / Julius_TryStartAbilityDash / Julius_StartDeath. */
-static inline void SetPlayerAnim(struct EwramData_EntityData *entity, s32 anim)
+static inline void SetPlayerAnim(struct Entity *entity, s32 anim)
 {
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
@@ -431,7 +431,7 @@ static inline void SetPlayerAnim(struct EwramData_EntityData *entity, s32 anim)
  * when crouching), play sound 0x122, set PLAYER_ACTION_WEAPON_ATTACK, enter
  * PLAYER_STATE_WEAPON_ATTACK and start the whip helper.
  */
-void Julius_HandleWhipAttackInput(struct EwramData_EntityData *entity)
+void Julius_HandleWhipAttackInput(struct Entity *entity)
 {
     if (gEwramData->playerState.actionLockFlags & ACTION_LOCK_WEAPON_ATTACK)
         return;
@@ -454,7 +454,7 @@ void Julius_HandleWhipAttackInput(struct EwramData_EntityData *entity)
 /* Julius_TryStartDiveAttack
  * (dive attack as in Soma_TryStartDiveAttack without hitboxes). */
 
-static inline void SetPlayerAnim2(struct EwramData_EntityData *entity, s32 anim)
+static inline void SetPlayerAnim2(struct Entity *entity, s32 anim)
 {
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
@@ -471,7 +471,7 @@ static inline void SetPlayerAnim2(struct EwramData_EntityData *entity, s32 anim)
  * sounds 0x1EC/0xA9 and two afterimages. Julius counterpart of
  * Soma_TryStartDiveAttack, without attack-box setup.
  */
-void Julius_TryStartDiveAttack(struct EwramData_EntityData *entity)
+void Julius_TryStartDiveAttack(struct Entity *entity)
 {
     struct EwramData *ew;
     u16 key;
@@ -520,7 +520,7 @@ void Julius_TryStartDiveAttack(struct EwramData_EntityData *entity)
  * rebound upward (velY -0x3C000), set LAUNCHED_UP, clear AIR_JUMP_USED, play
  * sound 0xB9 and return to PLAYER_STATE_NORMAL; otherwise set ACTION_LOCK_WALK.
  */
-void Julius_UpdateDiveAttack(struct EwramData_EntityData *entity)
+void Julius_UpdateDiveAttack(struct Entity *entity)
 {
     if (entity->ext.player.actionFlags & PLAYER_ACTION_SUBMERGED)
     {
@@ -548,9 +548,9 @@ void Julius_UpdateDiveAttack(struct EwramData_EntityData *entity)
  * frees the old graphics (redSoulGfx); checks MP, the soul limit and a free
  * slot, spawns the soul entity, pays MP and plays animation 0x17 (PLAYER_STATE_SKILL_CAST).
  */
-void Soma_TryCastRedSoulUnused(struct EwramData_EntityData *entity)
+void Soma_TryCastRedSoulUnused(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     s8 slot;
     const struct RedSoulInfo *info;
 
@@ -611,7 +611,7 @@ void Soma_TryCastRedSoulUnused(struct EwramData_EntityData *entity)
  * SWIM_STROKE marks use), then fall through to the dive-attack
  * start check unless the 0x800000 variant was taken.
  */
-void Julius_HandleJumpInput(struct EwramData_EntityData *entity)
+void Julius_HandleJumpInput(struct Entity *entity)
 {
     u32 flags = entity->ext.player.actionFlags;
 
@@ -682,7 +682,7 @@ void Julius_HandleJumpInput(struct EwramData_EntityData *entity)
  * @brief Update Julius airborne gravity, floor correction, landing feedback and
  * air animation through the existing flag guards.
  */
-void Julius_UpdateVerticalMovement(struct EwramData_EntityData *entity)
+void Julius_UpdateVerticalMovement(struct Entity *entity)
 {
     s16 corr = 0;
     u16 y = GetEntityRoomYPositionInteger(entity);
@@ -768,7 +768,7 @@ void Julius_UpdateVerticalMovement(struct EwramData_EntityData *entity)
  * released, add held-jump lift near the apex and slow falling under flag
  * 0x400000, then update Julius vertical movement.
  */
-void Julius_UpdateJumpControl(struct EwramData_EntityData *entity)
+void Julius_UpdateJumpControl(struct Entity *entity)
 {
     struct EwramData *ew = gEwramData;
 
@@ -799,7 +799,7 @@ void Julius_UpdateJumpControl(struct EwramData_EntityData *entity)
  * HP: set scene flags, animation 0xC, stop blue souls and apply
  * the existing recoil velocity, player flags and sound.
  */
-void Julius_StartDeath(struct EwramData_EntityData *entity)
+void Julius_StartDeath(struct Entity *entity)
 {
     gEwramData->gameState.subMode = SUB_MODE_DEATH;
     gEwramData->gameState.subModeStep = 0;
@@ -829,7 +829,7 @@ void Julius_StartDeath(struct EwramData_EntityData *entity)
  * +-0x1000 on the tile check without crossing zero, return to PLAYER_STATE_NORMAL
  * when the airborne flag clears, then update vertical movement.
  */
-void Julius_UpdateKnockback(struct EwramData_EntityData *entity)
+void Julius_UpdateKnockback(struct Entity *entity)
 {
     s32 old, new;
     u16 x;
@@ -861,7 +861,7 @@ void Julius_UpdateKnockback(struct EwramData_EntityData *entity)
  * impulse velocities: select animation 0xC, then damp and recover as
  * Julius_UpdateKnockback and update vertical movement.
  */
-void Julius_UpdateKnockbackFromImpulse(struct EwramData_EntityData *entity)
+void Julius_UpdateKnockbackFromImpulse(struct Entity *entity)
 {
     s32 old, new;
     u16 x;
@@ -899,7 +899,7 @@ void Julius_UpdateKnockbackFromImpulse(struct EwramData_EntityData *entity)
  * held, enter state JULIUS_STATE_ABILITY_DASH with animation 3, facing velocity +-0x28000
  * and opposing deceleration 0x800, two afterimages and sound 0x12B.
  */
-void Julius_TryStartAbilityDash(struct EwramData_EntityData *entity)
+void Julius_TryStartAbilityDash(struct Entity *entity)
 {
     s32 bits = entity->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_RED_SOUL);
 
@@ -931,7 +931,7 @@ void Julius_TryStartAbilityDash(struct EwramData_EntityData *entity)
  * stop vertical motion, flip facing at timer 8 and return to PLAYER_STATE_NORMAL
  * after 0x40 updates.
  */
-void Julius_UpdateAbilityDash(struct EwramData_EntityData *entity)
+void Julius_UpdateAbilityDash(struct Entity *entity)
 {
     s32 old, new;
 
@@ -966,7 +966,7 @@ enum {
  * then animation 0xB for 0x10 updates, then 0xA until return to
  * PLAYER_STATE_NORMAL. Vertical motion is held at zero.
  */
-void Julius_UpdateGrandCrossCast(struct EwramData_EntityData *entity)
+void Julius_UpdateGrandCrossCast(struct Entity *entity)
 {
     Player_SetInvulnerable(4);
     gEwramData->playerState.actionLockFlags |= ACTION_LOCK_HORIZONTAL_MOVE;
@@ -983,7 +983,7 @@ void Julius_UpdateGrandCrossCast(struct EwramData_EntityData *entity)
             s32 dy = radius * Sin(angle);
             s32 x = entity->posX.whole + dx;
             s32 y = dy - 0x100000;
-            struct EwramData_EntityData *effect = Effect_CreateSharedFrame(x, entity->posY.whole + y, 0x40, 6);
+            struct Entity *effect = Effect_CreateSharedFrame(x, entity->posY.whole + y, 0x40, 6);
 
             if (effect != NULL)
             {
@@ -1030,7 +1030,7 @@ void Julius_UpdateGrandCrossCast(struct EwramData_EntityData *entity)
 
 /* Julius main update: damage reactions, collision, whip input and state machine. */
 
-static inline s32 TryBackdash(struct EwramData_EntityData *entity)
+static inline s32 TryBackdash(struct Entity *entity)
 {
     if ((NEW & gEwramData->playerStatus.abilityButton) && !(HELD & KEY_UP) && Player_HasAbility(ABILITY_BACKDASH)
         && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_BACKDASHING)))
@@ -1054,12 +1054,12 @@ static inline s32 TryBackdash(struct EwramData_EntityData *entity)
 
 #define SetJuliusAnim(e, a) SetJuliusAnimF(e, a, 0)
 
-static inline struct EwramData_EntityData *GetWhip(void)
+static inline struct Entity *GetWhip(void)
 {
     return gEwramData->playerState.whipChain;
 }
 
-static inline s32 HasActionFlag(struct EwramData_EntityData *entity, u32 flag)
+static inline s32 HasActionFlag(struct Entity *entity, u32 flag)
 {
     return FLAGS(entity) & flag;
 }
@@ -1069,7 +1069,7 @@ static inline s32 HasActionFlag(struct EwramData_EntityData *entity, u32 flag)
  * world collision, movement and whip/state input, animation and
  * hit state. Entry 1 of sPlayerUpdateFuncs.
  */
-void Julius_Update(struct EwramData_EntityData *entity)
+void Julius_Update(struct Entity *entity)
 {
     s32 count;
     s16 x;
@@ -1140,7 +1140,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
         else if (gEwramData->playerState.hitReaction == HIT_REACTION_LAUNCH)
         {
             struct EwramData *ewram = gEwramData;
-            struct EwramData_EntityData *player;
+            struct Entity *player;
 
             ewram->playerState.actionLockFlags &= ~(ACTION_LOCK_HORIZONTAL_MOVE | ACTION_LOCK_ANIMATION);
             ewram->playerState.player->velX.whole = ewram->playerState.knockbackVelocityX;
@@ -1397,7 +1397,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
                 entity->timer--;
             else
             {
-                struct EwramData_EntityData *whip = GetWhip();
+                struct Entity *whip = GetWhip();
 
                 if (NEW & (KEY_RIGHT | KEY_LEFT | KEY_UP | KEY_DOWN))
                 {
@@ -1415,7 +1415,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
             break;
         }
         {
-            struct EwramData_EntityData *whip = gEwramData->playerState.whipChain;
+            struct Entity *whip = gEwramData->playerState.whipChain;
 
             if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING))
                 whip->posY.whole = entity->posY.whole - 0x130000;

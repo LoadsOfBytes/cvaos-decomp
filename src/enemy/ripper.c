@@ -23,13 +23,13 @@
 #include "math_inline.h"
 #include "entity_position.h"
 
-void Ripper_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void Ripper_UpdateMovement(struct EwramData_EntityData *entity);
-void Ripper_UpdateDeath(struct EwramData_EntityData *entity);
-struct EwramData_EntityData *Ripper_CreateProjectile(struct EwramData_EntityData *owner);
-void RipperProjectile_Update(struct EwramData_EntityData *);
-void RipperProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void RipperProjectile_OnHit(struct EwramData_EntityData *entity);
+void Ripper_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void Ripper_UpdateMovement(struct Entity *entity);
+void Ripper_UpdateDeath(struct Entity *entity);
+struct Entity *Ripper_CreateProjectile(struct Entity *owner);
+void RipperProjectile_Update(struct Entity *);
+void RipperProjectile_DamagePlayerOnContact(struct Entity *entity);
+void RipperProjectile_OnHit(struct Entity *entity);
 
 /* States of Ripper (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -68,7 +68,7 @@ enum {
     RIPPER_PROJECTILE_STATE_VANISH = 6,
 };
 
-void EnemyRipperCreate(struct EwramData_EntityData *entity)
+void EnemyRipperCreate(struct Entity *entity)
 {
     void *palette = sFleamanRipperPalette;
     void *sprites = sFleamanRipperSpriteSheet;
@@ -103,7 +103,7 @@ void EnemyRipperCreate(struct EwramData_EntityData *entity)
 /**
  * @brief C2558 | Same as EnemyFleamanUpdate.
  */
-void EnemyRipperUpdate(struct EwramData_EntityData *entity)
+void EnemyRipperUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -151,9 +151,9 @@ void EnemyRipperUpdate(struct EwramData_EntityData *entity)
  * hops. Near the jump apex, select a throwing animation and create a projectile
  * at its event.
  */
-void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
+void Ripper_UpdateMovement(struct Entity *entity)
 {
-    struct EwramData_EntityData *link = &gEwramData->entityData[entity->ext.altairDrop.spawnerIndex];
+    struct Entity *link = &gEwramData->entityData[entity->ext.altairDrop.spawnerIndex];
     u8 st;
     u16 x;
     u16 y;
@@ -350,7 +350,7 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
  * linked spawner count once, then run fragment death. Same as
  * Fleaman_UpdateDeath.
  */
-void Ripper_UpdateDeath(struct EwramData_EntityData *entity)
+void Ripper_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -370,7 +370,7 @@ void Ripper_UpdateDeath(struct EwramData_EntityData *entity)
     case RIPPER_DEATH_NOTIFY_SPAWNER:
         if (entity->ext.altairDrop.count)
         {
-            struct EwramData_EntityData *spawner = &gEwramData->entityData[entity->ext.altairDrop.spawnerIndex];
+            struct Entity *spawner = &gEwramData->entityData[entity->ext.altairDrop.spawnerIndex];
 
             spawner->ext.altairDrop.count--;
         }
@@ -386,13 +386,13 @@ void Ripper_UpdateDeath(struct EwramData_EntityData *entity)
  * seven-eighths owner damage and hit callbacks. Return the child or NULL.
  * Preserve initialization after a failed graphics load and EntityDelete.
  */
-struct EwramData_EntityData *Ripper_CreateProjectile(struct EwramData_EntityData *owner)
+struct Entity *Ripper_CreateProjectile(struct Entity *owner)
 {
     /* the original loads the graphics pointers before the create call */
     u8 *gfx2 = sFleamanRipperPalette;
     u8 *gfx3 = sFleamanRipperSpriteSheet;
     u8 *gfx1 = sFleamanRipperGfx;
-    struct EwramData_EntityData *e = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, RipperProjectile_Update);
+    struct Entity *e = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, RipperProjectile_Update);
 
     if (e != NULL)
     {
@@ -416,10 +416,10 @@ struct EwramData_EntityData *Ripper_CreateProjectile(struct EwramData_EntityData
  * horizontally. Hit RIPPER_PROJECTILE_STATE_FALL falls; contact RIPPER_PROJECTILE_STATE_VANISH counts down to removal.
  * Keep collision checks during stun/time stop and the timer-underflow test.
  */
-void RipperProjectile_Update(struct EwramData_EntityData *entity)
+void RipperProjectile_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *owner = entity->ext.ripperProjectile.owner;
+    struct Entity *owner = entity->ext.ripperProjectile.owner;
 
     Enemy_UpdateHitFlash(entity);
     if (Entity_IsTimeStopped(entity) != 0 && entity->state != RIPPER_PROJECTILE_STATE_FALL && entity->state != RIPPER_PROJECTILE_STATE_VANISH)
@@ -499,7 +499,7 @@ void RipperProjectile_Update(struct EwramData_EntityData *entity)
  * @brief Apply stored contact damage with zero effect type/flags, set hit
  * flash and hit flags 2/4, then enter timed removal RIPPER_PROJECTILE_STATE_VANISH.
  */
-void RipperProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void RipperProjectile_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -522,9 +522,9 @@ void RipperProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief Resolve and display damage with hit flash; subtract signed damage from
  * HP and begin the death helper immediately on defeat. Same as Fleaman_OnHit.
  */
-void Ripper_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Ripper_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamageWide(entity, (struct EwramData_EntityData *)attacker, hit, (s16)Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamageWide(entity, (struct Entity *)attacker, hit, (s16)Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
     entity->hp = Hp_Subtract(entity->hp, damage);
@@ -541,7 +541,7 @@ void Ripper_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
  * RIPPER_PROJECTILE_STATE_FALL with substate counters reset. This callback belongs to the
  * Ripper projectile, not Ghost Dancer.
  */
-void RipperProjectile_OnHit(struct EwramData_EntityData *entity)
+void RipperProjectile_OnHit(struct Entity *entity)
 {
     entity->hitFlashTimer = 8;
     PlaySong(0x13A);

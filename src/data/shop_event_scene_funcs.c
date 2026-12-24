@@ -7,70 +7,70 @@
 #include "data/graphics.h"
 #include "constants/event_scenes.h"
 
-u32 EventSceneArikadoChaosPath_Update(struct EwramData_EntityData *entity);
-u32 EventSceneChaoticRealmMessages_Update(struct EwramData_EntityData *entity);
-u32 EventSceneEmpty_Update(struct EwramData_EntityData *entity);
-u32 EventSceneEndingWakeUp_Update(struct EwramData_EntityData *entity);
-u32 EventSceneEnding_Update(struct EwramData_EntityData *entity);
-u32 EventSceneGrahamBattleStart_Update(struct EwramData_EntityData *entity);
-u32 EventSceneGrahamClaimsDracula_Update(struct EwramData_EntityData *entity);
-u32 EventSceneGrahamLastWords_Update(struct EwramData_EntityData *entity);
-u32 EventSceneGrahamNotDracula_Update(struct EwramData_EntityData *entity);
-u32 EventSceneGrahamSeesSomaPower_Update(struct EwramData_EntityData *entity);
-u32 EventSceneGrahamTransforms_Update(struct EwramData_EntityData *entity);
-u32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity);
-u32 EventSceneJRegainsMemories_Update(struct EwramData_EntityData *entity);
-u32 EventSceneJuliusBattleEnd_Update(struct EwramData_EntityData *entity);
-u32 EventSceneJuliusBattleMusic_Update(struct EwramData_EntityData *entity);
-u32 EventSceneJuliusBattleStart_Update(struct EwramData_EntityData *entity);
-u32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity);
-u32 EventSceneJuliusModeEnding_Update(struct EwramData_EntityData *entity);
-u32 EventSceneMeetGraham_Update(struct EwramData_EntityData *entity);
-u32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity);
-u32 EventSceneMeetJ_Update(struct EwramData_EntityData *entity);
-u32 EventSceneMeetYoko_Update(struct EwramData_EntityData *entity);
-u32 EventSceneMinaTalk_Update(struct EwramData_EntityData *entity);
-u32 EventSceneOpenPortal_Update(struct EwramData_EntityData *entity);
-u32 EventSceneOpening_Update(struct EwramData_EntityData *entity);
-u32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity);
-u32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity);
-u32 EventSceneReturnHome_Update(struct EwramData_EntityData *entity);
-u32 EventSceneSomaAwakens_Update(struct EwramData_EntityData *entity);
-u32 EventSceneUnconsciousYoko_Update(struct EwramData_EntityData *entity);
-u32 EventSceneUnusedOpening_Update(struct EwramData_EntityData *entity);
-u32 EventSceneYokoPlansTrap_Update(struct EwramData_EntityData *entity);
-void EventSceneArikadoChaosPath_Init(struct EwramData_EntityData *entity);
-void EventSceneChaoticRealmMessages_Init(struct EwramData_EntityData *entity);
-void EventSceneEmpty_Init(struct EwramData_EntityData *entity);
-void EventSceneEndingWakeUp_Init(struct EwramData_EntityData *entity);
-void EventSceneEnding_Init(struct EwramData_EntityData *entity);
-void EventSceneGrahamBattleStart_Init(struct EwramData_EntityData *entity);
-void EventSceneGrahamClaimsDracula_Init(struct EwramData_EntityData *entity);
-void EventSceneGrahamLastWords_Init(struct EwramData_EntityData *entity);
-void EventSceneGrahamNotDracula_Init(struct EwramData_EntityData *entity);
-void EventSceneGrahamSeesSomaPower_Init(struct EwramData_EntityData *entity);
-void EventSceneGrahamTransforms_Init(struct EwramData_EntityData *entity);
-void EventSceneHammerTalk_Init(struct EwramData_EntityData *entity);
-void EventSceneJRegainsMemories_Init(struct EwramData_EntityData *entity);
-void EventSceneJuliusBattleEnd_Init(struct EwramData_EntityData *entity);
-void EventSceneJuliusBattleMusic_Init(struct EwramData_EntityData *entity);
-void EventSceneJuliusBattleStart_Init(struct EwramData_EntityData *entity);
-void EventSceneJuliusKeepsPromise_Init(struct EwramData_EntityData *entity);
-void EventSceneJuliusModeEnding_Init(struct EwramData_EntityData *entity);
-void EventSceneMeetGraham_Init(struct EwramData_EntityData *entity);
-void EventSceneMeetHammer_Init(struct EwramData_EntityData *entity);
-void EventSceneMeetJ_Init(struct EwramData_EntityData *entity);
-void EventSceneMeetYoko_Init(struct EwramData_EntityData *entity);
-void EventSceneMinaTalk_Init(struct EwramData_EntityData *entity);
-void EventSceneOpenPortal_Init(struct EwramData_EntityData *entity);
-void EventSceneOpening_Init(struct EwramData_EntityData *entity);
-void EventScenePrologueBattle_Init(struct EwramData_EntityData *entity);
-void EventSceneRescueYoko_Init(struct EwramData_EntityData *entity);
-void EventSceneReturnHome_Init(struct EwramData_EntityData *entity);
-void EventSceneSomaAwakens_Init(struct EwramData_EntityData *entity);
-void EventSceneUnconsciousYoko_Init(struct EwramData_EntityData *entity);
-void EventSceneUnusedOpening_Init(struct EwramData_EntityData *entity);
-void EventSceneYokoPlansTrap_Init(struct EwramData_EntityData *entity);
+u32 EventSceneArikadoChaosPath_Update(struct Entity *entity);
+u32 EventSceneChaoticRealmMessages_Update(struct Entity *entity);
+u32 EventSceneEmpty_Update(struct Entity *entity);
+u32 EventSceneEndingWakeUp_Update(struct Entity *entity);
+u32 EventSceneEnding_Update(struct Entity *entity);
+u32 EventSceneGrahamBattleStart_Update(struct Entity *entity);
+u32 EventSceneGrahamClaimsDracula_Update(struct Entity *entity);
+u32 EventSceneGrahamLastWords_Update(struct Entity *entity);
+u32 EventSceneGrahamNotDracula_Update(struct Entity *entity);
+u32 EventSceneGrahamSeesSomaPower_Update(struct Entity *entity);
+u32 EventSceneGrahamTransforms_Update(struct Entity *entity);
+u32 EventSceneHammerTalk_Update(struct Entity *entity);
+u32 EventSceneJRegainsMemories_Update(struct Entity *entity);
+u32 EventSceneJuliusBattleEnd_Update(struct Entity *entity);
+u32 EventSceneJuliusBattleMusic_Update(struct Entity *entity);
+u32 EventSceneJuliusBattleStart_Update(struct Entity *entity);
+u32 EventSceneJuliusKeepsPromise_Update(struct Entity *entity);
+u32 EventSceneJuliusModeEnding_Update(struct Entity *entity);
+u32 EventSceneMeetGraham_Update(struct Entity *entity);
+u32 EventSceneMeetHammer_Update(struct Entity *entity);
+u32 EventSceneMeetJ_Update(struct Entity *entity);
+u32 EventSceneMeetYoko_Update(struct Entity *entity);
+u32 EventSceneMinaTalk_Update(struct Entity *entity);
+u32 EventSceneOpenPortal_Update(struct Entity *entity);
+u32 EventSceneOpening_Update(struct Entity *entity);
+u32 EventScenePrologueBattle_Update(struct Entity *entity);
+u32 EventSceneRescueYoko_Update(struct Entity *entity);
+u32 EventSceneReturnHome_Update(struct Entity *entity);
+u32 EventSceneSomaAwakens_Update(struct Entity *entity);
+u32 EventSceneUnconsciousYoko_Update(struct Entity *entity);
+u32 EventSceneUnusedOpening_Update(struct Entity *entity);
+u32 EventSceneYokoPlansTrap_Update(struct Entity *entity);
+void EventSceneArikadoChaosPath_Init(struct Entity *entity);
+void EventSceneChaoticRealmMessages_Init(struct Entity *entity);
+void EventSceneEmpty_Init(struct Entity *entity);
+void EventSceneEndingWakeUp_Init(struct Entity *entity);
+void EventSceneEnding_Init(struct Entity *entity);
+void EventSceneGrahamBattleStart_Init(struct Entity *entity);
+void EventSceneGrahamClaimsDracula_Init(struct Entity *entity);
+void EventSceneGrahamLastWords_Init(struct Entity *entity);
+void EventSceneGrahamNotDracula_Init(struct Entity *entity);
+void EventSceneGrahamSeesSomaPower_Init(struct Entity *entity);
+void EventSceneGrahamTransforms_Init(struct Entity *entity);
+void EventSceneHammerTalk_Init(struct Entity *entity);
+void EventSceneJRegainsMemories_Init(struct Entity *entity);
+void EventSceneJuliusBattleEnd_Init(struct Entity *entity);
+void EventSceneJuliusBattleMusic_Init(struct Entity *entity);
+void EventSceneJuliusBattleStart_Init(struct Entity *entity);
+void EventSceneJuliusKeepsPromise_Init(struct Entity *entity);
+void EventSceneJuliusModeEnding_Init(struct Entity *entity);
+void EventSceneMeetGraham_Init(struct Entity *entity);
+void EventSceneMeetHammer_Init(struct Entity *entity);
+void EventSceneMeetJ_Init(struct Entity *entity);
+void EventSceneMeetYoko_Init(struct Entity *entity);
+void EventSceneMinaTalk_Init(struct Entity *entity);
+void EventSceneOpenPortal_Init(struct Entity *entity);
+void EventSceneOpening_Init(struct Entity *entity);
+void EventScenePrologueBattle_Init(struct Entity *entity);
+void EventSceneRescueYoko_Init(struct Entity *entity);
+void EventSceneReturnHome_Init(struct Entity *entity);
+void EventSceneSomaAwakens_Init(struct Entity *entity);
+void EventSceneUnconsciousYoko_Init(struct Entity *entity);
+void EventSceneUnusedOpening_Init(struct Entity *entity);
+void EventSceneYokoPlansTrap_Init(struct Entity *entity);
 
 /* Shop page backgrounds by language: default, language 2, language 3. */
 struct BgMapMetadata *const sShopBgMaps[] = {
@@ -82,7 +82,7 @@ struct BgMapMetadata *const sShopBgMaps[] = {
     &sShopPage1BgMapLanguage3,
 };
 
-void (*const sEventSceneCreateFuncs[])(struct EwramData_EntityData *entity) = {
+void (*const sEventSceneCreateFuncs[])(struct Entity *entity) = {
     [EVENT_SCENE_OPENING] = EventSceneOpening_Init,
     [EVENT_SCENE_UNUSED_OPENING] = EventSceneUnusedOpening_Init,
     [EVENT_SCENE_EMPTY] = EventSceneEmpty_Init,
@@ -117,7 +117,7 @@ void (*const sEventSceneCreateFuncs[])(struct EwramData_EntityData *entity) = {
     [EVENT_SCENE_JULIUS_KEEPS_PROMISE] = EventSceneJuliusKeepsPromise_Init,
 };
 
-u32 (*const sEventSceneUpdateFuncs[])(struct EwramData_EntityData *entity) = {
+u32 (*const sEventSceneUpdateFuncs[])(struct Entity *entity) = {
     [EVENT_SCENE_OPENING] = EventSceneOpening_Update,
     [EVENT_SCENE_UNUSED_OPENING] = EventSceneUnusedOpening_Update,
     [EVENT_SCENE_EMPTY] = EventSceneEmpty_Update,

@@ -36,7 +36,7 @@ enum {
  * @brief Wait for the delay, then move with the velocity and delete itself
  * when the animation ends.
  */
-void PlayerEffectSetPart_Update(struct EwramData_EntityData *entity)
+void PlayerEffectSetPart_Update(struct Entity *entity)
 {
     s32 animResult;
     s32 gfx;
@@ -230,7 +230,7 @@ void Player_SpawnEffectSet(s32 set, s32 facing)
     s32 remaining;
     s32 baseY;
     s32 dir;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     const struct PlayerEffectPartDefinition *parts;
     const struct PlayerEffectPartDefinition *part;
     s32 baseX;
@@ -284,7 +284,7 @@ void Player_SpawnEffectSet(s32 set, s32 facing)
  * @brief Place the effect on the filtered surface below the player (two
  * probes, else delete) and play its animation once.
  */
-void Effect_UpdatePlayerSurfaceEffect(struct EwramData_EntityData *entity)
+void Effect_UpdatePlayerSurfaceEffect(struct Entity *entity)
 {
     s32 i;
     s16 push;
@@ -344,7 +344,7 @@ void Effect_UpdatePlayerSurfaceEffect(struct EwramData_EntityData *entity)
  * @brief Debris particle: attach frame 0x40 with random horizontal flip,
  * then move with gravity 0x2000 until it leaves the screen.
  */
-void Effect_UpdateFallingDebris(struct EwramData_EntityData *entity)
+void Effect_UpdateFallingDebris(struct Entity *entity)
 {
     s32 gfx;
 
@@ -401,7 +401,7 @@ const u8 sPlayerSurfaceEffects[][2] = {
  */
 void Player_SpawnSurfaceEffect(s32 kind)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdatePlayerSurfaceEffect);
     if (child != NULL)
@@ -418,10 +418,10 @@ void Player_SpawnSurfaceEffect(s32 kind)
  * @brief Spawn up to five falling debris particles spread horizontally
  * 16 px above the entity. Used by Soma_TryCeilingImpact.
  */
-void Effect_SpawnDebrisBurst(struct EwramData_EntityData *entity)
+void Effect_SpawnDebrisBurst(struct Entity *entity)
 {
     s32 i;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     for (i = -2; i < 3; i++)
     {
@@ -491,13 +491,13 @@ const struct SolidObjectCallbackStorage sPushBlockSolidCallbacks = {
  * and, for a valid variant (spawnParam0), create its 1 or 3 blocks at
  * the table room positions, storing their slots in groupSlots.
  */
-void PushBlockGroup_Create(struct EwramData_EntityData *entity)
+void PushBlockGroup_Create(struct Entity *entity)
 {
     s32 tileSlot;
     s32 group;
     s32 i;
     s32 paletteIndex;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     const struct PushBlockGroupLayout *layout;
     s32 count;
     struct BgLayerState *bg;
@@ -534,16 +534,16 @@ void PushBlockGroup_Create(struct EwramData_EntityData *entity)
 }
 
 /* Overlap with the nearest block of the group on the left (> 0: push right). */
-static inline s32 OverlapLeft(struct EwramData_EntityData *block)
+static inline s32 OverlapLeft(struct Entity *block)
 {
-    struct EwramData_EntityData *spawner = ENTITY_OWNER(block);
+    struct Entity *spawner = ENTITY_OWNER(block);
     s32 push = 0;
     s32 count = sPushBlockGroupLayouts.layouts[spawner->spawnParam0]->blockCount;
     s32 i;
 
     for (i = 0; i < count; i++)
     {
-        struct EwramData_EntityData *other = &gEwramData->entityData[*(spawner->ext.pushBlock.groupSlots + i)];
+        struct Entity *other = &gEwramData->entityData[*(spawner->ext.pushBlock.groupSlots + i)];
         s32 dy = block->posY.whole - other->posY.whole;
 
         if (other != block && (dy >= -0x1F0000 && dy < 0x1F0000))
@@ -563,16 +563,16 @@ static inline s32 OverlapLeft(struct EwramData_EntityData *block)
 }
 
 /* Overlap with the nearest block of the group on the right (< 0: push left). */
-static inline s32 OverlapRight(struct EwramData_EntityData *block)
+static inline s32 OverlapRight(struct Entity *block)
 {
-    struct EwramData_EntityData *spawner = ENTITY_OWNER(block);
+    struct Entity *spawner = ENTITY_OWNER(block);
     s32 push = 0;
     s32 count = sPushBlockGroupLayouts.layouts[spawner->spawnParam0]->blockCount;
     s32 i;
 
     for (i = 0; i < count; i++)
     {
-        struct EwramData_EntityData *other = &gEwramData->entityData[*(spawner->ext.pushBlock.groupSlots + i)];
+        struct Entity *other = &gEwramData->entityData[*(spawner->ext.pushBlock.groupSlots + i)];
         s32 dy = block->posY.whole - other->posY.whole;
 
         if (other != block && (dy >= -0x1F0000 && dy < 0x1F0000))
@@ -592,9 +592,9 @@ static inline s32 OverlapRight(struct EwramData_EntityData *block)
 }
 
 /* Overlap with a block of the group right below (< 0: push up); marks that block as carrying one. */
-static inline s32 OverlapBelow(struct EwramData_EntityData *block)
+static inline s32 OverlapBelow(struct Entity *block)
 {
-    struct EwramData_EntityData *spawner = ENTITY_OWNER(block);
+    struct Entity *spawner = ENTITY_OWNER(block);
     s32 push = 0;
     s32 x = block->posX.whole;
     s32 y = block->posY.whole + 0x10000;
@@ -603,7 +603,7 @@ static inline s32 OverlapBelow(struct EwramData_EntityData *block)
 
     for (i = 0; i < count; i++)
     {
-        struct EwramData_EntityData *other = &gEwramData->entityData[*(spawner->ext.pushBlock.groupSlots + i)];
+        struct Entity *other = &gEwramData->entityData[*(spawner->ext.pushBlock.groupSlots + i)];
         s32 dx = other->posX.whole - x;
         u32 dy = other->posY.whole - y;
 
@@ -629,14 +629,14 @@ static inline s32 OverlapBelow(struct EwramData_EntityData *block)
  * resolve overlap with group blocks and walls, fall with gravity
  * onto blocks or floor, and play the landing and scrape sounds.
  */
-void PushBlock_Update(struct EwramData_EntityData *block)
+void PushBlock_Update(struct Entity *block)
 {
     s32 falling;
     s32 startX;
     s32 x;
     s32 dx;
     s32 push;
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     s16 roomY;
     s16 roomX;
     u32 dy;
@@ -780,11 +780,11 @@ void PushBlock_Update(struct EwramData_EntityData *block)
     block->roomActive = 1;
 }
 
-static inline s32 PushBlockGroup_CeilingCorrectionInline(struct EwramData_EntityData *entity, s16 x, s16 y)
+static inline s32 PushBlockGroup_CeilingCorrectionInline(struct Entity *entity, s16 x, s16 y)
 {
     s32 i;
     s32 correction;
-    struct EwramData_EntityData *block;
+    struct Entity *block;
     u32 dy;
     s32 count;
     struct BgLayerState *bg;
@@ -834,16 +834,16 @@ static inline s32 PushBlockGroup_CeilingCorrectionInline(struct EwramData_Entity
  * @brief Solid-object ceiling callback: return the downward push needed to
  * move the room point out of the bottom of any group block.
  */
-s16 PushBlockGroup_CeilingCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
+s16 PushBlockGroup_CeilingCorrection(struct Entity *entity, s16 x, s16 y)
 {
     return PushBlockGroup_CeilingCorrectionInline(entity, x, y);
 }
 
-static inline s32 PushBlockGroup_FloorCorrectionInline(struct EwramData_EntityData *entity, s16 x, s16 y)
+static inline s32 PushBlockGroup_FloorCorrectionInline(struct Entity *entity, s16 x, s16 y)
 {
     s32 i;
     s32 correction;
-    struct EwramData_EntityData *block;
+    struct Entity *block;
     u32 dy;
     s32 count;
     struct BgLayerState *bg;
@@ -893,18 +893,18 @@ static inline s32 PushBlockGroup_FloorCorrectionInline(struct EwramData_EntityDa
  * @brief Solid-object floor callback: return the upward push needed to
  * place the room point on top of any group block.
  */
-s16 PushBlockGroup_FloorCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
+s16 PushBlockGroup_FloorCorrection(struct Entity *entity, s16 x, s16 y)
 {
     return PushBlockGroup_FloorCorrectionInline(entity, x, y);
 }
 
-static inline s32 PushBlockGroup_WallRightCorrectionInline(struct EwramData_EntityData *entity, s16 x, s16 y)
+static inline s32 PushBlockGroup_WallRightCorrectionInline(struct Entity *entity, s16 x, s16 y)
 {
     s32 i;
     s32 correction;
-    struct EwramData_EntityData *block;
-    struct EwramData_EntityData *playerEntity;
-    struct EwramData_EntityData *nearest;
+    struct Entity *block;
+    struct Entity *playerEntity;
+    struct Entity *nearest;
     s32 dx;
     s32 count;
     struct BgLayerState *bg;
@@ -913,7 +913,7 @@ static inline s32 PushBlockGroup_WallRightCorrectionInline(struct EwramData_Enti
     u32 dy;
     s32 roomX;
     s32 offset;
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     s32 pushing;
 
     player = gEwramData->playerState.player;
@@ -971,18 +971,18 @@ static inline s32 PushBlockGroup_WallRightCorrectionInline(struct EwramData_Enti
  * the nearest group block and mark it to move right. No push
  * while the player is crouching outside PLAYER_STATE_SLIDE.
  */
-s16 PushBlockGroup_WallRightCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
+s16 PushBlockGroup_WallRightCorrection(struct Entity *entity, s16 x, s16 y)
 {
     return PushBlockGroup_WallRightCorrectionInline(entity, x, y);
 }
 
-static inline s32 PushBlockGroup_WallLeftCorrectionInline(struct EwramData_EntityData *entity, s16 x, s16 y)
+static inline s32 PushBlockGroup_WallLeftCorrectionInline(struct Entity *entity, s16 x, s16 y)
 {
     s32 i;
     s32 correction;
-    struct EwramData_EntityData *block;
-    struct EwramData_EntityData *playerEntity;
-    struct EwramData_EntityData *nearest;
+    struct Entity *block;
+    struct Entity *playerEntity;
+    struct Entity *nearest;
     s32 dx;
     s32 count;
     struct BgLayerState *bg;
@@ -991,7 +991,7 @@ static inline s32 PushBlockGroup_WallLeftCorrectionInline(struct EwramData_Entit
     u32 dy;
     s32 roomX;
     s32 offset;
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     s32 pushing;
 
     player = gEwramData->playerState.player;
@@ -1049,7 +1049,7 @@ static inline s32 PushBlockGroup_WallLeftCorrectionInline(struct EwramData_Entit
  * the nearest group block and mark it to move left. No push
  * while the player is crouching outside PLAYER_STATE_SLIDE.
  */
-s16 PushBlockGroup_WallLeftCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
+s16 PushBlockGroup_WallLeftCorrection(struct Entity *entity, s16 x, s16 y)
 {
     return PushBlockGroup_WallLeftCorrectionInline(entity, x, y);
 }
@@ -1058,7 +1058,7 @@ s16 PushBlockGroup_WallLeftCorrection(struct EwramData_EntityData *entity, s16 x
  * @brief Unreferenced: delete the push-block group unless its roomActive
  * (keep-alive) is set.
  */
-void PushBlockGroup_DeleteIfOffscreen(struct EwramData_EntityData *entity)
+void PushBlockGroup_DeleteIfOffscreen(struct Entity *entity)
 {
     if (!(entity->roomActive))
     {
@@ -1070,11 +1070,11 @@ void PushBlockGroup_DeleteIfOffscreen(struct EwramData_EntityData *entity)
  * @brief Request deletion of all group blocks and the group, and clear
  * the player solid-object slot.
  */
-void PushBlockGroup_Delete(struct EwramData_EntityData *entity)
+void PushBlockGroup_Delete(struct Entity *entity)
 {
     s32 i;
     s32 count;
-    struct EwramData_EntityData *block;
+    struct Entity *block;
 
     if (entity != NULL)
     {
@@ -1095,7 +1095,7 @@ void PushBlockGroup_Delete(struct EwramData_EntityData *entity)
  * 
  * @param entity To document
  */
-void PushBlockGroupCreate(struct EwramData_EntityData *entity)
+void PushBlockGroupCreate(struct Entity *entity)
 {
     PushBlockGroup_Create(entity);
 }
@@ -1105,7 +1105,7 @@ void PushBlockGroupCreate(struct EwramData_EntityData *entity)
  * 
  * @param entity To document
  */
-void PushBlockGroupUpdate(struct EwramData_EntityData *entity)
+void PushBlockGroupUpdate(struct Entity *entity)
 {
     if (!(entity->roomActive))
     {

@@ -27,22 +27,22 @@
 #include "constants/entity_states.h"
 #include "constants/attack_attributes.h"
 
-void Bael_CreateHead(struct EwramData_EntityData *entity);
-void Bael_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Bael_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void BaelHead_Update(struct EwramData_EntityData *entity);
-s32 Bael_CheckCleanup(struct EwramData_EntityData *entity);
-void Bael_MoveAndRotate(struct EwramData_EntityData *entity, s32 mode);
-void Bael_UpdateCharge(struct EwramData_EntityData *entity);
-void Bael_RestoreXAtProbe(struct EwramData_EntityData *entity, s32 work);
+void Bael_CreateHead(struct Entity *entity);
+void Bael_DamagePlayerOnContact(struct Entity *entity);
+void Bael_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void BaelHead_Update(struct Entity *entity);
+s32 Bael_CheckCleanup(struct Entity *entity);
+void Bael_MoveAndRotate(struct Entity *entity, s32 mode);
+void Bael_UpdateCharge(struct Entity *entity);
+void Bael_RestoreXAtProbe(struct Entity *entity, s32 work);
 void Bael_SpawnChargeEffect(u16 x, u16 y, u8 kind, u32 flip);
 /* The same function for callers that were compiled without a prototype
  * (implicit int): the arguments are not narrowed. */
 extern void Bael_SpawnChargeEffectWide(s32 x, s32 y, s32 kind, s32 flip) asm("Bael_SpawnChargeEffect");
 s32 Bael_OffsetBySign(s32 value, s32 step);
-void Bael_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
-void Bael_UpdateEntry(struct EwramData_EntityData *entity);
-s32 Bael_CheckCleanup(struct EwramData_EntityData *entity);
+void Bael_UpdateBestiaryPreview(struct Entity *entity);
+void Bael_UpdateEntry(struct Entity *entity);
+s32 Bael_CheckCleanup(struct Entity *entity);
 
 /* Bael-fight helper functions. */
 
@@ -80,7 +80,7 @@ enum {
 /* Bael creation: graphics shared with Buer, affine slot, hitbox and
  * callbacks. */
 
-void EnemyBaelCreate(struct EwramData_EntityData *entity)
+void EnemyBaelCreate(struct Entity *entity)
 {
     void *palette = sBaelBuerPalette;
     void *sprite = sBaelBuerSpriteSheet;
@@ -138,9 +138,9 @@ void EnemyBaelCreate(struct EwramData_EntityData *entity)
  * mutual slot indices and face it according to movement speed. Same as
  * Buer_CreateHead.
  */
-void Bael_CreateHead(struct EwramData_EntityData *entity)
+void Bael_CreateHead(struct Entity *entity)
 {
-    struct EwramData_EntityData *child = Entity_CreateObject(BaelHead_Update);
+    struct Entity *child = Entity_CreateObject(BaelHead_Update);
 
     if (child != NULL)
     {
@@ -188,9 +188,9 @@ enum {
  * @brief Patrol, test obstacles and target proximity, and dispatch obstacle
  * jumps, charge or timed facing changes.
  */
-void Bael_UpdateActive(struct EwramData_EntityData *entity)
+void Bael_UpdateActive(struct Entity *entity)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     if (Bael_CheckCleanup(entity))
         return;
     switch (entity->subState)
@@ -338,7 +338,7 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
     }
 }
 
-static inline void Bael_SetStage(struct EwramData_EntityData *entity, u8 stage)
+static inline void Bael_SetStage(struct Entity *entity, u8 stage)
 {
     entity->timer = 0;
     entity->stage = stage;
@@ -348,9 +348,9 @@ static inline void Bael_SetStage(struct EwramData_EntityData *entity, u8 stage)
  * @brief Accelerate and rotate toward the sampled side, emit effects and count
  * completed charges in the linked head.
  */
-void Bael_UpdateCharge(struct EwramData_EntityData *entity)
+void Bael_UpdateCharge(struct Entity *entity)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 work = entity->stage;
 
     switch (work)
@@ -469,9 +469,9 @@ enum {
  * @brief Shake the linked head, slow rotation, emit effects, delete the head,
  * then free the affine slot after the final fragment burst.
  */
-void Bael_UpdateDeath(struct EwramData_EntityData *entity)
+void Bael_UpdateDeath(struct Entity *entity)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 oldX = entity->posX.whole;
     s32 oldY = entity->posY.whole;
     switch (entity->subState)
@@ -566,7 +566,7 @@ void Bael_UpdateDeath(struct EwramData_EntityData *entity)
  * with acceleration, then request deletion when animation finishes. Same as
  * BuerChargeEffect_Update.
  */
-void BaelChargeEffect_Update(struct EwramData_EntityData *entity)
+void BaelChargeEffect_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -599,9 +599,9 @@ void BaelChargeEffect_Update(struct EwramData_EntityData *entity)
  * @brief Walk, adjust signed speed from contacts, handle blocking probes,
  * rotate and update the linked head facing.
  */
-void Bael_MoveAndRotate(struct EwramData_EntityData *entity, s32 mode)
+void Bael_MoveAndRotate(struct Entity *entity, s32 mode)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 oldX = entity->posX.whole;
     s32 options = 2;
     s32 collision;
@@ -669,7 +669,7 @@ void Bael_MoveAndRotate(struct EwramData_EntityData *entity, s32 mode)
 }
 
 /* Bael collision motion, rotation, and update dispatcher. */
-void EnemyBaelUpdate(struct EwramData_EntityData *entity)
+void EnemyBaelUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state == BAEL_STATE_PREVIEW)
@@ -707,9 +707,9 @@ void EnemyBaelUpdate(struct EwramData_EntityData *entity)
  * @brief While state is 0, copy the linked body position. Death advances the
  * state so the head can shake independently.
  */
-void BaelHead_Update(struct EwramData_EntityData *entity)
+void BaelHead_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *body = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *body = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
     if (entity->state == 0)
     {
@@ -722,7 +722,7 @@ void BaelHead_Update(struct EwramData_EntityData *entity)
  * @brief Check cleanup, move with mode 1 and enter active state BAEL_STATE_ACTIVE when the
  * downward probe at offset 92 succeeds.
  */
-void Bael_UpdateEntry(struct EwramData_EntityData *entity)
+void Bael_UpdateEntry(struct Entity *entity)
 {
     s32 cleanedUp = Bael_CheckCleanup(entity);
 
@@ -742,7 +742,7 @@ void Bael_UpdateEntry(struct EwramData_EntityData *entity)
  * @brief Move upward 32 pixels once and rotate frame 0 by 0x100 per tick.
  * Bestiary preview (BAEL_STATE_PREVIEW).
  */
-void Bael_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void Bael_UpdateBestiaryPreview(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -761,7 +761,7 @@ void Bael_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * @brief CD404 | Same as Buer_DamagePlayerOnContact: Player_ApplyContactDamage
  * with (attack, 1, 0, 1).
  */
-void Bael_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Bael_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -778,7 +778,7 @@ void Bael_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief Apply damage; on death drop rewards and enter state BAEL_STATE_DEATH. A hit in
  * BAEL_STATE_ACTIVE / BAEL_ACTIVE_PATROL advances to BAEL_ACTIVE_CHARGE.
  */
-void Bael_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Bael_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -814,9 +814,9 @@ s32 Bael_OffsetBySign(s32 value, s32 offset)
  * @brief When Entity_IsOutsideRoomMap succeeds, free the affine slot and delete
  * the body and linked head; return 1, otherwise 0.
  */
-s32 Bael_CheckCleanup(struct EwramData_EntityData *entity)
+s32 Bael_CheckCleanup(struct Entity *entity)
 {
-    struct EwramData_EntityData *head = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *head = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 deleted = 0;
 
     if (Entity_IsOutsideRoomMap(entity))
@@ -836,7 +836,7 @@ s32 Bael_CheckCleanup(struct EwramData_EntityData *entity)
  * @brief Probe 24 pixels along the signed movement direction; on success
  * restore the supplied fixed-point X coordinate.
  */
-void Bael_RestoreXAtProbe(struct EwramData_EntityData *entity, s32 savedX)
+void Bael_RestoreXAtProbe(struct Entity *entity, s32 savedX)
 {
     s32 probeX = 0x18;
 
@@ -852,7 +852,7 @@ void Bael_RestoreXAtProbe(struct EwramData_EntityData *entity, s32 savedX)
  */
 void Bael_SpawnChargeEffect(u16 x, u16 y, u8 kind, u32 flip)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BaelChargeEffect_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BaelChargeEffect_Update);
 
     if (child != NULL)
     {

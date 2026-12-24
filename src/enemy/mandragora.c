@@ -18,16 +18,16 @@
 #include "entity_motion.h"
 #include "constants/songs.h"
 
-void Mandragora_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-s32 Mandragora_CreateLinkedPart(struct EwramData_EntityData *);
-void MandragoraPart_Update(struct EwramData_EntityData *);
-void MandragoraPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-s32 Mandragora_CreateTerminalPart(struct EwramData_EntityData *);
-void MandragoraTerminalPart_Update(struct EwramData_EntityData *);
-void Mandragora_SpawnDeathParts(struct EwramData_EntityData *);
-void Mandragora_RequestLinkedDeletion(struct EwramData_EntityData *);
-void MandragoraDeathPart_Update(struct EwramData_EntityData *entity);
-void Mandragora_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
+void Mandragora_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+s32 Mandragora_CreateLinkedPart(struct Entity *);
+void MandragoraPart_Update(struct Entity *);
+void MandragoraPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+s32 Mandragora_CreateTerminalPart(struct Entity *);
+void MandragoraTerminalPart_Update(struct Entity *);
+void Mandragora_SpawnDeathParts(struct Entity *);
+void Mandragora_RequestLinkedDeletion(struct Entity *);
+void MandragoraDeathPart_Update(struct Entity *entity);
+void Mandragora_UpdateBestiaryPreview(struct Entity *entity);
 
 /* States of Mandragora (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -69,7 +69,7 @@ enum {
 };
 
 /* Mandragora graphics, room setup and linked part. */
-void EnemyMandragoraCreate(struct EwramData_EntityData *entity)
+void EnemyMandragoraCreate(struct Entity *entity)
 {
     void *palette = sMandragoraPalette;
     void *sprite = sMandragoraSpriteSheet;
@@ -108,9 +108,9 @@ void EnemyMandragoraCreate(struct EwramData_EntityData *entity)
  * shared graphics, link both slot indices and create its terminal part.
  * Return 1 on success; delete the intermediate part and return 0 on failure.
  */
-s32 Mandragora_CreateLinkedPart(struct EwramData_EntityData *entity)
+s32 Mandragora_CreateLinkedPart(struct Entity *entity)
 {
-    struct EwramData_EntityData *part = Entity_CreateObject(MandragoraPart_Update);
+    struct Entity *part = Entity_CreateObject(MandragoraPart_Update);
     if (part)
     {
         void *sprite;
@@ -148,10 +148,10 @@ s32 Mandragora_CreateLinkedPart(struct EwramData_EntityData *entity)
  * scream timing and recovery. A defeated intermediate part drops owner
  * rewards and marks owner flags; exact visual identity remains unresolved.
  */
-void MandragoraPart_Update(struct EwramData_EntityData *entity)
+void MandragoraPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
-    struct EwramData_EntityData *tip = &gEwramData->entityData[entity->ext.mandragora.linkIndex];
+    struct Entity *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *tip = &gEwramData->entityData[entity->ext.mandragora.linkIndex];
     switch (entity->state)
     {
     case MANDRAGORA_PART_STATE_HIDDEN:
@@ -243,9 +243,9 @@ void MandragoraPart_Update(struct EwramData_EntityData *entity)
  * properties, store both slot links and configure its attack box.
  * Return 1 on success or 0 on entity allocation failure.
  */
-s32 Mandragora_CreateTerminalPart(struct EwramData_EntityData *entity)
+s32 Mandragora_CreateTerminalPart(struct Entity *entity)
 {
-    struct EwramData_EntityData *part = Entity_CreateObject(MandragoraTerminalPart_Update);
+    struct Entity *part = Entity_CreateObject(MandragoraTerminalPart_Update);
     void *sprite;
     s32 graphics;
     if (!part)
@@ -280,10 +280,10 @@ s32 Mandragora_CreateTerminalPart(struct EwramData_EntityData *entity)
  * @brief Sequence the scream animation, BG/OBJ palette flashes, expanded attack
  * box and root owner MANDRAGORA_FLAG_TIP_ATTACK. Reset when the intermediate part finishes.
  */
-void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
+void MandragoraTerminalPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
-    struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(part)];
+    struct Entity *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(part)];
     if (!entity->roomActive)
     {
         BgPalette_StopColorFade();
@@ -402,7 +402,7 @@ void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
  * @brief Waiting state (MANDRAGORA_STATE_WAIT): play animation 0, then select MANDRAGORA_STATE_SCREAM
  * after the target enters the proximity box.
  */
-void Mandragora_UpdateWait(struct EwramData_EntityData *entity)
+void Mandragora_UpdateWait(struct Entity *entity)
 {
     s32 state = entity->subState;
     switch (state)
@@ -438,10 +438,10 @@ enum {
  * the intermediate part and wait for its timing/owner flags before
  * entering MANDRAGORA_STATE_DEATH.
  */
-void Mandragora_UpdateScream(struct EwramData_EntityData *entity)
+void Mandragora_UpdateScream(struct Entity *entity)
 {
     struct EwramData *ram = gEwramData;
-    struct EwramData_EntityData *part = &ram->entityData[entity->ext.mandragora.linkIndex];
+    struct Entity *part = &ram->entityData[entity->ext.mandragora.linkIndex];
     switch (entity->subState)
     {
     case MANDRAGORA_SCREAM_PULL_OUT:
@@ -507,9 +507,9 @@ void Mandragora_UpdateScream(struct EwramData_EntityData *entity)
  * count plus linked-part/palette state before requesting removal
  * of all three linked entities.
  */
-void Mandragora_UpdateDeath(struct EwramData_EntityData *entity)
+void Mandragora_UpdateDeath(struct Entity *entity)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[entity->ext.mandragora.linkIndex];
+    struct Entity *part = &gEwramData->entityData[entity->ext.mandragora.linkIndex];
     switch (entity->subState)
     {
     case STEP_START:
@@ -552,9 +552,9 @@ enum {
  * @brief Spawn up to five table-configured sprite parts with mirrored
  * velocity and offsets; count their lifetimes in the root owner field.
  */
-void Mandragora_SpawnDeathParts(struct EwramData_EntityData *entity)
+void Mandragora_SpawnDeathParts(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     const s8 *needle;
     s32 offsetX;
     s32 i;
@@ -594,9 +594,9 @@ void Mandragora_SpawnDeathParts(struct EwramData_EntityData *entity)
  * @brief Move under gravity; decrement the root live-part count and
  * request deletion on bounds, bottom-Y or timer-underflow completion.
  */
-void MandragoraDeathPart_Update(struct EwramData_EntityData *entity)
+void MandragoraDeathPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
     if (!Entity_IsInActiveArea(entity) || (u8)--entity->timer == 0xFF
         || entity->posY.split.pixel > 0xAA)
@@ -618,7 +618,7 @@ void MandragoraDeathPart_Update(struct EwramData_EntityData *entity)
  * otherwise (unless Enemy_PreUpdate intervenes while animation is not 2) run
  * state MANDRAGORA_STATE_WAIT / 2 and animate.
  */
-void EnemyMandragoraUpdate(struct EwramData_EntityData *entity)
+void EnemyMandragoraUpdate(struct Entity *entity)
 {
     if (entity->state == MANDRAGORA_STATE_PREVIEW)
     {
@@ -648,7 +648,7 @@ void EnemyMandragoraUpdate(struct EwramData_EntityData *entity)
  * @brief Apply enemy damage to the intermediate part; on defeat enter
  * MANDRAGORA_PART_STATE_DEATH with substate counters reset.
  */
-void MandragoraPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void MandragoraPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -661,7 +661,7 @@ void MandragoraPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
 /**
  * @brief Bestiary state (3): select animation 0 once, then update it.
  */
-void Mandragora_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void Mandragora_UpdateBestiaryPreview(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
@@ -676,7 +676,7 @@ void Mandragora_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * @brief Apply enemy damage to the root owner; on defeat enter death
  * MANDRAGORA_STATE_DEATH with substate counters reset.
  */
-void Mandragora_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Mandragora_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -690,10 +690,10 @@ void Mandragora_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
  * @brief Request deletion of the root owner, intermediate part and
  * terminal part through their stored slot links.
  */
-void Mandragora_RequestLinkedDeletion(struct EwramData_EntityData *entity)
+void Mandragora_RequestLinkedDeletion(struct Entity *entity)
 {
-    struct EwramData_EntityData *linked = &gEwramData->entityData[entity->ext.mandragora.linkIndex];
-    struct EwramData_EntityData *linked2 = &gEwramData->entityData[linked->ext.mandragora.linkIndex];
+    struct Entity *linked = &gEwramData->entityData[entity->ext.mandragora.linkIndex];
+    struct Entity *linked2 = &gEwramData->entityData[linked->ext.mandragora.linkIndex];
 
     linked2->deleteRequested = 1;
     linked->deleteRequested = 1;

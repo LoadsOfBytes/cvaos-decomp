@@ -14,9 +14,9 @@
 #include "entity_inline.h"
 #include "bg_and_collision.h"
 
-void Bat_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData);
-s32 Bat_IsTargetBelow(struct EwramData_EntityData *, u16, u16);
-void Bat_UpdateBestiaryPreview(struct EwramData_EntityData *);
+void Bat_OnHit(struct Entity *entity, s32 attacker, u16 *hitData);
+s32 Bat_IsTargetBelow(struct Entity *, u16, u16);
+void Bat_UpdateBestiaryPreview(struct Entity *);
 
 /* States of Bat (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -48,7 +48,7 @@ static inline s32 Bestiary_IsPreview(void)
     return FALSE;
 }
 
-void EnemyBatCreate(struct EwramData_EntityData *entity)
+void EnemyBatCreate(struct Entity *entity)
 {
     u8 *palette = sBatPalette;
     u8 *sprite = sBatSpriteSheet;
@@ -90,7 +90,7 @@ void EnemyBatCreate(struct EwramData_EntityData *entity)
  * @brief Face the target; choose waiting animations until the target enters the
  * lower detection rectangle.
  */
-void Bat_UpdateWaiting(struct EwramData_EntityData *entity)
+void Bat_UpdateWaiting(struct Entity *entity)
 {
     Entity_FaceTarget(entity);
     switch (entity->subState)
@@ -146,7 +146,7 @@ void Bat_UpdateWaiting(struct EwramData_EntityData *entity)
  * @brief Run the retreat, approach and sinusoidal flight substates; integrate
  * velocity and acceleration.
  */
-void Bat_UpdateFlight(struct EwramData_EntityData *entity)
+void Bat_UpdateFlight(struct Entity *entity)
 {
     s32 distance;
     switch (entity->subState)
@@ -232,7 +232,7 @@ void Bat_UpdateFlight(struct EwramData_EntityData *entity)
  * @brief Drop rewards once, invert the sprite, fall and run the timed fragment
  * effect.
  */
-void Bat_UpdateDeath(struct EwramData_EntityData *entity)
+void Bat_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -255,7 +255,7 @@ void Bat_UpdateDeath(struct EwramData_EntityData *entity)
     }
 }
 
-void EnemyBatUpdate(struct EwramData_EntityData *entity)
+void EnemyBatUpdate(struct Entity *entity)
 {
     if (entity->state == BAT_STATE_PREVIEW)
         Bat_UpdateBestiaryPreview(entity);
@@ -284,7 +284,7 @@ void EnemyBatUpdate(struct EwramData_EntityData *entity)
  * @brief Start animation 1 once, then advance it. Bestiary preview
  * (BAT_STATE_PREVIEW).
  */
-void Bat_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void Bat_UpdateBestiaryPreview(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -303,7 +303,7 @@ void Bat_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * @brief Apply damage and enter death state BAT_STATE_DEATH when Enemy_TakeDamage reports
  * death.
  */
-void Bat_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData)
+void Bat_OnHit(struct Entity *entity, s32 attacker, u16 *hitData)
 {
     if (Enemy_TakeDamage(entity, attacker, hitData))
     {
@@ -317,9 +317,9 @@ void Bat_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData)
  * @brief Test playerState.enemyTarget in a width-by-height rectangle below the
  * bat, centered horizontally.
  */
-s32 Bat_IsTargetBelow(struct EwramData_EntityData *entity, u16 width, u16 height)
+s32 Bat_IsTargetBelow(struct Entity *entity, u16 width, u16 height)
 {
-    struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
+    struct Entity *target = gEwramData->playerState.enemyTarget;
     s16 left = entity->posX.split.pixel - (width >> 1);
     s16 top = entity->posY.split.pixel;
 

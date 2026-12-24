@@ -10,7 +10,7 @@
 #include "syscalls.h"
 
 /* Bounce away from a hit, using the direction between the entities. */
-static inline void Bounce(struct EwramData_EntityData *entity, struct EwramData_EntityData *other)
+static inline void Bounce(struct Entity *entity, struct Entity *other)
 {
     s32 x = entity->posX.whole - other->posX.whole;
     s32 y = entity->posY.whole - other->posY.whole;
@@ -35,13 +35,13 @@ static inline void Bounce(struct EwramData_EntityData *entity, struct EwramData_
     entity->velY.whole = FixedMultiply(y, parameter);
 }
 
-static inline void SetAffine(struct EwramData_EntityData *entity, s32 index)
+static inline void SetAffine(struct Entity *entity, s32 index)
 {
     entity->affineIndex = index;
 }
 
 /* Sine sweep driven by the entity timer, amplitude 24 (16.16 units of Sin). */
-static inline s32 SweepWave(struct EwramData_EntityData *entity)
+static inline s32 SweepWave(struct Entity *entity)
 {
     return Sin(entity->timer * 0xA00) * 24;
 }
@@ -59,30 +59,30 @@ static inline s32 ToRoomY(s32 pos)
     return pos + (s16)bg->yPos.split.pixel;
 }
 
-static inline s32 IsNotFlippedX(struct EwramData_EntityData *entity)
+static inline s32 IsNotFlippedX(struct Entity *entity)
 {
     return entity->flipX == 0;
 }
 
 /* Enter a state at the given stage, sub state 0. */
-static inline void Entity_SetStateAndStage(struct EwramData_EntityData *entity, s8 stage, u8 state)
+static inline void Entity_SetStateAndStage(struct Entity *entity, s8 stage, u8 state)
 {
     entity->state = state;
     entity->stage = stage;
     entity->subState = 0;
 }
 
-static inline void Entity_SetAnimFrame(struct EwramData_EntityData *entity, u8 frame)
+static inline void Entity_SetAnimFrame(struct Entity *entity, u8 frame)
 {
     entity->animFrame = frame;
 }
 
-static inline void Entity_SetSubState(struct EwramData_EntityData *entity, u8 subState)
+static inline void Entity_SetSubState(struct Entity *entity, u8 subState)
 {
     entity->subState = subState;
 }
 
-static inline void Entity_SetScreenPos(struct EwramData_EntityData *entity, s32 x, s32 y)
+static inline void Entity_SetScreenPos(struct Entity *entity, s32 x, s32 y)
 {
     entity->posX.split.pixel = x;
     entity->posY.split.pixel = y;

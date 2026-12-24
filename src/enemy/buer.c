@@ -26,16 +26,16 @@
 #include "obj_palette.h"
 #include "bg_and_collision.h"
 
-void BuerHead_Update(struct EwramData_EntityData *entity);
-void Buer_AllocateAffine(struct EwramData_EntityData *entity);
-s32 Buer_CheckCleanup(struct EwramData_EntityData *entity);
+void BuerHead_Update(struct Entity *entity);
+void Buer_AllocateAffine(struct Entity *entity);
+s32 Buer_CheckCleanup(struct Entity *entity);
 s32 Buer_OffsetBySign(s32 value, s32 offset);
-void Buer_RestoreXAtProbe(struct EwramData_EntityData *entity, s32 savedX);
+void Buer_RestoreXAtProbe(struct Entity *entity, s32 savedX);
 void Buer_SpawnChargeEffect(s32 x_, s32 y_, s32 kind_, u32 flip);
-void Buer_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
-void Buer_UpdateEntry(struct EwramData_EntityData *entity);
-void Buer_CreateHead(struct EwramData_EntityData *);
-void Buer_UpdateCharge(struct EwramData_EntityData *entity);
+void Buer_UpdateBestiaryPreview(struct Entity *entity);
+void Buer_UpdateEntry(struct Entity *entity);
+void Buer_CreateHead(struct Entity *);
+void Buer_UpdateCharge(struct Entity *entity);
 
 /* States of Buer (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -54,7 +54,7 @@ enum {
 
 /* Buer: load graphics, create its linked parts and set initial collision
  * and movement state. */
-void EnemyBuerCreate(struct EwramData_EntityData *entity)
+void EnemyBuerCreate(struct Entity *entity)
 {
     u8 *palette = sBaelBuerPalette;
     u8 *sprites = sBaelBuerSpriteSheet;
@@ -94,9 +94,9 @@ void EnemyBuerCreate(struct EwramData_EntityData *entity)
  * @brief Create the linked frame-1 head sharing graphics and palette; store
  * mutual slot indices and face it according to movement speed.
  */
-void Buer_CreateHead(struct EwramData_EntityData *entity)
+void Buer_CreateHead(struct Entity *entity)
 {
-    struct EwramData_EntityData *child = Entity_CreateObject(BuerHead_Update);
+    struct Entity *child = Entity_CreateObject(BuerHead_Update);
 
     if (child != NULL)
     {
@@ -133,9 +133,9 @@ enum {
  * @brief Move, choose a charge from target proximity and linked-head facing, or
  * periodically reverse facing and reconsider movement.
  */
-void Buer_UpdateActive(struct EwramData_EntityData *entity)
+void Buer_UpdateActive(struct Entity *entity)
 {
-    struct EwramData_EntityData *other = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *other = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 timer;
 
     if (Buer_CheckCleanup(entity))
@@ -207,9 +207,9 @@ void Buer_UpdateActive(struct EwramData_EntityData *entity)
  * @brief Accelerate toward the sampled side, rotate and emit paired effects;
  * then run a 32-tick collision-adjusted movement phase.
  */
-void Buer_UpdateCharge(struct EwramData_EntityData *entity)
+void Buer_UpdateCharge(struct Entity *entity)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 work = entity->stage;
     switch (work)
     {
@@ -311,9 +311,9 @@ enum {
  * @brief Shake the linked head, slow rotation, emit effects, delete the head,
  * then free the affine slot after the final fragment burst.
  */
-void Buer_UpdateDeath(struct EwramData_EntityData *entity)
+void Buer_UpdateDeath(struct Entity *entity)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 oldX = entity->posX.whole;
     s32 oldY = entity->posY.whole;
     switch (entity->subState)
@@ -407,7 +407,7 @@ void Buer_UpdateDeath(struct EwramData_EntityData *entity)
  * @brief Use cached Buer graphics and palette 6, run the selected animation
  * with acceleration, then request deletion when animation finishes.
  */
-void BuerChargeEffect_Update(struct EwramData_EntityData *entity)
+void BuerChargeEffect_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -440,9 +440,9 @@ void BuerChargeEffect_Update(struct EwramData_EntityData *entity)
  * @brief Walk with the selected collision mode, adjust speed from contact
  * flags, rotate and update the linked head facing.
  */
-void Buer_MoveAndRotate(struct EwramData_EntityData *entity, s32 mode)
+void Buer_MoveAndRotate(struct Entity *entity, s32 mode)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 oldX = entity->posX.whole;
     s32 options = 2;
     s32 collision;
@@ -494,7 +494,7 @@ void Buer_MoveAndRotate(struct EwramData_EntityData *entity, s32 mode)
         part->flipX = 0;
 }
 
-void EnemyBuerUpdate(struct EwramData_EntityData *entity)
+void EnemyBuerUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state == BUER_STATE_PREVIEW)
@@ -533,9 +533,9 @@ void EnemyBuerUpdate(struct EwramData_EntityData *entity)
  * @brief While state is 0, copy the linked body position. Death advances the
  * state so the head can shake independently.
  */
-void BuerHead_Update(struct EwramData_EntityData *entity)
+void BuerHead_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *body = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *body = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
     if (entity->state == 0)
     {
@@ -548,7 +548,7 @@ void BuerHead_Update(struct EwramData_EntityData *entity)
  * @brief Allocate and initialize an affine slot; delete the entity on
  * allocation failure.
  */
-void Buer_AllocateAffine(struct EwramData_EntityData *entity)
+void Buer_AllocateAffine(struct Entity *entity)
 {
     u16 affineIndex = ObjAffine_Alloc(1);
 
@@ -566,7 +566,7 @@ void Buer_AllocateAffine(struct EwramData_EntityData *entity)
  * @brief Check cleanup, move with mode 1 and enter active BUER_STATE_ACTIVE when the
  * downward probe at offset 92 succeeds.
  */
-void Buer_UpdateEntry(struct EwramData_EntityData *entity)
+void Buer_UpdateEntry(struct Entity *entity)
 {
     s32 cleanedUp = Buer_CheckCleanup(entity);
 
@@ -586,7 +586,7 @@ void Buer_UpdateEntry(struct EwramData_EntityData *entity)
  * @brief Move upward 32 pixels once and rotate frame 0 by 0x100 per tick.
  * Bestiary preview (BUER_STATE_PREVIEW).
  */
-void Buer_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void Buer_UpdateBestiaryPreview(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -605,7 +605,7 @@ void Buer_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * @brief CC4E4 | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
  * position.
  */
-void Buer_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Buer_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -622,7 +622,7 @@ void Buer_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief Apply damage; on death drop rewards and enter BUER_STATE_DEATH. A hit in
  * BUER_STATE_ACTIVE / BUER_ACTIVE_PATROL advances to BUER_ACTIVE_CHARGE.
  */
-void Buer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Buer_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -658,9 +658,9 @@ s32 Buer_OffsetBySign(s32 value, s32 offset)
  * @brief When Entity_IsOutsideRoomMap succeeds, free the affine slot and delete
  * the body and linked head; return 1, otherwise 0.
  */
-s32 Buer_CheckCleanup(struct EwramData_EntityData *entity)
+s32 Buer_CheckCleanup(struct Entity *entity)
 {
-    struct EwramData_EntityData *head = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *head = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 deleted = 0;
 
     if (Entity_IsOutsideRoomMap(entity))
@@ -680,7 +680,7 @@ s32 Buer_CheckCleanup(struct EwramData_EntityData *entity)
  * @brief Probe 24 pixels along the signed movement direction; on success
  * restore the supplied fixed-point X coordinate.
  */
-void Buer_RestoreXAtProbe(struct EwramData_EntityData *entity, s32 savedX)
+void Buer_RestoreXAtProbe(struct Entity *entity, s32 savedX)
 {
     s32 probeX = 0x18;
 
@@ -699,7 +699,7 @@ void Buer_SpawnChargeEffect(s32 x_, s32 y_, s32 kind_, u32 flip)
     u16 x = x_;
     u16 y = y_;
     u8 kind = kind_;
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BuerChargeEffect_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BuerChargeEffect_Update);
 
     if (child != NULL)
     {

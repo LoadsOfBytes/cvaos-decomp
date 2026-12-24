@@ -31,8 +31,8 @@
 #include "constants/attack_attributes.h"
 #include "constants/game_state_flags.h"
 
-void ManEaterProjectile_DamagePlayerOnContact(struct EwramData_EntityData *);
-void ManEaterProjectile_OnHit(struct EwramData_EntityData *);
+void ManEaterProjectile_DamagePlayerOnContact(struct Entity *);
+void ManEaterProjectile_OnHit(struct Entity *);
 
 /* States of ManEaterProjectile (entity->state). */
 enum {
@@ -91,9 +91,9 @@ enum {
  * subtract its HP. On defeat mark it dead and decrement the root owner head
  * count.
  */
-void ManEaterPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void ManEaterPart_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
+    struct Entity *part = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
     s32 strength = Player_CalculateAttackPower(hit[2]);
     s32 damage;
     if (!(part->enemyFlags & ENEMY_FLAG_DEFEATED))
@@ -117,7 +117,7 @@ void ManEaterPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
         Entity_ShowDamage(entity, damage, 0);
         if ((s16)part->hp <= 0)
         {
-            struct EwramData_EntityData *parent = &gEwramData->entityData[part->ext.manEater.ownerIndex];
+            struct Entity *parent = &gEwramData->entityData[part->ext.manEater.ownerIndex];
             parent->ext.manEaterBody.headCount--;
             part->enemyFlags |= ENEMY_FLAG_DEFEATED;
             part->palette = part->basePalette;
@@ -129,7 +129,7 @@ void ManEaterPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
  * @brief Display frame 0x19 for a countdown, enabling drawSkip halfway
  * through, then remove the burst effect.
  */
-void ManEaterProjectileBurst_Update(struct EwramData_EntityData *entity)
+void ManEaterProjectileBurst_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -162,11 +162,11 @@ void ManEaterProjectileBurst_Update(struct EwramData_EntityData *entity)
  * Keep hit checks during time stop; spawn the burst when HP is cleared
  * and remove on the following state update.
  */
-void ManEaterProjectile_Update(struct EwramData_EntityData *entity)
+void ManEaterProjectile_Update(struct Entity *entity)
 {
     struct HitResult result;
     s32 angle;
-    struct EwramData_EntityData *effect;
+    struct Entity *effect;
     if (entity->state != MAN_EATER_PROJECTILE_STATE_INIT && (s16)entity->hp != 0 && Entity_IsTimeStopped(entity))
     {
         Hit_CheckWithPlayer(&result, entity);
@@ -222,10 +222,10 @@ void ManEaterProjectile_Update(struct EwramData_EntityData *entity)
  * @brief Follow the terminal chain segment, then move toward the target
  * while the linked head attack flag is set. Remove during head breakup.
  */
-void ManEaterChainAnchor_Update(struct EwramData_EntityData *entity)
+void ManEaterChainAnchor_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
-    struct EwramData_EntityData *target = &gEwramData->entityData[entity->ext.manEater.prevIndex];
+    struct Entity *parent = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
+    struct Entity *target = &gEwramData->entityData[entity->ext.manEater.prevIndex];
     s32 dx;
     s32 dy;
     u16 angle;
@@ -276,19 +276,19 @@ enum {
  * (flipX through an s8 byte pointer, one
  * variable for the divisor and the swing amplitude). */
 
-void ManEaterSegment_Update(struct EwramData_EntityData *entity)
+void ManEaterSegment_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *head = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
-    struct EwramData_EntityData *prev = &gEwramData->entityData[entity->ext.manEater.prevIndex];
-    struct EwramData_EntityData *next = &gEwramData->entityData[entity->ext.manEater.baseIndex];
+    struct Entity *head = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
+    struct Entity *prev = &gEwramData->entityData[entity->ext.manEater.prevIndex];
+    struct Entity *next = &gEwramData->entityData[entity->ext.manEater.baseIndex];
     s32 amplitude;
     s32 angle;
     struct AnimScript *anim;
 
     if ((head->ext.manEater.headFlags & 4) && head->subState < (entity->ext.manEater.orbitSlot + 1) * 4)
     {
-        struct EwramData_EntityData *debris = Effect_SpawnShared(entity->posX.whole, entity->posY.whole, 13, 8);
+        struct Entity *debris = Effect_SpawnShared(entity->posX.whole, entity->posY.whole, 13, 8);
         if (debris != NULL)
         {
             s32 f = RandomNumberGenerator() % 2;
@@ -415,7 +415,7 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
         if (entity->ext.manEaterLink.drops && (s16)head->hp <= 0xC7
             && entity->animStep <= 2 && entity->animTimer == 0 && (RandomNumberGenerator() & 7))
         {
-            struct EwramData_EntityData *drop = Entity_CreateObject(ManEaterProjectile_Update);
+            struct Entity *drop = Entity_CreateObject(ManEaterProjectile_Update);
             if (drop != NULL)
             {
                 drop->posX.whole = entity->posX.whole;
@@ -439,11 +439,11 @@ struct Flip8 {
     u8 flipY:1;
 };
 
-void ManEaterHead_Update(struct EwramData_EntityData *entity)
+void ManEaterHead_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
+    struct Entity *parent = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
     const struct ManEaterOrbitPoint *orbit = &sManEaterHeadOrbitPoints[entity->ext.manEater.orbitSlot];
-    struct EwramData_EntityData *prev, *link, *base, *fx;
+    struct Entity *prev, *link, *base, *fx;
     s32 i;
     s16 a, b;
     u16 angle;
@@ -571,9 +571,9 @@ void ManEaterHead_Update(struct EwramData_EntityData *entity)
  * part during head creation, then clear the shared affine reference and
  * delete without freeing the owner slot.
  */
-void ManEaterAttachedPart_Update(struct EwramData_EntityData *entity)
+void ManEaterAttachedPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
+    struct Entity *parent = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
     const u8 *entry = sManEaterPartSlots[entity->ext.manEater.orbitSlot];
     switch (entity->state)
     {
@@ -618,7 +618,7 @@ void ManEaterAttachedPart_Update(struct EwramData_EntityData *entity)
  * @brief Damp and move a debris sprite, optionally emit random effects,
  * and request deletion at the end of its countdown.
  */
-void ManEaterDebris_Update(struct EwramData_EntityData *entity)
+void ManEaterDebris_Update(struct Entity *entity)
 {
     EntityDampVelocityX(entity, 0x50);
     EntityAccelerateAndMove(entity, 0x80000);
@@ -632,11 +632,11 @@ void ManEaterDebris_Update(struct EwramData_EntityData *entity)
 
 /* Man Eater creation: affine slot, body segments. */
 
-void EnemyManEaterCreate(struct EwramData_EntityData *entity)
+void EnemyManEaterCreate(struct Entity *entity)
 {
     u16 affine;
     s32 index;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     if (entity->spawnParam0 != 0 && gEwramData->gameState.bossRushMode == 0 && (gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_MAN_EATER))
     {
         EntityDelete(entity);
@@ -682,9 +682,9 @@ void EnemyManEaterCreate(struct EwramData_EntityData *entity)
 
 /* Man Eater update (death burst, chase, crumbling pieces). */
 
-void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
+void EnemyManEaterUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     s32 x;
     s32 y;
     s32 offset;
@@ -797,7 +797,7 @@ void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
  * @brief Apply stored contact damage with effect type 4 and zero flags,
  * then clear projectile HP so its update spawns a burst.
  */
-void ManEaterProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void ManEaterProjectile_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -814,7 +814,7 @@ void ManEaterProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entit
 /**
  * @brief Clear projectile HP so its update spawns a burst.
  */
-void ManEaterProjectile_OnHit(struct EwramData_EntityData *entity)
+void ManEaterProjectile_OnHit(struct Entity *entity)
 {
     entity->hp = 0;
 }

@@ -33,12 +33,12 @@
 #include "constants/attack_attributes.h"
 #include "data/object_data.h"
 
-void WarpRoom_UpdateGatePart(struct EwramData_EntityData *);
-void WarpRoom_ResetGatePart(struct EwramData_EntityData *);
-void WarpRoom_UpdateSideLight(struct EwramData_EntityData *);
-u8 Crusher_LoadGraphics(struct EwramData_EntityData *entity);
-void Crusher_OnPlayerContact(struct EwramData_EntityData *entity);
-s32 WarpRoom_LoadGraphics(struct EwramData_EntityData *entity);
+void WarpRoom_UpdateGatePart(struct Entity *);
+void WarpRoom_ResetGatePart(struct Entity *);
+void WarpRoom_UpdateSideLight(struct Entity *);
+u8 Crusher_LoadGraphics(struct Entity *entity);
+void Crusher_OnPlayerContact(struct Entity *entity);
+s32 WarpRoom_LoadGraphics(struct Entity *entity);
 
 /* States of WarpRoom (entity->state). */
 enum {
@@ -76,7 +76,7 @@ enum {
  * a different destination starts the warp sequence. With
  * STATE_WARP_ACTIVE start in the arrival state.
  */
-void WarpRoom_Update(struct EwramData_EntityData *e)
+void WarpRoom_Update(struct Entity *e)
 {
     u16 input = gEwramData->inputData.newInput;
     struct GameState *gameState = &gEwramData->gameState;
@@ -244,7 +244,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
  * @brief Create the nine gate part sprites (update WarpRoom_UpdateGatePart)
  * and reset each. Return 1 when any was created.
  */
-s32 WarpRoom_CreateGateParts(struct EwramData_EntityData *owner)
+s32 WarpRoom_CreateGateParts(struct Entity *owner)
 {
     s32 created = 0;
     s32 graphics = ObjGfx_Find(sWarpRoomGfx);
@@ -252,7 +252,7 @@ s32 WarpRoom_CreateGateParts(struct EwramData_EntityData *owner)
     ObjPalette_LoadRange(sWarpRoomPalette, 2, 1, 0xA);
     for (i = 0, i = created; i <= 8; i++)
     {
-        struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
+        struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
         if (entity != NULL)
         {
             created = 1;
@@ -282,7 +282,7 @@ s32 WarpRoom_CreateGateParts(struct EwramData_EntityData *owner)
  * @brief Reset a gate part to its closed animation; on arrival (stateFlags bit
  * 0x40) fast-forward it to the open WARP_GATE_STATE_ARRIVAL_WAIT.
  */
-void WarpRoom_ResetGatePart(struct EwramData_EntityData *entity)
+void WarpRoom_ResetGatePart(struct Entity *entity)
 {
     s32 limit;
 
@@ -334,10 +334,10 @@ void WarpRoom_ResetGatePart(struct EwramData_EntityData *entity)
  * @brief Animate a gate part through its opening and closing states, driven
  * by the warp room states 3 and 5.
  */
-void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
+void WarpRoom_UpdateGatePart(struct Entity *entity)
 {
     struct EwramData *ew = gEwramData;
-    struct EwramData_EntityData *parent = &ew->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *parent = &ew->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 limit;
 
     switch (entity->state)
@@ -455,7 +455,7 @@ void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
  * @brief Create the two side light sprites (update WarpRoom_UpdateSideLight)
  * at x 0x54 and 0x9C. Return 1 when any was created.
  */
-s32 WarpRoom_CreateSideLights(struct EwramData_EntityData *owner)
+s32 WarpRoom_CreateSideLights(struct Entity *owner)
 {
     s32 created = 0;
     s32 graphics = ObjGfx_Find(sWarpRoomGfx);
@@ -463,7 +463,7 @@ s32 WarpRoom_CreateSideLights(struct EwramData_EntityData *owner)
     ObjPalette_LoadRange(sWarpRoomPalette, 4, 1, 0xB);
     for (i = 0, i = created; i <= 1; i++)
     {
-        struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
+        struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
         if (entity != NULL)
         {
             created = 1;
@@ -501,9 +501,9 @@ enum {
  * @brief While the idle player stands on the warp spot, cycle the light
  * palette through sWarpLightPaletteSteps; restore it when the player leaves.
  */
-void WarpRoom_UpdateSideLight(struct EwramData_EntityData *entity)
+void WarpRoom_UpdateSideLight(struct Entity *entity)
 {
-    struct EwramData_EntityData *other = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *other = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     struct WarpLightPaletteStep frames[12];
     s32 found;
     s32 m;
@@ -544,10 +544,10 @@ enum {
     WARP_ROOM_FADE_EXIT_STATE_FADE = 1,
 };
 
-void WarpRoom_UpdateFadeExit(struct EwramData_EntityData *entity)
+void WarpRoom_UpdateFadeExit(struct Entity *entity)
 {
     struct GameState *g = &gEwramData->gameState;
-    struct EwramData_EntityData *player = gEwramData->playerState.player;
+    struct Entity *player = gEwramData->playerState.player;
     u8 t;
 
     switch (entity->state)
@@ -606,9 +606,9 @@ enum {
  * shrinking; states 10/11 drop it back to y 0x84 and re-enable the
  * menus.
  */
-void WarpRoomUnusedPart_Update(struct EwramData_EntityData *entity)
+void WarpRoomUnusedPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.warpRoomUnusedPart.parent;
+    struct Entity *parent = entity->ext.warpRoomUnusedPart.parent;
     s32 limit;
 
     entity->drawFunc = Sprite_DrawEntity;
@@ -700,7 +700,7 @@ void WarpRoomUnusedPart_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 564F8 | Object 0x1F create.
  */
-void WarpRoomCreate(struct EwramData_EntityData *entity)
+void WarpRoomCreate(struct Entity *entity)
 {
     WarpRoom_LoadGraphics(entity);
     WarpRoom_CreateGateParts(entity);
@@ -712,7 +712,7 @@ void WarpRoomCreate(struct EwramData_EntityData *entity)
  * the update to WarpRoom_Update; delete the entity when that fails
  * (no return value then).
  */
-s32 WarpRoom_LoadGraphics(struct EwramData_EntityData *entity)
+s32 WarpRoom_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_Find(sWarpRoomGfx);
 
@@ -736,7 +736,7 @@ s32 WarpRoom_LoadGraphics(struct EwramData_EntityData *entity)
  * (equipmentDefenseBonus * 3 / 4 + maxHP / 16), fixed room position (0x40,
  * 0x18).
  */
-void CrusherCreate(struct EwramData_EntityData *entity)
+void CrusherCreate(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 power;
@@ -774,7 +774,7 @@ enum {
 /**
  * @brief Main behaviour of object 0x21, called by CrusherUpdate.
  */
-void Crusher_UpdateState(struct EwramData_EntityData *entity)
+void Crusher_UpdateState(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     switch (entity->subState)
@@ -835,7 +835,7 @@ void Crusher_UpdateState(struct EwramData_EntityData *entity)
 /**
  * @brief 56784 | Same as PopUpTrapSmallUpdate.
  */
-void CrusherUpdate(struct EwramData_EntityData *entity)
+void CrusherUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -848,7 +848,7 @@ void CrusherUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 567AC | Same as CrumblingPlatform_LoadGraphics.
  */
-u8 Crusher_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Crusher_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sCrusherArenaPropGfx, 0);
 
@@ -863,7 +863,7 @@ u8 Crusher_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 567F8 | Same as DevilPart_DamagePlayerOnContact.
  */
-void Crusher_OnPlayerContact(struct EwramData_EntityData *entity)
+void Crusher_OnPlayerContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 

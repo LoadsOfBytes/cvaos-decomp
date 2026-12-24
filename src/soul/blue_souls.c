@@ -33,7 +33,7 @@
 #include "sprite_slot.h"
 #include "math_inline.h"
 
-static inline s32 BlueSoul_TryEnd(struct EwramData_EntityData *entity, u8 endState)
+static inline s32 BlueSoul_TryEnd(struct Entity *entity, u8 endState)
 {
     if (entity->state < endState && BlueSoul_CheckEndCondition(entity))
     {
@@ -48,12 +48,12 @@ static inline void Skill_SetAttack(u16 attack, u16 attributes)
     gEwramData->playerState.skillAttackAttributes = attributes;
 }
 
-extern void Hit_GetContactPoint(struct EwramData_EntityData *a, struct EwramData_EntityData *b, s16 *outX, s16 *outY);
+extern void Hit_GetContactPoint(struct Entity *a, struct Entity *b, s16 *outX, s16 *outY);
 
 void BlueSoulProjectile_IgnoreContact(void);
-void SkillWitchGiantGhostProjectileUpdate(struct EwramData_EntityData *entity);
-void BlueSoul_DrawAlternatingLayer(struct EwramData_EntityData *);
-void PersephoneSoul_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker);
+void SkillWitchGiantGhostProjectileUpdate(struct Entity *entity);
+void BlueSoul_DrawAlternatingLayer(struct Entity *);
+void PersephoneSoul_OnHit(struct Entity *entity, struct Entity *attacker);
 
 /* States of DevilForm (entity->state). */
 enum {
@@ -171,10 +171,10 @@ static inline s8 FindFreeSoulSlot(void)
  * register it in the first free active blue soul slot; NULL when no slot or
  * entity is free.
  */
-struct EwramData_EntityData *BlueSoul_CreateEntity(struct EwramData_EntityData *owner, void *update)
+struct Entity *BlueSoul_CreateEntity(struct Entity *owner, void *update)
 {
     s8 slot = FindFreeSoulSlot();
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     if (slot < 0)
         return NULL;
     entity = EntityCreateInRange(ENTITY_SLOT_WEAPON_FIRST, ENTITY_SLOT_WEAPON_LAST, update);
@@ -189,7 +189,7 @@ struct EwramData_EntityData *BlueSoul_CreateEntity(struct EwramData_EntityData *
     return NULL;
 }
 
-static inline void ReleaseAffineSlot(struct EwramData_EntityData *entity)
+static inline void ReleaseAffineSlot(struct Entity *entity)
 {
     if (ENTITY_RENDER_FLAGS16(entity) & 0x101F)
         ObjAffine_Free(entity->affineIndex);
@@ -199,14 +199,14 @@ static inline void ReleaseAffineSlot(struct EwramData_EntityData *entity)
  * through seven, unload graphics and clear flags; leave root entity deletion to
  * the caller.
  */
-void BlueSoul_ReleaseActiveResources(struct EwramData_EntityData *entity)
+void BlueSoul_ReleaseActiveResources(struct Entity *entity)
 {
     s32 i;
     ReleaseAffineSlot(entity);
     gEwramData->playerState.activeBlueSoulEntities[0] = NULL;
     for (i = 1; i <= 7; i++)
     {
-        struct EwramData_EntityData *child = gEwramData->playerState.activeBlueSoulEntities[i];
+        struct Entity *child = gEwramData->playerState.activeBlueSoulEntities[i];
         if (child != NULL)
         {
             ReleaseAffineSlot(child);
@@ -233,7 +233,7 @@ void BlueSoul_ReleaseActiveResources(struct EwramData_EntityData *entity)
  *
  * @return 1 when the soul should end, else 0
  */
-s32 BlueSoul_ShouldEnd(struct EwramData_EntityData *entity)
+s32 BlueSoul_ShouldEnd(struct Entity *entity)
 {
     struct EwramData *ew = gEwramData;
     const struct BlueSoulInfo *info = &sBlueSoulInfo[ew->playerStatus.equippedBlueSoul];
@@ -279,7 +279,7 @@ s32 BlueSoul_ShouldEnd(struct EwramData_EntityData *entity)
  * and interaction flags; return the end decision without releasing active
  * resources.
  */
-s32 BlueSoul_CheckEndCondition(struct EwramData_EntityData *entity)
+s32 BlueSoul_CheckEndCondition(struct Entity *entity)
 {
     struct EwramData *ew = gEwramData;
     const struct BlueSoulInfo *info = &sBlueSoulInfo[ew->playerStatus.equippedBlueSoul];
@@ -327,7 +327,7 @@ void BlueSoul_StopAll(void)
         return;
     for (i = 0; i < 8; i++)
     {
-        struct EwramData_EntityData *soul = gEwramData->playerState.activeBlueSoulEntities[i];
+        struct Entity *soul = gEwramData->playerState.activeBlueSoulEntities[i];
         if (soul != NULL)
         {
             if (soul->affineIndex != 0 || soul->affine)
@@ -359,12 +359,12 @@ static inline u8 GetBlueSoulId(void)
  * scene permits it and MP exceeds maxMP / 128. Create and register the
  * soul entity and set PLAYER_ACTION_BLUE_SOUL.
  */
-void Soma_HandleBlueSoulInput(struct EwramData_EntityData *entity)
+void Soma_HandleBlueSoulInput(struct Entity *entity)
 {
     struct EwramData *ew = gEwramData;
-    struct EwramData_EntityData *active;
+    struct Entity *active;
     const struct BlueSoulInfo *info;
-    struct EwramData_EntityData *soul;
+    struct Entity *soul;
 
     if (ew->playerState.actionLockFlags & ACTION_LOCK_BLUE_SOUL)
         return;
@@ -403,7 +403,7 @@ void Soma_HandleBlueSoulInput(struct EwramData_EntityData *entity)
  * box as attack box and enable hits, or disable hits for a frame
  * without boxes. Used by four blue-soul update functions.
  */
-void Anim_UpdateWithFrameAttackBox(struct EwramData_EntityData *entity)
+void Anim_UpdateWithFrameAttackBox(struct Entity *entity)
 {
     struct SpriteSheet *graphics = SpriteSlot_GetSheet(&entity->spriteSlot);
     u8 frame = entity->animFrame;
@@ -421,14 +421,14 @@ void Anim_UpdateWithFrameAttackBox(struct EwramData_EntityData *entity)
     }
 }
 
-static inline void BlueSoul_AttachGraphics(struct EwramData_EntityData *entity, u8 paletteSlot, void *gfxSrc, void *palette, void *sheet)
+static inline void BlueSoul_AttachGraphics(struct Entity *entity, u8 paletteSlot, void *gfxSrc, void *palette, void *sheet)
 {
     gEwramData->playerState.blueSoulGfx = ObjGfx_LoadResource(gfxSrc, 0x10000);
     ObjPalette_LoadRange(palette, paletteSlot, 1, 3);
     Sprite_Attach(entity, sheet, gEwramData->playerState.blueSoulGfx, 3);
 }
 
-static inline void FollowParent(struct EwramData_EntityData *entity, struct EwramData_EntityData *parent, u16 x_, u16 y_)
+static inline void FollowParent(struct Entity *entity, struct Entity *parent, u16 x_, u16 y_)
 {
     s16 x = x_, y = y_;
     entity->flipX = parent->flipX;
@@ -439,10 +439,10 @@ static inline void FollowParent(struct EwramData_EntityData *entity, struct Ewra
 }
 
 /* Flying Armor guardian: follows the owner and emits drifting particles. */
-void SkillFlyingArmorUse(struct EwramData_EntityData *entity)
+void SkillFlyingArmorUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
-    struct EwramData_EntityData *particle;
+    struct Entity *parent = entity->ext.blueSoul.owner;
+    struct Entity *particle;
     u32 timer;
     s32 x, y, r;
     if (BlueSoul_ShouldEnd(entity))
@@ -484,9 +484,9 @@ void SkillFlyingArmorUse(struct EwramData_EntityData *entity)
     gEwramData->playerStatus.soulStateFlags |= SOUL_STATE_SLOW_FALL;
 }
 
-void SkillBlackPantherUse(struct EwramData_EntityData *entity)
+void SkillBlackPantherUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
 
     if (BlueSoul_ShouldEnd(entity))
     {
@@ -523,7 +523,7 @@ void SkillBlackPantherUse(struct EwramData_EntityData *entity)
     gEwramData->playerStatus.soulStateFlags |= entity->ext.blueSoul.value;
 }
 
-static inline void FollowParent2(struct EwramData_EntityData *entity, struct EwramData_EntityData *parent, u16 x_, s32 y_)
+static inline void FollowParent2(struct Entity *entity, struct Entity *parent, u16 x_, s32 y_)
 {
     s16 x = x_;
     s32 y = y_;
@@ -534,9 +534,9 @@ static inline void FollowParent2(struct EwramData_EntityData *entity, struct Ewr
     entity->posY.split.pixel = (s32)y + parent->posY.split.pixel;
 }
 
-void SkillCagnazzoUse(struct EwramData_EntityData *entity)
+void SkillCagnazzoUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.blueSoul.owner;
+    struct Entity *owner = entity->ext.blueSoul.owner;
 
     u8 state;
 
@@ -571,7 +571,7 @@ void SkillCagnazzoUse(struct EwramData_EntityData *entity)
 /* SkillBonePillarProjectileUpdate (blue soul projectile). */
 
 /* Same as BlueSoul_DeleteEntity: end a blue soul entity. */
-static inline void BlueSoulProjectile_Delete(struct EwramData_EntityData *entity)
+static inline void BlueSoulProjectile_Delete(struct Entity *entity)
 {
     if (entity->affineIndex != 0 || entity->affine)
         ObjAffine_Free(entity->affineIndex);
@@ -584,7 +584,7 @@ static inline void BlueSoulProjectile_Delete(struct EwramData_EntityData *entity
  * graphics, box 0x1414F6F6 (slot 6) and a 26-update timer; flies with
  * the layer following the timer and ends when the timer runs out.
  */
-void SkillBonePillarProjectileUpdate(struct EwramData_EntityData *entity)
+void SkillBonePillarProjectileUpdate(struct Entity *entity)
 {
     entity->roomActive = 1;
     switch (entity->state)
@@ -613,7 +613,7 @@ void SkillBonePillarProjectileUpdate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-static inline void Follow(struct EwramData_EntityData *entity, struct EwramData_EntityData *anchor, u16 offsetX, s32 offsetY)
+static inline void Follow(struct Entity *entity, struct Entity *anchor, u16 offsetX, s32 offsetY)
 {
     s16 dx = offsetX;
 
@@ -637,9 +637,9 @@ static inline void Follow(struct EwramData_EntityData *entity, struct EwramData_
  * speed sSkillProjectileLaunchVelocities[shot] + 0x14000 (shot cycles
  * 0..2).
  */
-void SkillBonePillarUse(struct EwramData_EntityData *entity)
+void SkillBonePillarUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
 
     if (BlueSoul_ShouldEnd(entity))
     {
@@ -673,7 +673,7 @@ void SkillBonePillarUse(struct EwramData_EntityData *entity)
         Follow(entity, parent, 0x10, -0x1C);
         if (entity->timer == 0)
         {
-            struct EwramData_EntityData *child = BlueSoul_CreateEntity(entity, SkillBonePillarProjectileUpdate);
+            struct Entity *child = BlueSoul_CreateEntity(entity, SkillBonePillarProjectileUpdate);
             if (child != NULL)
             {
                 if (entity->subState == 0)
@@ -710,7 +710,7 @@ void SkillBonePillarUse(struct EwramData_EntityData *entity)
 }
 
 /* Same as BlueSoul_DeleteEntity: end a blue soul entity. */
-static inline void EndBlueSoul(struct EwramData_EntityData *entity)
+static inline void EndBlueSoul(struct Entity *entity)
 {
     if (entity->affineIndex != 0 || entity->affine)
         ObjAffine_Free(entity->affineIndex);
@@ -727,9 +727,9 @@ static inline void EndBlueSoul(struct EwramData_EntityData *entity)
  * 0x1000, y by 0x2000 per frame up to 0x10000). Every 17 frames: song 0x140 and
  * Player_RestoreHP(10) (heal); at full HP 1 in 8 plays song 0x1AC.
  */
-void SkillAluraUneUse(struct EwramData_EntityData *entity)
+void SkillAluraUneUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
     u16 slot;
 
     entity->roomActive = 1;
@@ -801,10 +801,10 @@ void SkillAluraUneUse(struct EwramData_EntityData *entity)
  * (type 6) at random angles 16 px above the player. Keeps the player in state
  * 8, SOUL_STATE_BAT_FORM, ACTION_LOCK_WORLD_COLLISION and _WALL_PROBES.
  */
-void SkillGiantBatUse(struct EwramData_EntityData *entity)
+void SkillGiantBatUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *player;
-    struct EwramData_EntityData *bat;
+    struct Entity *player;
+    struct Entity *bat;
     s32 a, s, c, vx, vy;
 
     if (BlueSoul_ShouldEnd(entity))
@@ -869,7 +869,7 @@ void SkillGiantBatUse(struct EwramData_EntityData *entity)
  * @brief Single spark spawned by SkillDevilManticoreSparksUpdate: random
  * animation, moves and deletes itself (freeing its affine slot).
  */
-void SkillDevilManticoreSparkUpdate(struct EwramData_EntityData *entity)
+void SkillDevilManticoreSparkUpdate(struct Entity *entity)
 {
     if (entity->state == OBJ_STATE_INIT)
     {
@@ -890,15 +890,15 @@ void SkillDevilManticoreSparkUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Devil/Manticore: emit sparks every four frames, sound every eight frames. */
-void SkillDevilManticoreSparksUpdate(struct EwramData_EntityData *entity)
+void SkillDevilManticoreSparksUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     entity->roomActive = 1;
     if (!(entity->timer & 7))
         PlaySong(0x90);
     if (!(entity->timer & 3))
     {
-        struct EwramData_EntityData *spark = BlueSoul_CreateEntity(entity, SkillDevilManticoreSparkUpdate);
+        struct Entity *spark = BlueSoul_CreateEntity(entity, SkillDevilManticoreSparkUpdate);
         if (spark != NULL)
         {
             spark->posX.whole = owner->posX.whole;
@@ -914,9 +914,9 @@ void SkillDevilManticoreSparksUpdate(struct EwramData_EntityData *entity)
  * Skill_Devil_Manticore_Curly_Use (entries 0 and 1 use
  * SkillDevilManticoreSparksUpdate).
  */
-void SkillBlueSoulForm2Update(struct EwramData_EntityData *entity)
+void SkillBlueSoulForm2Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     entity->roomActive = 1;
     switch (entity->state)
     {
@@ -951,9 +951,9 @@ void SkillBlueSoulForm2Update(struct EwramData_EntityData *entity)
  * (counter timer) run the player's draw function with the player moved to the
  * entity's position (afterimage), then restore the player's position.
  */
-void PlayerAfterimage_Update(struct EwramData_EntityData *entity)
+void PlayerAfterimage_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *player = gEwramData->playerState.player;
+    struct Entity *player = gEwramData->playerState.player;
     u16 x = player->posX.split.pixel;
     u16 y = player->posY.split.pixel;
 
@@ -980,9 +980,9 @@ void PlayerAfterimage_Update(struct EwramData_EntityData *entity)
  * in slot 6, skillBaseAttack/skillAttackAttributes from the form, its song
  * (0x19F if Player_IsBossTargetLowHp) and a white flash.
  */
-void Skill_Devil_Manticore_Curly_Use(struct EwramData_EntityData *entity)
+void Skill_Devil_Manticore_Curly_Use(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
     const struct BlueSoulInfo *info = &sBlueSoulInfo[gEwramData->playerStatus.equippedBlueSoul];
     const struct BlueSoulInfo *info2 = info;
     const struct BlueSoulForm *form;
@@ -1039,7 +1039,7 @@ void Skill_Devil_Manticore_Curly_Use(struct EwramData_EntityData *entity)
     gEwramData->playerStatus.soulStateFlags |= SOUL_STATE_TRANSFORMED;
 }
 
-static inline void SpawnBubble(struct EwramData_EntityData *entity, s32 type)
+static inline void SpawnBubble(struct Entity *entity, s32 type)
 {
     s32 angle = (RandomNumberGenerator() & 0xFF) << 8;
     s32 s = Cos(angle);
@@ -1048,7 +1048,7 @@ static inline void SpawnBubble(struct EwramData_EntityData *entity, s32 type)
     s32 vy = c * 2;
     s32 x = entity->posX.whole + s * 16;
     s32 y = entity->posY.whole - 0x280000;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     y += c * 16;
     child = Effect_CreateFromTable(x, y, vx / 16, vy / 16, 4, type);
     if (child != NULL)
@@ -1069,9 +1069,9 @@ static inline void SpawnBubble(struct EwramData_EntityData *entity, s32 type)
  * end state sparkles (Effect_SpawnShared every 8 of 240 frames) and calls
  * BlueSoul_ReleaseActiveResources.
  */
-void SkillSkyFishUse(struct EwramData_EntityData *entity)
+void SkillSkyFishUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
     s16 *str = &gEwramData->playerState.currentStats[0];
 
     entity->roomActive = 1;
@@ -1171,9 +1171,9 @@ void SkillSkyFishUse(struct EwramData_EntityData *entity)
  * taken and animation 1 when that ends; always at the caster, facing the other
  * way (Anim_UpdateWithFrameAttackBox).
  */
-void SkillShadowKnightUse(struct EwramData_EntityData *entity)
+void SkillShadowKnightUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
     u16 slot;
 
     if (BlueSoul_ShouldEnd(entity))
@@ -1251,7 +1251,7 @@ void SkillShadowKnightUse(struct EwramData_EntityData *entity)
  * SkillWitchGiantGhost_OnContact: moves by its velocity with effect
  * Effect_CreateFromTable and deletes itself off screen.
  */
-void SkillWitchGiantGhostProjectileUpdate(struct EwramData_EntityData *entity)
+void SkillWitchGiantGhostProjectileUpdate(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -1281,9 +1281,9 @@ void SkillWitchGiantGhostProjectileUpdate(struct EwramData_EntityData *entity)
  * SkillWitchGiantGhostProjectileUpdate child at the contact point moving
  * away from the entity, then set palette 4.
  */
-void SkillWitchGiantGhost_OnContact(struct EwramData_EntityData *entity, struct EwramData_EntityData *target)
+void SkillWitchGiantGhost_OnContact(struct Entity *entity, struct Entity *target)
 {
-    struct EwramData_EntityData *child = BlueSoul_CreateEntity(entity, SkillWitchGiantGhostProjectileUpdate);
+    struct Entity *child = BlueSoul_CreateEntity(entity, SkillWitchGiantGhostProjectileUpdate);
     s16 x, y;
     s16 dx;
     u16 angle;
@@ -1312,9 +1312,9 @@ void SkillWitchGiantGhost_OnContact(struct EwramData_EntityData *entity, struct 
  * caster, then on the end shrinks by 0x2000 per frame and calls
  * BlueSoul_ReleaseActiveResources.
  */
-void Skill_Witch_GiantGhost_Use(struct EwramData_EntityData *entity)
+void Skill_Witch_GiantGhost_Use(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
     u16 slot;
 
     entity->roomActive = 1;
@@ -1397,7 +1397,7 @@ void Skill_Witch_GiantGhost_Use(struct EwramData_EntityData *entity)
 /* Final Guard soul: once the parent is idle and in the right state, load the shield graphics and keep it until the state changes. */
 
 /* Inlined Entity_PlaceRelativeTo (this file). */
-static inline void FollowParent3(struct EwramData_EntityData *entity, struct EwramData_EntityData *anchor, u16 offsetX, u16 offsetY)
+static inline void FollowParent3(struct Entity *entity, struct Entity *anchor, u16 offsetX, u16 offsetY)
 {
     s16 dx = offsetX;
     s16 dy = offsetY;
@@ -1409,9 +1409,9 @@ static inline void FollowParent3(struct EwramData_EntityData *entity, struct Ewr
     entity->posY.split.pixel = (s32)dy + anchor->posY.split.pixel;
 }
 
-void SkillFinalGuardUse(struct EwramData_EntityData *entity)
+void SkillFinalGuardUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
 
     if (BlueSoul_ShouldEnd(entity))
     {
@@ -1466,10 +1466,10 @@ void SkillFinalGuardUse(struct EwramData_EntityData *entity)
  * orbiting the parent at angle ENTITY_HALF_510 (step mp) and radius
  * parent spawnParam0, dropping a small rising effect every fourth update.
  */
-void SkillBuerOrbitUpdate(struct EwramData_EntityData *entity)
+void SkillBuerOrbitUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
-    struct EwramData_EntityData *flame;
+    struct Entity *parent = entity->ext.blueSoul.owner;
+    struct Entity *flame;
     s32 x, y;
 
     switch (entity->state)
@@ -1519,10 +1519,10 @@ void SkillBuerOrbitUpdate(struct EwramData_EntityData *entity)
  * spawnParam0 counts down by 2 per frame, then BlueSoul_ReleaseActiveResources
  * and delete.
  */
-void SkillBuerUse(struct EwramData_EntityData *entity)
+void SkillBuerUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
-    struct EwramData_EntityData *child;
+    struct Entity *parent = entity->ext.blueSoul.owner;
+    struct Entity *child;
     s32 speed;
     u8 state;
 
@@ -1588,9 +1588,9 @@ void SkillBuerUse(struct EwramData_EntityData *entity)
  * keeps song 0x9C playing and stays at the caster
  * (Anim_UpdateWithFrameAttackBox).
  */
-void SkillPersephoneUse(struct EwramData_EntityData *entity)
+void SkillPersephoneUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
     u8 *graphics;
 
     entity->roomActive = 1;
@@ -1640,7 +1640,7 @@ void SkillPersephoneUse(struct EwramData_EntityData *entity)
 
 /* Same as BlueSoul_DeleteEntity: end a blue soul entity. */
 
-static inline void SetVelocity(struct EwramData_EntityData *entity)
+static inline void SetVelocity(struct Entity *entity)
 {
     entity->velX.whole = FixedMulFast(Cos((s16)SKILL_DEATH_SICKLE_HEADING(entity)), entity->ext.skillDeathSickle.speed);
     entity->velY.whole = FixedMulFast(Sin((s16)SKILL_DEATH_SICKLE_HEADING(entity)), entity->ext.skillDeathSickle.speed);
@@ -1650,7 +1650,7 @@ static inline void SetVelocity(struct EwramData_EntityData *entity)
  * @brief Projectile spawned by SkillDeathUse: appear with sound 0x96, pick the
  * selected or nearest target and home in on it.
  */
-void SkillDeathSickleUpdate(struct EwramData_EntityData *entity)
+void SkillDeathSickleUpdate(struct Entity *entity)
 {
     u16 slot;
 
@@ -1703,7 +1703,7 @@ void SkillDeathSickleUpdate(struct EwramData_EntityData *entity)
     }
     case DEATH_SICKLE_STATE_HOME:
     {
-        struct EwramData_EntityData *target;
+        struct Entity *target;
         s32 timer;
         if (entity->ext.skillDeathSickle.speed <= 0x1FFFF)
             entity->ext.skillDeathSickle.speed += 0x2000;
@@ -1742,9 +1742,9 @@ void SkillDeathSickleUpdate(struct EwramData_EntityData *entity)
  * caster and every 0x38 frames (first after 8) spawn a SkillDeathSickleUpdate
  * child (BlueSoul_CreateEntity) at a random offset RandomSigned(0x40) per axis.
  */
-void SkillDeathUse(struct EwramData_EntityData *entity)
+void SkillDeathUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
 
     if (BlueSoul_ShouldEnd(entity))
     {
@@ -1766,7 +1766,7 @@ void SkillDeathUse(struct EwramData_EntityData *entity)
         entity->posY.split.pixel = parent->posY.split.pixel - 0x20;
         if (--entity->timer == 0)
         {
-            struct EwramData_EntityData *child = BlueSoul_CreateEntity(parent, SkillDeathSickleUpdate);
+            struct Entity *child = BlueSoul_CreateEntity(parent, SkillDeathSickleUpdate);
             if (child != NULL)
             {
                 child->posX.split.pixel = entity->posX.split.pixel + RandomSigned(0x40);
@@ -1783,10 +1783,10 @@ void SkillDeathUse(struct EwramData_EntityData *entity)
  * 0x2020F0F0) active while the parent flag is set, radius alternating
  * 0x30/0x10 around the parent at its angle, mirrored by flipX.
  */
-void SkillCreakingSkullHitBoxUpdate(struct EwramData_EntityData *entity)
+void SkillCreakingSkullHitBoxUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *target = &gEwramData->entityData[SKILL_CREAKING_SKULL_SOUL_INDEX(entity)];
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *target = &gEwramData->entityData[SKILL_CREAKING_SKULL_SOUL_INDEX(entity)];
+    struct Entity *parent = entity->ext.blueSoul.owner;
     u16 angle;
     s32 radius;
     s32 timer;
@@ -1821,13 +1821,13 @@ void SkillCreakingSkullHitBoxUpdate(struct EwramData_EntityData *entity)
     entity->posY.whole = parent->posY.whole + radius * Sin((s16)angle);
 }
 
-static inline void FreeMatrix(struct EwramData_EntityData *entity)
+static inline void FreeMatrix(struct Entity *entity)
 {
     if (ENTITY_RENDER_FLAGS16(entity) & 0x101F)
         ObjAffine_Free(entity->affineIndex);
 }
 
-static inline void Destroy(struct EwramData_EntityData *entity)
+static inline void Destroy(struct Entity *entity)
 {
     gEwramData->playerState.activeBlueSoulEntities[entity->ext.blueSoul.slot] = NULL;
     EntityDelete(entity);
@@ -1837,10 +1837,10 @@ static inline void Destroy(struct EwramData_EntityData *entity)
  * @brief Body segment of the Creaking Skull soul: turn towards its pose angle
  * and orbit its parent.
  */
-void SkillCreakingSkullSegmentUpdate(struct EwramData_EntityData *entity)
+void SkillCreakingSkullSegmentUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *soul = &gEwramData->entityData[SKILL_CREAKING_SKULL_SOUL_INDEX(entity)];
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *soul = &gEwramData->entityData[SKILL_CREAKING_SKULL_SOUL_INDEX(entity)];
+    struct Entity *parent = entity->ext.blueSoul.owner;
     u16 *angles = (u16 *)SKILL_CREAKING_SKULL_ANGLES(soul);
     u16 count = *angles;
     u16 matrix;
@@ -1946,10 +1946,10 @@ struct SkullFrame {
  * entries {duration, frame}, NULL ends; song 0x9B on bite step 3) 20 px
  * above the caster.
  */
-void SkillCreakingSkullUse(struct EwramData_EntityData *entity)
+void SkillCreakingSkullUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
-    struct EwramData_EntityData *prev, *child;
+    struct Entity *parent = entity->ext.blueSoul.owner;
+    struct Entity *prev, *child;
     struct SkullFrame *frame;
     s32 i;
 
@@ -2038,9 +2038,9 @@ void SkillCreakingSkullUse(struct EwramData_EntityData *entity)
     entity->posY.split.pixel = parent->posY.split.pixel - 0x14;
 }
 
-void SkillMedusaHeadUse(struct EwramData_EntityData *entity)
+void SkillMedusaHeadUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
     s32 velocity;
     if (entity->state == OBJ_STATE_INIT)
     {
@@ -2083,7 +2083,7 @@ void SkillMedusaHeadUse(struct EwramData_EntityData *entity)
  * @brief Child of SkillCatoblepasUse: same projectile behavior as
  * SkillBonePillarProjectileUpdate (box 0x1414F6F6, 26-update timer).
  */
-void SkillCatoblepasProjectileUpdate(struct EwramData_EntityData *entity)
+void SkillCatoblepasProjectileUpdate(struct Entity *entity)
 {
     entity->roomActive = 1;
     switch (entity->state)
@@ -2122,9 +2122,9 @@ void SkillCatoblepasProjectileUpdate(struct EwramData_EntityData *entity)
  * sSkillProjectileLaunchVelocities[shotIndex] + 0x8000 and vertical acceleration
  * 0x200.
  */
-void SkillCatoblepasUse(struct EwramData_EntityData *entity)
+void SkillCatoblepasUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
 
     if (BlueSoul_ShouldEnd(entity))
     {
@@ -2158,7 +2158,7 @@ void SkillCatoblepasUse(struct EwramData_EntityData *entity)
         Follow(entity, parent, 0x10, -0x1C);
         if (entity->timer == 0)
         {
-            struct EwramData_EntityData *child = BlueSoul_CreateEntity(entity, SkillCatoblepasProjectileUpdate);
+            struct Entity *child = BlueSoul_CreateEntity(entity, SkillCatoblepasProjectileUpdate);
             if (child != NULL)
             {
                 if (entity->subState)
@@ -2197,9 +2197,9 @@ void SkillCatoblepasUse(struct EwramData_EntityData *entity)
  * BlueSoul_ReleaseActiveResources.
  */
 
-void SkillImpUse(struct EwramData_EntityData *entity)
+void SkillImpUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
     s32 x = Target_GetX(entity);
     s32 y = Target_GetY(entity) - 0x280000;
     s32 dist;
@@ -2286,7 +2286,7 @@ void SkillImpUse(struct EwramData_EntityData *entity)
         entity->state = IMP_SKILL_STATE_ATTACK;
     case IMP_SKILL_STATE_ATTACK:
     {
-        struct EwramData_EntityData *target = SKILL_IMP_TARGET(entity);
+        struct Entity *target = SKILL_IMP_TARGET(entity);
         s32 timer = entity->timer - 1;
         entity->timer = timer;
         if ((s16)target->hp > 0 && (u8)timer != 0)
@@ -2328,7 +2328,7 @@ static inline s32 BlueSoul_IsSlotEmpty(s32 slot)
  * @brief Delete the afterimage when its blue soul slot is empty, else count
  * down its timer and delete it at the end.
  */
-void BlueSoulAfterimage_Update(struct EwramData_EntityData *entity)
+void BlueSoulAfterimage_Update(struct Entity *entity)
 {
     gEwramData->playerState.blueSoulGfx = -1;
     if (BlueSoul_IsSlotEmpty(0))
@@ -2354,11 +2354,11 @@ void BlueSoulAfterimage_Update(struct EwramData_EntityData *entity)
  * it (BlueSoulAfterimage_Update, 8 frames, the owner blue soul slot);
  * return it or NULL.
  */
-struct EwramData_EntityData *BlueSoul_CreateAfterimage(struct EwramData_EntityData *owner)
+struct Entity *BlueSoul_CreateAfterimage(struct Entity *owner)
 {
     s32 graphics = Sprite_GetTileSlot(owner);
     struct SpriteSheet *sprite = SpriteSlot_GetSheet(&owner->spriteSlot);
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BlueSoulAfterimage_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BlueSoulAfterimage_Update);
     if (entity != NULL)
     {
         if (sprite != NULL)
@@ -2378,9 +2378,9 @@ struct EwramData_EntityData *BlueSoul_CreateAfterimage(struct EwramData_EntityDa
 }
 
 /* Alastor familiar attack. */
-void SkillAlastorUse(struct EwramData_EntityData *entity)
+void SkillAlastorUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
     s32 x = Target_GetX(entity);
     s32 y = Target_GetY(entity) - 0x280000;
     s32 dist;
@@ -2488,7 +2488,7 @@ void SkillAlastorUse(struct EwramData_EntityData *entity)
         entity->state = ALASTOR_SKILL_STATE_ATTACK;
     case ALASTOR_SKILL_STATE_ATTACK:
     {
-        struct EwramData_EntityData *target;
+        struct Entity *target;
         s32 timer;
         entity->hit.flags &= ~HIT_NO_ATTACK;
         target = SKILL_ALASTOR_TARGET(entity);
@@ -2528,9 +2528,9 @@ void SkillAlastorUse(struct EwramData_EntityData *entity)
 }
 
 /* Great Armor soul effect. */
-void SkillGreatArmorUse(struct EwramData_EntityData *entity)
+void SkillGreatArmorUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
     s16 *stats = gEwramData->playerState.currentStats;
     u32 t;
 
@@ -2578,9 +2578,9 @@ void SkillGreatArmorUse(struct EwramData_EntityData *entity)
  * taken (song 0xC5 on frame 4), back to animation 0 when it ends; held 12 px
  * behind and 4 px above the caster.
  */
-void SkillBigGolemUse(struct EwramData_EntityData *entity)
+void SkillBigGolemUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
+    struct Entity *parent = entity->ext.blueSoul.owner;
     u16 slot;
     s32 dx;
 
@@ -2674,7 +2674,7 @@ const struct BlueSoulInfo *BlueSoul_GetEquippedInfo(void)
  * @brief Load graphics into the shared blue-soul resource slot, load one
  * palette range and attach the supplied sprite set.
  */
-void BlueSoul_LoadGraphics(struct EwramData_EntityData *entity, u8 *resource, u8 *palette, void *sheet, u8 first)
+void BlueSoul_LoadGraphics(struct Entity *entity, u8 *resource, u8 *palette, void *sheet, u8 first)
 {
     gEwramData->playerState.blueSoulGfx = ObjGfx_LoadResource(resource, 0x10000);
     ObjPalette_LoadRange(palette, first, 1, 3);
@@ -2700,7 +2700,7 @@ s8 BlueSoul_FindFreeEntitySlot(void)
  * @brief Release affine state under the existing condition, clear the indexed
  * active-blue-soul slot and delete the supplied entity.
  */
-void BlueSoul_DeleteEntity(struct EwramData_EntityData *entity)
+void BlueSoul_DeleteEntity(struct Entity *entity)
 {
     if (entity->affineIndex != 0 || entity->affine)
         ObjAffine_Free(entity->affineIndex);
@@ -2712,7 +2712,7 @@ void BlueSoul_DeleteEntity(struct EwramData_EntityData *entity)
  * @brief Mark the entity active and advance to the supplied higher state only
  * if the end-condition check succeeds; return one only on that transition.
  */
-s32 BlueSoul_TryAdvanceEndingState(struct EwramData_EntityData *entity, u8 endState)
+s32 BlueSoul_TryAdvanceEndingState(struct Entity *entity, u8 endState)
 {
     entity->roomActive = 1;
     if (entity->state < endState && BlueSoul_CheckEndCondition(entity))
@@ -2727,7 +2727,7 @@ s32 BlueSoul_TryAdvanceEndingState(struct EwramData_EntityData *entity, u8 endSt
  * @brief 31EA4 | Place the entity at (offsetX, offsetY) px from anchor,
  * mirrored and facing like anchor.
  */
-void Entity_PlaceRelativeTo(struct EwramData_EntityData *entity, struct EwramData_EntityData *anchor, u16 offsetX, u16 offsetY)
+void Entity_PlaceRelativeTo(struct Entity *entity, struct Entity *anchor, u16 offsetX, u16 offsetY)
 {
     s16 dx = offsetX;
     s16 dy = offsetY;
@@ -2750,7 +2750,7 @@ void BlueSoulProjectile_IgnoreContact(void)
  * @brief Alternate sprite layer between 0x14 and 0xE and draw the entity;
  * preserve the behavior for any initial layer.
  */
-void BlueSoul_DrawAlternatingLayer(struct EwramData_EntityData *entity)
+void BlueSoul_DrawAlternatingLayer(struct Entity *entity)
 {
     if (entity->spriteLayer != 0x14)
         entity->spriteLayer = 0x14;
@@ -2763,7 +2763,7 @@ void BlueSoul_DrawAlternatingLayer(struct EwramData_EntityData *entity)
  * @brief Restore five HP only when the other entity hit type is eight; retain
  * the unused first callback argument.
  */
-void PersephoneSoul_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker)
+void PersephoneSoul_OnHit(struct Entity *entity, struct Entity *attacker)
 {
     if (attacker->hit.type == 8)
         Player_RestoreHP(5);
@@ -2799,10 +2799,10 @@ static inline const struct YellowSoulInfo *GetYellowSoul(void)
  * @brief Create and initialize the equipped yellow-soul entity linked to the
  * supplied owner under the existing mode, callback and active-entity guards.
  */
-void YellowSoul_CreateEquippedEntity(struct EwramData_EntityData *entity)
+void YellowSoul_CreateEquippedEntity(struct Entity *entity)
 {
     const struct YellowSoulInfo *yellowSoul = GetYellowSoul();
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     if (gEwramData->playerState.actionLockFlags & ACTION_LOCK_YELLOW_SOUL)
         return;
@@ -2824,7 +2824,7 @@ void YellowSoul_CreateEquippedEntity(struct EwramData_EntityData *entity)
 void YellowSoul_Restart(u8 soul, s32 force)
 {
     const struct YellowSoulInfo *yellowSoul = GetYellowSoulInfo(soul);
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     if (yellowSoul->updateFunc == NULL)
         return;
@@ -2853,9 +2853,9 @@ void YellowSoul_Restart(u8 soul, s32 force)
  * @brief 320D8 | Giant Worm soul: regenerate (Player_RestoreHP(5)) every 0x3D
  * frames while HP < max and the player stands still.
  */
-void SkillGiantWormUse(struct EwramData_EntityData *entity)
+void SkillGiantWormUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *player;
+    struct Entity *player;
 
     entity->roomActive = 1;
     if (gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING)
@@ -2875,7 +2875,7 @@ void SkillGiantWormUse(struct EwramData_EntityData *entity)
 /**
  * @brief 32154 | Basilisk soul: DEF + DEF / 4, ATK - ATK / 2.
  */
-void SkillBasiliskUse(struct EwramData_EntityData *entity)
+void SkillBasiliskUse(struct Entity *entity)
 {
     entity->roomActive = 1;
     gEwramData->playerState.currentDEF += gEwramData->playerState.currentDEF / 4;
@@ -2902,7 +2902,7 @@ void YellowSoul_Stop(void)
 /**
  * @brief 32204 | Souls setting effect bits: soulStateFlags |= value.
  */
-void Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use(struct EwramData_EntityData *entity)
+void Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use(struct Entity *entity)
 {
     entity->roomActive = 1;
     gEwramData->playerStatus.soulStateFlags |= entity->ext.yellowSoul.value;
@@ -2912,7 +2912,7 @@ void Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_
  * @brief Mark the entity active and double current attack when the stored
  * selector is zero, otherwise double current defense.
  */
-void YellowSoul_DoubleAttackOrDefense(struct EwramData_EntityData *entity)
+void YellowSoul_DoubleAttackOrDefense(struct Entity *entity)
 {
     entity->roomActive = 1;
     if (entity->ext.yellowSoul.value == 0)
@@ -2924,7 +2924,7 @@ void YellowSoul_DoubleAttackOrDefense(struct EwramData_EntityData *entity)
 /**
  * @brief 3226C | Souls raising a stat: currentStats[param] += value.
  */
-void Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use(struct EwramData_EntityData *entity)
+void Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use(struct Entity *entity)
 {
     s16 *stat = gEwramData->playerState.currentStats;
 
@@ -2938,7 +2938,7 @@ void Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_De
  * @brief 322A0 | Souls giving resistances: resistances |= value (and
  * Player_ClearStatusEffects(value >> 6) when statusEffects is set).
  */
-void Skill_PoisonWorm_Ectoplasm_Gargoyle_Use(struct EwramData_EntityData *entity)
+void Skill_PoisonWorm_Ectoplasm_Gargoyle_Use(struct Entity *entity)
 {
     s32 resist = entity->ext.yellowSoul.value;
 
@@ -2954,7 +2954,7 @@ void Skill_PoisonWorm_Ectoplasm_Gargoyle_Use(struct EwramData_EntityData *entity
 /**
  * @brief 322E8 | Wooden Golem soul: Player_RestoreMP(1) every 32 frames.
  */
-void SkillWoodenGolemUse(struct EwramData_EntityData *entity)
+void SkillWoodenGolemUse(struct Entity *entity)
 {
     s32 ticks;
 
@@ -2968,7 +2968,7 @@ void SkillWoodenGolemUse(struct EwramData_EntityData *entity)
 /**
  * @brief 32310 | Zombie soul: STR, CON, INT * 5.5 when poisoned (STATUS_EFFECT_POISON).
  */
-void SkillZombieUse(struct EwramData_EntityData *entity)
+void SkillZombieUse(struct Entity *entity)
 {
     s16 *stats = gEwramData->playerState.currentStats;
     s32 i;
@@ -2986,7 +2986,7 @@ void SkillZombieUse(struct EwramData_EntityData *entity)
  * @brief 32360 | Lubicant soul: STR, CON (/ 8) and INT grow with the
  * missing HP fraction.
  */
-void SkillLubicantUse(struct EwramData_EntityData *entity)
+void SkillLubicantUse(struct Entity *entity)
 {
     s16 *stats = gEwramData->playerState.currentStats;
     s32 maxHp = gEwramData->playerStatus.maxHP;
@@ -3003,7 +3003,7 @@ void SkillLubicantUse(struct EwramData_EntityData *entity)
 /**
  * @brief 323DC | Headhunter soul: STR, CON, INT + 1 + souls / 16 (max 32).
  */
-void SkillHeadhunterUse(struct EwramData_EntityData *entity)
+void SkillHeadhunterUse(struct Entity *entity)
 {
     s16 *stats = gEwramData->playerState.currentStats;
     s16 bonus = gEwramData->playerStatus.totalNbrSoulsCollected >> 4;

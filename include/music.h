@@ -20,7 +20,7 @@ extern void Music_StartOverride(s32 song);
 extern void Music_StopOverride(void);
 extern void Music_SubmitCommandOnce(s32 song);
 extern s32 GameModeGameOverUpdate(void);
-extern void GameOverText_Draw(struct EwramData_EntityData *entity);
+extern void GameOverText_Draw(struct Entity *entity);
 extern s32 GameModeCreditsUpdate(void);
 
 #endif /* MUSIC_H */

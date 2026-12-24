@@ -24,15 +24,15 @@
 #include "constants/room_entities.h"
 #include "math_inline.h"
 
-void Persephone_UpdateWalk(struct EwramData_EntityData *);
-void Persephone_UpdateAttack(struct EwramData_EntityData *);
-void Persephone_UpdatePreview(struct EwramData_EntityData *);
-void Persephone_UpdateKnockdown(struct EwramData_EntityData *);
-u8 Persephone_LoadGraphics(struct EwramData_EntityData *);
-void Persephone_DamagePlayerOnContact(struct EwramData_EntityData *);
-void Persephone_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void Persephone_SpawnAttackBox(struct EwramData_EntityData *, s32, s32);
-void PersephoneAttackBox_Update(struct EwramData_EntityData *);
+void Persephone_UpdateWalk(struct Entity *);
+void Persephone_UpdateAttack(struct Entity *);
+void Persephone_UpdatePreview(struct Entity *);
+void Persephone_UpdateKnockdown(struct Entity *);
+u8 Persephone_LoadGraphics(struct Entity *);
+void Persephone_DamagePlayerOnContact(struct Entity *);
+void Persephone_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void Persephone_SpawnAttackBox(struct Entity *, s32, s32);
+void PersephoneAttackBox_Update(struct Entity *);
 
 /* States of Persephone (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -64,7 +64,7 @@ enum {
 };
 
 /* Dispatch Persephone's AI, death, reaction and display states. */
-void EnemyPersephoneUpdate(struct EwramData_EntityData *entity)
+void EnemyPersephoneUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state != PERSEPHONE_STATE_DEATH)
@@ -120,7 +120,7 @@ void EnemyPersephoneUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Initialize Persephone's graphics, collisions and initial facing. */
-void EnemyPersephoneCreate(struct EwramData_EntityData *entity)
+void EnemyPersephoneCreate(struct Entity *entity)
 {
     if (!Persephone_LoadGraphics(entity))
     {
@@ -154,7 +154,7 @@ void EnemyPersephoneCreate(struct EwramData_EntityData *entity)
  * 5 / 6 walk towards / away from the player at half speed and switch on the
  * player box (Target_IsInRect), a wall (Entity_ClampXToRoom) or randomly.
  */
-void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
+void Persephone_UpdateWalk(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -296,7 +296,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
  * and swing, spawning a one-frame hit box in front (Persephone_SpawnAttackBox,
  * sound 0x85); then back to state PERSEPHONE_STATE_WALK.
  */
-void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
+void Persephone_UpdateAttack(struct Entity *entity)
 {
     s32 v;
     s32 r;
@@ -456,7 +456,7 @@ enum {
  * @brief Bestiary preview state (PERSEPHONE_STATE_PREVIEW): every 120 frames play animation 1
  * once, then idle again.
  */
-void Persephone_UpdatePreview(struct EwramData_EntityData *entity)
+void Persephone_UpdatePreview(struct Entity *entity)
 {
     s32 state = entity->subState;
     switch (state)
@@ -487,7 +487,7 @@ void Persephone_UpdatePreview(struct EwramData_EntityData *entity)
  * with Entity_DrawWithOffsetCopy instead of Sprite_DrawEntity. Return 0 when no
  * graphics slot is free, else 1.
  */
-u8 Persephone_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Persephone_LoadGraphics(struct Entity *entity)
 {
     s32 graphics = ObjGfx_LoadResource(sPersephoneGfx, 0);
     u16 x, y;
@@ -511,7 +511,7 @@ u8 Persephone_LoadGraphics(struct EwramData_EntityData *entity)
  * rewards and die (song 0x1CC, 70 frames, PERSEPHONE_STATE_DEATH); a hit of type 3 / 4
  * knocks it down with 1/4 chance (animation 6, state PERSEPHONE_STATE_KNOCKDOWN).
  */
-void Persephone_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Persephone_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 attack = Player_CalculateAttackPower(hit[2]);
     struct EntityHit *attackerHit = &attacker->hit;
@@ -542,9 +542,9 @@ void Persephone_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
  * @brief Spawn an invisible one-frame attack box {-20, -24, 12, 14} at (x, y)
  * facing like parent, with its attack.
  */
-void Persephone_SpawnAttackBox(struct EwramData_EntityData *parent, s32 x, s32 y)
+void Persephone_SpawnAttackBox(struct Entity *parent, s32 x, s32 y)
 {
-    struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, PersephoneAttackBox_Update);
+    struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, PersephoneAttackBox_Update);
     struct SpriteBox box = { -20, -24, 12, 14 };
     if (part)
     {
@@ -572,7 +572,7 @@ void Persephone_SpawnAttackBox(struct EwramData_EntityData *parent, s32 x, s32 y
  * @brief Attack box update: contact test, delete when its counter
  * (ext.persephone.boxTime) ends.
  */
-void PersephoneAttackBox_Update(struct EwramData_EntityData *entity)
+void PersephoneAttackBox_Update(struct Entity *entity)
 {
     struct HitResult result;
     Hit_CheckWithPlayer(&result, entity);
@@ -584,7 +584,7 @@ void PersephoneAttackBox_Update(struct EwramData_EntityData *entity)
  * @brief Knock-down state (PERSEPHONE_STATE_KNOCKDOWN): fall with gravity and, on landing, resume
  * the walk state (sub-state 6, animation 5).
  */
-void Persephone_UpdateKnockdown(struct EwramData_EntityData *entity)
+void Persephone_UpdateKnockdown(struct Entity *entity)
 {
     entity->accelY.whole = 0x2800;
     entity->velX.whole = 0;
@@ -605,7 +605,7 @@ void Persephone_UpdateKnockdown(struct EwramData_EntityData *entity)
  * 0) and set ext.persephone.contactHit on the entity in ENTITY_OWNER (the owner
  * of an attack box).
  */
-void Persephone_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Persephone_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage effect;
     effect.attack = entity->attack;

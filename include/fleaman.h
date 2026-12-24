@@ -7,7 +7,7 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void Fleaman_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-extern void Fleaman_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+extern void Fleaman_DamagePlayerOnContact(struct Entity *entity);
+extern void Fleaman_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 #endif /* FLEAMAN_H */

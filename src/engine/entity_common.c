@@ -33,7 +33,7 @@
 #include "sprite_slot.h"
 #include "macros.h"
 
-static inline void AccelerateX(struct EwramData_EntityData *entity, s32 maxSpeed)
+static inline void AccelerateX(struct Entity *entity, s32 maxSpeed)
 {
     entity->velX.whole += entity->accelX.whole;
     if (maxSpeed != 0)
@@ -49,7 +49,7 @@ static inline void AccelerateX(struct EwramData_EntityData *entity, s32 maxSpeed
         }
     }
 }
-static inline void AccelerateY(struct EwramData_EntityData *entity, s32 maxSpeed)
+static inline void AccelerateY(struct Entity *entity, s32 maxSpeed)
 {
     entity->velY.whole += entity->accelY.whole;
     if (maxSpeed != 0)
@@ -65,35 +65,35 @@ static inline void AccelerateY(struct EwramData_EntityData *entity, s32 maxSpeed
         }
     }
 }
-static inline void MoveX(struct EwramData_EntityData *entity)
+static inline void MoveX(struct Entity *entity)
 {
     entity->posX.whole += entity->velX.whole;
 }
-static inline void MoveY(struct EwramData_EntityData *entity)
+static inline void MoveY(struct Entity *entity)
 {
     entity->posY.whole += entity->velY.whole;
 }
-static inline void AccelerateAndMove(struct EwramData_EntityData *entity, s32 maxSpeed)
+static inline void AccelerateAndMove(struct Entity *entity, s32 maxSpeed)
 {
     AccelerateX(entity, maxSpeed);
     AccelerateY(entity, maxSpeed);
     MoveX(entity);
     MoveY(entity);
 }
-static inline void DampVelocityX(struct EwramData_EntityData *entity, s32 factor)
+static inline void DampVelocityX(struct Entity *entity, s32 factor)
 {
     entity->velX.whole = entity->velX.whole * (factor - 1) / factor;
 }
 
 extern const u8 sEntityVisibilityPattern[];
-extern void Hit_GetContactPoint(s32 a, struct EwramData_EntityData *b, s16 *outX, s16 *outY);
+extern void Hit_GetContactPoint(s32 a, struct Entity *b, s16 *outX, s16 *outY);
 
-void Effect_UpdateFallingFrameParticle(struct EwramData_EntityData *entity);
-void Effect_UpdateStationaryAnimation(struct EwramData_EntityData *entity);
-void TimedEntity_Update(struct EwramData_EntityData *entity);
+void Effect_UpdateFallingFrameParticle(struct Entity *entity);
+void Effect_UpdateStationaryAnimation(struct Entity *entity);
+void TimedEntity_Update(struct Entity *entity);
 
 /* Offset to the far corner of a part, counting parts in reverse order. */
-void Sprite_GetPartCornerOffset(struct EwramData_EntityData *entity, s32 index, s16 *offset)
+void Sprite_GetPartCornerOffset(struct Entity *entity, s32 index, s16 *offset)
 {
     struct SpriteSheet *animation = SpriteSlot_GetSheet(&entity->spriteSlot);
     u8 frameIndex = entity->animFrame;
@@ -118,7 +118,7 @@ void Sprite_GetPartCornerOffset(struct EwramData_EntityData *entity, s32 index, 
  * @brief Return the flipped center offset of the reverse-indexed sprite part,
  * clamping indices above the part count to its last index.
  */
-void Sprite_GetPartCenterOffset(struct EwramData_EntityData *entity, s32 index, s16 *offset)
+void Sprite_GetPartCenterOffset(struct Entity *entity, s32 index, s16 *offset)
 {
     struct SpriteSheet *animation = SpriteSlot_GetSheet(&entity->spriteSlot);
     u8 frameIndex = entity->animFrame;
@@ -143,7 +143,7 @@ void Sprite_GetPartCenterOffset(struct EwramData_EntityData *entity, s32 index, 
  * @brief Return the flipped origin offset of the reverse-indexed sprite part,
  * clamping indices above the part count to its last index.
  */
-void Sprite_GetPartOriginOffset(struct EwramData_EntityData *entity, s32 index, s16 *offset)
+void Sprite_GetPartOriginOffset(struct Entity *entity, s32 index, s16 *offset)
 {
     struct SpriteSheet *animation = SpriteSlot_GetSheet(&entity->spriteSlot);
     u8 frameIndex = entity->animFrame;
@@ -169,7 +169,7 @@ void Sprite_GetPartOriginOffset(struct EwramData_EntityData *entity, s32 index, 
  * While state is 0 sample part 0 center plus 4 pixels for ground
  * impact; emit the shared impact particle or remove outside bounds.
  */
-void Effect_UpdateSpriteDebris(struct EwramData_EntityData *entity)
+void Effect_UpdateSpriteDebris(struct Entity *entity)
 {
     s16 offset[2];
     s32 x;
@@ -189,7 +189,7 @@ void Effect_UpdateSpriteDebris(struct EwramData_EntityData *entity)
     if ((s16)Collision_GetGroundOffset(x + (s16)background->xPos.split.pixel + entity->ext.spriteDebris.probeX,
             entity->posY.split.pixel + (s16)background->yPos.split.pixel + entity->ext.spriteDebris.probeY))
     {
-        struct EwramData_EntityData *particle = Effect_SpawnShared(
+        struct Entity *particle = Effect_SpawnShared(
             entity->posX.whole + (entity->ext.spriteDebris.probeX << 16),
             entity->posY.whole + (entity->ext.spriteDebris.probeY << 16) - 0x40000, 4, 6);
         if (particle != NULL)
@@ -214,7 +214,7 @@ void Effect_UpdateSpriteDebris(struct EwramData_EntityData *entity)
  * and move. Use the sampled ground/tile result to choose an impact
  * effect and request deletion; preserve sampling before movement.
  */
-void Effect_UpdateDebrisWithTileImpact(struct EwramData_EntityData *entity)
+void Effect_UpdateDebrisWithTileImpact(struct Entity *entity)
 {
     u16 x = ScreenToRoomX(&entity->posX.split.pixel);
     u16 y = ScreenToRoomY(&entity->posY.split.pixel);
@@ -242,7 +242,7 @@ void Effect_UpdateDebrisWithTileImpact(struct EwramData_EntityData *entity)
  * wall samples, optional floor filtering and step size. Return
  * wall/ceiling/floor/slope bits and store the landing tile flags.
  */
-s32 Entity_MoveWithCollisionProfile(struct EwramData_EntityData *entity, const s16 *profile, u16 stepSize, s32 flags)
+s32 Entity_MoveWithCollisionProfile(struct Entity *entity, const s16 *profile, u16 stepSize, s32 flags)
 {
     s32 count = profile[0];
     const s16 *sample = profile + 4;
@@ -364,7 +364,7 @@ s32 Entity_MoveWithCollisionProfile(struct EwramData_EntityData *entity, const s
 /* Walk with facing/slope adjustment and restore position when collision
  * or the requested floor-support condition rejects movement. */
 
-s32 Entity_Walk(struct EwramData_EntityData *entity, s32 speed, const void *profile, s32 flags)
+s32 Entity_Walk(struct Entity *entity, s32 speed, const void *profile, s32 flags)
 {
     u32 oldX = entity->posX.whole;
     u32 oldY = entity->posY.whole;
@@ -421,7 +421,7 @@ s32 Entity_Walk(struct EwramData_EntityData *entity, s32 speed, const void *prof
 
 /* Common pre-update entity culling and collision callback. */
 
-s32 Enemy_PreUpdate(struct EwramData_EntityData *entity)
+s32 Enemy_PreUpdate(struct Entity *entity)
 {
     struct HitResult result;
     const struct EntityTemplate *entry = &sEnemyData[entity->enemyId];
@@ -458,7 +458,7 @@ u32 RandomModuloAtLeast(u32 modulus, u32 minimum)
 /**
  * @brief 6CCD0 | Clear byte 0x504 and start sequence 0 via Anim_StartIndexed.
  */
-void GiantGhost_ResetAnimation(struct EwramData_EntityData *entity)
+void GiantGhost_ResetAnimation(struct Entity *entity)
 {
     entity->ext.giantGhost.unusedFlag = 0;
     Anim_StartIndexed(entity, 0, 0, 0);
@@ -469,7 +469,7 @@ void GiantGhost_ResetAnimation(struct EwramData_EntityData *entity)
  * 8 pixels right on layer 0x1D. Restore X, Y and sprite layer
  * after the second draw; no specific visual role is asserted.
  */
-void Entity_DrawWithOffsetCopy(struct EwramData_EntityData *entity)
+void Entity_DrawWithOffsetCopy(struct Entity *entity)
 {
     s32 oldX;
     s32 oldY;
@@ -493,7 +493,7 @@ void Entity_DrawWithOffsetCopy(struct EwramData_EntityData *entity)
 /**
  * @brief 6CD38 | Target x position (16.16).
  */
-s32 Target_GetX(struct EwramData_EntityData *entity)
+s32 Target_GetX(struct Entity *entity)
 {
     if (gEwramData->gameState.linkPlay)
         return gEwramData->playerState.linkTargetProxy->posX.whole;
@@ -505,7 +505,7 @@ s32 Target_GetX(struct EwramData_EntityData *entity)
 /**
  * @brief 6CD78 | Target y position (16.16).
  */
-s32 Target_GetY(struct EwramData_EntityData *entity)
+s32 Target_GetY(struct Entity *entity)
 {
     if (gEwramData->gameState.linkPlay)
         return gEwramData->playerState.linkTargetProxy->posY.whole;
@@ -517,9 +517,9 @@ s32 Target_GetY(struct EwramData_EntityData *entity)
 /**
  * @brief 6CDB8 | Target x position, integer part.
  */
-s32 Target_GetPixelX(struct EwramData_EntityData *entity)
+s32 Target_GetPixelX(struct Entity *entity)
 {
-    struct EwramData_EntityData *target;
+    struct Entity *target;
 
     if (!gEwramData->gameState.linkPlay)
     {
@@ -538,9 +538,9 @@ s32 Target_GetPixelX(struct EwramData_EntityData *entity)
 /**
  * @brief 6CDFC | Target y position, integer part.
  */
-s32 Target_GetPixelY(struct EwramData_EntityData *entity)
+s32 Target_GetPixelY(struct Entity *entity)
 {
-    struct EwramData_EntityData *target;
+    struct Entity *target;
 
     if (!gEwramData->gameState.linkPlay)
     {
@@ -560,7 +560,7 @@ s32 Target_GetPixelY(struct EwramData_EntityData *entity)
  * @brief Return alternate-target X velocity when flag linkPlay is set,
  * otherwise primary-target X velocity or 0 when no target exists.
  */
-s32 Target_GetVelocityX(struct EwramData_EntityData *entity)
+s32 Target_GetVelocityX(struct Entity *entity)
 {
     if (gEwramData->gameState.linkPlay)
         return gEwramData->playerState.linkTargetProxy->velX.whole;
@@ -573,7 +573,7 @@ s32 Target_GetVelocityX(struct EwramData_EntityData *entity)
  * @brief Return alternate-target Y velocity when flag linkPlay is set,
  * otherwise primary-target Y velocity or 0 when no target exists.
  */
-s32 Target_GetVelocityY(struct EwramData_EntityData *entity)
+s32 Target_GetVelocityY(struct Entity *entity)
 {
     if (gEwramData->gameState.linkPlay)
         return gEwramData->playerState.linkTargetProxy->velY.whole;
@@ -587,7 +587,7 @@ s32 Target_GetVelocityY(struct EwramData_EntityData *entity)
  * of the supplied entity flip if the primary target is NULL.
  * Unlike position/velocity helpers, ignore alternate-target mode.
  */
-s32 Target_GetFlipXOrOpposite(struct EwramData_EntityData *entity)
+s32 Target_GetFlipXOrOpposite(struct Entity *entity)
 {
     if (gEwramData->playerState.enemyTarget == NULL)
         return entity->flipX ^ 1;
@@ -599,9 +599,9 @@ s32 Target_GetFlipXOrOpposite(struct EwramData_EntityData *entity)
  * EntityDistance is at most the supplied limit, else 0.
  * This helper does not select the alternate target.
  */
-s32 Target_IsWithinDistance(struct EwramData_EntityData *entity, u32 maxDistance)
+s32 Target_IsWithinDistance(struct Entity *entity, u32 maxDistance)
 {
-    struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
+    struct Entity *target = gEwramData->playerState.enemyTarget;
 
     if (target == NULL || (u32)EntityDistance(entity, target) > maxDistance)
         return 0;
@@ -612,9 +612,9 @@ s32 Target_IsWithinDistance(struct EwramData_EntityData *entity, u32 maxDistance
  * @brief Return 1 when signed entity X minus target X is negative, meaning the
  * target is to the right; missing target returns entity flipX.
  */
-s32 Entity_IsTargetRight(struct EwramData_EntityData *entity)
+s32 Entity_IsTargetRight(struct Entity *entity)
 {
-    struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
+    struct Entity *target = gEwramData->playerState.enemyTarget;
 
     if (gEwramData->gameState.linkPlay)
         target = gEwramData->playerState.linkTargetProxy;
@@ -631,9 +631,9 @@ s32 Entity_IsTargetRight(struct EwramData_EntityData *entity)
  * @brief Return 1 when entity Y minus target Y is negative, meaning the target
  * is below; missing target returns a random bit.
  */
-s32 Entity_IsTargetBelow(struct EwramData_EntityData *entity)
+s32 Entity_IsTargetBelow(struct Entity *entity)
 {
-    struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
+    struct Entity *target = gEwramData->playerState.enemyTarget;
 
     if (gEwramData->gameState.linkPlay)
         target = gEwramData->playerState.linkTargetProxy;
@@ -668,7 +668,7 @@ s32 Target_IsInRect(s32 left_, s32 top_, s32 width_, s32 height_)
  * @brief Return Euclidean distance to Target_GetX/Y using truncated whole-pixel
  * differences and a signed-halfword result.
  */
-s16 Entity_GetTargetDistance(struct EwramData_EntityData *entity)
+s16 Entity_GetTargetDistance(struct Entity *entity)
 {
     s32 dx;
     s32 dy;
@@ -732,7 +732,7 @@ s32 Collision_IsSlopeTile(s16 x, s16 y)
  *
  * @return 1 when outside, 0 when inside
  */
-s32 EntityIsOutsideScreen(struct EwramData_EntityData *entity, s32 margin)
+s32 EntityIsOutsideScreen(struct Entity *entity, s32 margin)
 {
     s16 margins[7][2];
     s32 pos;
@@ -753,7 +753,7 @@ s32 EntityIsOutsideScreen(struct EwramData_EntityData *entity, s32 margin)
  * @brief Compare room X in eight-pixel tiles with the supplied tile margin;
  * return 1 at the left margin, 2 at the right, otherwise zero.
  */
-s32 Entity_GetHorizontalRoomEdge(struct EwramData_EntityData *entity, s32 margin)
+s32 Entity_GetHorizontalRoomEdge(struct Entity *entity, s32 margin)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     struct BgMapMetadata *metadata = bg->pBgMetadata;
@@ -778,7 +778,7 @@ s32 Entity_GetHorizontalRoomEdge(struct EwramData_EntityData *entity, s32 margin
  * @brief Apply horizontal and vertical flip adjustments to the four-word
  * rectangle view.
  */
-void Entity_ApplyFlipToRect32(struct EwramData_EntityData *entity, struct FlipRect32 *rect)
+void Entity_ApplyFlipToRect32(struct Entity *entity, struct FlipRect32 *rect)
 {
     if (entity->flipX)
         rect->x = -(rect->width + rect->x);
@@ -790,7 +790,7 @@ void Entity_ApplyFlipToRect32(struct EwramData_EntityData *entity, struct FlipRe
  * @brief Apply flip adjustments to a packed SpriteBox; the vertical
  * adjustment is written into height rather than y.
  */
-void Entity_ApplyFlipToSpriteBox(struct EwramData_EntityData *entity, struct SpriteBox *box)
+void Entity_ApplyFlipToSpriteBox(struct Entity *entity, struct SpriteBox *box)
 {
     s32 extent;
 
@@ -810,7 +810,7 @@ void Entity_ApplyFlipToSpriteBox(struct EwramData_EntityData *entity, struct Spr
  * @brief 6D244 | Activate the entity box slot with type 8, then call
  * Entity_UpdateBoxes.
  */
-void Entity_EnableBoxes(struct EwramData_EntityData *entity, void *onHit, void *onHurt)
+void Entity_EnableBoxes(struct Entity *entity, void *onHit, void *onHurt)
 {
     Hit_Enable(entity, 8, onHit, onHurt);
     Entity_UpdateBoxes(entity);
@@ -820,7 +820,7 @@ void Entity_EnableBoxes(struct EwramData_EntityData *entity, void *onHit, void *
  * @brief Interpret animation steps as SpriteFrame records and return the
  * largest boxCount over stepCount records.
  */
-s32 Anim_GetMaxBoxCount(struct EwramData_EntityData *entity)
+s32 Anim_GetMaxBoxCount(struct Entity *entity)
 {
     struct SpriteFrame *frames;
     s32 maxBoxes;
@@ -840,7 +840,7 @@ s32 Anim_GetMaxBoxCount(struct EwramData_EntityData *entity)
  * @brief 6D288 | Entity_MoveWithCollisionAlt with a fixed last argument of
  * 0x80000.
  */
-s32 Entity_MoveWithCollisionDefault(struct EwramData_EntityData *entity, s32 landingVelocity, s32 ceilingOffset)
+s32 Entity_MoveWithCollisionDefault(struct Entity *entity, s32 landingVelocity, s32 ceilingOffset)
 {
     return Entity_MoveWithCollisionAlt(entity, landingVelocity, ceilingOffset, 0x80000);
 }
@@ -849,7 +849,7 @@ s32 Entity_MoveWithCollisionDefault(struct EwramData_EntityData *entity, s32 lan
  * @brief Return a 16.16 distance from the supplied point to entity position
  * plus BG1 scroll, using whole-pixel differences before square root.
  */
-s32 Entity_GetRoomPointDistance(struct EwramData_EntityData *entity, s32 x, s32 y)
+s32 Entity_GetRoomPointDistance(struct Entity *entity, s32 x, s32 y)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s32 dxSquared;
@@ -874,7 +874,7 @@ s32 Entity_GetRoomPointDistance(struct EwramData_EntityData *entity, s32 x, s32 
  * @brief 6D2F8 | Set the velocity from an angle (0x10000 = full turn) and a
  * 16.16 speed, using Sin (sine) and FixedMultiply (fixed multiply).
  */
-void EntitySetVelocityFromAngle(struct EwramData_EntityData *entity, s32 angle, s32 speed)
+void EntitySetVelocityFromAngle(struct Entity *entity, s32 angle, s32 speed)
 {
     if (speed == 0x10000)
     {
@@ -892,7 +892,7 @@ void EntitySetVelocityFromAngle(struct EwramData_EntityData *entity, s32 angle, 
  * @brief 6D344 | Accelerate in both axes, clamping the speed to maxSpeed
  * (0 = no limit).
  */
-void EntityAccelerate(struct EwramData_EntityData *entity, s32 maxSpeed)
+void EntityAccelerate(struct Entity *entity, s32 maxSpeed)
 {
     EntityAccelerateX(entity, maxSpeed);
     EntityAccelerateY(entity, maxSpeed);
@@ -901,7 +901,7 @@ void EntityAccelerate(struct EwramData_EntityData *entity, s32 maxSpeed)
 /**
  * @brief 6D35C | Accelerate horizontally, clamping to maxSpeed (0 = no limit).
  */
-void EntityAccelerateX(struct EwramData_EntityData *entity, s32 maxSpeed)
+void EntityAccelerateX(struct Entity *entity, s32 maxSpeed)
 {
     AccelerateX(entity, maxSpeed);
 }
@@ -909,7 +909,7 @@ void EntityAccelerateX(struct EwramData_EntityData *entity, s32 maxSpeed)
 /**
  * @brief 6D384 | Accelerate vertically, clamping to maxSpeed (0 = no limit).
  */
-void EntityAccelerateY(struct EwramData_EntityData *entity, s32 maxSpeed)
+void EntityAccelerateY(struct Entity *entity, s32 maxSpeed)
 {
     AccelerateY(entity, maxSpeed);
 }
@@ -917,7 +917,7 @@ void EntityAccelerateY(struct EwramData_EntityData *entity, s32 maxSpeed)
 /**
  * @brief 6D3AC | Move by the velocity in both axes.
  */
-void EntityMove(struct EwramData_EntityData *entity)
+void EntityMove(struct Entity *entity)
 {
     MoveX(entity);
     MoveY(entity);
@@ -926,7 +926,7 @@ void EntityMove(struct EwramData_EntityData *entity)
 /**
  * @brief 6D3C0 | Move horizontally by the velocity.
  */
-void EntityMoveX(struct EwramData_EntityData *entity)
+void EntityMoveX(struct Entity *entity)
 {
     MoveX(entity);
 }
@@ -934,7 +934,7 @@ void EntityMoveX(struct EwramData_EntityData *entity)
 /**
  * @brief 6D3CC | Move vertically by the velocity.
  */
-void EntityMoveY(struct EwramData_EntityData *entity)
+void EntityMoveY(struct Entity *entity)
 {
     MoveY(entity);
 }
@@ -942,7 +942,7 @@ void EntityMoveY(struct EwramData_EntityData *entity)
 /**
  * @brief 6D3D8 | Accelerate (clamped) and move in both axes.
  */
-void EntityAccelerateAndMove(struct EwramData_EntityData *entity, s32 maxSpeed)
+void EntityAccelerateAndMove(struct Entity *entity, s32 maxSpeed)
 {
     AccelerateX(entity, maxSpeed);
     AccelerateY(entity, maxSpeed);
@@ -953,7 +953,7 @@ void EntityAccelerateAndMove(struct EwramData_EntityData *entity, s32 maxSpeed)
 /**
  * @brief 6D430 | Accelerate (clamped) and move horizontally.
  */
-void EntityAccelerateAndMoveX(struct EwramData_EntityData *entity, s32 maxSpeed)
+void EntityAccelerateAndMoveX(struct Entity *entity, s32 maxSpeed)
 {
     AccelerateX(entity, maxSpeed);
     MoveX(entity);
@@ -962,7 +962,7 @@ void EntityAccelerateAndMoveX(struct EwramData_EntityData *entity, s32 maxSpeed)
 /**
  * @brief 6D460 | Accelerate (clamped) and move vertically.
  */
-void EntityAccelerateAndMoveY(struct EwramData_EntityData *entity, s32 maxSpeed)
+void EntityAccelerateAndMoveY(struct Entity *entity, s32 maxSpeed)
 {
     AccelerateY(entity, maxSpeed);
     MoveY(entity);
@@ -971,7 +971,7 @@ void EntityAccelerateAndMoveY(struct EwramData_EntityData *entity, s32 maxSpeed)
 /**
  * @brief 6D490 | Damp the horizontal velocity: v = v * (factor - 1) / factor.
  */
-void EntityDampVelocityX(struct EwramData_EntityData *entity, s32 factor)
+void EntityDampVelocityX(struct Entity *entity, s32 factor)
 {
     entity->velX.whole = entity->velX.whole * (factor - 1) / factor;
 }
@@ -979,7 +979,7 @@ void EntityDampVelocityX(struct EwramData_EntityData *entity, s32 factor)
 /**
  * @brief 6D4A8 | Damp the vertical velocity: v = v * (factor - 1) / factor.
  */
-void EntityDampVelocityY(struct EwramData_EntityData *entity, s32 factor)
+void EntityDampVelocityY(struct Entity *entity, s32 factor)
 {
     entity->velY.whole = entity->velY.whole * (factor - 1) / factor;
 }
@@ -988,7 +988,7 @@ void EntityDampVelocityY(struct EwramData_EntityData *entity, s32 factor)
  * @brief 6D4C0 | 1 when gameState.bestiaryPreview is clear, timeStopTimer is non-zero
  * and the entity type's info does not resist ATTACK_ATTR_TIME_STOP; otherwise 0.
  */
-s32 Entity_IsTimeStopped(struct EwramData_EntityData *entity)
+s32 Entity_IsTimeStopped(struct Entity *entity)
 {
     if (!gEwramData->gameState.bestiaryPreview && gEwramData->gameState.timeStopTimer != 0
         && !(sEnemyData[entity->enemyId].resistAttributes & ATTACK_ATTR_TIME_STOP))
@@ -1017,7 +1017,7 @@ s32 Entity_GetVisibilityPattern(s32 step)
  * @brief 6D54C | 1 when the entity's 0x518 value is below the hp of its type
  * info, else 0.
  */
-s32 Enemy_IsDamaged(struct EwramData_EntityData *entity)
+s32 Enemy_IsDamaged(struct Entity *entity)
 {
     if ((s16)entity->hp < sEnemyData[entity->enemyId].hp)
         return 1;
@@ -1030,7 +1030,7 @@ s32 Enemy_IsDamaged(struct EwramData_EntityData *entity)
  */
 void Effect_SpawnAt(s32 x, s32 y, s32 layer)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RisingEffect_Update);
     if (child != NULL)
@@ -1052,7 +1052,7 @@ void Effect_SpawnRandom(s32 x, s32 y, s32 width, s32 height, s32 layer)
     s32 dy = RandomNumberGenerator() % height - height / 2;
     s32 px = x + dx;
     s32 py = y + dy;
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RisingEffect_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RisingEffect_Update);
 
     if (entity != NULL)
     {
@@ -1070,7 +1070,7 @@ void Effect_SpawnRandom(s32 x, s32 y, s32 width, s32 height, s32 layer)
  */
 void Effect_SpawnEmberParticle(s32 x, s32 y, s32 vx, s32 vy, s32 layer)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     s32 gfx;
 
     if (entity != NULL)
@@ -1097,7 +1097,7 @@ void Effect_SpawnEmberParticle(s32 x, s32 y, s32 vx, s32 vy, s32 layer)
  */
 void Effect_SpawnShortEmberParticle(s32 x, s32 y, s32 vx, s32 vy, s32 layer)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     s32 gfx;
 
     if (entity != NULL)
@@ -1126,7 +1126,7 @@ void Effect_SpawnShortEmberParticle(s32 x, s32 y, s32 vx, s32 vy, s32 layer)
  */
 void Effect_SpawnTimedFrameParticle(s32 x, s32 y, s32 vx, s32 vy, s32 layer, s32 damping, s32 flags, s32 palette, s32 duration)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTimedParticle);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTimedParticle);
     s32 gfx;
 
     if (entity != NULL)
@@ -1154,7 +1154,7 @@ void Effect_SpawnTimedFrameParticle(s32 x, s32 y, s32 vx, s32 vy, s32 layer, s32
  */
 void Effect_SpawnRisingParticle(s32 x, s32 y, s32 layer, s32 mode)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     s32 gfx;
 
     if (entity != NULL)
@@ -1189,7 +1189,7 @@ void Effect_SpawnRisingParticle(s32 x, s32 y, s32 layer, s32 mode)
  */
 void Effect_SpawnFadingParticle(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32 variant)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     s32 gfx;
 
     if (child == NULL)
@@ -1218,7 +1218,7 @@ void Effect_SpawnFadingParticle(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32
  */
 void Effect_SpawnConfiguredParticle(s32 x, s32 y, s32 velX, s32 velY, s32 spriteLayer, s32 variant, s32 flags, s32 palette)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     s32 gfx;
 
     if (child == NULL)
@@ -1248,7 +1248,7 @@ void Effect_SpawnConfiguredParticle(s32 x, s32 y, s32 velX, s32 velY, s32 sprite
  */
 void Effect_SpawnParticleWithDamping(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32 variant, s32 damping, s32 flags, s32 palette)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticleWithDamping);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticleWithDamping);
     s32 gfx;
 
     if (child == NULL)
@@ -1288,7 +1288,7 @@ void Effect_SpawnRisingParticleInBox(s32 x, s32 y, s32 width, s32 height, s32 la
  */
 void Effect_SpawnFadingParticleCopy(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32 variant)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateRandomlyAnimatedParticle);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateRandomlyAnimatedParticle);
     s32 gfx;
 
     if (child == NULL)
@@ -1318,7 +1318,7 @@ void Effect_SpawnFadingParticleCopy(s32 x, s32 y, s32 velX, s32 velY, s32 layer,
  */
 void Effect_SpawnRingParticle(s32 x, s32 y, s32 velX, s32 velY, s32 spriteLayer, s32 flags, s32 palette)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     s32 gfx;
 
     if (child == NULL)
@@ -1344,7 +1344,7 @@ void Effect_SpawnRingParticle(s32 x, s32 y, s32 velX, s32 velY, s32 spriteLayer,
  */
 void Effect_SpawnFallingFrameParticle(s32 x, s32 y, s32 velX, s32 velY, s32 layer)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateFallingFrameParticle);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateFallingFrameParticle);
     s32 gfx;
 
     if (child == NULL)
@@ -1371,7 +1371,7 @@ void Effect_SpawnFallingFrameParticle(s32 x, s32 y, s32 velX, s32 velY, s32 laye
  */
 void Effect_SpawnStationaryAnimation(s32 x, s32 y, s32 layer)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateStationaryAnimation);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateStationaryAnimation);
     s32 gfx;
 
     if (child == NULL)
@@ -1393,7 +1393,7 @@ void Effect_SpawnStationaryAnimation(s32 x, s32 y, s32 layer)
  */
 void Effect_SpawnFallingPiece(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32 piece)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTimedParticle);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTimedParticle);
     s32 gfx;
 
     if (child == NULL)
@@ -1425,7 +1425,7 @@ void Effect_SpawnFallingPiece(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32 p
  */
 void Effect_SpawnSpatterParticle(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32 paletteOffset)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     s32 gfx;
 
     if (child == NULL)
@@ -1452,7 +1452,7 @@ void Effect_SpawnSpatterParticle(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s3
  */
 void Effect_SpawnTimedEntity(s32 x, s32 y, s32 unused2, s32 unused3, s32 unused4, s32 layer)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, TimedEntity_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, TimedEntity_Update);
 
     if (child == NULL)
         return;
@@ -1470,9 +1470,9 @@ void Effect_SpawnTimedEntity(s32 x, s32 y, s32 unused2, s32 unused3, s32 unused4
  * Honor ENEMY_FLAG_TARGET_PLAYER and alternate-target mode;
  * return 0 when the normal primary target is NULL.
  */
-s32 Entity_GetTargetOffsetX(struct EwramData_EntityData *entity)
+s32 Entity_GetTargetOffsetX(struct Entity *entity)
 {
-    struct EwramData_EntityData *target;
+    struct Entity *target;
     s32 x, current;
     if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         target = gEwramData->playerState.player;
@@ -1500,9 +1500,9 @@ s32 Entity_GetTargetOffsetX(struct EwramData_EntityData *entity)
  * Honor ENEMY_FLAG_TARGET_PLAYER and alternate-target mode;
  * return 0 when the normal primary target is NULL.
  */
-s32 Entity_GetTargetOffsetY(struct EwramData_EntityData *entity)
+s32 Entity_GetTargetOffsetY(struct Entity *entity)
 {
-    struct EwramData_EntityData *target;
+    struct Entity *target;
     s32 x, current;
     if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         target = gEwramData->playerState.player;
@@ -1529,7 +1529,7 @@ s32 Entity_GetTargetOffsetY(struct EwramData_EntityData *entity)
  * @brief 6DF20 | Animate; refresh the boxes (Entity_UpdateBoxes) when the frame
  * id animFrame changed.
  */
-void Entity_AnimateWithBoxes(struct EwramData_EntityData *entity)
+void Entity_AnimateWithBoxes(struct Entity *entity)
 {
     u8 frame = entity->animFrame;
 
@@ -1543,7 +1543,7 @@ void Entity_AnimateWithBoxes(struct EwramData_EntityData *entity)
  * entity lies outside the room of background 1, in 8 px tiles (rooms of one
  * screen are 30 x 26 tiles, larger ones 32 tiles per screen).
  */
-s32 Entity_IsOffsetOutsideRoom(struct EwramData_EntityData *entity, s32 offsetX_, s32 offsetY_)
+s32 Entity_IsOffsetOutsideRoom(struct Entity *entity, s32 offsetX_, s32 offsetY_)
 {
     u16 offsetX = offsetX_;
     u16 offsetY = offsetY_;
@@ -1574,7 +1574,7 @@ struct EntityHeapHeader {
  * @brief Contact callback: Player_ApplyContactDamage with the entity damage
  * attack at its position.
  */
-void Entity_OnPlayerContactDamage(struct EwramData_EntityData *entity)
+void Entity_OnPlayerContactDamage(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -1591,9 +1591,9 @@ void Entity_OnPlayerContactDamage(struct EwramData_EntityData *entity)
  * @brief 6DFF8 | Create an entity with update function updateFunc in slots
  * 0x1B..0x48, or 0xD0..0xDF when gameState.bestiaryPreview is set.
  */
-struct EwramData_EntityData *Entity_CreateObject(EntityFunc updateFunc)
+struct Entity *Entity_CreateObject(EntityFunc updateFunc)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     if (!gEwramData->gameState.bestiaryPreview)
         child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, updateFunc);
@@ -1641,7 +1641,7 @@ void Heap_Restore(void)
  * @brief 6E0D0 | Load graphics resource, the given palette (row variant) and
  * animation set sheet for the entity; 0 when a slot is missing.
  */
-u8 Entity_LoadGraphics(struct EwramData_EntityData *entity, u8 *resource, void *palette, u8 variant, void *sheet)
+u8 Entity_LoadGraphics(struct Entity *entity, u8 *resource, void *palette, u8 variant, void *sheet)
 {
     s32 gfx = ObjGfx_LoadResource(resource, 0);
     u8 paletteIndex;
@@ -1661,7 +1661,7 @@ u8 Entity_LoadGraphics(struct EwramData_EntityData *entity, u8 *resource, void *
  * @brief Set horizontal velocity to the supplied value when flipX is set,
  * otherwise to its negation.
  */
-void Entity_SetVelocityXFromFacing(struct EwramData_EntityData *entity, s32 velocity)
+void Entity_SetVelocityXFromFacing(struct Entity *entity, s32 velocity)
 {
     if (entity->flipX)
         entity->velX.whole = velocity;
@@ -1671,7 +1671,7 @@ void Entity_SetVelocityXFromFacing(struct EwramData_EntityData *entity, s32 velo
 
 /* Movement probe: restore the position unless the movement result has mask 4 set. */
 
-static inline s32 ProbeMovement(struct EwramData_EntityData *entity, s32 landingVelocity, s32 ceilingOffset, s32 speedLimit)
+static inline s32 ProbeMovement(struct Entity *entity, s32 landingVelocity, s32 ceilingOffset, s32 speedLimit)
 {
     return Entity_MoveWithCollisionAlt(entity, landingVelocity, ceilingOffset, speedLimit);
 }
@@ -1681,7 +1681,7 @@ static inline s32 ProbeMovement(struct EwramData_EntityData *entity, s32 landing
  * movement; restore the position unless the probe allows moving.
  * Return the probe result.
  */
-s32 Entity_TryWalk(struct EwramData_EntityData *entity, s32 speed, s32 ceilingOffset, s32 velocityY, s32 skipSetup)
+s32 Entity_TryWalk(struct Entity *entity, s32 speed, s32 ceilingOffset, s32 velocityY, s32 skipSetup)
 {
     s32 savedX = entity->posX.whole;
     s32 savedY = entity->posY.whole;
@@ -1706,7 +1706,7 @@ s32 Entity_TryWalk(struct EwramData_EntityData *entity, s32 speed, s32 ceilingOf
  * @brief Apply player contact damage from the entity attack value and position
  * with no attributes and HIT_REACTION_FLINCH. Same as Minotaur_DamagePlayerOnContact.
  */
-void Enemy_OnContact(struct EwramData_EntityData *entity)
+void Enemy_OnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -1723,7 +1723,7 @@ void Enemy_OnContact(struct EwramData_EntityData *entity)
  * @brief Apply player contact damage from the entity attack value and position
  * with ATTACK_ATTR_SLASH and HIT_REACTION_FLINCH.
  */
-void Enemy_OnContactMask1(struct EwramData_EntityData *entity)
+void Enemy_OnContactMask1(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -1740,9 +1740,9 @@ void Enemy_OnContactMask1(struct EwramData_EntityData *entity)
  * @brief 6E218 | Common hit: flash (hitFlashTimer = 8), subtract the damage
  * from the HP and show it; 1 when the HP dropped to 0 or below.
  */
-s32 Enemy_TakeDamage(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+s32 Enemy_TakeDamage(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
     entity->hp = Hp_Subtract(entity->hp, damage);
@@ -1779,9 +1779,9 @@ u16 Attribute_GetHighestIndex(u16 attributes)
  * when linkPlay is set) with a width x height box centred on entity; 0 without
  * a target.
  */
-s32 Target_IsNearEntity(struct EwramData_EntityData *entity, u16 width, u16 height)
+s32 Target_IsNearEntity(struct Entity *entity, u16 width, u16 height)
 {
-    struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
+    struct Entity *target = gEwramData->playerState.enemyTarget;
     u16 left = entity->posX.split.pixel - (width >> 1);
     u16 top = entity->posY.split.pixel - (height >> 1);
 
@@ -1796,7 +1796,7 @@ s32 Target_IsNearEntity(struct EwramData_EntityData *entity, u16 width, u16 heig
  * @brief 6E314 | Unless ENEMY_FLAG_DEFEATED is set: Hit_CheckWithPlayer when the
  * box (-16, 0, 0x110, 0xB0) test of Entity_IsInRect succeeds.
  */
-void Enemy_CheckHitPlayer(struct EwramData_EntityData *entity)
+void Enemy_CheckHitPlayer(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -1807,7 +1807,7 @@ void Enemy_CheckHitPlayer(struct EwramData_EntityData *entity)
 /**
  * @brief Same as Entity_PlaceRelativeTo.
  */
-void Entity_PlaceRelativeToCopy(struct EwramData_EntityData *entity, struct EwramData_EntityData *anchor, s32 offsetX_, s32 offsetY_)
+void Entity_PlaceRelativeToCopy(struct Entity *entity, struct Entity *anchor, s32 offsetX_, s32 offsetY_)
 {
     u16 offsetX = offsetX_;
     u16 offsetY = offsetY_;
@@ -1826,9 +1826,9 @@ void Entity_PlaceRelativeToCopy(struct EwramData_EntityData *entity, struct Ewra
  * set, else primary-target flip or the supplied entity flip.
  * Unlike Target_GetFlipXOrOpposite, this fallback is not inverted.
  */
-u32 Target_GetFlipX(struct EwramData_EntityData *entity)
+u32 Target_GetFlipX(struct Entity *entity)
 {
-    struct EwramData_EntityData *target;
+    struct Entity *target;
 
     if (!gEwramData->gameState.linkPlay)
     {
@@ -1848,7 +1848,7 @@ u32 Target_GetFlipX(struct EwramData_EntityData *entity)
  * fixed-point position as a fixed-point result. Preserve signed
  * pixel truncation before squaring and the Sqrt result shift.
  */
-s32 Entity_DistanceToPoint(struct EwramData_EntityData *entity, s32 x, s32 y)
+s32 Entity_DistanceToPoint(struct Entity *entity, s32 x, s32 y)
 {
     s32 dx2 = PixelDiff(x, entity->posX.whole);
     s32 dy;
@@ -1867,7 +1867,7 @@ static inline s32 Square(s32 v)
 }
 
 /* Inlined Entity_AngleToPoint (src/soul/red_soul_skills_shared.c). */
-static inline u16 AngleToPoint(struct EwramData_EntityData *entity, s32 x, s32 y)
+static inline u16 AngleToPoint(struct Entity *entity, s32 x, s32 y)
 {
     return ArcTan2(INT_TOWARD_ZERO(x) - (s16)entity->posX.split.pixel,
         INT_TOWARD_ZERO(y) - entity->posY.split.pixel);
@@ -1880,7 +1880,7 @@ static inline u16 AngleToPoint(struct EwramData_EntityData *entity, s32 x, s32 y
  *
  * @return the speed used
  */
-u32 Entity_StepTowardPoint(struct EwramData_EntityData *entity, s32 x, s32 y, u8 shift)
+u32 Entity_StepTowardPoint(struct Entity *entity, s32 x, s32 y, u8 shift)
 {
     s32 oldX = entity->posX.whole;
     s32 oldY = entity->posY.whole;
@@ -1898,7 +1898,7 @@ u32 Entity_StepTowardPoint(struct EwramData_EntityData *entity, s32 x, s32 y, u8
  * @brief 6E4F8 | Hide (hidden) while above the y minY, show
  * otherwise.
  */
-void Entity_HideAboveY(struct EwramData_EntityData *entity, s32 minY)
+void Entity_HideAboveY(struct Entity *entity, s32 minY)
 {
     if ((s16)entity->posY.split.pixel < minY)
         entity->hidden = 1;
@@ -1911,7 +1911,7 @@ void Entity_HideAboveY(struct EwramData_EntityData *entity, s32 minY)
  * sCommonObjectGfx (palette 7, animation 0); then rise 0.5 px per frame;
  * deleted when the animation ends.
  */
-void RisingEffect_Update(struct EwramData_EntityData *entity)
+void RisingEffect_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -1939,7 +1939,7 @@ void RisingEffect_Update(struct EwramData_EntityData *entity)
  * then delete after timer 120. The creator supplies gravity;
  * this callback does not advance animation.
  */
-void Effect_UpdateFallingFrameParticle(struct EwramData_EntityData *entity)
+void Effect_UpdateFallingFrameParticle(struct Entity *entity)
 {
     entity->timer++;
     EntityAccelerateAndMove(entity, 0x80000);
@@ -1951,7 +1951,7 @@ void Effect_UpdateFallingFrameParticle(struct EwramData_EntityData *entity)
  * @brief Advance animation and delete when Anim_Update returns 3.
  * Installed by the stationary animation factory.
  */
-void Effect_UpdateStationaryAnimation(struct EwramData_EntityData *entity)
+void Effect_UpdateStationaryAnimation(struct Entity *entity)
 {
     if (Anim_Update(entity) == 3)
         EntityDelete(entity);
@@ -1960,7 +1960,7 @@ void Effect_UpdateStationaryAnimation(struct EwramData_EntityData *entity)
 /**
  * @brief 6E5DC | Deleted when the timer runs out.
  */
-void TimedEntity_Update(struct EwramData_EntityData *entity)
+void TimedEntity_Update(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -2005,7 +2005,7 @@ s32 Collision_FindWaterSurfaceOffset(s32 x__, s32 y__)
  */
 void HitEffect_Spawn(u16 x, u16 y, u16 type)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HitEffect_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HitEffect_Update);
 
     if (effect != NULL)
     {
@@ -2020,7 +2020,7 @@ void HitEffect_Spawn(u16 x, u16 y, u16 type)
 /* Same as HitEffect_Spawn, but with signed coordinates; inlined into HitEffect_SpawnAtContact. */
 static inline void SpawnHitEffect(s16 x, s16 y, u16 type)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HitEffect_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HitEffect_Update);
 
     if (child != NULL)
     {
@@ -2036,7 +2036,7 @@ static inline void SpawnHitEffect(s16 x, s16 y, u16 type)
  * @brief 6E6B4 | Spawn the hit effect of the given type at the contact point
  * of attacker and entity (Hit_GetContactPoint).
  */
-void HitEffect_SpawnAtContact(s32 attacker, struct EwramData_EntityData *entity, u16 type)
+void HitEffect_SpawnAtContact(s32 attacker, struct Entity *entity, u16 type)
 {
     s16 x;
     s16 y;

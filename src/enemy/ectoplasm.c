@@ -21,14 +21,14 @@
 #include "math_inline.h"
 #include "constants/attack_attributes.h"
 
-void Ectoplasm_UpdateFloat(struct EwramData_EntityData *);
-void Ectoplasm_UpdatePreview(struct EwramData_EntityData *);
-u8 Ectoplasm_LoadGraphics(struct EwramData_EntityData *);
-void Ectoplasm_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Ectoplasm_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void Ectoplasm_Draw(struct EwramData_EntityData *entity);
-void Ectoplasm_SpawnParticle(struct EwramData_EntityData *entity, s32 offsetX, s32 offsetY, s32 frame);
-void EctoplasmParticle_Update(struct EwramData_EntityData *entity);
+void Ectoplasm_UpdateFloat(struct Entity *);
+void Ectoplasm_UpdatePreview(struct Entity *);
+u8 Ectoplasm_LoadGraphics(struct Entity *);
+void Ectoplasm_DamagePlayerOnContact(struct Entity *entity);
+void Ectoplasm_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void Ectoplasm_Draw(struct Entity *entity);
+void Ectoplasm_SpawnParticle(struct Entity *entity, s32 offsetX, s32 offsetY, s32 frame);
+void EctoplasmParticle_Update(struct Entity *entity);
 
 /* States of Ectoplasm (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -44,7 +44,7 @@ enum {
     ECTOPLASM_FLOAT_FLY = 2,
 };
 
-void EnemyEctoplasmUpdate(struct EwramData_EntityData *entity)
+void EnemyEctoplasmUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state != ECTOPLASM_STATE_DEATH)
@@ -83,7 +83,7 @@ void EnemyEctoplasmUpdate(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-void EnemyEctoplasmCreate(struct EwramData_EntityData *entity)
+void EnemyEctoplasmCreate(struct Entity *entity)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     if (!Ectoplasm_LoadGraphics(entity))
@@ -117,7 +117,7 @@ void EnemyEctoplasmCreate(struct EwramData_EntityData *entity)
 
 /* Flying enemy: approaches a random target near Target_GetX/Target_GetY and re-targets. */
 
-static inline void SetTarget(struct EwramData_EntityData *entity, struct BgLayerState *bg, s32 r, s32 dy)
+static inline void SetTarget(struct Entity *entity, struct BgLayerState *bg, s32 r, s32 dy)
 {
     s32 x = Target_GetX(entity);
     s32 bx = bg->xPos.whole;
@@ -130,7 +130,7 @@ static inline void SetTarget(struct EwramData_EntityData *entity, struct BgLayer
     entity->ext.ectoplasm.pointY = x;
 }
 
-void Ectoplasm_UpdateFloat(struct EwramData_EntityData *entity)
+void Ectoplasm_UpdateFloat(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 state = entity->subState;
@@ -199,7 +199,7 @@ void Ectoplasm_UpdateFloat(struct EwramData_EntityData *entity)
     }
 }
 
-void Ectoplasm_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Ectoplasm_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     s32 dx;
@@ -238,7 +238,7 @@ void Ectoplasm_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entit
 /**
  * @brief 999F0 | Same as LegionWalkingCorpse_LoadGraphics.
  */
-u8 Ectoplasm_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Ectoplasm_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sEctoplasmGfx, 0);
 
@@ -254,7 +254,7 @@ u8 Ectoplasm_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 99A3C | Substate 0: follow the room position (pointX, pointY)
  * relative to background 1, bobbing vertically by 3 * cos(bobPhase).
  */
-void Ectoplasm_UpdatePreview(struct EwramData_EntityData *entity)
+void Ectoplasm_UpdatePreview(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 baseY;
@@ -273,7 +273,7 @@ void Ectoplasm_UpdatePreview(struct EwramData_EntityData *entity)
  * @brief 99A90 | Draw; while visible (and unless paused) spawn a particle
  * of type 3 or 9 at a random offset every 8 frames.
  */
-void Ectoplasm_Draw(struct EwramData_EntityData *entity)
+void Ectoplasm_Draw(struct Entity *entity)
 {
     s32 offsetX;
     s32 offsetY;
@@ -296,7 +296,7 @@ void Ectoplasm_Draw(struct EwramData_EntityData *entity)
  * @brief 99B30 | Player_ApplyContactDamage with (attack, 0x80, 0, 0) at the
  * entity position.
  */
-void Ectoplasm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Ectoplasm_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -313,9 +313,9 @@ void Ectoplasm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief 99B60 | Spawn a rising particle (update EctoplasmParticle_Update) at
  * the entity position plus (offsetX, offsetY) with the given frame.
  */
-void Ectoplasm_SpawnParticle(struct EwramData_EntityData *entity, s32 offsetX, s32 offsetY, s32 frame)
+void Ectoplasm_SpawnParticle(struct Entity *entity, s32 offsetX, s32 offsetY, s32 frame)
 {
-    struct EwramData_EntityData *child = Entity_CreateObject(EctoplasmParticle_Update);
+    struct Entity *child = Entity_CreateObject(EctoplasmParticle_Update);
     s32 gfx;
 
     if (child != NULL)
@@ -338,7 +338,7 @@ void Ectoplasm_SpawnParticle(struct EwramData_EntityData *entity, s32 offsetX, s
  * @brief 99C08 | Particle update: rise, advance the frame every 3 frames
  * and delete at frame 9 or 13 or when off screen.
  */
-void EctoplasmParticle_Update(struct EwramData_EntityData *entity)
+void EctoplasmParticle_Update(struct Entity *entity)
 {
     EntityAccelerateAndMove(entity, 0x20000);
     if (entity->timer++ > 2)

@@ -32,7 +32,7 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
-void BossRecoveryPickup_Draw(struct EwramData_EntityData *);
+void BossRecoveryPickup_Draw(struct Entity *);
 
 /* States of BossRecoveryPickup (entity->state). */
 enum {
@@ -50,7 +50,7 @@ enum {
  * accelerate and move until animation completion. Used by multiple defeat
  * controllers.
  */
-void BossDefeatParticle_Update(struct EwramData_EntityData *entity)
+void BossDefeatParticle_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -101,7 +101,7 @@ enum {
  * @brief Run the delayed particle sweep and palette cleanup, then restore the
  * common effect tiles and remove.
  */
-void BossDefeatEffect_Update(struct EwramData_EntityData *entity)
+void BossDefeatEffect_Update(struct Entity *entity)
 {
     s32 timer;
     switch (entity->state)
@@ -125,7 +125,7 @@ void BossDefeatEffect_Update(struct EwramData_EntityData *entity)
         {
             if ((entity->timer & 3) == 0)
             {
-                struct EwramData_EntityData *particle = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BossDefeatParticle_Update);
+                struct Entity *particle = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BossDefeatParticle_Update);
                 if (particle)
                 {
                     s32 random, width, centerX;
@@ -202,7 +202,7 @@ static inline void BossDefeat_LoadEffectTilesOnce(void)
  */
 void BossDefeatEffect_Spawn(s32 x, s32 y)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BossDefeatEffect_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BossDefeatEffect_Update);
 
     if (child == NULL)
         return;
@@ -223,7 +223,7 @@ void BossDefeatEffect_Spawn(s32 x, s32 y)
  * 112..384 and Y 128..184, then stop permitted fades and restore the common
  * effect tiles.
  */
-void HeadhunterDefeatEffect_Update(struct EwramData_EntityData *entity)
+void HeadhunterDefeatEffect_Update(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s32 timer;
@@ -249,7 +249,7 @@ void HeadhunterDefeatEffect_Update(struct EwramData_EntityData *entity)
         {
             if ((entity->timer & 3) == 0)
             {
-                struct EwramData_EntityData *particle = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BossDefeatParticle_Update);
+                struct Entity *particle = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BossDefeatParticle_Update);
                 if (particle)
                 {
                     u32 random;
@@ -304,7 +304,7 @@ void HeadhunterDefeatEffect_Update(struct EwramData_EntityData *entity)
  * then accelerate and move until animation completion. Created by
  * the Chaos defeat sweep.
  */
-void ChaosDefeatParticle_Update(struct EwramData_EntityData *entity)
+void ChaosDefeatParticle_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -331,7 +331,7 @@ void ChaosDefeatParticle_Update(struct EwramData_EntityData *entity)
  * @brief Run the Chaos defeat particle sweep with its original vertical offsets
  * and layer-0x19 particles, then clean up fades and temporary tiles.
  */
-void ChaosDefeatEffect_Update(struct EwramData_EntityData *entity)
+void ChaosDefeatEffect_Update(struct Entity *entity)
 {
     struct EwramData *ewram = gEwramData;
     s32 timer;
@@ -356,7 +356,7 @@ void ChaosDefeatEffect_Update(struct EwramData_EntityData *entity)
         {
             if ((entity->timer & 3) == 0)
             {
-                struct EwramData_EntityData *particle = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ChaosDefeatParticle_Update);
+                struct Entity *particle = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ChaosDefeatParticle_Update);
                 if (particle)
                 {
                     s32 random, width, centerX;
@@ -415,7 +415,7 @@ void ChaosDefeatEffect_Update(struct EwramData_EntityData *entity)
  * accelerating angular motion and shrinking radius. Remove when
  * the radius becomes nonpositive; preserve shifted multiplication.
  */
-void BossRecoveryPickupParticle_Update(struct EwramData_EntityData *entity)
+void BossRecoveryPickupParticle_Update(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     switch (entity->state)
@@ -474,7 +474,7 @@ void BossRecoveryPickupParticle_Update(struct EwramData_EntityData *entity)
  * wait for player contact. Restore HP/MP and optional Julius stat
  * growth, wait for displayed values, then free the affine slot.
  */
-void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
+void BossRecoveryPickup_Update(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct HitResult result;
@@ -497,7 +497,7 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
         if (!(entity->timer & 1) && entity->ext.bossPickup.scale <= 0x7FFF)
         {
             u16 angle = RandomNumberGenerator();
-            struct EwramData_EntityData *particle = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BossRecoveryPickupParticle_Update);
+            struct Entity *particle = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BossRecoveryPickupParticle_Update);
             if (particle)
             {
                 particle->accelX.whole = entity->posX.whole + camera->xPos.whole;
@@ -527,7 +527,7 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
             s32 x = entity->posX.whole + (u32)RandomSigned(16) * 0x10000;
             s32 y = entity->posY.whole + (u32)RandomSigned(16) * 0x10000;
             s32 angle = RandomSigned(0x1000);
-            struct EwramData_EntityData *particle = Effect_CreateFromTable(x, y, angle, 0, 4, 9);
+            struct Entity *particle = Effect_CreateFromTable(x, y, angle, 0, 4, 9);
             if (particle)
             {
                 particle->velY.whole = RandomSigned(0x4000) - 0x10000;
@@ -621,7 +621,7 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
  */
 void BossRecoveryPickup_Spawn(u16 x, u16 y, s32 event, s32 delay, s32 special)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     if (gEwramData->playerStatus.currentCharacter)
         Music_SubmitCommandOnce(MUSIC_PLAYER_MUTE(0));
     if (gEwramData->gameState.bossRushMode)
@@ -707,7 +707,7 @@ void BossDefeat_RestoreEffectTiles(void)
  */
 void Headhunter_SpawnDefeatEffect(s32 x, s32 y)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterDefeatEffect_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterDefeatEffect_Update);
 
     if (child == NULL)
         return;
@@ -725,7 +725,7 @@ void Headhunter_SpawnDefeatEffect(s32 x, s32 y)
  */
 void Chaos_SpawnDefeatEffect(s32 x, s32 y)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ChaosDefeatEffect_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ChaosDefeatEffect_Update);
 
     if (child == NULL)
         return;
@@ -750,7 +750,7 @@ void SoulPickup_SpawnFromEnemyDefinition(s32 x_, s32 y_, s32 enemyId, s32 spawnP
 
     if (gEwramData->gameState.bossRushMode == 0 && gEwramData->playerStatus.currentCharacter == 0)
     {
-        struct EwramData_EntityData *pickup = SoulPickup_Create((s16)x, (s16)y, palette, soulId - 1, 0);
+        struct Entity *pickup = SoulPickup_Create((s16)x, (s16)y, palette, soulId - 1, 0);
 
         if (pickup != NULL)
         {
@@ -765,7 +765,7 @@ void SoulPickup_SpawnFromEnemyDefinition(s32 x_, s32 y_, s32 enemyId, s32 spawnP
  * count stage down and then enable menus and clear pause. Preserve
  * this draw-time release relative to HP/MP display recovery.
  */
-void BossRecoveryPickup_Draw(struct EwramData_EntityData *entity)
+void BossRecoveryPickup_Draw(struct Entity *entity)
 {
     Sprite_Draw(entity);
     if (entity->subState != 0)

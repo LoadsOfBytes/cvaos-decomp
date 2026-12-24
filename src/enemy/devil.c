@@ -76,34 +76,34 @@ enum {
 };
 
 /* Aim at the room X of the target plus offset. */
-static inline void Devil_SetTargetX(struct EwramData_EntityData *entity, struct BgLayerState *bg, s32 offset)
+static inline void Devil_SetTargetX(struct Entity *entity, struct BgLayerState *bg, s32 offset)
 {
     entity->ext.devil.targetX = Target_GetX(entity) + (bg->xPos.whole + offset);
 }
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
-void Devil_UpdateApproach(struct EwramData_EntityData *entity);
-void Devil_UpdateAttack(struct EwramData_EntityData *entity);
-void Devil_UpdateHover(struct EwramData_EntityData *entity);
-u8 Devil_LoadGraphics(struct EwramData_EntityData *entity);
-void DevilPart_Update(struct EwramData_EntityData *entity);
-void DevilPart_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void DevilPart_OnHit(struct EwramData_EntityData *input, s32 source, u16 *collision);
-void Devil_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Devil_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void DevilPart_Attach(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length);
-void Devil_UpdateAllParts(struct EwramData_EntityData *entity);
-void Devil_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex);
-void Devil_SaveParts(struct EwramData_EntityData *);
-void Devil_RestoreParts(struct EwramData_EntityData *);
-void DevilChargeEffect_Spawn(struct EwramData_EntityData *owner, s32 dx, s32 dy, u8 timer);
-void DevilProjectile_Spawn(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy, u8 id);
-void Devil_Draw(struct EwramData_EntityData *entity);
-void DevilProjectile_Update(struct EwramData_EntityData *entity);
-void DevilProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void DevilChargeEffect_Update(struct EwramData_EntityData *);
-void Devil_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit, s32 damage);
+void Devil_UpdateApproach(struct Entity *entity);
+void Devil_UpdateAttack(struct Entity *entity);
+void Devil_UpdateHover(struct Entity *entity);
+u8 Devil_LoadGraphics(struct Entity *entity);
+void DevilPart_Update(struct Entity *entity);
+void DevilPart_DamagePlayerOnContact(struct Entity *entity);
+void DevilPart_OnHit(struct Entity *input, s32 source, u16 *collision);
+void Devil_DamagePlayerOnContact(struct Entity *entity);
+void Devil_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void DevilPart_Attach(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length);
+void Devil_UpdateAllParts(struct Entity *entity);
+void Devil_ResetPartAngles(struct Entity *entity, s32 partIndex);
+void Devil_SaveParts(struct Entity *);
+void Devil_RestoreParts(struct Entity *);
+void DevilChargeEffect_Spawn(struct Entity *owner, s32 dx, s32 dy, u8 timer);
+void DevilProjectile_Spawn(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy, u8 id);
+void Devil_Draw(struct Entity *entity);
+void DevilProjectile_Update(struct Entity *entity);
+void DevilProjectile_DamagePlayerOnContact(struct Entity *entity);
+void DevilChargeEffect_Update(struct Entity *);
+void Devil_OnDamaged(struct Entity *entity, s32 attacker, u16 *hit, s32 damage);
 
 /* States of Devil (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -120,7 +120,7 @@ enum {
  * The original compares the frame against an uninitialised "previous frame"
  * register before calling Entity_UpdateBoxes.
  */
-void EnemyDevilUpdate(struct EwramData_EntityData *entity)
+void EnemyDevilUpdate(struct Entity *entity)
 {
     struct HitResult result;
     u8 previous;
@@ -159,7 +159,7 @@ void EnemyDevilUpdate(struct EwramData_EntityData *entity)
 /* Devil create: allocates the 8-joint skeleton and one part entity per
  * joint. */
 
-void EnemyDevilCreate(struct EwramData_EntityData *entity)
+void EnemyDevilCreate(struct Entity *entity)
 {
     u8 frames30[8];
     u8 frames68[8];
@@ -170,7 +170,7 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
     s8 unused[8];
     s32 i;
     s32 index;
-    struct EwramData_EntityData *part;
+    struct Entity *part;
     struct DevilPart *parts;
     const s8 *pose;
     const s32 *angles;
@@ -371,7 +371,7 @@ enum {
  * |dy| < 0x10 px), switch to the attack state. Further sub-states drift and
  * retreat. Hidden while above the screen top; DEVIL_WINGS flaps.
  */
-void Devil_UpdateApproach(struct EwramData_EntityData *entity)
+void Devil_UpdateApproach(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
@@ -571,7 +571,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
 
 /* Devil (08220A38 skeleton enemy) main state machine. */
 
-static inline void DevilStep(struct EwramData_EntityData *entity)
+static inline void DevilStep(struct Entity *entity)
 {
     entity->flipX = Entity_IsTargetRight(entity);
     EntityDampVelocityX(entity, 0x18);
@@ -587,7 +587,7 @@ static inline void DevilStep(struct EwramData_EntityData *entity)
  * otherwise a wing-beat lunge. Both end in state DEVIL_STATE_APPROACH aimed at a new point beside
  * the target.
  */
-void Devil_UpdateAttack(struct EwramData_EntityData *entity)
+void Devil_UpdateAttack(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
@@ -800,7 +800,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
  * 0xA0000 / 0xD0000 / 0xB0000); states 1 and 3 pause until the counter
  * drops to 2. Devil_UpdateAllParts updates the parts every frame.
  */
-void Devil_UpdateHover(struct EwramData_EntityData *entity)
+void Devil_UpdateHover(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -864,7 +864,7 @@ void Devil_UpdateHover(struct EwramData_EntityData *entity)
  * types keep basePalette) and draw with Devil_Draw; 0 when the graphics are not
  * loaded.
  */
-u8 Devil_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Devil_LoadGraphics(struct Entity *entity)
 {
     s32 graphics = ObjGfx_LoadResource(sDevilGfx, 0);
     if (graphics < 0)
@@ -883,7 +883,7 @@ u8 Devil_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /* Interpolate a Devil joint toward its pose or its hanging angle. */
-void Devil_UpdatePart(struct EwramData_EntityData *entity, s32 index)
+void Devil_UpdatePart(struct Entity *entity, s32 index)
 {
     struct DevilPart *parts = entity->ext.devil.parts;
     const s8 *pose = sDevilPartPoses[entity->ext.joint.pose];
@@ -946,7 +946,7 @@ void Devil_UpdatePart(struct EwramData_EntityData *entity, s32 index)
  * measured angle and absolute-or-relative target angle without facing
  * mirroring.
  */
-void DevilPart_Attach(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
+void DevilPart_Attach(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
     struct DevilPart *parts = entity->ext.devil.parts;
     struct DevilPart *part = ELEMENT_AT(parts, partIndex);
@@ -982,7 +982,7 @@ void DevilPart_Attach(struct EwramData_EntityData *entity, s32 partIndex, s32 an
 }
 
 /* Flash the Devil, subtract the damage and start its death on zero HP. */
-static inline void Devil_ApplyResolvedDamage(struct EwramData_EntityData *owner, s32 damage)
+static inline void Devil_ApplyResolvedDamage(struct Entity *owner, s32 damage)
 {
     owner->hitFlashTimer = 8;
     owner->hp -= damage;
@@ -998,9 +998,9 @@ static inline void Devil_ApplyResolvedDamage(struct EwramData_EntityData *owner,
 }
 
 /* Apply a hit to the Devil's owner at the struck part's position. */
-void DevilPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void DevilPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    struct EwramData_EntityData *owner = entity->ext.jointPart.owner;
+    struct Entity *owner = entity->ext.jointPart.owner;
     s32 oldX = owner->posX.whole;
     s32 oldY = owner->posY.whole;
     s32 damage;
@@ -1008,7 +1008,7 @@ void DevilPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
     owner->posX.whole = entity->posX.whole;
     owner->posY.whole = entity->posY.whole;
     damage = Player_CalculateAttackPower(hit[2]);
-    damage = Hit_ResolveDamage(entity->ext.jointPart.owner, (struct EwramData_EntityData *)attacker, hit, damage);
+    damage = Hit_ResolveDamage(entity->ext.jointPart.owner, (struct Entity *)attacker, hit, damage);
     owner->posX.whole = oldX;
     owner->posY.whole = oldY;
     Entity_ShowDamage(entity, (s16)damage, 0);
@@ -1024,12 +1024,12 @@ void DevilPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
  * @brief Part entity update: follow its joint of the parent's skeleton, aim the
  * sprite along the bone, maintain the hit box and blink away on death.
  */
-void DevilPart_Update(struct EwramData_EntityData *entity)
+void DevilPart_Update(struct Entity *entity)
 {
     struct HitResult result;
     u8 timers[8];
     struct HitBoxBytes box;
-    struct EwramData_EntityData *parent = entity->ext.jointPart.owner;
+    struct Entity *parent = entity->ext.jointPart.owner;
     struct DevilPart *parts;
     s32 size;
     s32 x;
@@ -1141,9 +1141,9 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
  * frames (DevilProjectile_Update) and damages on contact through
  * DevilProjectile_DamagePlayerOnContact.
  */
-void DevilProjectile_Spawn(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy, u8 timer)
+void DevilProjectile_Spawn(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy, u8 timer)
 {
-    struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, DevilProjectile_Update);
+    struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, DevilProjectile_Update);
     struct SpriteBox box = { -5, -5, 10, 10 };
     if (part)
     {
@@ -1178,10 +1178,10 @@ void DevilProjectile_Spawn(struct EwramData_EntityData *owner, s32 x, s32 y, s32
  * (sound 0x12A and two flashes when it expires; for types 0x48 / 0x66 the
  * hurt box 0x1818F4F4 = x -12, y -12, w 24, h 24 switches on at frame
  * release), then fall; delete off screen. */
-void DevilProjectile_Update(struct EwramData_EntityData *entity)
+void DevilProjectile_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *owner = entity->ext.devilProjectile.owner;
+    struct Entity *owner = entity->ext.devilProjectile.owner;
     struct SpriteBox box = { -12, -12, 24, 24 };
 
     if (entity->timer == 0)
@@ -1219,9 +1219,9 @@ void DevilProjectile_Update(struct EwramData_EntityData *entity)
 /* Spawn a part attached to owner at offset (dx, dy) (kept in offsetX /
  * offsetY) in the owner palette, timer, the owner type byte and
  * attack; updated by DevilChargeEffect_Update. */
-void DevilChargeEffect_Spawn(struct EwramData_EntityData *owner, s32 dx, s32 dy, u8 timer)
+void DevilChargeEffect_Spawn(struct Entity *owner, s32 dx, s32 dy, u8 timer)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, DevilChargeEffect_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, DevilChargeEffect_Update);
     s32 graphics;
 
     if (entity == NULL)
@@ -1251,7 +1251,7 @@ void DevilChargeEffect_Spawn(struct EwramData_EntityData *owner, s32 dx, s32 dy,
 /**
  * @brief 91ED8 | Unless timer is 0, run Devil_UpdatePart on parts 0..7.
  */
-void Devil_UpdateAllParts(struct EwramData_EntityData *entity)
+void Devil_UpdateAllParts(struct Entity *entity)
 {
     s32 i;
 
@@ -1266,7 +1266,7 @@ void Devil_UpdateAllParts(struct EwramData_EntityData *entity)
  * @brief 91EF8 | Unless timer is 0, run Devil_UpdatePart on the 8 parts
  * listed in order.
  */
-void Devil_UpdateParts(struct EwramData_EntityData *entity, s8 *order)
+void Devil_UpdateParts(struct Entity *entity, s8 *order)
 {
     s32 i;
 
@@ -1281,7 +1281,7 @@ void Devil_UpdateParts(struct EwramData_EntityData *entity, s8 *order)
  * @brief 91F20 | Face the direction given by Entity_IsTargetRight; when turning
  * around mirror all parts (x offset and rotationAngle).
  */
-void Devil_FaceTarget(struct EwramData_EntityData *entity)
+void Devil_FaceTarget(struct Entity *entity)
 {
     u32 flipX = entity->flipX;
     struct DevilPart *parts;
@@ -1302,7 +1302,7 @@ void Devil_FaceTarget(struct EwramData_EntityData *entity)
 /**
  * @brief 91F70 | Clear targetSwingAngle and swingAngle of part partIndex.
  */
-void Devil_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex)
+void Devil_ResetPartAngles(struct Entity *entity, s32 partIndex)
 {
     struct DevilPart *parts = entity->ext.devil.parts;
 
@@ -1313,7 +1313,7 @@ void Devil_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex)
 /**
  * @brief 91F80 | Save the offsets of all parts.
  */
-void Devil_SaveParts(struct EwramData_EntityData *entity)
+void Devil_SaveParts(struct Entity *entity)
 {
     struct DevilPart *parts = entity->ext.devil.parts;
     s32 i;
@@ -1328,7 +1328,7 @@ void Devil_SaveParts(struct EwramData_EntityData *entity)
 /**
  * @brief 91F9C | Restore the offsets saved by Devil_SaveParts.
  */
-void Devil_RestoreParts(struct EwramData_EntityData *entity)
+void Devil_RestoreParts(struct Entity *entity)
 {
     struct DevilPart *parts = entity->ext.devil.parts;
     s32 i;
@@ -1344,7 +1344,7 @@ void Devil_RestoreParts(struct EwramData_EntityData *entity)
  * @brief 91FB8 | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
  * position.
  */
-void DevilPart_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void DevilPart_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -1361,7 +1361,7 @@ void DevilPart_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief 91FE8 | Player_ApplyContactDamage with (attack, 2, 0, 0) at the entity
  * position.
  */
-void DevilProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void DevilProjectile_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -1378,9 +1378,9 @@ void DevilProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief 92018 | Follow the entity ext.devilCharge.owner at offset (offsetX, offsetY);
  * delete when the timer ends.
  */
-void DevilChargeEffect_Update(struct EwramData_EntityData *entity)
+void DevilChargeEffect_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *devil = entity->ext.devilCharge.owner;
+    struct Entity *devil = entity->ext.devilCharge.owner;
     struct HitResult result;
 
     entity->posX.whole = devil->posX.whole + entity->ext.devilCharge.offsetX;
@@ -1392,7 +1392,7 @@ void DevilChargeEffect_Update(struct EwramData_EntityData *entity)
 /**
  * @brief Draw the Devil unless it is hidden above the screen top (hidden).
  */
-void Devil_Draw(struct EwramData_EntityData *entity)
+void Devil_Draw(struct Entity *entity)
 {
     if (entity->ext.devilParts.hidden == 0)
         Sprite_DrawEntity(entity);
@@ -1402,7 +1402,7 @@ void Devil_Draw(struct EwramData_EntityData *entity)
  * @brief 92064 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
-void Devil_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Devil_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -1410,9 +1410,9 @@ void Devil_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief 92090 | Hit: damage from hit, damage number, then Devil_OnDamaged.
  */
-void Devil_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Devil_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s16 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s16 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     Entity_ShowDamage(entity, (s16)damage, 0);
     Devil_OnDamaged(entity, attacker, hit, damage);
@@ -1422,7 +1422,7 @@ void Devil_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
  * @brief 920D8 | Subtract damage from the HP; at 0 die (state DEVIL_STATE_FRAGMENT_DEATH,
  * sound 0x72, 0x28 frames).
  */
-void Devil_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit, s32 damage)
+void Devil_OnDamaged(struct Entity *entity, s32 attacker, u16 *hit, s32 damage)
 {
     entity->hitFlashTimer = 8;
     entity->hp -= damage;
@@ -1440,7 +1440,7 @@ void Devil_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
 /**
  * @brief 9212C | Flame Demon update: same as Devil.
  */
-void EnemyFlameDemonUpdate(struct EwramData_EntityData *entity)
+void EnemyFlameDemonUpdate(struct Entity *entity)
 {
     EnemyDevilUpdate(entity);
 }
@@ -1448,7 +1448,7 @@ void EnemyFlameDemonUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 92138 | Flame Demon create: same as Devil.
  */
-void EnemyFlameDemonCreate(struct EwramData_EntityData *entity)
+void EnemyFlameDemonCreate(struct Entity *entity)
 {
     EnemyDevilCreate(entity);
 }
@@ -1456,7 +1456,7 @@ void EnemyFlameDemonCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 92144 | Arc Demon update: same as Devil.
  */
-void EnemyArcDemonUpdate(struct EwramData_EntityData *entity)
+void EnemyArcDemonUpdate(struct Entity *entity)
 {
     EnemyDevilUpdate(entity);
 }
@@ -1464,7 +1464,7 @@ void EnemyArcDemonUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 92150 | Arc Demon create: same as Devil.
  */
-void EnemyArcDemonCreate(struct EwramData_EntityData *entity)
+void EnemyArcDemonCreate(struct Entity *entity)
 {
     EnemyDevilCreate(entity);
 }
@@ -1472,7 +1472,7 @@ void EnemyArcDemonCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 9215C | Demon Lord update: same as Devil.
  */
-void EnemyDemonLordUpdate(struct EwramData_EntityData *entity)
+void EnemyDemonLordUpdate(struct Entity *entity)
 {
     EnemyDevilUpdate(entity);
 }
@@ -1480,7 +1480,7 @@ void EnemyDemonLordUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 92168 | Demon Lord create: same as Devil.
  */
-void EnemyDemonLordCreate(struct EwramData_EntityData *entity)
+void EnemyDemonLordCreate(struct Entity *entity)
 {
     EnemyDevilCreate(entity);
 }

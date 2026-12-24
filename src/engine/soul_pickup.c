@@ -43,23 +43,23 @@ enum {
     SOUL_CONTAINER_STATE_BROKEN = 1,
 };
 
-static inline void Entity_AddY(struct EwramData_EntityData *entity, s16 dy)
+static inline void Entity_AddY(struct Entity *entity, s16 dy)
 {
     entity->posY.split.pixel += dy;
 }
 
-void SoulPickup_Update(struct EwramData_EntityData *);
-void SoulPickup_UpdateContainerAnimation(struct EwramData_EntityData *);
-void Effect_UpdateHomingOrb(struct EwramData_EntityData *);
+void SoulPickup_Update(struct Entity *);
+void SoulPickup_UpdateContainerAnimation(struct Entity *);
+void Effect_UpdateHomingOrb(struct Entity *);
 
 /**
  * @brief Create an animated soul pickup with soul kind/id and collection
  * callback; select homing initialization or SOUL_PICKUP_STATE_WAIT from the supplied
  * variant.
  */
-struct EwramData_EntityData *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 soulId, s32 stationary)
+struct Entity *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 soulId, s32 stationary)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SoulPickup_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SoulPickup_Update);
     if (entity != NULL)
     {
         s32 graphics;
@@ -78,7 +78,7 @@ struct EwramData_EntityData *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 so
         entity->scrollWithBg = 1;
         if (stationary == 0)
         {
-            struct EwramData_EntityData *player = gEwramData->playerState.player;
+            struct Entity *player = gEwramData->playerState.player;
             s32 px = player->posX.whole;
             s32 py = player->posY.whole;
             py -= (RandomNumberGenerator() & 0x7F) << 12;
@@ -103,13 +103,13 @@ struct EwramData_EntityData *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 so
  * zero/one, check collection, emit a particle trail and expire under the
  * existing timer states.
  */
-void SoulPickup_Update(struct EwramData_EntityData *entity)
+void SoulPickup_Update(struct Entity *entity)
 {
     struct HitResult res;
 
     if (entity->state <= SOUL_PICKUP_STATE_EXPIRE)
     {
-        struct EwramData_EntityData *player = gEwramData->playerState.player;
+        struct Entity *player = gEwramData->playerState.player;
         entity->ext.soulPickup.angle = Entity_StepAngleTowardPoint(entity, player->posX.whole, player->posY.whole - 0x100000,
             entity->ext.soulPickup.angle, entity->ext.soulPickup.turn);
         entity->ext.soulPickup.turn += 42;
@@ -128,7 +128,7 @@ void SoulPickup_Update(struct EwramData_EntityData *entity)
     {
         s32 x = entity->posX.whole + RandomSigned(0x200000);
         s32 y = entity->posY.whole + RandomSigned(0x200000);
-        struct EwramData_EntityData *particle = Effect_CreateFromTable(x, y, entity->velX.whole / 64, entity->velY.whole / 64, 8, entity->palette);
+        struct Entity *particle = Effect_CreateFromTable(x, y, entity->velX.whole / 64, entity->velY.whole / 64, 8, entity->palette);
         if (particle != NULL)
         {
             particle->velX.whole = -entity->velX.whole / 4;
@@ -163,11 +163,11 @@ void SoulPickup_Update(struct EwramData_EntityData *entity)
  * create the soul pickup, then hide and expire with the existing particle
  * sequence.
  */
-void SoulPickup_UpdateContainer(struct EwramData_EntityData *entity)
+void SoulPickup_UpdateContainer(struct Entity *entity)
 {
     struct HitResult res;
     u16 hit;
-    struct EwramData_EntityData *other;
+    struct Entity *other;
 
     hit = Hit_CheckWithPlayer(&res, entity);
     switch (entity->state)
@@ -224,13 +224,13 @@ void SoulPickup_UpdateContainer(struct EwramData_EntityData *entity)
  * child using the supplied soul kind/index; return NULL if the container
  * allocation fails.
  */
-struct EwramData_EntityData *SoulPickup_CreateContainer(s32 x, s32 y, s32 variant, s32 index)
+struct Entity *SoulPickup_CreateContainer(s32 x, s32 y, s32 variant, s32 index)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SoulPickup_UpdateContainer);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SoulPickup_UpdateContainer);
     if (entity != NULL)
     {
         s32 graphics;
-        struct EwramData_EntityData *child;
+        struct Entity *child;
         entity->scrollWithBg = 1;
         entity->spriteLayer = 0x13;
         entity->enemyId = variant;
@@ -270,9 +270,9 @@ struct EwramData_EntityData *SoulPickup_CreateContainer(s32 x, s32 y, s32 varian
  * vertical offset with existing random initial angle; preserve the non-NULL
  * owner assumption.
  */
-struct EwramData_EntityData *Effect_CreateHomingOrb(struct EwramData_EntityData *owner, s32 x, s32 y, s32 dy, s32 palette)
+struct Entity *Effect_CreateHomingOrb(struct Entity *owner, s32 x, s32 y, s32 dy, s32 palette)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateHomingOrb);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateHomingOrb);
     if (entity != NULL)
     {
         s32 graphics;
@@ -305,10 +305,10 @@ struct EwramData_EntityData *Effect_CreateHomingOrb(struct EwramData_EntityData 
  * @brief Home toward the stored target, emit a trail and expire by timer or
  * proximity; on proximity attach an effect and play sound 0xBC.
  */
-void Effect_UpdateHomingOrb(struct EwramData_EntityData *entity)
+void Effect_UpdateHomingOrb(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *target = entity->ext.homingOrb.target;
+    struct Entity *target = entity->ext.homingOrb.target;
     if (entity->state <= SOUL_PICKUP_STATE_EXPIRE)
     {
         entity->ext.homingOrb.angle = Entity_StepAngleTowardPoint(entity, target->posX.whole, target->posY.whole + entity->ext.homingOrb.targetDy,
@@ -328,7 +328,7 @@ void Effect_UpdateHomingOrb(struct EwramData_EntityData *entity)
     {
         s32 x = entity->posX.whole + RandomSigned(0x200000);
         s32 y = entity->posY.whole + RandomSigned(0x200000);
-        struct EwramData_EntityData *particle = Effect_CreateFromTable(x, y, entity->velX.whole / 64, entity->velY.whole / 64, 8, entity->palette);
+        struct Entity *particle = Effect_CreateFromTable(x, y, entity->velX.whole / 64, entity->velY.whole / 64, 8, entity->palette);
         if (particle != NULL)
         {
             particle->velX.whole = -entity->velX.whole / 4;
@@ -367,7 +367,7 @@ void Effect_UpdateHomingOrb(struct EwramData_EntityData *entity)
  * @brief Check collection, move with acceleration, damp horizontal speed and
  * bounce against room walls/floor while stopping at the ceiling.
  */
-void Pickup_UpdateBouncing(struct EwramData_EntityData *e)
+void Pickup_UpdateBouncing(struct Entity *e)
 {
     struct HitResult res;
     u16 *px;
@@ -570,7 +570,7 @@ u8 *ItemInventory_GetCountPtr(s32 type, s32 index)
  * @brief Advance only the animation of the child installed by
  * SoulPickup_CreateContainer.
  */
-void SoulPickup_UpdateContainerAnimation(struct EwramData_EntityData *entity)
+void SoulPickup_UpdateContainerAnimation(struct Entity *entity)
 {
     Anim_Update(entity);
 }

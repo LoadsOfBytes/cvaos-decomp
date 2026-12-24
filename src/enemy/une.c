@@ -20,13 +20,13 @@
 #include "constants/hit_flags.h"
 #include "math_inline.h"
 
-void Une_UpdateGrow(struct EwramData_EntityData *entity);
-void Une_UpdateIdle(struct EwramData_EntityData *entity);
-u8 Une_LoadGraphics(struct EwramData_EntityData *entity);
-void Une_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Une_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
+void Une_UpdateGrow(struct Entity *entity);
+void Une_UpdateIdle(struct Entity *entity);
+u8 Une_LoadGraphics(struct Entity *entity);
+void Une_DamagePlayerOnContact(struct Entity *entity);
+void Une_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
 void Une_SpawnDebris(s32, s32, s32, s32, s32);
-void UneDebris_Update(struct EwramData_EntityData *);
+void UneDebris_Update(struct Entity *);
 
 /* States of Une (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -56,10 +56,10 @@ enum {
  * deleteRequested and decrements the count of the parent (ENEMY_ID_UNE, counter
  * count), 3 finishes once its own count is zero, 4 animation only.
  */
-void EnemyUneUpdate(struct EwramData_EntityData *entity)
+void EnemyUneUpdate(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *parent;
+    struct Entity *parent;
 
     if (entity->state != UNE_STATE_SPAWNER)
     {
@@ -121,9 +121,9 @@ void EnemyUneUpdate(struct EwramData_EntityData *entity)
  * creating a child Une of the same template that it counts in count (child
  * original = 1); else state UNE_STATE_GROW with timer 60. accelY = 0x2800.
  */
-void EnemyUneCreate(struct EwramData_EntityData *entity)
+void EnemyUneCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     if ((u8)Une_LoadGraphics(entity) == 0)
     {
@@ -188,11 +188,11 @@ void EnemyUneCreate(struct EwramData_EntityData *entity)
  * every 30 frames via EnemyUneCreate, with debris Une_SpawnDebris) or closes
  * (animation 5, then state = 2).
  */
-void Une_UpdateGrow(struct EwramData_EntityData *entity)
+void Une_UpdateGrow(struct Entity *entity)
 {
     s32 res;
-    struct EwramData_EntityData *parent;
-    struct EwramData_EntityData *child;
+    struct Entity *parent;
+    struct Entity *child;
     u8 t;
     s32 vx;
     s32 vy;
@@ -338,7 +338,7 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
     }
 }
 
-void Une_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Une_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
@@ -361,7 +361,7 @@ void Une_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData 
  */
 void Une_SpawnDebris(s32 x, s32 y, s32 velocityX, s32 velocityY, s32 layer)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, UneDebris_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, UneDebris_Update);
     if (effect != NULL)
     {
         s32 slot;
@@ -383,7 +383,7 @@ void Une_SpawnDebris(s32 x, s32 y, s32 velocityX, s32 velocityY, s32 layer)
 /**
  * @brief Debris update: slow down, fall and delete after 20 frames.
  */
-void UneDebris_Update(struct EwramData_EntityData *entity)
+void UneDebris_Update(struct Entity *entity)
 {
     EntityDampVelocityX(entity, 8);
     EntityDampVelocityY(entity, 8);
@@ -396,7 +396,7 @@ void UneDebris_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 74874 | Same as LegionWalkingCorpse_LoadGraphics.
  */
-u8 Une_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Une_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sUneGfx, 0);
 
@@ -412,7 +412,7 @@ u8 Une_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 748C0 | Sub-state 0: start the animation (Anim_StartIndexed with
  * 0, 0, 0) and advance the sub-state.
  */
-void Une_UpdateIdle(struct EwramData_EntityData *entity)
+void Une_UpdateIdle(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
@@ -424,7 +424,7 @@ void Une_UpdateIdle(struct EwramData_EntityData *entity)
 /**
  * @brief 748E4 | Same as Enemy_DamagePlayerOnContact.
  */
-void Une_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Une_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

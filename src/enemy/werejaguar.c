@@ -24,11 +24,11 @@
 #include "constants/songs.h"
 #include "constants/entity_states.h"
 
-void Werejaguar_UpdateWalk(struct EwramData_EntityData *);
-void Werejaguar_UpdateAttack(struct EwramData_EntityData *);
-void Werejaguar_UpdateRecoil(struct EwramData_EntityData *);
+void Werejaguar_UpdateWalk(struct Entity *);
+void Werejaguar_UpdateAttack(struct Entity *);
+void Werejaguar_UpdateRecoil(struct Entity *);
 void Werejaguar_SpawnDeathEffect(s32, s32, s32, s32);
-void WerejaguarDeathEffect_Update(struct EwramData_EntityData *);
+void WerejaguarDeathEffect_Update(struct Entity *);
 
 /* States of Werejaguar (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -63,7 +63,7 @@ enum {
 };
 
 /* Werejaguar dispatch, collision handling and animation change notification. */
-void EnemyWerejaguarUpdate(struct EwramData_EntityData *entity)
+void EnemyWerejaguarUpdate(struct Entity *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
     if (entity->state != WEREJAGUAR_STATE_DEATH)
@@ -120,7 +120,7 @@ void EnemyWerejaguarUpdate(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-static inline s32 Dist(struct EwramData_EntityData *entity)
+static inline s32 Dist(struct Entity *entity)
 {
     s32 d = (s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel;
     if (d < 0)
@@ -136,7 +136,7 @@ static inline s32 Dist(struct EwramData_EntityData *entity)
  * and attacks (WEREJAGUAR_STATE_ATTACK) when the player is close; WEREJAGUAR_WALK_JUMP waits for the
  * landing, WEREJAGUAR_WALK_TURN plays sound 0x85 during the attack animation.
  */
-void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
+void Werejaguar_UpdateWalk(struct Entity *entity)
 {
     s32 state = entity->subState;
     s32 h;
@@ -267,7 +267,7 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
 #define ROLL (entity->ext.werejaguar.extraAttackChosen)
 
 /* Hopping enemy AI (ids 0x4B / 0x54), sibling of Werejaguar_UpdateWalk. */
-void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
+void Werejaguar_UpdateAttack(struct Entity *entity)
 {
     s32 r;
     s32 d;
@@ -565,7 +565,7 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief Recoil state (WEREJAGUAR_STATE_RECOIL): hop back from the target and resume on
  * landing.
  */
-void Werejaguar_UpdateRecoil(struct EwramData_EntityData *entity)
+void Werejaguar_UpdateRecoil(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -599,7 +599,7 @@ void Werejaguar_UpdateRecoil(struct EwramData_EntityData *entity)
  * 4 frames (Werejaguar_SpawnDeathEffect), flash and request deletion when the
  * timer ends.
  */
-void Werejaguar_UpdateDeath(struct EwramData_EntityData *entity)
+void Werejaguar_UpdateDeath(struct Entity *entity)
 {
     if (!(entity->timer & 3))
         Werejaguar_SpawnDeathEffect(entity->posX.whole, entity->posY.whole - 0x40000, entity->spriteLayer, entity->timer * 0x666);
@@ -618,7 +618,7 @@ static inline struct SpriteSheet *GetSprite(s16 slot)
         AGBAssert(sAssertFileLtInline, 94, sAssertExprOpdId, 1);
     return gEwramData->spriteSlots[slot].sheet;
 }
-void Werejaguar_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Werejaguar_DamagePlayerOnContact(struct Entity *entity)
 {
     struct EntityHit *attack = &entity->hit;
     struct PlayerContactDamage hit;
@@ -674,7 +674,7 @@ void Werejaguar_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 
 /* Apply damage and choose full destruction or a short reaction to selected
  * attacks. */
-void Werejaguar_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *info)
+void Werejaguar_OnHit(struct Entity *entity, struct Entity *attacker, u16 *info)
 {
     s32 power = Player_CalculateAttackPower(info[2]);
     struct EntityHit *attack = &attacker->hit;
@@ -715,7 +715,7 @@ void Werejaguar_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
  */
 void Werejaguar_SpawnDeathEffect(s32 x, s32 y, s32 layer, s32 angle)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WerejaguarDeathEffect_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WerejaguarDeathEffect_Update);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     if (effect)
     {
@@ -734,7 +734,7 @@ void Werejaguar_SpawnDeathEffect(s32 x, s32 y, s32 layer, s32 angle)
 
 /* A spiralling particle rises from a saved origin, independently of the
  * camera. */
-void WerejaguarDeathEffect_Update(struct EwramData_EntityData *entity)
+void WerejaguarDeathEffect_Update(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     switch (entity->state)
@@ -770,7 +770,7 @@ void WerejaguarDeathEffect_Update(struct EwramData_EntityData *entity)
 }
 
 /* Werejaguar and Weretiger share graphics and select different palette rows. */
-u8 Werejaguar_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Werejaguar_LoadGraphics(struct Entity *entity)
 {
     s32 graphics = ObjGfx_LoadResource(sWerejaguarGfx, 0);
     if (graphics < 0)
@@ -789,7 +789,7 @@ u8 Werejaguar_LoadGraphics(struct EwramData_EntityData *entity)
  * when that fails), start the animation and set up the hit boxes; state WEREJAGUAR_STATE_ANIM_ONLY
  * instead when bestiaryPreview is set.
  */
-void EnemyWerejaguarCreate(struct EwramData_EntityData *entity)
+void EnemyWerejaguarCreate(struct Entity *entity)
 {
     if (!Werejaguar_LoadGraphics(entity))
     {
@@ -812,7 +812,7 @@ void EnemyWerejaguarCreate(struct EwramData_EntityData *entity)
 }
 
 /* Werejaguar dispatch, collision handling and animation change notification. */
-void EnemyWeretigerUpdate(struct EwramData_EntityData *entity)
+void EnemyWeretigerUpdate(struct Entity *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
     Player_TrackEntity(entity);
@@ -867,7 +867,7 @@ void EnemyWeretigerUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 79874 | Same as EnemyWerejaguarCreate.
  */
-void EnemyWeretigerCreate(struct EwramData_EntityData *entity)
+void EnemyWeretigerCreate(struct Entity *entity)
 {
     if (!Werejaguar_LoadGraphics(entity))
     {

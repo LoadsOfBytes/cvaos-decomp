@@ -20,11 +20,11 @@
 #include "entity_hit.h"
 #include "constants/songs.h"
 
-void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity);
-void DeadCrusader_UpdateAttack(struct EwramData_EntityData *entity);
-u8 DeadCrusader_LoadGraphics(struct EwramData_EntityData *entity);
-void DeadCrusader_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void DeadCrusader_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
+void DeadCrusader_UpdateWalk(struct Entity *entity);
+void DeadCrusader_UpdateAttack(struct Entity *entity);
+u8 DeadCrusader_LoadGraphics(struct Entity *entity);
+void DeadCrusader_DamagePlayerOnContact(struct Entity *entity);
+void DeadCrusader_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
 
 /* States of DeadCrusader (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -60,7 +60,7 @@ enum {
  * (DeadCrusader_UpdateWalk / DeadCrusader_UpdateAttack), 2 dying (Enemy_UpdateFragmentDeath), 3 animation only;
  * then Entity_AnimateWithBoxes and Enemy_CheckHitPlayer.
  */
-void EnemyDeadCrusaderUpdate(struct EwramData_EntityData *entity)
+void EnemyDeadCrusaderUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -105,7 +105,7 @@ void EnemyDeadCrusaderUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 8F2D0 | Same as EnemySkeletonKnightCreate.
  */
-void EnemyDeadCrusaderCreate(struct EwramData_EntityData *entity)
+void EnemyDeadCrusaderCreate(struct Entity *entity)
 {
     if (!DeadCrusader_LoadGraphics(entity))
     {
@@ -137,7 +137,7 @@ void EnemyDeadCrusaderCreate(struct EwramData_EntityData *entity)
  * 7, DEAD_CRUSADER_WALK_GUARD, guarding = 1) for 60 frames. Attacks (DEAD_CRUSADER_STATE_ATTACK) at random when
  * the player is in the 0x50 box.
  */
-void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
+void DeadCrusader_UpdateWalk(struct Entity *entity)
 {
     s32 res;
     s32 m;
@@ -285,7 +285,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
  * 20 frames of animation 3, or else animation 6 repeated four times (song
  * 0x85 on frame 11, 12 frames each); then back to state DEAD_CRUSADER_STATE_WALK.
  */
-void DeadCrusader_UpdateAttack(struct EwramData_EntityData *entity)
+void DeadCrusader_UpdateAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -368,7 +368,7 @@ void DeadCrusader_UpdateAttack(struct EwramData_EntityData *entity)
  * show it; at HP <= 0 drop the rewards and die (song 0x72, 0x28 frames, state
  * 2).
  */
-void DeadCrusader_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void DeadCrusader_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 signedDamage;
     u16 damage = Player_CalculateAttackPower(hit[2]);
@@ -404,7 +404,7 @@ void DeadCrusader_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
 /**
  * @brief 8F8EC | Same as CrumblingPlatform_LoadGraphics.
  */
-u8 DeadCrusader_LoadGraphics(struct EwramData_EntityData *entity)
+u8 DeadCrusader_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sDeadCrusaderSkeletonKnightGfx, 0);
 
@@ -419,7 +419,7 @@ u8 DeadCrusader_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 8F938 | Same as Enemy_DamagePlayerOnContact.
  */
-void DeadCrusader_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void DeadCrusader_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

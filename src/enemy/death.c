@@ -37,7 +37,7 @@
 #include "math_inline.h"
 #include "entity_position.h"
 
-void DeathOverlay_Update(struct EwramData_EntityData *entity);
+void DeathOverlay_Update(struct Entity *entity);
 
 /* States of DeathWeapon (entity->state). */
 enum {
@@ -205,9 +205,9 @@ enum {
  * while the owner is in DEATH_STATE_DASH_ATTACK or has DEATH_FLAG_HIDE_OVERLAY; deleted when the owner reaches
  * DEATH_STATE_DEATH. */
 
-void DeathOverlay_Update(struct EwramData_EntityData *entity)
+void DeathOverlay_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
+    struct Entity *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
     u8 flags;
 
     if (owner->state == DEATH_STATE_DEATH)
@@ -248,9 +248,9 @@ void DeathOverlay_Update(struct EwramData_EntityData *entity)
 #define SPIN_SPEED entity->ext.deathWeapon.spin
 #define SPEED entity->ext.deathWeapon.speed
 
-static inline void Debris(struct EwramData_EntityData *entity, s16 dx, s16 dy, s32 vy, s32 vx)
+static inline void Debris(struct Entity *entity, s16 dx, s16 dy, s32 vy, s32 vx)
 {
-    struct EwramData_EntityData *p;
+    struct Entity *p;
 
     if (!(entity->timer & 1))
     {
@@ -281,7 +281,7 @@ enum {
  * then home toward the supplied owner and decelerate its rotation.
  * Return nonzero when the existing rotation-angle completion test passes.
  */
-s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct EwramData_EntityData *target)
+s32 DeathWeapon_UpdateWallTraversal(struct Entity *entity, struct Entity *target)
 {
     u16 x = ScreenToRoomX(&entity->posX.split.pixel);
     u16 y = ScreenToRoomY(&entity->posY.split.pixel);
@@ -422,12 +422,12 @@ s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct 
     return 0;
 }
 
-static inline s32 Entity_GetPixelX(struct EwramData_EntityData *entity)
+static inline s32 Entity_GetPixelX(struct Entity *entity)
 {
     return (s16)entity->posX.split.pixel;
 }
 
-static inline s32 Entity_GetPixelY(struct EwramData_EntityData *entity)
+static inline s32 Entity_GetPixelY(struct Entity *entity)
 {
     return (s16)entity->posY.split.pixel;
 }
@@ -437,20 +437,20 @@ static inline s32 Square(s32 value)
     return value * value;
 }
 
-void DeathWeapon_DamagePlayerOnContact(struct EwramData_EntityData *);
+void DeathWeapon_DamagePlayerOnContact(struct Entity *);
 
-void DeathFloatingWeaponHitBox_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void DeathFloatingWeapon_OnHit(struct EwramData_EntityData *, s32, u16 *);
-void DeathBlade_OnHit(struct EwramData_EntityData *);
-void DeathPillar_DamagePlayerOnContact(struct EwramData_EntityData *);
-void Death_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+void DeathFloatingWeaponHitBox_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void DeathFloatingWeapon_OnHit(struct Entity *, s32, u16 *);
+void DeathBlade_OnHit(struct Entity *);
+void DeathPillar_DamagePlayerOnContact(struct Entity *);
+void Death_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /**
  * @brief Create a helper object owned by the entity; return it or NULL.
  */
-static inline struct EwramData_EntityData *Death_CreateHelper(struct EwramData_EntityData *owner, EntityFunc func)
+static inline struct Entity *Death_CreateHelper(struct Entity *owner, EntityFunc func)
 {
-    struct EwramData_EntityData *child = Entity_CreateObject(func);
+    struct Entity *child = Entity_CreateObject(func);
 
     if (child == NULL)
         return NULL;
@@ -464,10 +464,10 @@ static inline struct EwramData_EntityData *Death_CreateHelper(struct EwramData_E
  * or wall traversal from owner flags, and fly away on owner defeat.
  * A secondary instance mirrors the primary weapon and shares its lifetime.
  */
-void DeathWeapon_Update(struct EwramData_EntityData *entity)
+void DeathWeapon_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
+    struct Entity *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
     const struct ArmPose *pose = &sDeathWeaponArmPoses[owner->ext.death.dashStep];
     s32 dx, dy, angle;
     s32 zero;
@@ -658,7 +658,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     }
     else
     {
-        struct EwramData_EntityData *primary = &gEwramData->entityData[entity->ext.deathWeapon.primaryIndex];
+        struct Entity *primary = &gEwramData->entityData[entity->ext.deathWeapon.primaryIndex];
         if (primary->state == DEATH_WEAPON_STATE_DELETE)
         {
             ObjAffine_Free(entity->affineIndex);
@@ -679,7 +679,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     entity->subState++;
     if (entity->subState & 1)
     {
-        struct EwramData_EntityData *fx;
+        struct Entity *fx;
         s32 a = (s16)(entity->ext.deathWeapon.angle - ANGLE_90);
 
         dx = Cos(a) * 48 + RandomSigned(0x80000);
@@ -713,7 +713,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
  * deleted.  While alive the matrix rotates by ext.deathWeapon.angle (copied
  * from the weapon; scale 1.0, mirrored with flipX).
  */
-void DeathWeaponTrail_Update(struct EwramData_EntityData *entity)
+void DeathWeaponTrail_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -767,9 +767,9 @@ void DeathWeaponTrail_Update(struct EwramData_EntityData *entity)
  * objMode = 1 and clears drawSkip, at 4 sets drawSkip again, and at 0 (or
  * in DEATH_BLINK_STATE_DELETE) the entity is deleted.
  */
-void DeathBlinkEffect_Update(struct EwramData_EntityData *entity)
+void DeathBlinkEffect_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
+    struct Entity *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
 
     switch (entity->state)
     {
@@ -806,9 +806,9 @@ void DeathBlinkEffect_Update(struct EwramData_EntityData *entity)
 
 /* Screen-fixed effect: wait for the owner's flag, then rise and leave a trail
  * of DeathBlinkEffect_Update sparks before deleting itself. */
-void DeathIntroEffect_Update(struct EwramData_EntityData *entity)
+void DeathIntroEffect_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
+    struct Entity *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
 
     switch (entity->state)
     {
@@ -857,7 +857,7 @@ void DeathIntroEffect_Update(struct EwramData_EntityData *entity)
         EntityAccelerateAndMoveY(entity, 0x80000);
         if (!(entity->timer & 3))
         {
-            struct EwramData_EntityData *spark = Death_CreateHelper(entity, DeathBlinkEffect_Update);
+            struct Entity *spark = Death_CreateHelper(entity, DeathBlinkEffect_Update);
             if (spark)
             {
                 spark->posX.whole = entity->posX.whole;
@@ -884,9 +884,9 @@ void DeathIntroEffect_Update(struct EwramData_EntityData *entity)
  * itself at the owner + (0x20, 0x18).  It is deleted once the owner's
  * state exceeds 2.
  */
-void DeathFloatingWeaponWindow_Update(struct EwramData_EntityData *entity)
+void DeathFloatingWeaponWindow_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
+    struct Entity *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
     s32 slot;
 
     gIwramData.dispCnt |= DCNT_WINOBJ;
@@ -919,10 +919,10 @@ void DeathFloatingWeaponWindow_Update(struct EwramData_EntityData *entity)
  * (Hit_GetEntityBoxes) with HitBox_SetBodyRaw and runs the collision check
  * Hit_CheckWithPlayerSharedHistory against the owner.
  */
-void DeathFloatingWeaponHitBox_Update(struct EwramData_EntityData *entity)
+void DeathFloatingWeaponHitBox_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
+    struct Entity *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
 
     if ((s16)owner->hp <= 0)
     {
@@ -971,9 +971,9 @@ void DeathFloatingWeaponHitBox_Update(struct EwramData_EntityData *entity)
  * history hitbox. Follow the boss, spin and approach the player from owner
  * flags; on defeat notify the boss and remove with effects.
  */
-void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
+void DeathFloatingWeapon_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
+    struct Entity *parent = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
     struct HitResult res;
     s32 b;
     s32 sx, sy;
@@ -1096,7 +1096,7 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
         break;
     case DEATH_FLOATING_WEAPON_STATE_CHASE:
     {
-        struct EwramData_EntityData *player = gEwramData->playerState.player;
+        struct Entity *player = gEwramData->playerState.player;
         s32 tx = player->posX.whole;
         s32 ty = player->posY.whole;
         s32 x0, y0;
@@ -1139,7 +1139,7 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
     {
         if (++entity->subState == 3)
         {
-            struct EwramData_EntityData *child;
+            struct Entity *child;
             entity->subState = 0;
             child = Death_CreateHelper(entity, DeathWeaponTrail_Update);
             if (child != NULL)
@@ -1183,13 +1183,13 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
 
 /* Spinning blade appearing at a random spot in the upper screen and flying at
  * the player, accelerating, until it is hit or its parent finishes. */
-void DeathBlade_Update(struct EwramData_EntityData *entity)
+void DeathBlade_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
+    struct Entity *parent = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
     struct HitResult res;
     u16 slot;
     s16 angle;
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     s32 y;
     s16 dx;
 
@@ -1269,9 +1269,9 @@ void DeathBlade_Update(struct EwramData_EntityData *entity)
 
 /* Pillar rising under the player (x of the player, y 0x90): grows, then
  * shrinks along a sine while throwing debris; hits during frames 15..17. */
-void DeathPillar_Update(struct EwramData_EntityData *entity)
+void DeathPillar_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
+    struct Entity *parent = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
     struct HitResult res;
     u16 slot;
 
@@ -1321,7 +1321,7 @@ void DeathPillar_Update(struct EwramData_EntityData *entity)
         {
             s32 x = entity->posX.whole + RandomSigned(0x100000);
             s32 vx = -0x800 - (RandomNumberGenerator() & 0xFFF);
-            struct EwramData_EntityData *debris = Effect_CreateFromTable(x, entity->posY.whole - 0x40000, 0, vx, 4, 6);
+            struct Entity *debris = Effect_CreateFromTable(x, entity->posY.whole - 0x40000, 0, vx, 4, 6);
             if (debris != NULL)
                 debris->velY.whole = -0x2000 - ((RandomNumberGenerator() & 0x1FF) << 8);
         }
@@ -1348,7 +1348,7 @@ static inline s32 FixedToInt(s32 v)
 }
 
 /* Run the reward states. Returns 0 when the entity has been deleted. */
-static inline s32 DeathRewardEffect_UpdateState(struct EwramData_EntityData *entity)
+static inline s32 DeathRewardEffect_UpdateState(struct Entity *entity)
 {
     struct EwramData *ewUnused = gEwramData; /* address loaded before the switch */
     u16 slot;
@@ -1416,7 +1416,7 @@ static inline s32 DeathRewardEffect_UpdateState(struct EwramData_EntityData *ent
  * BossRecoveryPickup_Spawn, then shrink and release the affine slot; emit
  * debris.
  */
-void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
+void DeathRewardEffect_Update(struct Entity *entity)
 {
     if (!DeathRewardEffect_UpdateState(entity))
         return;
@@ -1424,7 +1424,7 @@ void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
     {
         u16 angle = RandomNumberGenerator();
         s32 s, dx, dy;
-        struct EwramData_EntityData *debris;
+        struct Entity *debris;
         s = Cos((s16)angle);
         dx = FixedToInt(entity->ext.deathReward.scale << 5) * s;
         s = Sin((s16)angle);
@@ -1476,7 +1476,7 @@ static inline s16 DebrisToScreenY(const s16 *y)
     return *y - (camera->yPos.split.pixel - 0x80);
 }
 
-void DeathDebris_Update(struct EwramData_EntityData *entity)
+void DeathDebris_Update(struct Entity *entity)
 {
     u16 slot;
 
@@ -1545,7 +1545,7 @@ void DeathDebris_Update(struct EwramData_EntityData *entity)
 
 /* Move towards (tx, ty) (16.16) at a speed proportional to the distance;
  * velX/velY get the step taken. Returns the speed. */
-static inline s32 MoveToward(struct EwramData_EntityData *entity, s32 tx, s32 ty)
+static inline s32 MoveToward(struct Entity *entity, s32 tx, s32 ty)
 {
     s32 x = entity->posX.whole;
     s32 y = entity->posY.whole;
@@ -1564,7 +1564,7 @@ static inline s32 MoveToward(struct EwramData_EntityData *entity, s32 tx, s32 ty
  * the room-position threshold, signal introductory children, then move
  * above the player and enter the first phase.
  */
-void Death_UpdateIntro(struct EwramData_EntityData *entity)
+void Death_UpdateIntro(struct Entity *entity)
 {
     struct EwramData *ew;
     switch (entity->subState)
@@ -1620,7 +1620,7 @@ void Death_UpdateIntro(struct EwramData_EntityData *entity)
     }
 }
 
-static inline struct EwramData_EntityData *Player(void)
+static inline struct Entity *Player(void)
 {
     return gEwramData->playerState.player;
 }
@@ -1630,7 +1630,7 @@ static inline struct EwramData_EntityData *Player(void)
  * floating weapon, summon blades and optionally pillars. Enter the
  * weapon transition when flag 1 reports the floating weapon defeated.
  */
-void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
+void Death_UpdateFirstPhase(struct Entity *e)
 {
     s32 r, x, vx, vy;
     s32 px;
@@ -1775,7 +1775,7 @@ void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
  * create the primary and mirrored weapon instances at animation step 0x30.
  * Enter hover state DEATH_STATE_HOVER when the animation finishes.
  */
-void Death_UpdateWeaponTransition(struct EwramData_EntityData *entity)
+void Death_UpdateWeaponTransition(struct Entity *entity)
 {
     s32 targetX;
     s32 oldX, oldY;
@@ -1784,7 +1784,7 @@ void Death_UpdateWeaponTransition(struct EwramData_EntityData *entity)
     s32 ax;
     s32 ay;
     struct BgLayerState *bg;
-    struct EwramData_EntityData *a, *b;
+    struct Entity *a, *b;
 
     switch (entity->subState)
     {
@@ -1877,7 +1877,7 @@ static inline s32 HoverHeight(s32 y, s32 wave)
  * @brief Hover state (3): track player X and oscillating height, then choose
  * dash (4), throw (5) or wall attack (6).
  */
-void Death_UpdateHover(struct EwramData_EntityData *entity)
+void Death_UpdateHover(struct Entity *entity)
 {
     s32 ty;
     s32 acc;
@@ -1956,7 +1956,7 @@ void Death_UpdateHover(struct EwramData_EntityData *entity)
 
 /* Move towards (tx, ty) (16.16) at a speed proportional to the distance;
  * velX/velY get the step taken. Returns the speed. */
-static inline s32 MoveToward2(struct EwramData_EntityData *entity, s32 tx, s32 ty)
+static inline s32 MoveToward2(struct Entity *entity, s32 tx, s32 ty)
 {
     s32 x = entity->posX.whole;
     s32 y = entity->posY.whole;
@@ -1975,7 +1975,7 @@ static inline s32 MoveToward2(struct EwramData_EntityData *entity, s32 tx, s32 t
  * dash with afterimages and update the weapon pose through animation
  * steps; return to hover when the recovery animation finishes.
  */
-void Death_UpdateDashAttack(struct EwramData_EntityData *entity)
+void Death_UpdateDashAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -1983,7 +1983,7 @@ void Death_UpdateDashAttack(struct EwramData_EntityData *entity)
     {
         s32 offset;
         struct EwramData *ewram;
-        struct EwramData_EntityData **player;
+        struct Entity **player;
         struct BgLayerState *camera;
         s32 py;
         {
@@ -2083,7 +2083,7 @@ void Death_UpdateDashAttack(struct EwramData_EntityData *entity)
 /* Death_UpdateThrowAttack. */
 /* Move towards (tx, ty) (16.16) at a speed proportional to the distance;
  * velX/velY get the step taken. Returns the speed. */
-static inline s32 MoveToward3(struct EwramData_EntityData *entity, s32 tx, s32 ty)
+static inline s32 MoveToward3(struct Entity *entity, s32 tx, s32 ty)
 {
     s32 x = entity->posX.whole;
     s32 y = entity->posY.whole;
@@ -2102,7 +2102,7 @@ static inline s32 MoveToward3(struct EwramData_EntityData *entity, s32 tx, s32 t
  * throw and return with owner flags, then restore hover state once the
  * weapon clears the return flag and the recovery animation finishes.
  */
-void Death_UpdateThrowAttack(struct EwramData_EntityData *entity)
+void Death_UpdateThrowAttack(struct Entity *entity)
 {
     s32 tx, ty;
     switch (entity->subState)
@@ -2110,7 +2110,7 @@ void Death_UpdateThrowAttack(struct EwramData_EntityData *entity)
     case DEATH_THROW_START:
     {
         struct EwramData *ewram = gEwramData;
-        struct EwramData_EntityData **player = &ewram->playerState.player;
+        struct Entity **player = &ewram->playerState.player;
         struct BgLayerState *camera;
         s32 px = (*player)->posX.whole;
         u8 right = 0;
@@ -2177,7 +2177,7 @@ void Death_UpdateThrowAttack(struct EwramData_EntityData *entity)
  * 0x10. Wait for the animation and for the weapon wall-traversal helper
  * to clear that flag, then return to hover state DEATH_STATE_HOVER.
  */
-void Death_UpdateWallAttack(struct EwramData_EntityData *entity)
+void Death_UpdateWallAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -2214,9 +2214,9 @@ struct Flags58 {
  * four inward-spiraling debris parts and the reward effect, then end
  * the fades and return nonzero for boss removal.
  */
-s32 Death_UpdateDeath(struct EwramData_EntityData *entity)
+s32 Death_UpdateDeath(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     s32 i;
     u16 *px;
     struct Flags58 *flags;
@@ -2289,7 +2289,7 @@ s32 Death_UpdateDeath(struct EwramData_EntityData *entity)
  * 0x1010 and child DeathIntroEffect_Update, else state DEATH_STATE_FIRST_PHASE with song 0x10; HP
  * 0x98C, child DeathFloatingWeapon_Update and the boss HP bar.
  */
-void EnemyDeathCreate(struct EwramData_EntityData *entity)
+void EnemyDeathCreate(struct Entity *entity)
 {
     struct BgLayerState *bg;
 
@@ -2346,7 +2346,7 @@ void EnemyDeathCreate(struct EwramData_EntityData *entity)
  * rewards, spawn the defeat effect above the boss, restore its palette
  * and enter death DEATH_STATE_DEATH with substate counters reset.
  */
-void Death_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Death_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     entity->ext.death.flags |= DEATH_FLAG_HIT;
     if (Enemy_TakeDamage(entity, attacker, hit))
@@ -2364,7 +2364,7 @@ void Death_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
  * @brief Apply enemy damage to the floating weapon; on defeat mark flag 2
  * and restore the palette so its update starts the breakup sequence.
  */
-void DeathFloatingWeapon_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void DeathFloatingWeapon_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -2376,7 +2376,7 @@ void DeathFloatingWeapon_OnHit(struct EwramData_EntityData *entity, s32 attacker
 /**
  * @brief Clear blade HP so its update starts the destruction sequence.
  */
-void DeathBlade_OnHit(struct EwramData_EntityData *entity)
+void DeathBlade_OnHit(struct Entity *entity)
 {
     entity->hp = 0;
 }
@@ -2385,7 +2385,7 @@ void DeathBlade_OnHit(struct EwramData_EntityData *entity)
  * @brief BF548 | Player_ApplyContactDamage with (attack, 0, 0, 1) at the entity
  * position.
  */
-void DeathPillar_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void DeathPillar_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -2402,7 +2402,7 @@ void DeathPillar_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief BF578 | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
  * position (same as Buer_DamagePlayerOnContact).
  */
-void DeathWeapon_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void DeathWeapon_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -2419,9 +2419,9 @@ void DeathWeapon_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief Forward hit damage to the floating weapon in the owner slot;
  * on defeat mark its flag 2 and restore its palette.
  */
-void DeathFloatingWeaponHitBox_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void DeathFloatingWeaponHitBox_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    struct EwramData_EntityData *weapon = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
+    struct Entity *weapon = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
 
     if (Enemy_TakeDamage(weapon, attacker, hit))
     {
@@ -2430,7 +2430,7 @@ void DeathFloatingWeaponHitBox_OnHit(struct EwramData_EntityData *entity, s32 at
     }
 }
 
-void EnemyDeathUpdate(struct EwramData_EntityData *entity)
+void EnemyDeathUpdate(struct Entity *entity)
 {
     struct HitResult result;
     switch (entity->state)

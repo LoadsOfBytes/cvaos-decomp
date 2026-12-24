@@ -15,15 +15,15 @@ extern void Menu_PrintSoulDescription(s32 soulType, s32 soulId);
 extern void Text12_PrintTwoLineEntryAt(s32 index, s32 row);
 extern void PauseMenu_Enter(struct GameState *gameState);
 extern s32 PauseMenu_Update(struct GameState *gameState);
-extern void ItemMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData *entity);
-extern void ButtonConfigMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData *entity);
-extern void BestiaryMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData *entity);
-extern void MenuCursor_LoadGraphics(struct EwramData_EntityData *entity);
-extern void Shop_DrawListCursor(struct EwramData_EntityData *entity);
+extern void ItemMenu_DrawCursor(struct PlayerStatus *menu, struct Entity *entity);
+extern void ButtonConfigMenu_DrawCursor(struct PlayerStatus *menu, struct Entity *entity);
+extern void BestiaryMenu_DrawCursor(struct PlayerStatus *menu, struct Entity *entity);
+extern void MenuCursor_LoadGraphics(struct Entity *entity);
+extern void Shop_DrawListCursor(struct Entity *entity);
 extern void Cursor_Draw(void);
-extern void SoulTypeSelector_SetDirection(struct EwramData_EntityData *entity, s8 dir);
+extern void SoulTypeSelector_SetDirection(struct Entity *entity, s8 dir);
 
-extern void MenuPage_Reset(struct EwramData_EntityData *entity);
+extern void MenuPage_Reset(struct Entity *entity);
 extern void SoulTypeSelector_Update(struct SoulTypeIcons *e);
 
 #endif /* PAUSE_MENU_H */

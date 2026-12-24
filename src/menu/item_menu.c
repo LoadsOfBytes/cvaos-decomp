@@ -39,7 +39,7 @@ enum {
 /* Equipment menu input handler: A equips the highlighted item (weapon or
  * armor/accessory slot subState - 1), A/B closes the list and redraws the page,
  * cursor moves refresh the item description. */
-s32 EquipmentMenu_UpdateList(struct EwramData_EntityData *page)
+s32 EquipmentMenu_UpdateList(struct Entity *page)
 {
     s32 moved;
     s32 i;
@@ -261,7 +261,7 @@ void EquipmentList_InsertGlobalItem(s32 item)
 }
 
 /* Apply selected consumable: HP/MP recovery, status cure or HP cost. */
-s32 ItemMenu_UseItem(struct PlayerStatus *stats, struct EwramData_EntityData *menu)
+s32 ItemMenu_UseItem(struct PlayerStatus *stats, struct Entity *menu)
 {
     s32 changed = 0;
     const struct ConsumableInfo *info;
@@ -328,7 +328,7 @@ s32 ItemMenu_UseItem(struct PlayerStatus *stats, struct EwramData_EntityData *me
  * entries and the item under the cursor. Declaration order i, idx, row
  * gives the original stack slot order of the loop temporaries.
  */
-void ItemMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityData *page)
+void ItemMenu_DrawList(struct PlayerStatus *stats, struct Entity *page)
 {
     s32 i;
     s32 idx;
@@ -410,7 +410,7 @@ void ItemMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityData *
  * row cursor in item, at most eight rows from the list top (top)
  * (same scheme as SoulMenu_CountList; plain while loops keep the entry tests).
  */
-void ItemMenu_CountList(struct PlayerStatus *menu, struct EwramData_EntityData *entity)
+void ItemMenu_CountList(struct PlayerStatus *menu, struct Entity *entity)
 {
     s32 shown = 0;
     s32 pos = 0;
@@ -450,7 +450,7 @@ void ItemMenu_CountList(struct PlayerStatus *menu, struct EwramData_EntityData *
  * the items (ItemMenu_DrawList), show the icon and name of the item under the
  * cursor (or the empty indicator) and the cursor itself.
  */
-void ItemMenu_Open(struct EwramData_EntityData *entity)
+void ItemMenu_Open(struct Entity *entity)
 {
     struct PlayerStatus *menu = &gEwramData->playerStatus;
     s32 i;
@@ -502,7 +502,7 @@ void ItemMenu_Open(struct EwramData_EntityData *entity)
     Cursor_Draw();
 }
 
-static inline void ShowItemInfo(struct EwramData_EntityData *page)
+static inline void ShowItemInfo(struct Entity *page)
 {
     Text12_ClearRegion();
     if (page->ext.menuList.count != 0)
@@ -527,7 +527,7 @@ static inline void ShowItemInfo(struct EwramData_EntityData *page)
  *
  * @return -1 when the page is left, 0 otherwise
  */
-s32 ItemMenu_Update(struct EwramData_EntityData *page)
+s32 ItemMenu_Update(struct Entity *page)
 {
     struct EwramData *ew;
     struct PlayerStatus *stats;

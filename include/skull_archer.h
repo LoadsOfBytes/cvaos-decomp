@@ -7,6 +7,6 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void SkullArcherArrow_OnHit(struct EwramData_EntityData *entity);
+extern void SkullArcherArrow_OnHit(struct Entity *entity);
 
 #endif /* SKULL_ARCHER_H */

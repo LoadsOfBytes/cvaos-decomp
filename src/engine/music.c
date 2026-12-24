@@ -509,7 +509,7 @@ enum {
  */
 s32 GameModeGameOverUpdate(void)
 {
-    struct EwramData_EntityData *textEntity;
+    struct Entity *textEntity;
     s32 gameMode;
     s32 gfx;
 
@@ -642,7 +642,7 @@ s32 GameModeGameOverUpdate(void)
 /**
  * @brief Draw the game over sprite frame 0 at (0x80, 0xE).
  */
-void GameOverText_Draw(struct EwramData_EntityData *entity)
+void GameOverText_Draw(struct Entity *entity)
 {
     entity->posX.split.pixel = 0x80;
     entity->posY.split.pixel = 0xE;

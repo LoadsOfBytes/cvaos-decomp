@@ -4,12 +4,12 @@
 #include "types.h"
 #include "structs/entity_func.h"
 
-struct EwramData_EntityData;
+struct Entity;
 
 /* 0x24-byte object/enemy template at 0x080E9644. Only fields supported
  * by the currently decompiled users are named. */
 struct EntityTemplate {
-    void (*createFunc)(struct EwramData_EntityData *);
+    void (*createFunc)(struct Entity *);
     EntityFunc updateFunc;
     u16 dropItem0; // item id + 1 shown by BestiaryMenu_PrintDrops (bit set enemyDropFlags[0])
     u16 dropItem1; // item id + 1 shown by BestiaryMenu_PrintDrops (bit set enemyDropFlags[1])

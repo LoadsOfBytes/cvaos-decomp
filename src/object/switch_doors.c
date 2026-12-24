@@ -30,17 +30,17 @@
 #include "entity_hit.h"
 
 /* FloorSwitchGateCreate (0x0805A18C). */
-u8 FloorSwitchGate_LoadGraphics(struct EwramData_EntityData *entity);
-void FloorSwitchGate_SpawnChild(struct EwramData_EntityData *parent);
+u8 FloorSwitchGate_LoadGraphics(struct Entity *entity);
+void FloorSwitchGate_SpawnChild(struct Entity *parent);
 
 /* Event flag param_1 of the bit array gameFlagsTail (gEwramData + 0x344). */
 #define OBJECT_FLAG(ewram, flag) ((ewram)->gameState.gameFlagsTail[(flag) >> 5] & (1 << ((flag) & 0x1F)))
 
-void FloorSwitchGateChild_Update(struct EwramData_EntityData *entity);
-void FloorSwitchGate_Draw(struct EwramData_EntityData *entity);
-u8 SwingDoor_LoadGraphics(struct EwramData_EntityData *);
-void SwingDoor_SpawnChild(struct EwramData_EntityData *);
-void SwingDoorChild_Update(struct EwramData_EntityData *);
+void FloorSwitchGateChild_Update(struct Entity *entity);
+void FloorSwitchGate_Draw(struct Entity *entity);
+u8 SwingDoor_LoadGraphics(struct Entity *);
+void SwingDoor_SpawnChild(struct Entity *);
+void SwingDoorChild_Update(struct Entity *);
 
 /* entity->subState of FloorSwitchGateCreate */
 enum {
@@ -65,7 +65,7 @@ enum {
  * (winOut 0x3F / 0x2F) and three Collision_SetBlock calls at its screen
  * position.
  */
-void FloorSwitchGateCreate(struct EwramData_EntityData *entity)
+void FloorSwitchGateCreate(struct Entity *entity)
 {
     struct EwramData *ewram = gEwramData;
     struct SpriteBox box = { -8, -24, 16, 12 };
@@ -140,7 +140,7 @@ void FloorSwitchGateCreate(struct EwramData_EntityData *entity)
  * and dust particles every 8 frames, after 0x60 frames refresh the three map
  * tiles above; 12: OBJ window off.
  */
-void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
+void FloorSwitchGate_UpdateState(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
@@ -220,9 +220,9 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
  * sFloorSwitchGateGfx with palette sFloorSwitchGateSpriteSheet and parent's
  * palette slot, frame 3, linked to parent through owner.
  */
-void FloorSwitchGate_SpawnChild(struct EwramData_EntityData *parent)
+void FloorSwitchGate_SpawnChild(struct Entity *parent)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, FloorSwitchGateChild_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, FloorSwitchGateChild_Update);
     s32 gfx;
 
     if (child != NULL)
@@ -246,7 +246,7 @@ void FloorSwitchGate_SpawnChild(struct EwramData_EntityData *parent)
  * @brief 5A590 | Object 0x35 update: Player_QueueEntity(.., 1) for the
  * switch, FloorSwitchGate_UpdateState in state 0.
  */
-void FloorSwitchGateUpdate(struct EwramData_EntityData *entity)
+void FloorSwitchGateUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -259,7 +259,7 @@ void FloorSwitchGateUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 5A5BC | Nothing.
  */
-void FloorSwitchGateChild_Update(struct EwramData_EntityData *entity)
+void FloorSwitchGateChild_Update(struct Entity *entity)
 {
 }
 
@@ -267,7 +267,7 @@ void FloorSwitchGateChild_Update(struct EwramData_EntityData *entity)
  * @brief 5A5C0 | Draw; when pressed is set first draw a copy as OBJ window
  * (0x53E mode 2) at y = homeY + 0x30.
  */
-void FloorSwitchGate_Draw(struct EwramData_EntityData *entity)
+void FloorSwitchGate_Draw(struct Entity *entity)
 {
     s32 oldY = entity->posY.whole;
 
@@ -288,7 +288,7 @@ void FloorSwitchGate_Draw(struct EwramData_EntityData *entity)
  * set sFloorSwitchGateSpriteSheet; drawFunc FloorSwitchGate_Draw for
  * the gate.
  */
-u8 FloorSwitchGate_LoadGraphics(struct EwramData_EntityData *entity)
+u8 FloorSwitchGate_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sFloorSwitchGateGfx, 0);
 
@@ -308,7 +308,7 @@ u8 FloorSwitchGate_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 5A678 | Object 0x36 update: rotate BG2 (angle, scale
  * scale) around the entity position, then advance the angle by spin.
  */
-void RotatingPlatformUpdate(struct EwramData_EntityData *entity)
+void RotatingPlatformUpdate(struct Entity *entity)
 {
     struct BgAffineSrcData affineSrc;
 
@@ -328,7 +328,7 @@ void RotatingPlatformUpdate(struct EwramData_EntityData *entity)
  * sRotatingPlatformShapes entry selected by spawnParam0, then
  * Player_RegisterSolidObject.
  */
-void RotatingPlatformCreate(struct EwramData_EntityData *entity)
+void RotatingPlatformCreate(struct Entity *entity)
 {
     s16 shapes[9][2];
 
@@ -353,7 +353,7 @@ static inline s32 ToPixels(s32 x)
  * @brief Floor correction slot of the object 0x36 solid table: return the
  * push-up depth when the point is on the rotating surface, else 0.
  */
-s16 RotatingPlatform_FloorCorrection(struct EwramData_EntityData *entity, u16 tx, u16 ty)
+s16 RotatingPlatform_FloorCorrection(struct Entity *entity, u16 tx, u16 ty)
 {
     struct BgLayerState *cam;
     s32 ex;
@@ -405,7 +405,7 @@ s16 RotatingPlatform_FloorCorrection(struct EwramData_EntityData *entity, u16 tx
  * @brief Wall-right correction slot of the object 0x36 solid table: none,
  * return 0.
  */
-s32 RotatingPlatform_WallRightCorrection(struct EwramData_EntityData *entity)
+s32 RotatingPlatform_WallRightCorrection(struct Entity *entity)
 {
     return 0;
 }
@@ -414,7 +414,7 @@ s32 RotatingPlatform_WallRightCorrection(struct EwramData_EntityData *entity)
  * @brief Wall-left correction slot of the object 0x36 solid table: none, return
  * 0.
  */
-s32 RotatingPlatform_WallLeftCorrection(struct EwramData_EntityData *entity)
+s32 RotatingPlatform_WallLeftCorrection(struct Entity *entity)
 {
     return 0;
 }
@@ -423,7 +423,7 @@ s32 RotatingPlatform_WallLeftCorrection(struct EwramData_EntityData *entity)
  * @brief Carry callback slot of the object 0x36 solid table: return the carry
  * value for a point on the surface, else 0.
  */
-s32 RotatingPlatform_GetCarryVelocity(struct EwramData_EntityData *entity, u16 tx, u16 ty)
+s32 RotatingPlatform_GetCarryVelocity(struct Entity *entity, u16 tx, u16 ty)
 {
     s32 ex;
     s32 ey;
@@ -477,20 +477,20 @@ s32 RotatingPlatform_GetCarryVelocity(struct EwramData_EntityData *entity, u16 t
  * @brief Ceiling correction slot of the object 0x36 solid table
  * sRotatingPlatformSolidCallbacks: none, return 0.
  */
-s32 RotatingPlatform_CeilingCorrection(struct EwramData_EntityData *entity)
+s32 RotatingPlatform_CeilingCorrection(struct Entity *entity)
 {
     return 0;
 }
 
 /* Room x of the entity: its screen x plus the scroll of BG layer 1. */
-static inline s32 EntityRoomX(struct EwramData_EntityData *entity, struct EwramData **ram)
+static inline s32 EntityRoomX(struct Entity *entity, struct EwramData **ram)
 {
     s32 x = (s16)entity->posX.split.pixel;
     struct BgLayerState *bg = &(*ram)->bgInfo[1];
     return x + (s16)bg->xPos.split.pixel;
 }
 
-static inline s32 EntityRoomY(struct EwramData_EntityData *entity, struct EwramData **ram)
+static inline s32 EntityRoomY(struct Entity *entity, struct EwramData **ram)
 {
     s32 y = (s16)entity->posY.split.pixel;
     struct BgLayerState *bg = &(*ram)->bgInfo[1];
@@ -498,7 +498,7 @@ static inline s32 EntityRoomY(struct EwramData_EntityData *entity, struct EwramD
 }
 
 /* Initialize object 0x37, including its five collision probes. */
-void SwingDoorCreate(struct EwramData_EntityData *entity)
+void SwingDoorCreate(struct Entity *entity)
 {
     struct EwramData **ewram = &gEwramData;
     u16 graphics;
@@ -547,7 +547,7 @@ void SwingDoorCreate(struct EwramData_EntityData *entity)
 }
 
 /* Keep the mask value (0 or 0x40), as used by the original condition. */
-static inline u8 FlipMask(struct EwramData_EntityData *entity)
+static inline u8 FlipMask(struct Entity *entity)
 {
     return *ENTITY_RENDER_FLAGS_ADDRESS(entity) & ENTITY_RENDER_FLIP_X;
 }
@@ -555,9 +555,9 @@ static inline u8 FlipMask(struct EwramData_EntityData *entity)
 /**
  * @brief Main behaviour of object 0x37, called by SwingDoorUpdate.
  */
-void SwingDoor_UpdateState(struct EwramData_EntityData *entity)
+void SwingDoor_UpdateState(struct Entity *entity)
 {
-    struct EwramData_EntityData *player = gEwramData->playerState.player;
+    struct Entity *player = gEwramData->playerState.player;
     s32 distance = entity->posX.whole - player->posX.whole;
     s32 x, y;
     switch (entity->subState)
@@ -623,9 +623,9 @@ void SwingDoor_UpdateState(struct EwramData_EntityData *entity)
 /**
  * @brief Create the child entity of object 0x37 (SwingDoorChild_Update).
  */
-void SwingDoor_SpawnChild(struct EwramData_EntityData *owner)
+void SwingDoor_SpawnChild(struct Entity *owner)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SwingDoorChild_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SwingDoorChild_Update);
     struct EwramData *ew = gEwramData;
     s32 graphics;
     u16 transform;
@@ -671,7 +671,7 @@ enum {
  * 0 (subState 0) or -0x2000 (subState 1) by 0xAA per frame and use it as the
  * rotation of ObjAffine_Set.
  */
-void SwingDoorChild_Update(struct EwramData_EntityData *entity)
+void SwingDoorChild_Update(struct Entity *entity)
 {
     entity->subState = ENTITY_OWNER(entity)->subState;
     switch (entity->subState)
@@ -699,7 +699,7 @@ void SwingDoorChild_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 5AE00 | Object 0x37 update.
  */
-void SwingDoorUpdate(struct EwramData_EntityData *entity)
+void SwingDoorUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -710,7 +710,7 @@ void SwingDoorUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 5AE18 | Load the graphics of object 0x37; 0 when no slot is free.
  */
-u8 SwingDoor_LoadGraphics(struct EwramData_EntityData *entity)
+u8 SwingDoor_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sSwingDoorGfx, 0);
 

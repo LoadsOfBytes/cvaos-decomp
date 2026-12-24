@@ -31,15 +31,15 @@
 #include "constants/soul_types.h"
 #include "constants/text_ids.h"
 
-extern s32 MenuGrid_MoveCursor(struct EwramData_EntityData *entity, u16 input);
+extern s32 MenuGrid_MoveCursor(struct Entity *entity, u16 input);
 
-void CursorSprite_Update(struct EwramData_EntityData *);
+void CursorSprite_Update(struct Entity *);
 void SoulMenu_ClearStatPreview(void);
-void SoulMenu_DrawList(struct EwramData_EntityData *page, s32 slot);
-void SoulMenu_PrintEquippedDescription(struct EwramData_EntityData *entity);
-void SoulMenu_ShowSelection(struct EwramData_EntityData *entity);
-void SoulMenu_CountList(struct EwramData_EntityData *entity, s32 kind);
-void SoulMenu_DrawCategoryIcon(struct EwramData_EntityData *entity);
+void SoulMenu_DrawList(struct Entity *page, s32 slot);
+void SoulMenu_PrintEquippedDescription(struct Entity *entity);
+void SoulMenu_ShowSelection(struct Entity *entity);
+void SoulMenu_CountList(struct Entity *entity, s32 kind);
+void SoulMenu_DrawCategoryIcon(struct Entity *entity);
 
 /* entity->subState of SoulMenu_Update */
 enum {
@@ -88,7 +88,7 @@ enum {
  * 0x1000 per frame for 16 frames, then disables the affine flag; both draw
  * via Sprite_Draw. */
 
-void MenuPageTitle_Update(struct EwramData_EntityData *entity)
+void MenuPageTitle_Update(struct Entity *entity)
 {
     s32 t;
 
@@ -130,12 +130,12 @@ void MenuPageTitle_Update(struct EwramData_EntityData *entity)
  */
 void MenuItemIcon_Show(s32 x, s32 y, s32 type, s32 item)
 {
-    struct EwramData_EntityData *entity = &gEwramData->entityData[19];
+    struct Entity *entity = &gEwramData->entityData[19];
     const u8 *info;
 
     if (entity->enemyId != 0)
     {
-        struct EwramData_EntityData *other = &gEwramData->entityData[ENTITY_SLOT_RESERVED_FIRST];
+        struct Entity *other = &gEwramData->entityData[ENTITY_SLOT_RESERVED_FIRST];
         s32 i;
 
         for (i = 0; i < 3; i++, other++)
@@ -181,12 +181,12 @@ void MenuItemIcon_Show(s32 x, s32 y, s32 type, s32 item)
  */
 void MenuSlotIcon_Show(s32 x, s32 y, s32 type, s32 item, s32 slot)
 {
-    struct EwramData_EntityData *entity = &gEwramData->entityData[208 + slot];
+    struct Entity *entity = &gEwramData->entityData[208 + slot];
     const u8 *info;
 
     if (entity->enemyId != 0)
     {
-        struct EwramData_EntityData *other = &gEwramData->entityData[19];
+        struct Entity *other = &gEwramData->entityData[19];
 
         if (other->enemyId == entity->enemyId
             && other->spawnParam1 == entity->spawnParam1)
@@ -224,7 +224,7 @@ void MenuSlotIcon_Show(s32 x, s32 y, s32 type, s32 item, s32 slot)
  * @brief Draw the cursor entity for its page state: 3 item page, 6 button
  * configuration, 7 bestiary; the other states draw nothing here.
  */
-void MenuCursor_DrawForPage(struct EwramData_EntityData *entity)
+void MenuCursor_DrawForPage(struct Entity *entity)
 {
     struct PlayerStatus *menu = &gEwramData->playerStatus;
 
@@ -255,7 +255,7 @@ void MenuCursor_DrawForPage(struct EwramData_EntityData *entity)
  * @brief Draw function of the shop menu entity: the category cursor, or the
  * list cursor and the item icon.
  */
-void Shop_DrawCursors(struct EwramData_EntityData *entity)
+void Shop_DrawCursors(struct Entity *entity)
 {
     entity->animFrame = 0;
     switch (entity->state)
@@ -279,7 +279,7 @@ void Shop_DrawCursors(struct EwramData_EntityData *entity)
  */
 void Cursor_StartAnimation(void)
 {
-    struct EwramData_EntityData *cursor = &gEwramData->entityData[18];
+    struct Entity *cursor = &gEwramData->entityData[18];
 
     Sprite_Attach(cursor, sMenuSpriteSheet, cursor->ext.menu.gfxSlot, 0xD);
     cursor->animFrame = 0x1E;
@@ -291,7 +291,7 @@ void Cursor_StartAnimation(void)
  */
 void Cursor_SetTilePosition(s32 column, s32 row)
 {
-    struct EwramData_EntityData *cursor = &gEwramData->entityData[18];
+    struct Entity *cursor = &gEwramData->entityData[18];
 
     MENU_CURSOR_X(cursor) = column * 8 + 6;
     MENU_CURSOR_Y(cursor) = row * 8 + 3;
@@ -300,7 +300,7 @@ void Cursor_SetTilePosition(s32 column, s32 row)
 /**
  * @brief Return the cursor entity (slot 18).
  */
-struct EwramData_EntityData *Cursor_GetEntity(void)
+struct Entity *Cursor_GetEntity(void)
 {
     return &gEwramData->entityData[18];
 }
@@ -311,10 +311,10 @@ struct EwramData_EntityData *Cursor_GetEntity(void)
  * title frame (0x1F + page index as passed by the page open callbacks) and
  * advance its state.
  */
-void MenuPageTitle_Create(struct EwramData_EntityData *title, s32 frame)
+void MenuPageTitle_Create(struct Entity *title, s32 frame)
 {
     u8 *sheet = sMenuSpriteSheet;
-    struct EwramData_EntityData *cursor = &gEwramData->entityData[18];
+    struct Entity *cursor = &gEwramData->entityData[18];
     s32 tileSlot = cursor->ext.menu.gfxSlot;
 
     if (gEwramData->gameState.language == LANGUAGE_GERMAN)
@@ -330,7 +330,7 @@ void MenuPageTitle_Create(struct EwramData_EntityData *title, s32 frame)
  * @brief Release the affine slot allocated by MenuPageTitle_Create, request
  * deletion and reset the state.
  */
-void MenuPageTitle_Delete(struct EwramData_EntityData *title)
+void MenuPageTitle_Delete(struct Entity *title)
 {
     ObjAffine_Free(MENU_TITLE_AFFINE(title));
     title->deleteRequested = 1;
@@ -351,7 +351,7 @@ void MenuItemIcon_Draw(void)
  */
 void MenuItemIcon_Delete(void)
 {
-    struct EwramData_EntityData *entity = &gEwramData->entityData[19];
+    struct Entity *entity = &gEwramData->entityData[19];
 
     ItemIcon_Free(entity, 1);
     EntityDelete(entity);
@@ -372,7 +372,7 @@ void MenuItemIcon_SetHidden(u8 value)
  */
 void MenuSlotIcons_Draw(void)
 {
-    struct EwramData_EntityData *entity = &gEwramData->entityData[ENTITY_SLOT_RESERVED_FIRST];
+    struct Entity *entity = &gEwramData->entityData[ENTITY_SLOT_RESERVED_FIRST];
     s32 i;
 
     for (i = 2; i >= 0; i--, entity++)
@@ -385,7 +385,7 @@ void MenuSlotIcons_Draw(void)
  */
 void MenuSlotIcons_Delete(void)
 {
-    struct EwramData_EntityData *entity = &gEwramData->entityData[ENTITY_SLOT_RESERVED_FIRST];
+    struct Entity *entity = &gEwramData->entityData[ENTITY_SLOT_RESERVED_FIRST];
     s32 i;
 
     for (i = 2; i >= 0; i--, entity++)
@@ -401,7 +401,7 @@ void MenuSlotIcons_Delete(void)
  */
 void MenuSlotIcon_SetHidden(u8 value, s32 index)
 {
-    struct EwramData_EntityData *e;
+    struct Entity *e;
     s32 v = value;
     e = &gEwramData->entityData[index];
     e[0xD0].hidden = v;
@@ -413,7 +413,7 @@ void MenuSlotIcon_SetHidden(u8 value, s32 index)
  *
  * @return 1 on success, 0 when the graphics could not be loaded
  */
-s32 CursorSprite_Create(struct EwramData_EntityData *entity, u16 palette)
+s32 CursorSprite_Create(struct Entity *entity, u16 palette)
 {
     s32 graphics, result;
     EntityDelete(entity);
@@ -465,7 +465,7 @@ void SoulMenu_EquipSelected(struct SoulMenu *menu);
  * @brief 48CF8 | Delete entity and release the language dependent
  * animation set loaded by CursorSprite_Create.
  */
-void CursorSprite_Delete(struct EwramData_EntityData *entity)
+void CursorSprite_Delete(struct Entity *entity)
 {
     u8 *resource;
 
@@ -489,7 +489,7 @@ void CursorSprite_Delete(struct EwramData_EntityData *entity)
  * @brief 48D3C | Update: draw entity shifted horizontally by a
  * triangle wave of the frame counter (-3..4), then restore posX.
  */
-void CursorSprite_Update(struct EwramData_EntityData *entity)
+void CursorSprite_Update(struct Entity *entity)
 {
     s16 baseX = entity->posX.split.pixel;
     u32 phase = gEwramData->frameCounter >> 1;
@@ -512,7 +512,7 @@ void CursorSprite_Update(struct EwramData_EntityData *entity)
  * category), draw the headers, frames and the eight 10-tile rows, then the
  * lists and the equipped souls.
  */
-void SoulMenu_Open(struct EwramData_EntityData *entity)
+void SoulMenu_Open(struct Entity *entity)
 {
     s32 i;
     s32 tile;
@@ -552,7 +552,7 @@ void SoulMenu_Open(struct EwramData_EntityData *entity)
  * swapped between cursor/top and category/byte 0x51D on entering/leaving
  * the list. Returns -1 once the page has closed, else 0.
  */
-s32 SoulMenu_Update(struct EwramData_EntityData *entity)
+s32 SoulMenu_Update(struct Entity *entity)
 {
     s32 result = 0;
     u16 repeated = gEwramData->inputData.repeatedInput;
@@ -681,7 +681,7 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
         break;
     case SOUL_MENU_CLOSE:
     {
-        struct EwramData_EntityData *cursor;
+        struct Entity *cursor;
 
         entity->subState = 0;
         cursor = &gEwramData->entityData[21];
@@ -710,7 +710,7 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
  * the cursor row cursor in item, at most eight rows from the list top
  * top.
  */
-void SoulMenu_CountList(struct EwramData_EntityData *entity, s32 kind)
+void SoulMenu_CountList(struct Entity *entity, s32 kind)
 {
     struct EwramData *ewram = gEwramData;
     s32 type;
@@ -832,9 +832,9 @@ void SoulMenu_CountList(struct EwramData_EntityData *entity, s32 kind)
  * frame 0x1B/0x1C/0x1D with palette 10/11/12 for the red/blue/yellow soul
  * category (category while a list is open, else the cursor row cursor).
  */
-void SoulMenu_DrawCategoryIcon(struct EwramData_EntityData *entity)
+void SoulMenu_DrawCategoryIcon(struct Entity *entity)
 {
-    struct EwramData_EntityData *cursor = &gEwramData->entityData[21];
+    struct Entity *cursor = &gEwramData->entityData[21];
     s32 kind;
 
     cursor->affine = 0;
@@ -934,7 +934,7 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
  * owned souls with their counts (8 rows); store the number of entries and
  * the soul under the cursor in page.
  */
-void SoulMenu_DrawList(struct EwramData_EntityData *page, s32 slot)
+void SoulMenu_DrawList(struct Entity *page, s32 slot)
 {
     u8 total;
     struct EwramData *ew;
@@ -1425,7 +1425,7 @@ void SoulMenu_ClearStatPreview(void)
  * use a soul of that kind when none is equipped,
  * in the configured two-row Text12 region.
  */
-void SoulMenu_PrintEquippedDescription(struct EwramData_EntityData *entity)
+void SoulMenu_PrintEquippedDescription(struct Entity *entity)
 {
     struct PlayerStatus *player = &gEwramData->playerStatus;
     s32 text = TEXT_NONE;
@@ -1461,7 +1461,7 @@ void SoulMenu_PrintEquippedDescription(struct EwramData_EntityData *entity)
  * @brief 49E4C | Menu_PrintSoulDescription(category, item), then
  * SoulMenu_DrawStatPreview.
  */
-void SoulMenu_ShowSelection(struct EwramData_EntityData *entity)
+void SoulMenu_ShowSelection(struct Entity *entity)
 {
     Menu_PrintSoulDescription(entity->ext.menuPage.category, entity->ext.menuPage.item);
     SoulMenu_DrawStatPreview((struct SoulMenu *)entity);

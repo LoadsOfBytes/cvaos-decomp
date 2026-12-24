@@ -8,10 +8,10 @@
 #include "structs/equipment_stats.h"
 #include "constants/item_ids.h"
 
-void WeaponMelee_Update(struct EwramData_EntityData *entity);
-void WeaponHeavy_Update(struct EwramData_EntityData *entity);
-void WeaponGun_Update(struct EwramData_EntityData *entity);
-void WeaponValmanway_Update(struct EwramData_EntityData *entity);
+void WeaponMelee_Update(struct Entity *entity);
+void WeaponHeavy_Update(struct Entity *entity);
+void WeaponGun_Update(struct Entity *entity);
+void WeaponValmanway_Update(struct Entity *entity);
 
 const EntityFunc sWeaponAttackUpdateFuncs[] = {
     WeaponMelee_Update, WeaponHeavy_Update, WeaponMelee_Update, WeaponMelee_Update, WeaponGun_Update, WeaponValmanway_Update,

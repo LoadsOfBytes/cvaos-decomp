@@ -30,8 +30,8 @@
 #include "constants/item_categories.h"
 #include "constants/languages.h"
 
-void BossRushTimer_Update(struct EwramData_EntityData *entity);
-void RoomDecorationVariant2_Draw(struct EwramData_EntityData *entity);
+void BossRushTimer_Update(struct Entity *entity);
+void RoomDecorationVariant2_Draw(struct Entity *entity);
 
 /* States of BossRushResult (entity->state). */
 enum {
@@ -64,10 +64,10 @@ enum {
  * the stored best bestBossRushTimeFrames or none is stored, and the time with
  * hundredths, seconds and minutes.
  */
-void BossRushResult_Draw(struct EwramData_EntityData *entity)
+void BossRushResult_Draw(struct Entity *entity)
 {
     struct GameState *g;
-    struct EwramData_EntityData *t;
+    struct Entity *t;
     u32 time;
     g = &gEwramData->gameState;
     t = &gEwramData->entityData[ENTITY_SLOT_BOSS_RUSH_TIMER];
@@ -143,11 +143,11 @@ static inline s32 BossRush_SelectReward(u32 value)
     return 1;
 }
 
-void BossRushResultCreate(struct EwramData_EntityData *entity)
+void BossRushResultCreate(struct Entity *entity)
 {
     u32 value;
     s32 item;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     switch (gEwramData->gameState.language)
     {
@@ -195,12 +195,12 @@ void BossRushResultCreate(struct EwramData_EntityData *entity)
  * the slot back (SaveData_SaveSlotToSram); finally set subMode = SUB_MODE_DEATH, subModeStep
  * = 0 (BOSS_RUSH_RESULT_STATE_DONE).
  */
-void BossRushResultUpdate(struct EwramData_EntityData *entity)
+void BossRushResultUpdate(struct Entity *entity)
 {
     struct GameState *data = &gEwramData->gameState;
     u8 state = entity->state;
     u32 value;
-    struct EwramData_EntityData *slot26;
+    struct Entity *slot26;
 
     switch (state)
     {
@@ -242,7 +242,7 @@ void BossRushResultUpdate(struct EwramData_EntityData *entity)
  * @brief 512C4 | Object 0x11 create: replace entity slot 26 by a counter
  * entity (update BossRushTimer_Update).
  */
-void BossRushTimerStarterCreate(struct EwramData_EntityData *entity)
+void BossRushTimerStarterCreate(struct Entity *entity)
 {
     EntityDelete(&gEwramData->entityData[ENTITY_SLOT_BOSS_RUSH_TIMER]);
     EntityCreateInRange(ENTITY_SLOT_BOSS_RUSH_TIMER, ENTITY_SLOT_BOSS_RUSH_TIMER, BossRushTimer_Update)->roomActive = 1;
@@ -251,7 +251,7 @@ void BossRushTimerStarterCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 512F8 | Object 0x11 update: nothing.
  */
-void BossRushTimerStarterUpdate(struct EwramData_EntityData *entity)
+void BossRushTimerStarterUpdate(struct Entity *entity)
 {
 }
 
@@ -259,7 +259,7 @@ void BossRushTimerStarterUpdate(struct EwramData_EntityData *entity)
  * @brief Timer entity (slot 26): count time up to 0x34BBE (one hour at 60
  * frames per second) while STATE_BOSS_FIGHT (no saving) is set.
  */
-void BossRushTimer_Update(struct EwramData_EntityData *entity)
+void BossRushTimer_Update(struct Entity *entity)
 {
     entity->roomActive = 1;
     if ((gEwramData->gameState.stateFlags & STATE_BOSS_FIGHT) && entity->ext.bossRushTimer.time <= 0x34BBD)
@@ -272,7 +272,7 @@ void BossRushTimer_Update(struct EwramData_EntityData *entity)
  * sRoomDecorationVariant0AnimScript0, sRoomDecorationVariant0AnimScript1,
  * sRoomDecorationVariant0AnimScript2 with random waits.
  */
-void RoomDecorationVariant0_Update(struct EwramData_EntityData *entity)
+void RoomDecorationVariant0_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -317,7 +317,7 @@ void RoomDecorationVariant0_Update(struct EwramData_EntityData *entity)
  * @brief 5140C | Object 0x12 create: load the graphics of variant spawnParam0,
  * start its animation, layer, and convert room coordinates (flag 2).
  */
-void RoomDecorationCreate(struct EwramData_EntityData *entity)
+void RoomDecorationCreate(struct Entity *entity)
 {
     const struct RoomDecorationVariantDefinition *def = &sRoomDecorationVariants[entity->spawnParam0];
 
@@ -356,7 +356,7 @@ void RoomDecorationCreate(struct EwramData_EntityData *entity)
  * instead of background 1; set drawFunc RoomDecorationVariant2_Draw on the
  * first frame.
  */
-void RoomDecorationVariant2_Update(struct EwramData_EntityData *entity)
+void RoomDecorationVariant2_Update(struct Entity *entity)
 {
     if (entity->state == 0)
     {
@@ -384,7 +384,7 @@ void RoomDecorationVariant2_Update(struct EwramData_EntityData *entity)
  * @brief 5153C | Draw frames 0..3 (0 and 1 only while not above the
  * screen), toggling the OBJ mode bit every frame.
  */
-void RoomDecorationVariant2_Draw(struct EwramData_EntityData *entity)
+void RoomDecorationVariant2_Draw(struct Entity *entity)
 {
     s32 i;
 
@@ -403,7 +403,7 @@ void RoomDecorationVariant2_Draw(struct EwramData_EntityData *entity)
  * @brief 5158C | Object 0x12 update: (only near the screen for flag 8) run
  * the variant's update or the plain animation.
  */
-void RoomDecorationUpdate(struct EwramData_EntityData *entity)
+void RoomDecorationUpdate(struct Entity *entity)
 {
     const struct RoomDecorationVariantDefinition *def = &sRoomDecorationVariants[entity->spawnParam0];
 
@@ -428,17 +428,17 @@ struct WreckingBallArmView {
     u8 segmentIndex;
     u8 ownerSlot;
 };
-#define ARM(e) ((struct WreckingBallArmView *)&((struct EwramData_EntityData *)(e))->ext.raw.unk_4FC)
+#define ARM(e) ((struct WreckingBallArmView *)&((struct Entity *)(e))->ext.raw.unk_4FC)
 
 /**
  * @brief One of the ten affine segments of object 0x13, linked to the previous
  * part.
  */
-void WreckingBallSegment_Update(struct EwramData_EntityData *entity)
+void WreckingBallSegment_Update(struct Entity *entity)
 {
     struct WreckingBallArmView *self = ARM(entity);
     struct WreckingBallArmView *p = self->parent;
-    struct EwramData_EntityData *other = &gEwramData->entityData[self->ownerSlot];
+    struct Entity *other = &gEwramData->entityData[self->ownerSlot];
     struct WreckingBallArmView *a = ARM(other);
     struct WreckingBallArmView *a2;
     struct WreckingBallArmView *p2;
@@ -482,7 +482,7 @@ void WreckingBallSegment_Update(struct EwramData_EntityData *entity)
 #define PL (gEwramData->playerState.player)
 #define PX ((s16)PL->posX.split.pixel)
 #define EX ((s16)entity->posX.split.pixel)
-static inline void ArmPlace(struct EwramData_EntityData *entity, struct WreckingBallArmView *p)
+static inline void ArmPlace(struct Entity *entity, struct WreckingBallArmView *p)
 {
     struct WreckingBallArmView *a2 = ARM(entity), *p2 = ARM(p);
     a2->y = Cos(a2->angle) << 5;
@@ -496,13 +496,13 @@ static inline void ArmPlace(struct EwramData_EntityData *entity, struct Wrecking
  * @brief Last part of object 0x13: has a hit box, checks player hits with a
  * hit effect and sound 0x69, queued for the player while near.
  */
-void WreckingBallTip_Update(struct EwramData_EntityData *entity)
+void WreckingBallTip_Update(struct Entity *entity)
 {
     struct WreckingBallArmView *self = ARM(entity);
     struct WreckingBallArmView *p = self->parent;
-    struct EwramData_EntityData *other = &gEwramData->entityData[self->ownerSlot];
+    struct Entity *other = &gEwramData->entityData[self->ownerSlot];
     struct WreckingBallArmView *a = ARM(other);
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     struct HitResult res;
     s32 tx, ty, v, mode, radius;
 
@@ -569,9 +569,9 @@ void WreckingBallTip_Update(struct EwramData_EntityData *entity)
     }
 }
 
-void WreckingBallCreate(struct EwramData_EntityData *entity)
+void WreckingBallCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *previous;
+    struct Entity *previous;
     s32 i;
     if (!Entity_LoadGraphics(entity, sArenaTrapGfx, sAreaPropsPalette, 0, sArenaTrapSpriteSheet))
     {
@@ -585,7 +585,7 @@ void WreckingBallCreate(struct EwramData_EntityData *entity)
     for (i = 0; i <= 10; i++)
     {
         struct WreckingBallArmView *arm;
-        struct EwramData_EntityData *child;
+        struct Entity *child;
         if (i != 10)
             child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WreckingBallSegment_Update);
         else
@@ -617,7 +617,7 @@ void WreckingBallCreate(struct EwramData_EntityData *entity)
 }
 
 /* WreckingBallUpdate. */
-void WreckingBallUpdate(struct EwramData_EntityData *entity)
+void WreckingBallUpdate(struct Entity *entity)
 {
     struct WreckingBallArmView *arm = ARM(entity);
     if (entity->state == WRECKING_BALL_STATE_DELETE)

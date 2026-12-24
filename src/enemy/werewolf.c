@@ -24,15 +24,15 @@
 #include "constants/attack_attributes.h"
 #include "math_inline.h"
 
-void Werewolf_UpdateWalk(struct EwramData_EntityData *);
-void Werewolf_UpdateAttack(struct EwramData_EntityData *);
-void Werewolf_UpdateRecoil(struct EwramData_EntityData *);
-void Werewolf_SpawnShockwave(struct EwramData_EntityData *, s32);
-void WerewolfShockwave_Update(struct EwramData_EntityData *);
-u8 WerewolfShockwave_LoadGraphics(struct EwramData_EntityData *);
-void WerewolfShockwave_EnableHitBoxes(struct EwramData_EntityData *);
-u8 Werewolf_LoadGraphics(struct EwramData_EntityData *entity);
-void WerewolfShockwave_DamagePlayerOnContact(struct EwramData_EntityData *entity);
+void Werewolf_UpdateWalk(struct Entity *);
+void Werewolf_UpdateAttack(struct Entity *);
+void Werewolf_UpdateRecoil(struct Entity *);
+void Werewolf_SpawnShockwave(struct Entity *, s32);
+void WerewolfShockwave_Update(struct Entity *);
+u8 WerewolfShockwave_LoadGraphics(struct Entity *);
+void WerewolfShockwave_EnableHitBoxes(struct Entity *);
+u8 Werewolf_LoadGraphics(struct Entity *entity);
+void WerewolfShockwave_DamagePlayerOnContact(struct Entity *entity);
 
 /* Werewolf update dispatcher and jump state. */
 
@@ -71,7 +71,7 @@ enum {
     WEREWOLF_SHOCKWAVE_STATE_DELETE = 3,
 };
 
-void EnemyWerewolfUpdate(struct EwramData_EntityData *entity)
+void EnemyWerewolfUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state != WEREWOLF_STATE_DEATH)
@@ -126,7 +126,7 @@ void EnemyWerewolfUpdate(struct EwramData_EntityData *entity)
  * @brief Walk state machine (WEREWOLF_STATE_WALK): land, face the target and wait until it
  * is in the 160 x 160 box, then approach and start the attack (state WEREWOLF_STATE_ATTACK).
  */
-void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
+void Werewolf_UpdateWalk(struct Entity *entity)
 {
     s32 flags;
     switch (entity->subState)
@@ -192,7 +192,7 @@ void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
  * ground slam spawning shockwaves (Werewolf_SpawnShockwave at 0x40, then 0x30
  * and 0x50 px, sound 0x79); then back to state WEREWOLF_STATE_WALK.
  */
-void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
+void Werewolf_UpdateAttack(struct Entity *entity)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     s32 flags;
@@ -352,7 +352,7 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief Recoil state machine (WEREWOLF_STATE_RECOIL): hop back from the target and resume on
  * landing.
  */
-void Werewolf_UpdateRecoil(struct EwramData_EntityData *entity)
+void Werewolf_UpdateRecoil(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -384,7 +384,7 @@ void Werewolf_UpdateRecoil(struct EwramData_EntityData *entity)
  * attack and knockback mode 1 during the dash (WEREWOLF_STATE_ATTACK, sub-states 1..2;
  * ext.werewolf.dashHit records it).
  */
-void Werewolf_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Werewolf_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage effect;
     effect.attributes = 0;
@@ -408,7 +408,7 @@ void Werewolf_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * rewards and die (song 0x6E, animation 4, state WEREWOLF_STATE_DEATH); a hit of type 3 / 4
  * during the dash makes it recoil (state WEREWOLF_STATE_RECOIL).
  */
-void Werewolf_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hitData)
+void Werewolf_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hitData)
 {
     s32 damage = Player_CalculateAttackPower(hitData[2]);
     struct EntityHit *hit = &attacker->hit;
@@ -439,9 +439,9 @@ void Werewolf_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
  * @brief Spawn a ground shockwave offset px in front of parent, snapped to the
  * ground, with the parent's attack.
  */
-void Werewolf_SpawnShockwave(struct EwramData_EntityData *entity, s32 offsetX)
+void Werewolf_SpawnShockwave(struct Entity *entity, s32 offsetX)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, WerewolfShockwave_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, WerewolfShockwave_Update);
     if (child != NULL)
     {
         if (!WerewolfShockwave_LoadGraphics(child))
@@ -467,7 +467,7 @@ void Werewolf_SpawnShockwave(struct EwramData_EntityData *entity, s32 offsetX)
  * while animStep is 1..5 and animates until the end (WEREWOLF_SHOCKWAVE_STATE_DELETE); WEREWOLF_SHOCKWAVE_STATE_DELETE sets
  * deleteRequested.
  */
-void WerewolfShockwave_Update(struct EwramData_EntityData *entity)
+void WerewolfShockwave_Update(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -493,7 +493,7 @@ void WerewolfShockwave_Update(struct EwramData_EntityData *entity)
  * @brief 6F6D4 | Take the common effect graphics (palette 7, animation 0xA);
  * 0 when they are not loaded.
  */
-u8 WerewolfShockwave_LoadGraphics(struct EwramData_EntityData *entity)
+u8 WerewolfShockwave_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
@@ -511,7 +511,7 @@ u8 WerewolfShockwave_LoadGraphics(struct EwramData_EntityData *entity)
  * the box 0x1810E8F8 (x -8, y -24, w 16, h 24 - not a ROM address); clear
  * HIT_NO_ATTACK, set HIT_NO_DAMAGE.
  */
-void WerewolfShockwave_EnableHitBoxes(struct EwramData_EntityData *entity)
+void WerewolfShockwave_EnableHitBoxes(struct Entity *entity)
 {
     Hit_Enable(entity, 8, WerewolfShockwave_DamagePlayerOnContact, 0);
     HitBox_SetAttackRaw(entity, HITBOX(-8, -24, 16, 24));
@@ -524,7 +524,7 @@ void WerewolfShockwave_EnableHitBoxes(struct EwramData_EntityData *entity)
  * position, then Player_SetKnockbackVelocity with (+-2 px by the facing, -5
  * px).
  */
-void WerewolfShockwave_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void WerewolfShockwave_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
     s32 knockbackX;
@@ -547,7 +547,7 @@ void WerewolfShockwave_DamagePlayerOnContact(struct EwramData_EntityData *entity
  * when that fails), start the animation and set up the hit boxes; state WEREWOLF_STATE_ANIM_ONLY
  * instead when bestiaryPreview is set.
  */
-void EnemyWerewolfCreate(struct EwramData_EntityData *entity)
+void EnemyWerewolfCreate(struct Entity *entity)
 {
     if (!Werewolf_LoadGraphics(entity))
     {
@@ -571,7 +571,7 @@ void EnemyWerewolfCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 6F818 | Same as LegionWalkingCorpse_LoadGraphics.
  */
-u8 Werewolf_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Werewolf_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sWerewolfGfx, 0);
 

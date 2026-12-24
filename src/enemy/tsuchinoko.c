@@ -25,11 +25,11 @@
 #include "constants/attack_attributes.h"
 #include "math_inline.h"
 
-void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity);
-void Tsuchinoko_SpawnDroplet(struct EwramData_EntityData *parent);
-u8 Tsuchinoko_LoadGraphics(struct EwramData_EntityData *entity);
-void Tsuchinoko_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Tsuchinoko_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
+void Tsuchinoko_UpdateJump(struct Entity *entity);
+void Tsuchinoko_SpawnDroplet(struct Entity *parent);
+u8 Tsuchinoko_LoadGraphics(struct Entity *entity);
+void Tsuchinoko_DamagePlayerOnContact(struct Entity *entity);
+void Tsuchinoko_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
 
 /* States of Tsuchinoko (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -56,18 +56,18 @@ enum {
 };
 
 /* Forward this enemy variant to its shared implementation. */
-void EnemyErinysUpdate(struct EwramData_EntityData *entity)
+void EnemyErinysUpdate(struct Entity *entity)
 {
     EnemyValkyrieUpdate(entity);
 }
 
 /* Forward this enemy variant to its shared implementation. */
-void EnemyErinysCreate(struct EwramData_EntityData *entity)
+void EnemyErinysCreate(struct Entity *entity)
 {
     EnemyValkyrieCreate(entity);
 }
 
-void EnemyTsuchinokoCreate(struct EwramData_EntityData *entity)
+void EnemyTsuchinokoCreate(struct Entity *entity)
 {
     if (!Tsuchinoko_LoadGraphics(entity))
     {
@@ -105,7 +105,7 @@ void EnemyTsuchinokoCreate(struct EwramData_EntityData *entity)
  * @brief Jump state machine (TSUCHINOKO_STATE_JUMP): hop toward the target, drop debris
  * (Tsuchinoko_SpawnDroplet) and start the spit attack (TSUCHINOKO_STATE_ATTACK) at random.
  */
-void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity)
+void Tsuchinoko_UpdateJump(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -188,16 +188,16 @@ void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity)
     }
 }
 
-void Tsuchinoko_SpitShot(struct EwramData_EntityData *);
-void TsuchinokoShot_Update(struct EwramData_EntityData *);
-s32 TsuchinokoShot_LoadGraphics(struct EwramData_EntityData *, struct EwramData_EntityData *);
-void TsuchinokoShot_EnableHitBoxes(struct EwramData_EntityData *);
-void TsuchinokoShot_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void TsuchinokoShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void TsuchinokoDroplet_Update(struct EwramData_EntityData *);
+void Tsuchinoko_SpitShot(struct Entity *);
+void TsuchinokoShot_Update(struct Entity *);
+s32 TsuchinokoShot_LoadGraphics(struct Entity *, struct Entity *);
+void TsuchinokoShot_EnableHitBoxes(struct Entity *);
+void TsuchinokoShot_DamagePlayerOnContact(struct Entity *entity);
+void TsuchinokoShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void TsuchinokoDroplet_Update(struct Entity *);
 
 /* Attack on animation event 3, then resume jumping when it finishes. */
-void Tsuchinoko_UpdateAttack(struct EwramData_EntityData *entity)
+void Tsuchinoko_UpdateAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -222,7 +222,7 @@ void Tsuchinoko_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 /* Fall and blink for 60 frames; emit effects at frames 0 and 8. */
-void Tsuchinoko_UpdateDeath(struct EwramData_EntityData *entity)
+void Tsuchinoko_UpdateDeath(struct Entity *entity)
 {
     s32 x, y;
     switch (entity->subState)
@@ -270,7 +270,7 @@ void Tsuchinoko_UpdateDeath(struct EwramData_EntityData *entity)
     }
 }
 
-void Tsuchinoko_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Tsuchinoko_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
@@ -293,9 +293,9 @@ void Tsuchinoko_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
  * @brief Spit a falling shot from parent (TsuchinokoShot_Update, attribute 0x40
  * on contact).
  */
-void Tsuchinoko_SpitShot(struct EwramData_EntityData *parent)
+void Tsuchinoko_SpitShot(struct Entity *parent)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, TsuchinokoShot_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, TsuchinokoShot_Update);
     if (child != NULL)
     {
         if ((u8)TsuchinokoShot_LoadGraphics(parent, child) == 0)
@@ -331,7 +331,7 @@ void Tsuchinoko_SpitShot(struct EwramData_EntityData *parent)
  * boxes to HITBOX(-4, -4, 8, 8);
  * clear HIT_NO_ATTACK and HIT_NO_DAMAGE.
  */
-void TsuchinokoShot_EnableHitBoxes(struct EwramData_EntityData *entity)
+void TsuchinokoShot_EnableHitBoxes(struct Entity *entity)
 {
     struct SpriteBox box = { -4, -4, 8, 8 };
 
@@ -342,7 +342,7 @@ void TsuchinokoShot_EnableHitBoxes(struct EwramData_EntityData *entity)
     entity->hit.flags &= ~HIT_NO_DAMAGE;
 }
 
-static inline u8 LoadTsuchinokoGraphics(struct EwramData_EntityData *parent, struct EwramData_EntityData *child)
+static inline u8 LoadTsuchinokoGraphics(struct Entity *parent, struct Entity *child)
 {
     s32 tiles = ObjGfx_Find(sTsuchinokoGfx);
     if (tiles < 0)
@@ -353,9 +353,9 @@ static inline u8 LoadTsuchinokoGraphics(struct EwramData_EntityData *parent, str
 }
 
 /* Create a randomly flipped falling effect with no contact callback. */
-void Tsuchinoko_SpawnDroplet(struct EwramData_EntityData *parent)
+void Tsuchinoko_SpawnDroplet(struct Entity *parent)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, TsuchinokoDroplet_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, TsuchinokoDroplet_Update);
     if (child != NULL)
     {
         u8 flags;
@@ -390,7 +390,7 @@ void Tsuchinoko_SpawnDroplet(struct EwramData_EntityData *parent)
  * @brief A79D8 | Falling projectile with a hit box (Hit_CheckWithPlayer);
  * deleted outside the screen.
  */
-void TsuchinokoShot_Update(struct EwramData_EntityData *entity)
+void TsuchinokoShot_Update(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -411,7 +411,7 @@ void TsuchinokoShot_Update(struct EwramData_EntityData *entity)
  * @brief A7A18 | Give child Tsuchinoko's graphics (palette row of
  * entity); 0 when no graphics slot is free.
  */
-s32 TsuchinokoShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData_EntityData *child)
+s32 TsuchinokoShot_LoadGraphics(struct Entity *entity, struct Entity *child)
 {
     s32 gfx = ObjGfx_Find(sTsuchinokoGfx);
 
@@ -426,7 +426,7 @@ s32 TsuchinokoShot_LoadGraphics(struct EwramData_EntityData *entity, struct Ewra
  * @brief A7A54 | Contact: Player_ApplyContactDamage(attack, 0x40, 0, 0), then
  * end (deleteRequested).
  */
-void TsuchinokoShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void TsuchinokoShot_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -443,7 +443,7 @@ void TsuchinokoShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief A7A90 | Hit: hit effect and end (deleteRequested).
  */
-void TsuchinokoShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void TsuchinokoShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
     entity->deleteRequested = 1;
@@ -453,7 +453,7 @@ void TsuchinokoShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
  * @brief A7AAC | Falling projectile without hit box; deleted outside the
  * screen.
  */
-void TsuchinokoDroplet_Update(struct EwramData_EntityData *entity)
+void TsuchinokoDroplet_Update(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -468,7 +468,7 @@ void TsuchinokoDroplet_Update(struct EwramData_EntityData *entity)
 /**
  * @brief A7ADC | Load the graphics of Tsuchinoko; 0 when no slot is free.
  */
-u8 Tsuchinoko_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Tsuchinoko_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sTsuchinokoGfx, 0);
 
@@ -484,12 +484,12 @@ u8 Tsuchinoko_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief A7B28 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
-void Tsuchinoko_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Tsuchinoko_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
-void EnemyTsuchinokoUpdate(struct EwramData_EntityData *entity)
+void EnemyTsuchinokoUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state != TSUCHINOKO_STATE_DEATH)

@@ -203,7 +203,7 @@ const u16 sUnusedSoundTestPalette1[] = {
 };
 
 /* Same as SoulTrade_PrintLines (soul_trade.c), but the shown entry is kept in ext.soundTestText. */
-static inline void SoundTest_PrintLines(struct EwramData_EntityData *textEntity, s32 entry, u8 *text, s32 col, s32 baseRow)
+static inline void SoundTest_PrintLines(struct Entity *textEntity, s32 entry, u8 *text, s32 col, s32 baseRow)
 {
     u8 *script;
     s32 code;
@@ -236,7 +236,7 @@ static inline void SoundTest_PrintLines(struct EwramData_EntityData *textEntity,
     }
 }
 
-static inline void SoundTest_DrawText(struct EwramData_EntityData *textEntity, s32 entry)
+static inline void SoundTest_DrawText(struct Entity *textEntity, s32 entry)
 {
     SoundTest_PrintLines(textEntity, entry, Text_GetLocalizedEntry(entry), 0, 1);
 }
@@ -295,8 +295,8 @@ enum {
  */
 s32 GameModeSoundTestMenu(void)
 {
-    struct EwramData_EntityData *cursor;
-    struct EwramData_EntityData *textEntity;
+    struct Entity *cursor;
+    struct Entity *textEntity;
     s32 gameMode;
     s32 i;
     u16 alpha;

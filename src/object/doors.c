@@ -29,7 +29,7 @@
 
 /* Draw the entity twice with mirrored affine matrices (rotation from openAngle), restoring position, frame and flip. */
 
-void Door_Draw(struct EwramData_EntityData *entity);
+void Door_Draw(struct Entity *entity);
 
 /* States of Gate (entity->state). */
 enum {
@@ -67,7 +67,7 @@ enum {
  * opening angle openAngle (0x4000 = fully open draws it flipped without
  * affine), restoring position, frame and flip.
  */
-void Gate_Draw(struct EwramData_EntityData *e)
+void Gate_Draw(struct Entity *e)
 {
     s32 savedX;
     u8 *p549;
@@ -130,7 +130,7 @@ void Gate_Draw(struct EwramData_EntityData *e)
  * is 0, otherwise frame 5 with sGatePaletteAnim1 (PaletteAnim_Start); two
  * affine slots (ObjAffine_Alloc(1)) in affine0 / affine1, drawn by Gate_Draw.
  */
-void Gate_SetupGraphics(struct EwramData_EntityData *entity, s32 opened)
+void Gate_SetupGraphics(struct Entity *entity, s32 opened)
 {
     u8 pal;
 
@@ -166,9 +166,9 @@ void Gate_SetupGraphics(struct EwramData_EntityData *entity, s32 opened)
  * mark three tiles (Collision_SetBlock) 8 / 0x18 / 0x28 px above its room
  * position and reset openAngle and the state.
  */
-void GateCreate(struct EwramData_EntityData *entity)
+void GateCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     s32 x, y;
     struct BgLayerState *bg;
 
@@ -205,12 +205,12 @@ void GateCreate(struct EwramData_EntityData *entity)
  * States 10/11 close it again behind the player (sound 0x114,
  * Collision_SetBlock) and return to GATE_STATE_CLOSED.
  */
-void GateUpdate(struct EwramData_EntityData *entity)
+void GateUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     struct BgLayerState *bg;
     s32 near;
-    struct EwramData_EntityData *unused = gEwramData->playerState.player;
+    struct Entity *unused = gEwramData->playerState.player;
 
     entity->hidden = Entity_IsInRect(entity, -32, 0, 304, 208) ? 0 : 1;
     if (!entity->roomActive)
@@ -245,15 +245,14 @@ void GateUpdate(struct EwramData_EntityData *entity)
     case GATE_STATE_OPEN:
     {
         s32 x1, y1;
+        struct BgLayerState *cam;
         SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         if ((entity->ext.gate.openAngle += 0x100) <= 0x3FFF)
             break;
         x1 = (s16)entity->posX.split.pixel;
-        /* &gEwramData->bgInfo[1], loaded straight into the bg register */
-        bg = (struct BgLayerState *)gEwramData;
-        bg = &((struct EwramData *)bg)->bgInfo[1];
-        x1 += (s16)bg->xPos.split.pixel;
-        y1 = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
+        cam = &gEwramData->bgInfo[1];
+        x1 += (s16)cam->xPos.split.pixel;
+        y1 = (s16)entity->posY.split.pixel + (s16)cam->yPos.split.pixel;
         Collision_ClearBlock(x1, y1 - 8);
         Collision_ClearBlock(x1, y1 - 0x18);
         y1 -= 0x28;
@@ -311,7 +310,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
  * 0x4000, Collision_ClearBlock on the three tiles above it), else close
  * (openAngle -= 0x400 down to 0, Collision_SetBlock on the tiles).
  */
-void Gate_UpdateFlagControlled(struct EwramData_EntityData *entity)
+void Gate_UpdateFlagControlled(struct Entity *entity)
 {
     struct BgLayerState *bg;
     s32 x, y, px, py;
@@ -355,7 +354,7 @@ void Gate_UpdateFlagControlled(struct EwramData_EntityData *entity)
  * @brief (Unused, no pointer in the ROM) Set up the gate graphics; start fully
  * open (openAngle = ANGLE_90) when the object flag spawnParam0 is set.
  */
-void Gate_CreateFlagControlled(struct EwramData_EntityData *entity)
+void Gate_CreateFlagControlled(struct Entity *entity)
 {
     Gate_SetupGraphics(entity, 0);
     if (OBJECT_FLAG(gEwramData, entity->spawnParam0))
@@ -367,7 +366,7 @@ void Gate_CreateFlagControlled(struct EwramData_EntityData *entity)
  * OBJ window 0x30 px higher and lower the entity by openHeight; above 0x2F
  * only switch the OBJ window off.
  */
-void Door_Draw(struct EwramData_EntityData *entity)
+void Door_Draw(struct Entity *entity)
 {
     u32 savedFrame = entity->animFrame;
     u32 savedY = (u16)entity->posY.split.pixel;
@@ -397,7 +396,7 @@ void Door_Draw(struct EwramData_EntityData *entity)
  * sCommonObjectSpriteSheet with palette 6, frame 0x3F, OBJ window on, drawFunc
  * Door_Draw.
  */
-void Door_SetupGraphics(struct EwramData_EntityData *entity)
+void Door_SetupGraphics(struct Entity *entity)
 {
     s32 gfx;
 
@@ -422,10 +421,10 @@ void Door_SetupGraphics(struct EwramData_EntityData *entity)
  * 0x78); otherwise mark three tiles above it and pick the state from
  * spawnParam0.
  */
-void BossDoorCreate(struct EwramData_EntityData *entity)
+void BossDoorCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *player;
-    struct EwramData_EntityData **pp;
+    struct Entity *player;
+    struct Entity **pp;
     struct BgLayerState *bg;
     s32 found;
     s32 x, y;
@@ -502,9 +501,9 @@ void BossDoorCreate(struct EwramData_EntityData *entity)
  * BOSS_DOOR_STATE_ENTER closes once the player is out of the 0x38 x 0x22 box and BOSS_DOOR_STATE_CLOSE
  * also clears bit 15 of DISPCNT.
  */
-void BossDoorUpdate(struct EwramData_EntityData *entity)
+void BossDoorUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *player = gEwramData->playerState.player;
+    struct Entity *player = gEwramData->playerState.player;
 
     entity->hidden = Entity_IsInRect(entity, -32, 0, 304, 208) ? 0 : 1;
     switch (entity->state)
@@ -585,7 +584,7 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
     {
         struct BgLayerState *bg;
         s32 x, y;
-        struct EwramData_EntityData *player;
+        struct Entity *player;
 
         SetPlayerInput(INPUT_PRIORITY_HIGH, entity->ext.door.onRight ? KEY_LEFT : KEY_RIGHT);
         player = gEwramData->playerState.player;
@@ -628,7 +627,7 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
 
 /* Initialize object 0x03's window mask, three vertical tile positions and
  * variant state. */
-void LinkPlayDoorCreate(struct EwramData_EntityData *entity)
+void LinkPlayDoorCreate(struct Entity *entity)
 {
     s32 x, y;
     struct BgLayerState *bg;
@@ -666,10 +665,10 @@ void LinkPlayDoorCreate(struct EwramData_EntityData *entity)
  * STATE_EVENT_RUNNING and STATE_DOOR_ACTIVE after 48 frames and keeps the player walking (state
  * 3).
  */
-void LinkPlayDoorUpdate(struct EwramData_EntityData *entity)
+void LinkPlayDoorUpdate(struct Entity *entity)
 {
     struct EwramData *ew;
-    struct EwramData_EntityData *p2;
+    struct Entity *p2;
     struct BgLayerState *bg;
     s32 x;
     s32 y;
@@ -741,7 +740,7 @@ void LinkPlayDoorUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Nonzero when the player is already on the far side of a one-way door. */
-static inline s32 Door_PlayerPassed(struct EwramData_EntityData *entity)
+static inline s32 Door_PlayerPassed(struct Entity *entity)
 {
     s32 found;
 
@@ -771,10 +770,10 @@ static inline s32 Door_PlayerPassed(struct EwramData_EntityData *entity)
  * RedSoul_CancelAll and stop the player when moving towards the room centre;
  * otherwise mark three tiles above it and pick the state from spawnParam0.
  */
-void OneWayBossDoorCreate(struct EwramData_EntityData *entity)
+void OneWayBossDoorCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *player;
-    struct EwramData_EntityData **pp;
+    struct Entity *player;
+    struct Entity **pp;
     struct BgLayerState *bg;
     s32 found;
     s32 x, y;
@@ -831,7 +830,7 @@ void OneWayBossDoorCreate(struct EwramData_EntityData *entity)
     }
 }
 
-static inline s32 IsBeside(struct EwramData_EntityData *entity)
+static inline s32 IsBeside(struct Entity *entity)
 {
     if (!entity->ext.door.onRight)
     {
@@ -852,9 +851,9 @@ static inline s32 IsBeside(struct EwramData_EntityData *entity)
  * boss flag (bit spawnParam1 of bossEventFlags, map reveal 0x1040) and BOSS_DOOR_STATE_OPEN
  * opens it for good.
  */
-void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
+void OneWayBossDoorUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *player = gEwramData->playerState.player;
+    struct Entity *player = gEwramData->playerState.player;
 
     entity->hidden = Entity_IsInRect(entity, -32, 0, 304, 208) ? 0 : 1;
     switch (entity->state)
@@ -972,9 +971,9 @@ void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
  * (Collision_SetBlock), reset openHeight and pick the state from spawnParam0 (1:
  * 0x14, 3: 0x63, else 0).
  */
-void BarrierDoorCreate(struct EwramData_EntityData *entity)
+void BarrierDoorCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     struct BgLayerState *bg;
     u16 flag;
     s32 x, y;
@@ -1015,14 +1014,14 @@ void BarrierDoorCreate(struct EwramData_EntityData *entity)
 }
 
 /* Door transition and effects. */
-void BarrierDoorUpdate(struct EwramData_EntityData *entity)
+void BarrierDoorUpdate(struct Entity *entity)
 {
     struct EwramData *ew;
-    struct EwramData_EntityData *p2;
+    struct Entity *p2;
     struct BgLayerState *bg;
     s32 x;
     s32 y;
-    struct EwramData_EntityData *fx;
+    struct Entity *fx;
 
     entity->hidden = Entity_IsInRect(entity, -32, 0, 304, 208) ? 0 : 1;
     switch (entity->state)
@@ -1103,9 +1102,9 @@ void BarrierDoorUpdate(struct EwramData_EntityData *entity)
  * frame 0x7D, palette 7, window outside 0x3F / 0x2F; start open (openHeight =
  * 0x30) when the player is already in front of it.
  */
-void ProximityDoorCreate(struct EwramData_EntityData *entity)
+void ProximityDoorCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *player;
+    struct Entity *player;
 
     Door_SetupGraphics(entity);
     entity->animFrame = 0x7D;
@@ -1122,9 +1121,9 @@ void ProximityDoorCreate(struct EwramData_EntityData *entity)
  * to 0x30 in steps of 2) while the player is within 0x28 px horizontally,
  * closes otherwise, with sound 0x113 when it starts moving on screen.
  */
-void ProximityDoorUpdate(struct EwramData_EntityData *entity)
+void ProximityDoorUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *player = gEwramData->playerState.player;
+    struct Entity *player = gEwramData->playerState.player;
 
     entity->hidden = Entity_IsInRect(entity, -32, 0, 304, 208) ? 0 : 1;
     if (entity->state != 0)
@@ -1157,7 +1156,7 @@ void ProximityDoorUpdate(struct EwramData_EntityData *entity)
  * velocity scaled by sBgParticleScrollScale[kind] and wraps around the screen
  * edges at a random position. Movement pauses while timeStopTimer is set.
  */
-void BgParticle_Update(struct EwramData_EntityData *entity)
+void BgParticle_Update(struct Entity *entity)
 {
     s32 gfx;
     s32 pal;
@@ -1255,10 +1254,10 @@ void BgParticle_Update(struct EwramData_EntityData *entity)
  * with random positions and velocities (size 3 is placed relative to the
  * scroll). Returns no value; r0 is left as the original leaves it.
  */
-s32 BgParticle_SpawnAll(struct EwramData_EntityData *owner)
+s32 BgParticle_SpawnAll(struct Entity *owner)
 {
     s32 i;
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
 
     for (i = 0; i < sBgParticleCounts[owner->spawnParam1]; i++)
     {
@@ -1312,7 +1311,7 @@ s32 BgParticle_SpawnAll(struct EwramData_EntityData *owner)
  * @brief Load the semi-transparent background sprite, then drift with its
  * velocity and 1/12 of the camera motion (parallax).
  */
-void RoomEffectParallaxSprite_Update(struct EwramData_EntityData *entity)
+void RoomEffectParallaxSprite_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -1358,14 +1357,14 @@ struct Offset16 {
  * sParallaxSpriteEntries, placed by the camera position scaled with the room
  * size plus the variant offset.
  */
-void RoomEffect_SpawnParallaxSprites(struct EwramData_EntityData *entity)
+void RoomEffect_SpawnParallaxSprites(struct Entity *entity)
 {
     struct BgMapMetadata *meta = gEwramData->bgInfo[1].pBgMetadata;
     s32 i;
 
     for (i = 0; i <= 3; i++)
     {
-        struct EwramData_EntityData *e = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RoomEffectParallaxSprite_Update);
+        struct Entity *e = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RoomEffectParallaxSprite_Update);
         if (e != NULL)
         {
             struct BgLayerState *cam;
@@ -1392,7 +1391,7 @@ void RoomEffect_SpawnParallaxSprites(struct EwramData_EntityData *entity)
  * frame, timer tick. (Non-void in the original, which returns nothing
  * explicitly: `pop {r1}` epilogue.)
  */
-s32 BgPaletteAnim_Step(struct EwramData_EntityData *entity)
+s32 BgPaletteAnim_Step(struct Entity *entity)
 {
     struct BgPaletteCycle *anim = &sBgPaletteCycles[entity->spawnParam1];
     struct BgPaletteCycleFrame *frame = &anim->frames[entity->ext.bgPaletteAnim.frame];
@@ -1409,7 +1408,7 @@ s32 BgPaletteAnim_Step(struct EwramData_EntityData *entity)
 /**
  * @brief 4F6E4 | Object 0x07 create, by type spawnParam0 (ROOM_EFFECT_*).
  */
-void RoomEffectCreate(struct EwramData_EntityData *entity)
+void RoomEffectCreate(struct Entity *entity)
 {
     switch (entity->spawnParam0)
     {
@@ -1439,7 +1438,7 @@ void RoomEffectCreate(struct EwramData_EntityData *entity)
  * @brief 4F770 | Object 0x07 update: step the palette cycle; the particle types
  * keep the alpha blending on.
  */
-void RoomEffectUpdate(struct EwramData_EntityData *entity)
+void RoomEffectUpdate(struct Entity *entity)
 {
     switch (entity->spawnParam0)
     {

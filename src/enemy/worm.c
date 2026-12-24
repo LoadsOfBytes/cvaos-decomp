@@ -25,11 +25,11 @@
 #include "constants/attack_attributes.h"
 #include "math_inline.h"
 
-void Worm_SettleOnGround(struct EwramData_EntityData *);
-void WormSegment_Update(struct EwramData_EntityData *);
-void Worm_Draw(struct EwramData_EntityData *);
-void Worm_DamagePlayerOnContact(struct EwramData_EntityData *);
-void PoisonWorm_DamagePlayerOnContact(struct EwramData_EntityData *);
+void Worm_SettleOnGround(struct Entity *);
+void WormSegment_Update(struct Entity *);
+void Worm_Draw(struct Entity *);
+void Worm_DamagePlayerOnContact(struct Entity *);
+void PoisonWorm_DamagePlayerOnContact(struct Entity *);
 
 /* States of Worm (entity->state). */
 enum {
@@ -62,9 +62,9 @@ enum {
  * @brief Hit on the head or a segment: resolve the damage and apply it to the
  * worm's root entity (flash, HP, death).
  */
-void Worm_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Worm_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
     parent->hitFlashTimer = 8;
@@ -89,11 +89,11 @@ void Worm_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData
  * graphics, affine head, body segments (WormSegment_Update), hit boxes
  * (Poison Worm contact with attribute 0x40) and Worm_Draw.
  */
-void Worm_Init(struct EwramData_EntityData *root, s32 variant)
+void Worm_Init(struct Entity *root, s32 variant)
 {
     u16 matrix;
-    struct EwramData_EntityData *previous;
-    struct EwramData_EntityData *part;
+    struct Entity *previous;
+    struct Entity *part;
     s32 spacing;
     s32 tiles;
     s32 i;
@@ -173,7 +173,7 @@ void Worm_Init(struct EwramData_EntityData *root, s32 variant)
 /**
  * @brief Push the entity up out of the floor probed 10 px below its position.
  */
-void Worm_FollowGround(struct EwramData_EntityData *entity)
+void Worm_FollowGround(struct Entity *entity)
 {
     u8 *ctl = (u8 *)entity->ext.worm.root;
     u16 x = GetEntityRoomXPositionInteger(entity);
@@ -205,7 +205,7 @@ void Worm_FollowGround(struct EwramData_EntityData *entity)
 }
 
 /* Probe up to four vertical offsets and adjust entity Y on the first hit. */
-void Worm_SettleOnGround(struct EwramData_EntityData *entity)
+void Worm_SettleOnGround(struct Entity *entity)
 {
     s16 offset = -8;
     if (!gEwramData->gameState.bestiaryPreview)
@@ -228,7 +228,7 @@ void Worm_SettleOnGround(struct EwramData_EntityData *entity)
 }
 
 /* Start a half-pixel step, decelerate through zero, wait, then repeat. */
-void Worm_StepCrawl(struct EwramData_EntityData *entity, s32 direction, s32 distance, s32 blocked)
+void Worm_StepCrawl(struct Entity *entity, s32 direction, s32 distance, s32 blocked)
 {
     switch (entity->subState)
     {
@@ -277,10 +277,10 @@ void Worm_StepCrawl(struct EwramData_EntityData *entity, s32 direction, s32 dist
 /* Body segment of a worm: crawl after the previous segment along the ground
  * with the root's palette and hit state; when the root turns aggressive,
  * jump off in an arc (WORM_SEGMENT_STATE_DEATH). */
-void WormSegment_Update(struct EwramData_EntityData *entity)
+void WormSegment_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *target = entity->ext.worm.previous;
-    struct EwramData_EntityData *owner = entity->ext.worm.root;
+    struct Entity *target = entity->ext.worm.previous;
+    struct Entity *owner = entity->ext.worm.root;
     struct HitResult result;
     s32 angle = 0;
     s32 amp = 0;
@@ -399,7 +399,7 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
  * @brief Return the angle of the floor under the entity from probes 8 px to
  * each side.
  */
-s32 Worm_GetSlopeAngle(struct EwramData_EntityData *e)
+s32 Worm_GetSlopeAngle(struct Entity *e)
 {
     s16 x = GetEntityRoomXPositionInteger(e);
     s16 y1 = GetEntityRoomYPositionInteger(e);
@@ -431,7 +431,7 @@ s32 Worm_GetSlopeAngle(struct EwramData_EntityData *e)
 
 /* Enemy update: counted hops with random/target-based facing, knockback fall and despawn states. */
 
-void Worm_Update(struct EwramData_EntityData *entity)
+void Worm_Update(struct Entity *entity)
 {
     struct HitResult result;
     s32 amp = 0;
@@ -534,7 +534,7 @@ void Worm_Update(struct EwramData_EntityData *entity)
  * @brief AE334 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
-void Worm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Worm_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -542,7 +542,7 @@ void Worm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief AE360 | Giant Worm create: Worm_Init variant 0.
  */
-void EnemyGiantWormCreate(struct EwramData_EntityData *entity)
+void EnemyGiantWormCreate(struct Entity *entity)
 {
     Worm_Init(entity, 0);
 }
@@ -550,7 +550,7 @@ void EnemyGiantWormCreate(struct EwramData_EntityData *entity)
 /**
  * @brief AE36C | Giant Worm update.
  */
-void EnemyGiantWormUpdate(struct EwramData_EntityData *entity)
+void EnemyGiantWormUpdate(struct Entity *entity)
 {
     Worm_Update(entity);
 }
@@ -558,7 +558,7 @@ void EnemyGiantWormUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief AE378 | Poison Worm create: Worm_Init variant 1.
  */
-void EnemyPoisonWormCreate(struct EwramData_EntityData *entity)
+void EnemyPoisonWormCreate(struct Entity *entity)
 {
     Worm_Init(entity, 1);
 }
@@ -566,7 +566,7 @@ void EnemyPoisonWormCreate(struct EwramData_EntityData *entity)
 /**
  * @brief AE384 | Poison Worm update: same as Giant Worm.
  */
-void EnemyPoisonWormUpdate(struct EwramData_EntityData *entity)
+void EnemyPoisonWormUpdate(struct Entity *entity)
 {
     Worm_Update(entity);
 }
@@ -575,7 +575,7 @@ void EnemyPoisonWormUpdate(struct EwramData_EntityData *entity)
  * @brief AE390 | Draw up to 5 body segments, following the chain of slots
  * in nextIndex until an empty entity.
  */
-void Worm_Draw(struct EwramData_EntityData *entity)
+void Worm_Draw(struct Entity *entity)
 {
     s32 i = 0;
 
@@ -592,7 +592,7 @@ void Worm_Draw(struct EwramData_EntityData *entity)
  * @brief AE3CC | Player_ApplyContactDamage with (attack, 0x40, 0, 0) at the
  * entity position.
  */
-void PoisonWorm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void PoisonWorm_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 

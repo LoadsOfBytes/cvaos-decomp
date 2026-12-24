@@ -8,16 +8,16 @@
 #include "constants/soul_ids.h"
 #include "constants/soul_state_flags.h"
 
-void Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use(struct EwramData_EntityData *entity);
-void SkillGiantWormUse(struct EwramData_EntityData *entity);
-void SkillWoodenGolemUse(struct EwramData_EntityData *entity);
-void SkillZombieUse(struct EwramData_EntityData *entity);
-void SkillLubicantUse(struct EwramData_EntityData *entity);
-void SkillHeadhunterUse(struct EwramData_EntityData *entity);
-void SkillBasiliskUse(struct EwramData_EntityData *entity);
-void Skill_PoisonWorm_Ectoplasm_Gargoyle_Use(struct EwramData_EntityData *entity);
-void Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use(struct EwramData_EntityData *entity);
-void YellowSoul_DoubleAttackOrDefense(struct EwramData_EntityData *entity);
+void Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use(struct Entity *entity);
+void SkillGiantWormUse(struct Entity *entity);
+void SkillWoodenGolemUse(struct Entity *entity);
+void SkillZombieUse(struct Entity *entity);
+void SkillLubicantUse(struct Entity *entity);
+void SkillHeadhunterUse(struct Entity *entity);
+void SkillBasiliskUse(struct Entity *entity);
+void Skill_PoisonWorm_Ectoplasm_Gargoyle_Use(struct Entity *entity);
+void Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use(struct Entity *entity);
+void YellowSoul_DoubleAttackOrDefense(struct Entity *entity);
 
 const struct YellowSoulInfo sYellowSoulInfo[] = {
     [SOUL_NONE] = {

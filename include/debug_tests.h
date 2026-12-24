@@ -11,7 +11,7 @@ union DebugDisplayTarget {
 }; /* size = 0x4 */
 struct DebugDisplayTestState {
     union DebugDisplayTarget target; // BG index or room-definition pointer, according to the test
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     s32 clearBgIndex;
     u16 transitionState;
     u8 pad_E[0x10 - 0xE];
@@ -20,10 +20,10 @@ s32 DebugDispTest_Run(s32 testIndex);
 void DebugBgDispTest_Update(struct DebugDisplayTestState *test);
 void DebugLinkTest_Init(struct DebugDisplayTestState *test);
 void DebugHitTest_Init(struct DebugDisplayTestState *test);
-void DebugHitTestCursor_Update(struct EwramData_EntityData *entity);
-void DebugLinkTest_CenterCamera(struct EwramData_EntityData *entity);
-void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity);
-void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity);
+void DebugHitTestCursor_Update(struct Entity *entity);
+void DebugLinkTest_CenterCamera(struct Entity *entity);
+void DebugLinkTestWalker_Update(struct Entity *entity);
+void DebugTestWalkerUnused_Update(struct Entity *entity);
 void DebugBgDispTest_Init(struct DebugDisplayTestState *test);
 void DebugBgDispTest_Exit(struct DebugDisplayTestState *test);
 void DebugLinkTest_Update(struct DebugDisplayTestState *test);

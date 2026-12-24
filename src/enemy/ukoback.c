@@ -23,14 +23,14 @@
 #include "entity_motion.h"
 #include "entity_inline.h"
 
-s32 Ukoback_LoadGraphics(struct EwramData_EntityData *entity);
+s32 Ukoback_LoadGraphics(struct Entity *entity);
 
-s32 Ukoback_SpawnFireball(struct EwramData_EntityData *entity);
-s32 Ukoback_SpawnDeathPiece(struct EwramData_EntityData *entity);
-void UkobackFireball_OnContact(struct EwramData_EntityData *entity);
-void UkobackFireball_OnHit(struct EwramData_EntityData *entity);
-void UkobackSparkle_Update(struct EwramData_EntityData *entity);
-void Ukoback_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
+s32 Ukoback_SpawnFireball(struct Entity *entity);
+s32 Ukoback_SpawnDeathPiece(struct Entity *entity);
+void UkobackFireball_OnContact(struct Entity *entity);
+void UkobackFireball_OnHit(struct Entity *entity);
+void UkobackSparkle_Update(struct Entity *entity);
+void Ukoback_UpdateBestiaryPreview(struct Entity *entity);
 
 /* Ukoback flight: room-edge and tile collision, facing and timer updates. */
 
@@ -64,7 +64,7 @@ enum {
  * that fails), hit boxes, layer 4; UKOBACK_STATE_PREVIEW when bestiaryPreview is set,
  * otherwise collision callbacks, stopped, Entity_FaceTarget and UKOBACK_STATE_FLIGHT.
  */
-void EnemyUkobackCreate(struct EwramData_EntityData *entity)
+void EnemyUkobackCreate(struct Entity *entity)
 {
     if (!Ukoback_LoadGraphics(entity))
     {
@@ -96,7 +96,7 @@ void EnemyUkobackCreate(struct EwramData_EntityData *entity)
  * @brief Find or load graphics and palette, attach the sprite and start
  * animation 0; return 0 on failure, 1 on success.
  */
-s32 Ukoback_LoadGraphics(struct EwramData_EntityData *entity)
+s32 Ukoback_LoadGraphics(struct Entity *entity)
 {
     void *palette = sUkobackPalette;
     void *sprite = sUkobackSpriteSheet;
@@ -137,7 +137,7 @@ static inline s32 IsTileOutsideRoom(s32 tile, u8 screens, s32 single)
 }
 
 /* Move out of the wall (push = correction in pixels) and turn back. */
-static inline void Ukoback_BounceX(struct EwramData_EntityData *entity, s32 push)
+static inline void Ukoback_BounceX(struct Entity *entity, s32 push)
 {
     s32 pos = (u16)entity->posX.split.pixel;
 
@@ -146,7 +146,7 @@ static inline void Ukoback_BounceX(struct EwramData_EntityData *entity, s32 push
 }
 
 /* The same for the floor and the ceiling. */
-static inline void Ukoback_BounceY(struct EwramData_EntityData *entity, s32 push)
+static inline void Ukoback_BounceY(struct Entity *entity, s32 push)
 {
     s32 pos = (u16)entity->posY.split.pixel;
 
@@ -158,7 +158,7 @@ static inline void Ukoback_BounceY(struct EwramData_EntityData *entity, s32 push
  * @brief Fly diagonally, bounce at room boundaries and collision probes, and
  * periodically spawn a fireball while fewer than eight are counted.
  */
-void Ukoback_UpdateFlight(struct EwramData_EntityData *entity)
+void Ukoback_UpdateFlight(struct Entity *entity)
 {
     u16 probe;
     u8 cells;
@@ -240,7 +240,7 @@ void Ukoback_UpdateFlight(struct EwramData_EntityData *entity)
  * @brief Drop rewards, spawn a falling piece and fall while running the
  * fragment-death effect; request deletion below Y 170.
  */
-void Ukoback_UpdateDeath(struct EwramData_EntityData *entity)
+void Ukoback_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -267,7 +267,7 @@ void Ukoback_UpdateDeath(struct EwramData_EntityData *entity)
  * @brief Initialize owner fields, graphics, collision callbacks and affine
  * scaling; return 0 if affine allocation fails, otherwise 1.
  */
-s32 UkobackFireball_Initialize(struct EwramData_EntityData *entity, struct EwramData_EntityData *ukoback)
+s32 UkobackFireball_Initialize(struct Entity *entity, struct Entity *ukoback)
 {
     void *palette = sUkobackPalette;
     void *sprite = sUkobackSpriteSheet;
@@ -320,10 +320,10 @@ s32 UkobackFireball_Initialize(struct EwramData_EntityData *entity, struct Ewram
  * @brief Check collisions and lifetime; dissolve by changing affine scales,
  * then free the slot, decrement the owner fireball count and request deletion.
  */
-void UkobackFireball_Update(struct EwramData_EntityData *entity)
+void UkobackFireball_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *other = &gEwramData->entityData[entity->ext.ukobackFireball.ownerIndex];
+    struct Entity *other = &gEwramData->entityData[entity->ext.ukobackFireball.ownerIndex];
 
     Player_TrackEntity(entity);
     if (Enemy_IsStunned(entity) && entity->state != UKOBACK_FIREBALL_STATE_DISSOLVE)
@@ -368,12 +368,12 @@ void UkobackFireball_Update(struct EwramData_EntityData *entity)
  * @brief Start four pixels below the owner with 1.5 times its vertical
  * velocity, fall and apply the visibility pattern until deletion.
  */
-void UkobackDeathPiece_Update(struct EwramData_EntityData *entity)
+void UkobackDeathPiece_Update(struct Entity *entity)
 {
     void *palette = sUkobackPalette;
     void *sprite = sUkobackSpriteSheet;
     u8 *graphics = sUkobackGfx;
-    struct EwramData_EntityData *other = &gEwramData->entityData[entity->ext.ukobackPiece.ownerIndex];
+    struct Entity *other = &gEwramData->entityData[entity->ext.ukobackPiece.ownerIndex];
     s32 gfx;
 
     switch (entity->state)
@@ -409,7 +409,7 @@ void UkobackDeathPiece_Update(struct EwramData_EntityData *entity)
  */
 void Ukoback_SpawnContactSparkle(void)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, UkobackSparkle_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, UkobackSparkle_Update);
 
     if (child != NULL)
     {
@@ -437,7 +437,7 @@ enum {
  * @brief Attach cached sparkle graphics, wait a random hidden interval, then
  * show and follow the player offset until the animation finishes.
  */
-void UkobackSparkle_Update(struct EwramData_EntityData *entity)
+void UkobackSparkle_Update(struct Entity *entity)
 {
     s32 gfx;
 
@@ -478,7 +478,7 @@ void UkobackSparkle_Update(struct EwramData_EntityData *entity)
  * Ukoback_UpdateFlight, 0xFF Ukoback_UpdateDeath), Entity_AnimateWithBoxes
  * unless dying, and Enemy_CheckHitPlayer.
  */
-void EnemyUkobackUpdate(struct EwramData_EntityData *entity)
+void EnemyUkobackUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -511,7 +511,7 @@ void EnemyUkobackUpdate(struct EwramData_EntityData *entity)
  * @brief Start animation 0 once and then advance it. Bestiary preview
  * (UKOBACK_STATE_PREVIEW).
  */
-void Ukoback_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void Ukoback_UpdateBestiaryPreview(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
@@ -524,7 +524,7 @@ void Ukoback_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 /**
  * @brief Submit the entity attack contact record with mode fields 0, 0, 0.
  */
-void Ukoback_OnContact(struct EwramData_EntityData *entity)
+void Ukoback_OnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -533,9 +533,9 @@ void Ukoback_OnContact(struct EwramData_EntityData *entity)
  * @brief Resolve damage, subtract health, show damage and flash; start the
  * death sequence on lethal damage.
  */
-void Ukoback_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Ukoback_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
     entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     entity->hitFlashTimer = 8;
@@ -550,10 +550,10 @@ void Ukoback_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
  * @brief Allocate and initialize a fireball; delete it if initialization fails
  * and return 1 only on success.
  */
-s32 Ukoback_SpawnFireball(struct EwramData_EntityData *entity)
+s32 Ukoback_SpawnFireball(struct Entity *entity)
 {
     s32 created = 0;
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, UkobackFireball_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, UkobackFireball_Update);
 
     if (child != NULL)
     {
@@ -569,7 +569,7 @@ s32 Ukoback_SpawnFireball(struct EwramData_EntityData *entity)
  * @brief Submit the attack contact record, create ten player-following sparkles
  * and enter dissolving UKOBACK_FIREBALL_STATE_DISSOLVE with hit flash.
  */
-void UkobackFireball_OnContact(struct EwramData_EntityData *entity)
+void UkobackFireball_OnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
     s32 i;
@@ -590,7 +590,7 @@ void UkobackFireball_OnContact(struct EwramData_EntityData *entity)
 /**
  * @brief Set an eight-tick hit flash and enter dissolving UKOBACK_FIREBALL_STATE_DISSOLVE.
  */
-void UkobackFireball_OnHit(struct EwramData_EntityData *entity)
+void UkobackFireball_OnHit(struct Entity *entity)
 {
     entity->hitFlashTimer = 8;
     entity->state = UKOBACK_FIREBALL_STATE_DISSOLVE;
@@ -600,10 +600,10 @@ void UkobackFireball_OnHit(struct EwramData_EntityData *entity)
  * @brief Create a falling death piece with the owner slot stored in its parent
  * field; return 1 on success, otherwise 0.
  */
-s32 Ukoback_SpawnDeathPiece(struct EwramData_EntityData *entity)
+s32 Ukoback_SpawnDeathPiece(struct Entity *entity)
 {
     s32 created = 0;
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, UkobackDeathPiece_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, UkobackDeathPiece_Update);
 
     if (child != NULL)
     {

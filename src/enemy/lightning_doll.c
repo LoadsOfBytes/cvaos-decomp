@@ -23,16 +23,16 @@
 #include "constants/songs.h"
 #include "math_inline.h"
 
-s32 LightningDoll_LoadGraphics(struct EwramData_EntityData *entity);
-void LightningDoll_ResetActive(struct EwramData_EntityData *entity);
-void LightningDoll_OnContact(struct EwramData_EntityData *entity);
-void LightningDoll_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data);
-void LightningDoll_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
-void LightningDoll_UpdateActive(struct EwramData_EntityData *entity);
-void LightningDoll_UpdateDeath(struct EwramData_EntityData *entity);
-void LightningDoll_ResolveMovementBounds(struct EwramData_EntityData *entity);
-void LightningDoll_SpawnDeathParts(struct EwramData_EntityData *entity);
-void LightningDollPlayerEffect_Update(struct EwramData_EntityData *entity);
+s32 LightningDoll_LoadGraphics(struct Entity *entity);
+void LightningDoll_ResetActive(struct Entity *entity);
+void LightningDoll_OnContact(struct Entity *entity);
+void LightningDoll_OnHit(struct Entity *entity, s32 hit, u16 *data);
+void LightningDoll_UpdateBestiaryPreview(struct Entity *entity);
+void LightningDoll_UpdateActive(struct Entity *entity);
+void LightningDoll_UpdateDeath(struct Entity *entity);
+void LightningDoll_ResolveMovementBounds(struct Entity *entity);
+void LightningDoll_SpawnDeathParts(struct Entity *entity);
+void LightningDollPlayerEffect_Update(struct Entity *entity);
 
 /* States of LightningDoll (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -54,7 +54,7 @@ enum {
 /**
  * @brief C89B0 | Same as EnemyKillerDollCreate.
  */
-void EnemyLightningDollCreate(struct EwramData_EntityData *entity)
+void EnemyLightningDollCreate(struct Entity *entity)
 {
     if (!LightningDoll_LoadGraphics(entity))
     {
@@ -81,7 +81,7 @@ void EnemyLightningDollCreate(struct EwramData_EntityData *entity)
  * @brief Find or load graphics and palette, attach the sprite and start
  * animation 0; return 0 on failure, 1 on success.
  */
-s32 LightningDoll_LoadGraphics(struct EwramData_EntityData *entity)
+s32 LightningDoll_LoadGraphics(struct Entity *entity)
 {
     u8 *graphics = sKillerDollLightningDollGfx;
     s32 gfx = ObjGfx_Find(graphics);
@@ -106,7 +106,7 @@ s32 LightningDoll_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-void EnemyLightningDollUpdate(struct EwramData_EntityData *entity)
+void EnemyLightningDollUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state == LIGHTNING_DOLL_STATE_PREVIEW)
@@ -174,7 +174,7 @@ enum {
  * wait substates; integrate velocity and select behavior from countdowns and
  * target checks.
  */
-void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
+void LightningDoll_UpdateActive(struct Entity *entity)
 {
     if (entity->ext.lightningDoll.attackTimer != 0)
         entity->ext.lightningDoll.attackTimer--;
@@ -361,9 +361,9 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
  * @brief Resolve damage and flash; on lethal damage stop sound 0x75, spawn
  * counted body parts, drop rewards and wait for all parts to finish.
  */
-void LightningDoll_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
+void LightningDoll_OnHit(struct Entity *entity, s32 hit, u16 *data)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)hit, data, Player_CalculateAttackPower(data[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)hit, data, Player_CalculateAttackPower(data[2]));
     entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     entity->hitFlashTimer = 8;
@@ -386,9 +386,9 @@ void LightningDoll_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data
  * @brief Attach cached effect graphics and follow the body part with its table-
  * derived vertical offset while advancing animation.
  */
-void LightningDollPartEffect_Update(struct EwramData_EntityData *entity)
+void LightningDollPartEffect_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *doll = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *doll = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
     switch (entity->state)
     {
@@ -436,7 +436,7 @@ void LightningDoll_SpawnPlayerEffect(void)
     s32 i;
     for (i = 0; i < 1; i++)
     {
-        struct EwramData_EntityData *effect;
+        struct Entity *effect;
         effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LightningDollPlayerEffect_Update);
         if (effect != NULL)
         {
@@ -454,7 +454,7 @@ void LightningDoll_SpawnPlayerEffect(void)
  * and follow player X with a timer-dependent Y offset until animation
  * completion.
  */
-void LightningDollPlayerEffect_Update(struct EwramData_EntityData *entity)
+void LightningDollPlayerEffect_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -487,7 +487,7 @@ void LightningDollPlayerEffect_Update(struct EwramData_EntityData *entity)
 
 /* Lightning Doll body parts after death. */
 
-static inline u16 Hidden(struct EwramData_EntityData *e)
+static inline u16 Hidden(struct Entity *e)
 {
     return 1 - e->hidden;
 }
@@ -503,10 +503,10 @@ enum {
  * optionally bounce; decrement the parent count after the attached animation
  * completes.
  */
-void LightningDollPart_Update(struct EwramData_EntityData *entity)
+void LightningDollPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
-    struct EwramData_EntityData *child = &gEwramData->entityData[entity->ext.dollPart.effectIndex];
+    struct Entity *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *child = &gEwramData->entityData[entity->ext.dollPart.effectIndex];
     s32 x, y;
 
     switch (entity->state)
@@ -516,7 +516,7 @@ void LightningDollPart_Update(struct EwramData_EntityData *entity)
         s32 graphics;
         s32 sprite, vx, vy, timer;
         void *spriteData;
-        struct EwramData_EntityData *effect;
+        struct Entity *effect;
         entity->scrollWithBg = 1;
         spriteData = sLightningDollSpriteSheet;
         graphics = Sprite_GetTileSlot(parent);
@@ -654,7 +654,7 @@ enum {
  * @brief Cycle through six animation phases with completion and timer checks.
  * Bestiary preview (LIGHTNING_DOLL_STATE_PREVIEW).
  */
-void LightningDoll_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void LightningDoll_UpdateBestiaryPreview(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -718,7 +718,7 @@ static inline s32 RoomLimit(s32 size, s32 base)
  * @brief Reverse velocity at room boundaries and directional tile collisions,
  * apply coordinate corrections and update horizontal facing.
  */
-void LightningDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
+void LightningDoll_ResolveMovementBounds(struct Entity *entity)
 {
     s32 size;
     s32 tile;
@@ -795,7 +795,7 @@ void LightningDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
  * @brief Clear velocity and acceleration, snap to ground and enter state LIGHTNING_DOLL_STATE_ACTIVE with
  * randomized movement and floor-wait countdowns.
  */
-void LightningDoll_ResetActive(struct EwramData_EntityData *entity)
+void LightningDoll_ResetActive(struct Entity *entity)
 {
     entity->accelX.whole = 0;
     entity->velX.whole = 0;
@@ -814,7 +814,7 @@ void LightningDoll_ResetActive(struct EwramData_EntityData *entity)
  * @brief Stop sound 0x75, spawn body parts and drop rewards once; request
  * deletion when the live-part count reaches zero.
  */
-void LightningDoll_UpdateDeath(struct EwramData_EntityData *entity)
+void LightningDoll_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -837,7 +837,7 @@ void LightningDoll_UpdateDeath(struct EwramData_EntityData *entity)
  * @brief Submit the attack contact record; during animation 3 or 4 also create
  * the electrical effect at the player.
  */
-void LightningDoll_OnContact(struct EwramData_EntityData *entity)
+void LightningDoll_OnContact(struct Entity *entity)
 {
     struct PlayerContactDamage effect;
     effect.attack = entity->attack;
@@ -856,14 +856,14 @@ void LightningDoll_OnContact(struct EwramData_EntityData *entity)
  * the parent slot and increment its live-part count for each success. Same as
  * KillerDoll_SpawnDeathParts.
  */
-void LightningDoll_SpawnDeathParts(struct EwramData_EntityData *entity)
+void LightningDoll_SpawnDeathParts(struct Entity *entity)
 {
     s32 i;
 
     entity->hidden = 1;
     for (i = 0; i < 5; i++)
     {
-        struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LightningDollPart_Update);
+        struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LightningDollPart_Update);
 
         if (child != NULL)
         {

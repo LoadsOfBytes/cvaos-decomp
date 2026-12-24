@@ -22,19 +22,19 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
-u8 Harpy_LoadGraphics(struct EwramData_EntityData *);
-void Harpy_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Harpy_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *info);
-void Harpy_ThrowFeather(struct EwramData_EntityData *, s32);
-void Harpy_ThrowWavyFeather(struct EwramData_EntityData *, s32);
-void Harpy_SpawnDeathFeather(struct EwramData_EntityData *, s32, s32);
-void HarpyDeathFeather_Update(struct EwramData_EntityData *);
-void HarpyFeather_Update(struct EwramData_EntityData *);
-u8 HarpyFeather_LoadGraphics(struct EwramData_EntityData *, struct EwramData_EntityData *);
-void HarpyFeather_EnableHitBoxes(struct EwramData_EntityData *);
-void HarpyWavyFeather_Update(struct EwramData_EntityData *);
-void HarpyFeather_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void HarpyFeather_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+u8 Harpy_LoadGraphics(struct Entity *);
+void Harpy_DamagePlayerOnContact(struct Entity *entity);
+void Harpy_OnHit(struct Entity *entity, struct Entity *attacker, u16 *info);
+void Harpy_ThrowFeather(struct Entity *, s32);
+void Harpy_ThrowWavyFeather(struct Entity *, s32);
+void Harpy_SpawnDeathFeather(struct Entity *, s32, s32);
+void HarpyDeathFeather_Update(struct Entity *);
+void HarpyFeather_Update(struct Entity *);
+u8 HarpyFeather_LoadGraphics(struct Entity *, struct Entity *);
+void HarpyFeather_EnableHitBoxes(struct Entity *);
+void HarpyWavyFeather_Update(struct Entity *);
+void HarpyFeather_DamagePlayerOnContact(struct Entity *entity);
+void HarpyFeather_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* States of Harpy (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -78,7 +78,7 @@ enum {
 };
 
 /* Harpy setup randomizes its animation phase before enabling movement. */
-void EnemyHarpyCreate(struct EwramData_EntityData *entity)
+void EnemyHarpyCreate(struct Entity *entity)
 {
     if (!Harpy_LoadGraphics(entity))
     {
@@ -104,7 +104,7 @@ void EnemyHarpyCreate(struct EwramData_EntityData *entity)
 }
 
 /* Ground waiting, animation-timed wingbeats and the transition into flight. */
-static inline s32 TargetDistanceX(struct EwramData_EntityData *entity)
+static inline s32 TargetDistanceX(struct Entity *entity)
 {
     s32 distance = Entity_GetTargetDistanceX(entity);
     if (distance < 0)
@@ -116,7 +116,7 @@ static inline s32 TargetDistanceX(struct EwramData_EntityData *entity)
  * within 89 px horizontally or the Harpy is damaged, then fly around it and
  * start the attack (state HARPY_STATE_ATTACK).
  */
-void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
+void Harpy_UpdateApproach(struct Entity *entity)
 {
     s32 state = entity->subState;
     switch (state)
@@ -216,7 +216,7 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
  * 0 / 2 / 4, sound 0x89), three wavy ones (Harpy_ThrowWavyFeather) or two
  * straight ones (kinds 1 / 3); then back to state HARPY_STATE_APPROACH.
  */
-void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
+void Harpy_UpdateAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -340,7 +340,7 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief Recoil state machine (HARPY_STATE_RECOIL): fly up and away from the target,
  * slowing down, then resume.
  */
-void Harpy_UpdateRecoil(struct EwramData_EntityData *entity)
+void Harpy_UpdateRecoil(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -377,7 +377,7 @@ void Harpy_UpdateRecoil(struct EwramData_EntityData *entity)
 
 /* Lethal hits shed four effects; selected attack kinds force a recovery
  * state. */
-void Harpy_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *info)
+void Harpy_OnHit(struct Entity *entity, struct Entity *attacker, u16 *info)
 {
     struct EntityHit *attack = &attacker->hit;
     s32 damage = Hit_ResolveDamage(entity, attacker, info, Player_CalculateAttackPower(info[2]));
@@ -419,9 +419,9 @@ void Harpy_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
  * @brief Spawn a loose feather at (x, y) with a random velocity (four on
  * death).
  */
-void Harpy_SpawnDeathFeather(struct EwramData_EntityData *owner, s32 x, s32 y)
+void Harpy_SpawnDeathFeather(struct Entity *owner, s32 x, s32 y)
 {
-    struct EwramData_EntityData *fragment = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HarpyDeathFeather_Update);
+    struct Entity *fragment = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HarpyDeathFeather_Update);
     if (fragment)
     {
         s32 graphics;
@@ -452,7 +452,7 @@ enum {
  * @brief Loose feather: slow down, then drift down for 40 frames while blinking
  * out.
  */
-void HarpyDeathFeather_Update(struct EwramData_EntityData *entity)
+void HarpyDeathFeather_Update(struct Entity *entity)
 {
     s32 state = entity->state;
     switch (state)
@@ -479,9 +479,9 @@ void HarpyDeathFeather_Update(struct EwramData_EntityData *entity)
 }
 
 /* The caller selects one of five valid directions (0..4) for a spread shot. */
-void Harpy_ThrowFeather(struct EwramData_EntityData *owner, s32 kind)
+void Harpy_ThrowFeather(struct Entity *owner, s32 kind)
 {
-    struct EwramData_EntityData *projectile = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, HarpyFeather_Update);
+    struct Entity *projectile = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, HarpyFeather_Update);
     if (projectile)
     {
         u32 angle;
@@ -541,9 +541,9 @@ void Harpy_ThrowFeather(struct EwramData_EntityData *owner, s32 kind)
 }
 
 /* The caller selects one of three valid directions (0..2) for a spread shot. */
-void Harpy_ThrowWavyFeather(struct EwramData_EntityData *owner, s32 kind)
+void Harpy_ThrowWavyFeather(struct Entity *owner, s32 kind)
 {
-    struct EwramData_EntityData *projectile = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, HarpyWavyFeather_Update);
+    struct Entity *projectile = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, HarpyWavyFeather_Update);
     if (projectile)
     {
         u32 angle;
@@ -596,7 +596,7 @@ void Harpy_ThrowWavyFeather(struct EwramData_EntityData *owner, s32 kind)
 }
 
 /* The projectile's travel angle oscillates over a 32-frame cycle. */
-void HarpyWavyFeather_Update(struct EwramData_EntityData *entity)
+void HarpyWavyFeather_Update(struct Entity *entity)
 {
     struct HitResult result;
     s32 state = entity->state;
@@ -633,7 +633,7 @@ void HarpyWavyFeather_Update(struct EwramData_EntityData *entity)
  * HarpyFeather_OnHit and set both boxes to the bytes of 0x0606FDFD (x -3, y -3,
  * w 6, h 6 - not a ROM address); clear HIT_NO_DAMAGE and HIT_NO_ATTACK.
  */
-void HarpyFeather_EnableHitBoxes(struct EwramData_EntityData *entity)
+void HarpyFeather_EnableHitBoxes(struct Entity *entity)
 {
     struct SpriteBox box = { -3, -3, 6, 6 };
 
@@ -645,7 +645,7 @@ void HarpyFeather_EnableHitBoxes(struct EwramData_EntityData *entity)
 }
 
 /* Harpy and Siren share graphics but select different palette variants. */
-u8 Harpy_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Harpy_LoadGraphics(struct Entity *entity)
 {
     s32 graphics = ObjGfx_LoadResource(sHarpyGfx, 0);
     if (graphics < 0)
@@ -662,7 +662,7 @@ u8 Harpy_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 762F0 | Same as PopUpTrapSmall_OnPlayerContact.
  */
-void Harpy_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Harpy_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -678,7 +678,7 @@ void Harpy_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief Death state (HARPY_STATE_DEATH): fall away from the target under gravity.
  */
-void Harpy_UpdateDeath(struct EwramData_EntityData *entity)
+void Harpy_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -698,7 +698,7 @@ void Harpy_UpdateDeath(struct EwramData_EntityData *entity)
         break;
     }
 }
-void HarpyFeather_Update(struct EwramData_EntityData *entity)
+void HarpyFeather_Update(struct Entity *entity)
 {
     struct HitResult result;
     switch (entity->state)
@@ -720,7 +720,7 @@ void HarpyFeather_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 763DC | Same as MudmanShot_LoadGraphics.
  */
-u8 HarpyFeather_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData_EntityData *projectile)
+u8 HarpyFeather_LoadGraphics(struct Entity *entity, struct Entity *projectile)
 {
     s32 gfx = ObjGfx_Find(sHarpyGfx);
 
@@ -734,7 +734,7 @@ u8 HarpyFeather_LoadGraphics(struct EwramData_EntityData *entity, struct EwramDa
 }
 
 /* Report a projectile hit at its current position and enter cleanup. */
-void HarpyFeather_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void HarpyFeather_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage hit;
     hit.attack = entity->attack;
@@ -752,7 +752,7 @@ void HarpyFeather_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief 76464 | Hit: call Player_CalculateAttackPower on the damage value
  * (result unused) and go to HARPY_FEATHER_STATE_HIT.
  */
-void HarpyFeather_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void HarpyFeather_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
     entity->state = HARPY_FEATHER_STATE_HIT;
@@ -760,7 +760,7 @@ void HarpyFeather_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
 }
 
 /* Harpy/Siren dispatch share movement states and collision processing. */
-void EnemyHarpyUpdate(struct EwramData_EntityData *entity)
+void EnemyHarpyUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (Enemy_PreUpdate(entity))
@@ -786,11 +786,11 @@ void EnemyHarpyUpdate(struct EwramData_EntityData *entity)
     Entity_AnimateWithBoxes(entity);
     Enemy_CheckHitPlayer(entity);
 }
-void EnemySirenUpdate(struct EwramData_EntityData *entity)
+void EnemySirenUpdate(struct Entity *entity)
 {
     EnemyHarpyUpdate(entity);
 }
-void EnemySirenCreate(struct EwramData_EntityData *entity)
+void EnemySirenCreate(struct Entity *entity)
 {
     EnemyHarpyCreate(entity);
 }

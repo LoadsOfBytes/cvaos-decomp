@@ -26,17 +26,17 @@
 #include "constants/soul_types.h"
 #include "constants/text_ids.h"
 
-extern s32 MenuGrid_MoveCursor(struct EwramData_EntityData *page, s32 repeated);
+extern s32 MenuGrid_MoveCursor(struct Entity *page, s32 repeated);
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
-void AbilityMenu_PrintSelectedDescription(struct EwramData_EntityData *entity);
-void AbilityMenu_DrawMarkers(struct EwramData_EntityData *entity);
-void ButtonConfigMenu_Redraw(struct EwramData_EntityData *entity);
+void AbilityMenu_PrintSelectedDescription(struct Entity *entity);
+void AbilityMenu_DrawMarkers(struct Entity *entity);
+void ButtonConfigMenu_Redraw(struct Entity *entity);
 void ButtonConfigMenu_DrawSprites(void *unusedMenu);
 void ButtonConfigMenu_DrawSprites(void *unusedMenu);
-void BestiaryMenu_Setup(struct EwramData_EntityData *page);
-void BestiaryMenu_Setup(struct EwramData_EntityData *page);
-void BestiaryMenu_UpdateList(struct EwramData_EntityData *page);
+void BestiaryMenu_Setup(struct Entity *page);
+void BestiaryMenu_Setup(struct Entity *page);
+void BestiaryMenu_UpdateList(struct Entity *page);
 
 /* entity->subState of BestiaryMenu_ */
 enum {
@@ -62,7 +62,7 @@ enum {
  * @brief 4BA18 | Open the ability soul page: frame, six rows of names
  * (owned ability souls by name, others as "-----") and the cursor.
  */
-void AbilityMenu_Open(struct EwramData_EntityData *page)
+void AbilityMenu_Open(struct Entity *page)
 {
     s32 i;
 
@@ -106,7 +106,7 @@ void AbilityMenu_Open(struct EwramData_EntityData *page)
  *
  * @return -1 when the page is left, 0 otherwise
  */
-s32 AbilityMenu_Update(struct EwramData_EntityData *page)
+s32 AbilityMenu_Update(struct Entity *page)
 {
     s32 repeated;
     s32 new;
@@ -174,7 +174,7 @@ s32 AbilityMenu_Update(struct EwramData_EntityData *page)
  * Declared without the u16 tile parameter here: the original passes the tile
  * untruncated (implicit declaration).
  */
-void AbilityMenu_PrintSelectedDescription(struct EwramData_EntityData *entity)
+void AbilityMenu_PrintSelectedDescription(struct Entity *entity)
 {
     s32 text;
 
@@ -191,7 +191,7 @@ void AbilityMenu_PrintSelectedDescription(struct EwramData_EntityData *entity)
  * @brief 4BCDC | Draw the on/off marker of every owned ability soul
  * (two columns, count entries).
  */
-void AbilityMenu_DrawMarkers(struct EwramData_EntityData *entity)
+void AbilityMenu_DrawMarkers(struct Entity *entity)
 {
     s32 i;
 
@@ -214,11 +214,11 @@ void AbilityMenu_DrawMarkers(struct EwramData_EntityData *entity)
  * TEXT_CANNOT_PAUSE / TEXT_CANNOT_SAVE_YET and play the error sound, otherwise show the save prompt
  * (yes / no) and place the cursor.
  */
-void SaveMenu_Open(struct EwramData_EntityData *page)
+void SaveMenu_Open(struct Entity *page)
 {
     struct SaveHeader *slot;
     struct EwramData *ew;
-    struct EwramData_EntityData *ent;
+    struct Entity *ent;
 
     ew = gEwramData;
     slot = &ew->saveHeaders[0];
@@ -272,14 +272,14 @@ enum {
  *
  * @return -1 when the page is left, 0 otherwise
  */
-s32 SaveMenu_Update(struct EwramData_EntityData *page)
+s32 SaveMenu_Update(struct Entity *page)
 {
     s32 ret;
     struct EwramData *ew;
     u16 repeated;
     u16 new;
     struct GameState *g;
-    struct EwramData_EntityData *ent;
+    struct Entity *ent;
     s32 msg;
 
     ret = 0;
@@ -370,7 +370,7 @@ s32 SaveMenu_Update(struct EwramData_EntityData *page)
  * @brief 4BF8C | Open the button configuration menu: find the choice index
  * of each of the four bindings, draw the frame and help text.
  */
-void ButtonConfigMenu_Open(struct EwramData_EntityData *menu)
+void ButtonConfigMenu_Open(struct Entity *menu)
 {
     struct EwramData *ew;
     u16 *bindings;
@@ -437,7 +437,7 @@ struct Settings {
  * the defaults. Redraws the page and closes it after a valid confirm.
  * @return -1 when the page is left, 0 otherwise
  */
-s32 ButtonConfigMenu_Update(struct EwramData_EntityData *page)
+s32 ButtonConfigMenu_Update(struct Entity *page)
 {
     struct Settings *settings;
     u16 repeated;
@@ -535,7 +535,7 @@ s32 ButtonConfigMenu_Update(struct EwramData_EntityData *page)
  * @brief 4C264 | Draw the button configuration page: the four action
  * labels (texts 0x80..0x87) and the button currently assigned to each.
  */
-void ButtonConfigMenu_Draw(struct EwramData_EntityData *page)
+void ButtonConfigMenu_Draw(struct Entity *page)
 {
     s32 i;
     s32 count;
@@ -589,7 +589,7 @@ void ButtonConfigMenu_DrawSprites(void *unusedMenu)
  * @brief 4C3AC | ButtonConfigMenu_Draw and move the cursor (slot 18) to row
  * ext.menuPage.cursor.
  */
-void ButtonConfigMenu_Redraw(struct EwramData_EntityData *entity)
+void ButtonConfigMenu_Redraw(struct Entity *entity)
 {
     ButtonConfigMenu_Draw(entity);
     Cursor_SetTilePosition(5, entity->ext.menuPage.cursor * 2 + 4);
@@ -616,7 +616,7 @@ void ButtonConfig_ResetDefaults(void)
  * @brief Open the bestiary page: back up the palette slots, load the page
  * graphics (per language) and reset the page state.
  */
-void BestiaryMenu_Open(struct EwramData_EntityData *page)
+void BestiaryMenu_Open(struct Entity *page)
 {
     u8 *gfx;
 
@@ -661,7 +661,7 @@ void BestiaryMenu_Open(struct EwramData_EntityData *page)
  *
  * @return -1 when the page is left, 0 otherwise
  */
-s32 BestiaryMenu_Update(struct EwramData_EntityData *page)
+s32 BestiaryMenu_Update(struct Entity *page)
 {
     s32 ret = 0;
 
@@ -731,7 +731,7 @@ s32 BestiaryMenu_Update(struct EwramData_EntityData *page)
  * @brief Load the language specific frame graphics, draw the enemy list and the
  * header tiles and place the cursor.
  */
-void BestiaryMenu_Setup(struct EwramData_EntityData *page)
+void BestiaryMenu_Setup(struct Entity *page)
 {
     void *gfx;
 
@@ -775,7 +775,7 @@ void BestiaryMenu_Setup(struct EwramData_EntityData *page)
  * 10 entries (wrapping), B leaves, A opens the detail view when
  * Bestiary_IsEnemyDefeated allows it.
  */
-void BestiaryMenu_UpdateList(struct EwramData_EntityData *page)
+void BestiaryMenu_UpdateList(struct Entity *page)
 {
     s32 repeated;
     s32 new;

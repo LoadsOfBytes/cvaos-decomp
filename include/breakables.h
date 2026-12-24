@@ -7,21 +7,21 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void BreakableBlockCreate(struct EwramData_EntityData *entity);
-extern void BreakableBlockUpdate(struct EwramData_EntityData *entity);
-extern void CrumblingWallCreate(struct EwramData_EntityData *entity);
-extern void CrumblingWallUpdate(struct EwramData_EntityData *entity);
-extern void BossFlagEnemySpawnerCreate(struct EwramData_EntityData *entity);
-extern void BossFlagEnemySpawnerUpdate(struct EwramData_EntityData *entity);
-extern void GameFlagEnemySpawnerCreate(struct EwramData_EntityData *entity);
-extern void GameFlagEnemySpawnerUpdate(struct EwramData_EntityData *entity);
-extern void TriggerZoneUpdate(struct EwramData_EntityData *entity);
-extern void TriggerZoneCreate(struct EwramData_EntityData *entity);
-extern void SwingingPlatformCreate(struct EwramData_EntityData *entity);
-extern void SwingingPlatformUpdate(struct EwramData_EntityData *entity);
-extern void BreakablePropCreate(struct EwramData_EntityData *entity);
-extern void BreakablePropUpdate(struct EwramData_EntityData *entity);
-extern void CandleCreate(struct EwramData_EntityData *entity);
-extern void CandleUpdate(struct EwramData_EntityData *entity);
+extern void BreakableBlockCreate(struct Entity *entity);
+extern void BreakableBlockUpdate(struct Entity *entity);
+extern void CrumblingWallCreate(struct Entity *entity);
+extern void CrumblingWallUpdate(struct Entity *entity);
+extern void BossFlagEnemySpawnerCreate(struct Entity *entity);
+extern void BossFlagEnemySpawnerUpdate(struct Entity *entity);
+extern void GameFlagEnemySpawnerCreate(struct Entity *entity);
+extern void GameFlagEnemySpawnerUpdate(struct Entity *entity);
+extern void TriggerZoneUpdate(struct Entity *entity);
+extern void TriggerZoneCreate(struct Entity *entity);
+extern void SwingingPlatformCreate(struct Entity *entity);
+extern void SwingingPlatformUpdate(struct Entity *entity);
+extern void BreakablePropCreate(struct Entity *entity);
+extern void BreakablePropUpdate(struct Entity *entity);
+extern void CandleCreate(struct Entity *entity);
+extern void CandleUpdate(struct Entity *entity);
 
 #endif /* BREAKABLES_H */

@@ -16,7 +16,7 @@ extern void Map_MarkCurrentCell(struct GameState *gameState);
 extern void WarpMenu_HandleCursorInput(void);
 extern void WarpMenu_Open(struct GameState *gameState);
 extern s32 WarpMenu_Update(struct GameState *gameState);
-extern s32 Room_IsPlayerInside(struct EwramData_EntityData *entity);
+extern s32 Room_IsPlayerInside(struct Entity *entity);
 extern void RoomJump_Begin(struct GameState *gameState);
 extern s32 RoomJump_Update(struct GameState *gameState);
 extern void ScreenShake_Update(void);

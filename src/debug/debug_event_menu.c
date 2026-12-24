@@ -435,7 +435,7 @@ s32 DebugEventMenu_RunEventGame(void)
     s16 roomY;
     s16 roomX;
     struct GameState *gameState;
-    struct EwramData_EntityData *player;
+    struct Entity *player;
 
     gameState = &gEwramData->gameState;
     playerStatus = &gEwramData->playerStatus;
@@ -567,7 +567,7 @@ enum {
 s32 DebugEventMenu_SelectSaveSlot(void)
 {
     s32 result;
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
 
     entity = &gEwramData->entityData[0x12];
     result = -1;

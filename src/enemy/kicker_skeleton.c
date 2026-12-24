@@ -20,7 +20,7 @@
 
 extern s32 __divsi3(s32, s32);
 
-void KickerSkeleton_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
+void KickerSkeleton_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
 
 /* States of KickerSkeleton (entity->state). */
 enum {
@@ -46,7 +46,7 @@ enum {
  * @brief Apply stored contact damage; while kick flag 1 is set, add one
  * quarter damage, use effect flags 3 and apply directional player knockback.
  */
-void KickerSkeleton_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void KickerSkeleton_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage effect;
     s32 speed;
@@ -79,13 +79,13 @@ void KickerSkeleton_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * land and brake before returning to idle. Kick flag 1 controls the enhanced
  * contact damage.
  */
-void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
+void KickerSkeleton_UpdateKick(struct Entity *entity)
 {
     s32 flags;
     s32 x;
     s32 y;
     s32 timer;
-    struct EwramData_EntityData *particle;
+    struct Entity *particle;
     s32 speed;
     s32 value;
     switch (entity->subState)
@@ -197,9 +197,9 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
  * velocities and stored attacker-relative horizontal direction. Return
  * nonzero immediately so the dispatcher removes the enemy.
  */
-s32 KickerSkeleton_UpdateDeath(struct EwramData_EntityData *entity)
+s32 KickerSkeleton_UpdateDeath(struct Entity *entity)
 {
-    struct EwramData_EntityData *fragment;
+    struct Entity *fragment;
     s32 frame;
     s32 graphics;
     PlaySong(0x6B);
@@ -225,7 +225,7 @@ s32 KickerSkeleton_UpdateDeath(struct EwramData_EntityData *entity)
     return 1;
 }
 
-void EnemyKickerSkeletonCreate(struct EwramData_EntityData *entity)
+void EnemyKickerSkeletonCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sKickerSkeletonGfx, sKickerSkeletonPalette, 0, sKickerSkeletonSpriteSheet))
     {
@@ -249,7 +249,7 @@ void EnemyKickerSkeletonCreate(struct EwramData_EntityData *entity)
     }
 }
 
-void EnemyKickerSkeletonUpdate(struct EwramData_EntityData *entity)
+void EnemyKickerSkeletonUpdate(struct Entity *entity)
 {
     if (Enemy_PreUpdate(entity))
         return;
@@ -291,7 +291,7 @@ void EnemyKickerSkeletonUpdate(struct EwramData_EntityData *entity)
  * @brief Apply enemy damage; on defeat drop rewards, store the attacker-
  * relative fragment direction, restore the palette and enter death KICKER_SKELETON_STATE_DEATH.
  */
-void KickerSkeleton_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void KickerSkeleton_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, (s32)attacker, hit))
     {

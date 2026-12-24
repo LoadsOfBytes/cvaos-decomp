@@ -7,7 +7,7 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void RollerCreate(struct EwramData_EntityData *entity);
-extern void RollerUpdate(struct EwramData_EntityData *entity);
+extern void RollerCreate(struct Entity *entity);
+extern void RollerUpdate(struct Entity *entity);
 
 #endif /* ROLLER_H */

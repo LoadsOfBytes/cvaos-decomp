@@ -446,7 +446,7 @@ const struct SpriteSheet sItemIconSpriteSheet[8] = {
  * cache-slot sprite with palette palette (default 6); ITEM_ICON_STATE_RELEASE releases the
  * slot and frees the sprite.
  */
-void ItemIconEntity_Update(struct EwramData_EntityData *entity)
+void ItemIconEntity_Update(struct Entity *entity)
 {
     u32 slot;
     s32 palette;
@@ -494,7 +494,7 @@ void ItemIconCache_ClearIds(void)
  * @brief Attach the sprite of the given cache slot (0..7) with the given palette to
  * the entity and record the slot; return 0 for slots 8 and above.
  */
-s32 ItemIcon_AttachSprite(struct EwramData_EntityData *entity, u32 slot, s32 palette)
+s32 ItemIcon_AttachSprite(struct Entity *entity, u32 slot, s32 palette)
 {
     s32 result;
 
@@ -511,7 +511,7 @@ s32 ItemIcon_AttachSprite(struct EwramData_EntityData *entity, u32 slot, s32 pal
  * @brief Free the icon entity's sprite, first releasing its cache slot when
  * release is nonzero.
  */
-void ItemIcon_Free(struct EwramData_EntityData *entity, s32 release)
+void ItemIcon_Free(struct Entity *entity, s32 release)
 {
     if (release != 0)
     {

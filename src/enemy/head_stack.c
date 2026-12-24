@@ -22,11 +22,11 @@
 #include "constants/attack_attributes.h"
 #include "entity_position.h"
 
-void HeadStackEffect_UpdateFallingPiece(struct EwramData_EntityData *);
-void HeadStackProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void HeadStackProjectile_ClearHealth(struct EwramData_EntityData *);
-void HeadStackDebris_Update(struct EwramData_EntityData *entity);
-void HeadStackSegment_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+void HeadStackEffect_UpdateFallingPiece(struct Entity *);
+void HeadStackProjectile_DamagePlayerOnContact(struct Entity *entity);
+void HeadStackProjectile_ClearHealth(struct Entity *);
+void HeadStackDebris_Update(struct Entity *entity);
+void HeadStackSegment_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* States of HeadStackSegment (entity->state). */
 enum {
@@ -62,7 +62,7 @@ enum {
 
 /* Falling debris and the short-lived emitter that spawns it. */
 /* Load the graphics of debris type idx from the table at base. */
-static inline u8 LoadDebrisGraphics(struct EwramData_EntityData *e, const struct HeadStackGraphics *base, s32 idx)
+static inline u8 LoadDebrisGraphics(struct Entity *e, const struct HeadStackGraphics *base, s32 idx)
 {
     const struct HeadStackGraphics *g = base + idx;
     return Entity_LoadGraphics(e, g->graphics, g->palette, 0, g->spriteSheet);
@@ -71,7 +71,7 @@ static inline u8 LoadDebrisGraphics(struct EwramData_EntityData *e, const struct
  * @brief Load variant-1 frame 27, move with acceleration and count down while
  * the collision probe succeeds; delete when it fails or the timer expires.
  */
-void HeadStackEffect_UpdateFallingPiece(struct EwramData_EntityData *entity)
+void HeadStackEffect_UpdateFallingPiece(struct Entity *entity)
 {
     struct BgLayerState *bg;
     s32 x;
@@ -114,7 +114,7 @@ void HeadStackEffect_UpdateFallingPiece(struct EwramData_EntityData *entity)
  * @brief Play variant-1 animation 6, then hide and emit falling pieces during a
  * 32-tick countdown.
  */
-void HeadStackEffect_UpdateEmitter(struct EwramData_EntityData *entity)
+void HeadStackEffect_UpdateEmitter(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -143,7 +143,7 @@ void HeadStackEffect_UpdateEmitter(struct EwramData_EntityData *entity)
         {
             if (!(entity->timer & 0xF))
             {
-                struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadStackEffect_UpdateFallingPiece);
+                struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadStackEffect_UpdateFallingPiece);
                 if (effect != NULL)
                 {
                     effect->posX.split.pixel = entity->posX.split.pixel + RandomSigned(0x10);
@@ -163,7 +163,7 @@ void HeadStackEffect_UpdateEmitter(struct EwramData_EntityData *entity)
  * @brief Load the variant selected by subState, choose random flips and a
  * 16..31 countdown, then move with acceleration until deletion.
  */
-void HeadStackEffect_UpdateParticle(struct EwramData_EntityData *entity)
+void HeadStackEffect_UpdateParticle(struct Entity *entity)
 {
     const struct HeadStackGraphics *gfx;
     u32 rnd, bit;
@@ -203,11 +203,11 @@ void HeadStackEffect_UpdateParticle(struct EwramData_EntityData *entity)
  * @brief Play the owner variant attack animation, enable its attack box at step
  * 4, and end with the animation or owner death.
  */
-void HeadStackEffect_UpdateAttack(struct EwramData_EntityData *entity)
+void HeadStackEffect_UpdateAttack(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
-    struct EwramData_EntityData *child;
+    struct Entity *owner = ENTITY_OWNER(entity);
+    struct Entity *child;
 
     switch (entity->state)
     {
@@ -256,12 +256,12 @@ void HeadStackEffect_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief Initialize a moving attack projectile and emit trailing variant
  * particles; delete when health reaches zero or it leaves the screen.
  */
-void HeadStackProjectile_Update(struct EwramData_EntityData *entity)
+void HeadStackProjectile_Update(struct Entity *entity)
 {
     struct HitResult result;
     u32 timer;
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
-    struct EwramData_EntityData *child;
+    struct Entity *owner = ENTITY_OWNER(entity);
+    struct Entity *child;
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
@@ -321,9 +321,9 @@ void HeadStackProjectile_Update(struct EwramData_EntityData *entity)
  * / HeadStackEffect_UpdateParticle / HeadStackProjectile_Update on animation
  * frames, then turns towards the player.
  */
-void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
+void HeadStackSegment_UpdateAttack(struct Entity *entity)
 {
-    struct EwramData_EntityData *spawned;
+    struct Entity *spawned;
     s32 dx; /* also reused as the facing flag in state 4 */
     s32 offset;
     s32 i;
@@ -464,10 +464,10 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief Spawn debris frames from the variant table, then hide for eight
  * countdown ticks; return 1 when finished.
  */
-s32 HeadStackSegment_UpdateDeath(struct EwramData_EntityData *entity)
+s32 HeadStackSegment_UpdateDeath(struct Entity *entity)
 {
     const struct HeadStackGraphics *info = &sHeadStackDebrisGraphics[entity->ext.headStack.type];
-    struct EwramData_EntityData *piece;
+    struct Entity *piece;
     s32 i;
 
     switch (entity->subState)
@@ -515,12 +515,12 @@ static inline s32 Approach(s32 target, u16 old)
 /* posY of entity slot idx. */
 static inline s32 SlotY(u32 idx)
 {
-    struct EwramData_EntityData *slot = &gEwramData->entityData[idx];
+    struct Entity *slot = &gEwramData->entityData[idx];
 
     return slot->posY.split.pixel;
 }
 
-static inline s32 HeadStack_GetSupportY(struct EwramData_EntityData *owner, u8 *slots, s32 level)
+static inline s32 HeadStack_GetSupportY(struct Entity *owner, u8 *slots, s32 level)
 {
     s32 i;
     for (i = level; i > 0; i--)
@@ -535,9 +535,9 @@ static inline s32 HeadStack_GetSupportY(struct EwramData_EntityData *owner, u8 *
  * @brief Fall onto a position 22 pixels above the highest occupied lower
  * segment, or above the controller.
  */
-void HeadStackSegment_Settle(struct EwramData_EntityData *entity)
+void HeadStackSegment_Settle(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     u8 *slots = owner->ext.headStack.slots;
     u16 old;
     s32 cur;
@@ -563,10 +563,10 @@ void HeadStackSegment_Settle(struct EwramData_EntityData *entity)
  * @brief Settle a stack segment and dispatch proximity wait, attack, death or
  * animation-only state.
  */
-void HeadStackSegment_Update(struct EwramData_EntityData *entity)
+void HeadStackSegment_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
 
     if (entity->state != HEAD_STACK_SEGMENT_STATE_DEATH)
     {
@@ -612,7 +612,7 @@ void HeadStackSegment_Update(struct EwramData_EntityData *entity)
 
 /* HeadStack_Create: create a stack of child segments from table sHeadStackDebrisGraphics. */
 
-static inline u8 InitFromTable(struct EwramData_EntityData *entity, s32 type)
+static inline u8 InitFromTable(struct Entity *entity, s32 type)
 {
     const struct HeadStackGraphics *info = &sHeadStackDebrisGraphics[type];
     return Entity_LoadGraphics(entity, info->graphics, info->palette, 0, info->spriteSheet);
@@ -622,13 +622,13 @@ static inline u8 InitFromTable(struct EwramData_EntityData *entity, s32 type)
  * @brief Create the Bone Pillar (type 0) or Fish Head (type 1) controller and
  * its stack of 1..8 segments.
  */
-void HeadStack_Create(struct EwramData_EntityData *entity, s32 type)
+void HeadStack_Create(struct Entity *entity, s32 type)
 {
     s32 failed = 0;
     s32 savedY;
     u8 *slot;
     s32 i;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     if (!InitFromTable(entity, type))
     {
@@ -712,7 +712,7 @@ void HeadStack_Create(struct EwramData_EntityData *entity, s32 type)
  * @brief Set the controller visibility flag, discard dying segment slots and
  * select the highest live segment; delete an empty stack.
  */
-void HeadStack_Update(struct EwramData_EntityData *entity)
+void HeadStack_Update(struct Entity *entity)
 {
     s32 found = 0;
     u8 *slot;
@@ -729,7 +729,7 @@ void HeadStack_Update(struct EwramData_EntityData *entity)
     {
         if (*slot != 0)
         {
-            struct EwramData_EntityData *e = &gEwramData->entityData[*slot];
+            struct Entity *e = &gEwramData->entityData[*slot];
 
             if (e->state == HEAD_STACK_SEGMENT_STATE_DEATH)
                 *slot = 0;
@@ -748,7 +748,7 @@ void HeadStack_Update(struct EwramData_EntityData *entity)
  * @brief Apply damage; on death drop rewards, restore the palette and enter
  * HEAD_STACK_SEGMENT_STATE_DEATH.
  */
-void HeadStackSegment_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void HeadStackSegment_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -764,7 +764,7 @@ void HeadStackSegment_OnHit(struct EwramData_EntityData *entity, s32 attacker, u
  * @brief B3EB0 | Player_ApplyContactDamage with (attack, 2, 0, 1) at the entity
  * position.
  */
-void HeadStackProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void HeadStackProjectile_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -780,7 +780,7 @@ void HeadStackProjectile_DamagePlayerOnContact(struct EwramData_EntityData *enti
 /**
  * @brief Clear projectile health; used as a projectile hit callback.
  */
-void HeadStackProjectile_ClearHealth(struct EwramData_EntityData *entity)
+void HeadStackProjectile_ClearHealth(struct Entity *entity)
 {
     entity->hp = 0;
 }
@@ -789,7 +789,7 @@ void HeadStackProjectile_ClearHealth(struct EwramData_EntityData *entity)
  * @brief Damp horizontal velocity, accelerate and move downward, and request
  * deletion outside the screen.
  */
-void HeadStackDebris_Update(struct EwramData_EntityData *entity)
+void HeadStackDebris_Update(struct Entity *entity)
 {
     EntityDampVelocityX(entity, 0x28);
     EntityAccelerateAndMove(entity, 0x80000);
@@ -800,7 +800,7 @@ void HeadStackDebris_Update(struct EwramData_EntityData *entity)
 /**
  * @brief B3F1C | Bone Pillar create: HeadStack_Create variant 0.
  */
-void EnemyBonePillarCreate(struct EwramData_EntityData *entity)
+void EnemyBonePillarCreate(struct Entity *entity)
 {
     HeadStack_Create(entity, 0);
 }
@@ -808,7 +808,7 @@ void EnemyBonePillarCreate(struct EwramData_EntityData *entity)
 /**
  * @brief B3F28 | Bone Pillar update.
  */
-void EnemyBonePillarUpdate(struct EwramData_EntityData *entity)
+void EnemyBonePillarUpdate(struct Entity *entity)
 {
     HeadStack_Update(entity);
 }
@@ -816,7 +816,7 @@ void EnemyBonePillarUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief B3F34 | Fish Head create: HeadStack_Create variant 1.
  */
-void EnemyFishHeadCreate(struct EwramData_EntityData *entity)
+void EnemyFishHeadCreate(struct Entity *entity)
 {
     HeadStack_Create(entity, 1);
 }
@@ -824,7 +824,7 @@ void EnemyFishHeadCreate(struct EwramData_EntityData *entity)
 /**
  * @brief B3F40 | Fish Head update: same as Bone Pillar.
  */
-void EnemyFishHeadUpdate(struct EwramData_EntityData *entity)
+void EnemyFishHeadUpdate(struct Entity *entity)
 {
     HeadStack_Update(entity);
 }

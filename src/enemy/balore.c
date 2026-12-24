@@ -36,14 +36,14 @@
 #include "constants/attack_attributes.h"
 #include "constants/game_state_flags.h"
 
-void BaloreHandBHitBox_Update(struct EwramData_EntityData *entity);
-void BaloreHandB_Update(struct EwramData_EntityData *entity);
-void Balore_CreateIntro(struct EwramData_EntityData *entity);
-void BaloreIntro_Update(struct EwramData_EntityData *entity);
-void Balore_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void BaloreSpark_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void BaloreHandHitBox_OnHit(struct EwramData_EntityData *entity, s32 attacker);
-void BaloreEmitter_Draw(struct EwramData_EntityData *entity);
+void BaloreHandBHitBox_Update(struct Entity *entity);
+void BaloreHandB_Update(struct Entity *entity);
+void Balore_CreateIntro(struct Entity *entity);
+void BaloreIntro_Update(struct Entity *entity);
+void Balore_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void BaloreSpark_DamagePlayerOnContact(struct Entity *entity);
+void BaloreHandHitBox_OnHit(struct Entity *entity, s32 attacker);
+void BaloreEmitter_Draw(struct Entity *entity);
 
 /* States of Balore (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -264,7 +264,7 @@ enum {
  * pushes the player (Player_SetKnockbackVelocity) by +-0x60000 along the entity's velX
  * direction and -0x20000 vertically.
  */
-void BaloreHandHitBox_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void BaloreHandHitBox_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage hit;
 
@@ -304,7 +304,7 @@ void BaloreHandHitBox_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * 0x2C of the template info; then animation 0, draw callback
  * Sprite_DrawEntity.  Returns 1 if an allocation failed, else 0.
  */
-s32 BaloreOverlay_SetupSprite(struct EwramData_EntityData *entity)
+s32 BaloreOverlay_SetupSprite(struct Entity *entity)
 {
     u8 *info = (u8 *)entity->ext.baloreOverlay.info;
     struct SpriteSheet *a;
@@ -341,10 +341,10 @@ s32 BaloreOverlay_SetupSprite(struct EwramData_EntityData *entity)
 
 /* Copy the parent's current frame parts into this entity's part list
  * (mirrored when ext.baloreOverlay.mirror is set) and pick layer 0x1D/0x1E. */
-void BaloreOverlay_UpdateSprite(struct EwramData_EntityData *entity)
+void BaloreOverlay_UpdateSprite(struct Entity *entity)
 {
     s32 count;
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     u8 idx_ = parent->animFrame;
     struct SpriteFrame *frames = sBaloreSpriteSheet.frames;
     struct SpritePart *src = frames[idx_].parts;
@@ -404,9 +404,9 @@ void BaloreOverlay_UpdateSprite(struct EwramData_EntityData *entity)
  * entity.  Each living frame the matrix gets the parent's angle and
  * scale (both axes) with ext.baloreOverlay.mirror.
  */
-void BaloreOverlay_Update(struct EwramData_EntityData *entity)
+void BaloreOverlay_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
 
     if (parent->ext.balore.flags & BALORE_FLAG_DYING)
         entity->state = BALORE_OVERLAY_STATE_DELETE;
@@ -458,9 +458,9 @@ void BaloreOverlay_Update(struct EwramData_EntityData *entity)
  * from it; deleted with the owner's BALORE_FLAG_DYING. Animation 0x24 +
  * sBaloreEyeAnimOffsets[owner eyeAnim].
  */
-void BaloreEye_Update(struct EwramData_EntityData *entity)
+void BaloreEye_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.balorePart.body;
+    struct Entity *owner = entity->ext.balorePart.body;
     s32 dy = 0;
     s32 dx = 0;
     s32 o;
@@ -508,9 +508,9 @@ void BaloreEye_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-void BalorePart_Update(struct EwramData_EntityData *entity)
+void BalorePart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.balorePart.body;
+    struct Entity *owner = entity->ext.balorePart.body;
 
     if (owner->ext.balore.flags & BALORE_FLAG_KILLED)
         entity->state = BALORE_PART_STATE_DELETE;
@@ -578,9 +578,9 @@ void BalorePart_Update(struct EwramData_EntityData *entity)
  * follows the owner's position and blending, animation 9 +
  * sBaloreEyeAnimOffsets[owner eyeAnim].
  */
-void BaloreBodyPart_Update(struct EwramData_EntityData *entity)
+void BaloreBodyPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.balorePart.body;
+    struct Entity *owner = entity->ext.balorePart.body;
 
     if (owner->ext.balore.flags & BALORE_FLAG_KILLED)
         entity->state = BALORE_BODY_PART_STATE_DELETE;
@@ -630,7 +630,7 @@ void BaloreBodyPart_Update(struct EwramData_EntityData *entity)
  * sBaloreSpriteSheet with Sprite_Attach, draw callback Sprite_DrawEntity,
  * scrollWithBg. Same shape as Crusher_LoadGraphics.
  */
-u8 Balore_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Balore_LoadGraphics(struct Entity *entity)
 {
     s32 slot = ObjGfx_LoadResource(sBaloreGfx, 0);
 
@@ -662,7 +662,7 @@ u8 Balore_LoadGraphics(struct EwramData_EntityData *entity)
  * Generic steering code, but it lies inside Balore's ROM range and only
  * Balore's hands call it, so it stays in this file.
  */
-s32 BaloreHand_SteerToPoint(struct EwramData_EntityData *entity, const struct BaloreFlightSteeringParameters *p)
+s32 BaloreHand_SteerToPoint(struct Entity *entity, const struct BaloreFlightSteeringParameters *p)
 {
     s32 target, rate;
     s16 dx, dy, angle;
@@ -725,12 +725,12 @@ s32 BaloreHand_SteerToPoint(struct EwramData_EntityData *entity, const struct Ba
  * counter / 8 + 8 via ObjPalette_LoadRange whenever the level changes.  Every frame
  * then continues with BaloreHand_SteerToPoint(entity, sBaloreHandSteeringParams1).
  */
-s32 BaloreHand_FadeIn(struct EwramData_EntityData *entity)
+s32 BaloreHand_FadeIn(struct Entity *entity)
 {
     switch (entity->subState)
     {
     case BALORE_FADE_IN_START:
-        STEER_SPEED(entity) = (struct EwramData_EntityData *)0x40000;
+        STEER_SPEED(entity) = (struct Entity *)0x40000;
         entity->timer = 0x40;
         entity->subState = BALORE_FADE_IN_RUN;
     case BALORE_FADE_IN_RUN:
@@ -767,7 +767,7 @@ s32 BaloreHand_FadeIn(struct EwramData_EntityData *entity)
  * and 3 fly with sBaloreHandSwipeParams / sBaloreHandSteeringParams3; on arrival the bit is
  * cleared and 1 is returned, otherwise 0.
  */
-s32 BaloreHand_UpdateSwipe(struct EwramData_EntityData *entity)
+s32 BaloreHand_UpdateSwipe(struct Entity *entity)
 {
     const struct BaloreFlightSteeringParameters *params;
 
@@ -825,12 +825,12 @@ s32 BaloreHand_UpdateSwipe(struct EwramData_EntityData *entity)
 
 /* Four-stage flight attack: approach, turn, dive, then emit 16 sparks.
  * Return one when the attack completes. */
-s32 BaloreHand_UpdateDive(struct EwramData_EntityData *entity)
+s32 BaloreHand_UpdateDive(struct Entity *entity)
 {
     struct BaloreFlightSteeringParameters *p = entity->ext.baloreHand.steer;
     s32 dx;
     s32 i;
-    struct EwramData_EntityData *spark;
+    struct Entity *spark;
 
     switch (entity->subState)
     {
@@ -905,11 +905,11 @@ s32 BaloreHand_UpdateDive(struct EwramData_EntityData *entity)
 #define HIT_FLAGS(e) (BALORE_HAND_HIT_FLAGS((e)))
 
 /* Balore hand's attached collision part: follows its angle and extension. */
-void BaloreHandHitBox_Update(struct EwramData_EntityData *entity)
+void BaloreHandHitBox_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *body = entity->ext.balorePart.body;
-    struct EwramData_EntityData *hand = entity->ext.baloreHitBox.hand;
+    struct Entity *body = entity->ext.balorePart.body;
+    struct Entity *hand = entity->ext.baloreHitBox.hand;
     u16 matrix;
     s32 angle, radius, x, y;
     u8 flags;
@@ -1005,9 +1005,9 @@ static inline s32 ToPixels(s32 x)
  * @brief Hand update (first family): fade in, alternate the swipe and dive
  * attacks, then retract; deleted with the owner.
  */
-void BaloreHand_Update(struct EwramData_EntityData *entity)
+void BaloreHand_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *body = entity->ext.balorePart.body;
+    struct Entity *body = entity->ext.balorePart.body;
     u16 matrix;
     u8 state = entity->state;
     u8 pal, level, index;
@@ -1145,9 +1145,9 @@ static inline s32 Sub16(s16 a, u16 b)
 }
 
 /* Create a hand and its associated part at a room position. */
-void Balore_CreateHand(struct EwramData_EntityData *owner, u16 x, u16 y, u8 flip, s32 kind)
+void Balore_CreateHand(struct Entity *owner, u16 x, u16 y, u8 flip, s32 kind)
 {
-    struct EwramData_EntityData *hand, *part;
+    struct Entity *hand, *part;
     struct BgLayerState *bg;
     if (kind == 0)
         part = Entity_CreateObject(BaloreHand_Update);
@@ -1184,9 +1184,9 @@ void Balore_CreateHand(struct EwramData_EntityData *owner, u16 x, u16 y, u8 flip
 }
 
 /* Affine effect following the owner; grows and rotates, then shrinks. */
-void BaloreAffineEffect_Update(struct EwramData_EntityData *entity)
+void BaloreAffineEffect_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.balorePart.body;
+    struct Entity *owner = entity->ext.balorePart.body;
     u16 matrix;
     s32 state = entity->state;
     if (state != BALORE_AFFINE_EFFECT_STATE_INIT && entity->state <= BALORE_AFFINE_EFFECT_STATE_GROW_SMALL && (owner->ext.balore.flags & BALORE_FLAG_KILLED))
@@ -1256,11 +1256,11 @@ void BaloreAffineEffect_Update(struct EwramData_EntityData *entity)
  * animation ends spawn falling sparks (Effect_SpawnShared) every fourth frame
  * and delete itself.
  */
-void BaloreSpark_Update(struct EwramData_EntityData *entity)
+void BaloreSpark_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *parent = entity->ext.balorePart.body;
-    struct EwramData_EntityData *spark;
+    struct Entity *parent = entity->ext.balorePart.body;
+    struct Entity *spark;
     u8 timer;
 
     switch (entity->state)
@@ -1333,9 +1333,9 @@ void BaloreSpark_Update(struct EwramData_EntityData *entity)
 /* Angle step of the sweep per frame (16-bit angle, sign by facing). */
 #define SWEEP_SPEED(e) ENTITY_WORD_514(e)
 
-static inline struct EwramData_EntityData *SpawnAtEntity(void *update, struct EwramData_EntityData *entity)
+static inline struct Entity *SpawnAtEntity(void *update, struct Entity *entity)
 {
-    struct EwramData_EntityData *spawned = Entity_CreateObject(update);
+    struct Entity *spawned = Entity_CreateObject(update);
 
     if (spawned == NULL)
         return NULL;
@@ -1349,11 +1349,11 @@ static inline struct EwramData_EntityData *SpawnAtEntity(void *update, struct Ew
  * @brief B53F8 | Emitter update (state: 0 init, 1 sweep and spawn, 2 fade, 3
  * delete).
  */
-void BaloreEmitter_Update(struct EwramData_EntityData *entity)
+void BaloreEmitter_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.balorePart.body;
+    struct Entity *parent = entity->ext.balorePart.body;
     u16 slot;
-    struct EwramData_EntityData *piece;
+    struct Entity *piece;
     s32 scale;
     s32 v;
     s32 eighth;
@@ -1457,7 +1457,7 @@ void BaloreEmitter_Update(struct EwramData_EntityData *entity)
  * ObjPalette_LoadRange, cached in sharedObjPaletteVariants); at the end it clears bit 2 of flags
  * and switches to state = 2.
  */
-void Balore_UpdateEnter(struct EwramData_EntityData *entity)
+void Balore_UpdateEnter(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -1516,7 +1516,7 @@ void Balore_UpdateEnter(struct EwramData_EntityData *entity)
  * switches to state = 3.  State 3 counts timer down and restarts
  * BALORE_STATE_ENTER with handCommand = 1 and timer = 0xF0.
  */
-void Balore_UpdateHover(struct EwramData_EntityData *entity)
+void Balore_UpdateHover(struct Entity *entity)
 {
     s32 dx;
 
@@ -1569,9 +1569,9 @@ void Balore_UpdateHover(struct EwramData_EntityData *entity)
  * (BaloreAffineEffect_Update / BaloreEmitter_Update), then return to the hover
  * state.
  */
-void Balore_UpdateAttack(struct EwramData_EntityData *entity)
+void Balore_UpdateAttack(struct Entity *entity)
 {
-    struct EwramData_EntityData *effect;
+    struct Entity *effect;
 
     switch (entity->subState)
     {
@@ -1617,10 +1617,10 @@ void Balore_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief Death state (BALORE_STATE_DEATH): defeat sequence; returns nonzero when the
  * entity can be removed.
  */
-s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
+s32 Balore_UpdateDeath(struct Entity *entity)
 {
     u16 flipY;
-    struct EwramData_EntityData *fx;
+    struct Entity *fx;
     s32 a;
     u8 b;
     u8 idx;
@@ -1749,9 +1749,9 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
 }
 
 /* Balore initialization, including persistent-state and frozen-state paths. */
-void EnemyBaloreCreate(struct EwramData_EntityData *entity)
+void EnemyBaloreCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *part;
+    struct Entity *part;
 
     if (entity->spawnParam0 != 0 && !gEwramData->gameState.bossRushMode)
     {
@@ -1799,7 +1799,7 @@ void EnemyBaloreCreate(struct EwramData_EntityData *entity)
     gEwramData->gameState.stateFlags |= STATE_BOSS_FIGHT;
 }
 
-void EnemyBaloreUpdate(struct EwramData_EntityData *entity)
+void EnemyBaloreUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state != BALORE_STATE_DEATH)
@@ -1838,9 +1838,9 @@ void EnemyBaloreUpdate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-void BaloreDebris_Update(struct EwramData_EntityData *entity)
+void BaloreDebris_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.balorePart.body;
+    struct Entity *parent = entity->ext.balorePart.body;
     if (parent->state == BALORE_INTRO_STATE_HIDE)
         entity->state = BALORE_DEBRIS_STATE_DELETE;
     switch (entity->state)
@@ -1875,9 +1875,9 @@ void BaloreDebris_Update(struct EwramData_EntityData *entity)
  * 3, then circle it with a shrinking radius from state 4 and delete itself;
  * deleted at once when the parent enters BALORE_INTRO_STATE_HIDE.
  */
-void BaloreIntroPiece_Update(struct EwramData_EntityData *entity)
+void BaloreIntroPiece_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.balorePiece.owner;
+    struct Entity *parent = entity->ext.balorePiece.owner;
     s32 i;
     s32 angle;
     u8 timer;
@@ -1961,7 +1961,7 @@ static inline u8 BaloreIntroPart_FlashStep(u8 timer)
 }
 
 /* Cycle the shared OBJ palette through the intro flash colors. */
-static inline void BaloreIntroPart_CyclePalette(struct EwramData_EntityData *entity, struct EwramData_EntityData *parent)
+static inline void BaloreIntroPart_CyclePalette(struct Entity *entity, struct Entity *parent)
 {
     u8 palette = parent->basePalette;
     u8 value = sBaloreIntroFlashPalettes[BaloreIntroPart_FlashStep(entity->timer)];
@@ -1981,9 +1981,9 @@ static inline void BaloreIntroPart_CyclePalette(struct EwramData_EntityData *ent
  * then jump up, fly sideways and delete itself after the animation ends;
  * deleted at once when the parent enters BALORE_INTRO_STATE_HIDE.
  */
-void BaloreIntroPart_Update(struct EwramData_EntityData *entity)
+void BaloreIntroPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.balorePiece.owner;
+    struct Entity *parent = entity->ext.balorePiece.owner;
 
     if (parent->state == BALORE_INTRO_STATE_HIDE)
         entity->state = BALORE_INTRO_PART_STATE_DELETE;
@@ -2050,11 +2050,11 @@ void BaloreIntroPart_Update(struct EwramData_EntityData *entity)
 
 /* Second Balore hand family's attached part, spawning effects at animation
  * 8. */
-void BaloreHandBHitBox_Update(struct EwramData_EntityData *entity)
+void BaloreHandBHitBox_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *body = entity->ext.balorePart.body;
-    struct EwramData_EntityData *hand = entity->ext.baloreHitBox.hand;
-    struct EwramData_EntityData *child;
+    struct Entity *body = entity->ext.balorePart.body;
+    struct Entity *hand = entity->ext.baloreHitBox.hand;
+    struct Entity *child;
     u16 matrix;
     s32 x, y;
     if (hand->hidden || body->state == BALORE_INTRO_STATE_HIDE)
@@ -2088,7 +2088,7 @@ void BaloreHandBHitBox_Update(struct EwramData_EntityData *entity)
         {
             if ((entity->timer & 3) == 0)
             {
-                struct EwramData_EntityData *spark;
+                struct Entity *spark;
                 x = (s16)(0xFFF8 + entity->posX.split.pixel + (RandomNumberGenerator() & 7));
                 y = (s16)(entity->posY.split.pixel - 22);
                 spark = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BaloreDebris_Update);
@@ -2146,7 +2146,7 @@ void BaloreHandBHitBox_Update(struct EwramData_EntityData *entity)
 
 #define STEP(e) (*(s32 *)&(e)->spawnParam0)
 
-static inline void FadeIn(struct EwramData_EntityData *entity)
+static inline void FadeIn(struct Entity *entity)
 {
     u8 pal = entity->basePalette;
     s32 level = entity->timer / 2 + 8;
@@ -2158,7 +2158,7 @@ static inline void FadeIn(struct EwramData_EntityData *entity)
     }
 }
 
-static inline void FadeOut(struct EwramData_EntityData *entity)
+static inline void FadeOut(struct Entity *entity)
 {
     u8 pal = entity->basePalette;
     u8 level = 15 - entity->timer / 8;
@@ -2171,9 +2171,9 @@ static inline void FadeOut(struct EwramData_EntityData *entity)
 }
 
 /* Second family of Balore hand: fade, extend, attack and retract. */
-void BaloreHandB_Update(struct EwramData_EntityData *entity)
+void BaloreHandB_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *body = entity->ext.balorePart.body;
+    struct Entity *body = entity->ext.balorePart.body;
     u16 matrix;
     s32 scale;
     if (body->state == BALORE_INTRO_STATE_HIDE)
@@ -2261,7 +2261,7 @@ void BaloreHandB_Update(struct EwramData_EntityData *entity)
 
 /* Row of 32 child entities. */
 /* palette slot + sprite set variant 0x11; same shape as Balore_LoadGraphics */
-static inline u8 LoadGfx(struct EwramData_EntityData *entity)
+static inline u8 LoadGfx(struct Entity *entity)
 {
     s32 slot = ObjGfx_LoadResource(sBaloreGfx2, 0);
 
@@ -2282,9 +2282,9 @@ static inline u8 LoadGfx(struct EwramData_EntityData *entity)
  * BaloreIntroPiece_Update (slots 0x49..0xCF) with owner owner, index i in index,
  * X = own X - 0x80 + 8 * i and Y = 0x20; stops at the first failure.
  */
-void Balore_CreateIntro(struct EwramData_EntityData *entity)
+void Balore_CreateIntro(struct Entity *entity)
 {
-    struct EwramData_EntityData *e;
+    struct Entity *e;
     s32 i, offset;
     s16 *x;
 
@@ -2324,9 +2324,9 @@ void Balore_CreateIntro(struct EwramData_EntityData *entity)
  * While the input is taken the player walks towards it in BALORE_INTRO_STATE_WAIT_NEAR and is frozen
  * (0x80) after BALORE_INTRO_STATE_WAIT.
  */
-void BaloreIntro_Update(struct EwramData_EntityData *entity)
+void BaloreIntro_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *e;
+    struct Entity *e;
     s32 input;
 
     switch (entity->state)
@@ -2337,7 +2337,7 @@ void BaloreIntro_Update(struct EwramData_EntityData *entity)
         break;
     case BALORE_INTRO_STATE_WAIT_FOR_PLAYER:
     {
-        struct EwramData_EntityData *player = gEwramData->playerState.player;
+        struct Entity *player = gEwramData->playerState.player;
         if (Entity_DistanceToPoint(entity, player->posX.whole, player->posY.whole) > 0xBFFFFF)
             break;
         entity->state = BALORE_INTRO_STATE_WAIT_NEAR;
@@ -2348,7 +2348,7 @@ void BaloreIntro_Update(struct EwramData_EntityData *entity)
     }
     case BALORE_INTRO_STATE_WAIT_NEAR:
     {
-        struct EwramData_EntityData *player = gEwramData->playerState.player;
+        struct Entity *player = gEwramData->playerState.player;
         if (Entity_DistanceToPoint(entity, player->posX.whole, player->posY.whole) > 0x3FFFFF)
             break;
         entity->state = BALORE_INTRO_STATE_MUSIC;
@@ -2459,7 +2459,7 @@ void BaloreIntro_Update(struct EwramData_EntityData *entity)
  * also BALORE_FLAG_KILLED, Enemy_DropRewards, set palette, BALORE_STATE_DEATH and
  * Player_SetSelectedTarget(NULL).
  */
-void Balore_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Balore_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     entity->ext.balore.flags |= BALORE_FLAG_HIT;
     if (Enemy_TakeDamage(entity, attacker, hit))
@@ -2477,7 +2477,7 @@ void Balore_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
  * @brief B6B3C | Player_ApplyContactDamage with (0x4B, 2, 0, 1) at the entity
  * position.
  */
-void BaloreSpark_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void BaloreSpark_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -2494,7 +2494,7 @@ void BaloreSpark_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief B6B68 | HitEffect_SpawnAtContact(attacker, entity, 0) and play sound
  * 0x6A.
  */
-void BaloreHandHitBox_OnHit(struct EwramData_EntityData *entity, s32 attacker)
+void BaloreHandHitBox_OnHit(struct Entity *entity, s32 attacker)
 {
     HitEffect_SpawnAtContact(attacker, entity, 0);
     PlaySong(0x6A);
@@ -2506,7 +2506,7 @@ void BaloreHandHitBox_OnHit(struct EwramData_EntityData *entity, s32 attacker)
  * @brief B6B80 | Angle from the entity (offset by 0x20, 0x10) to the
  * target position given by Target_GetX / Target_GetY.
  */
-u16 Balore_GetAngleToTarget(struct EwramData_EntityData *entity)
+u16 Balore_GetAngleToTarget(struct Entity *entity)
 {
     s16 pos = entity->posX.split.pixel;
     s32 dx = (s16)(Q16_TO_INT(Target_GetX(entity)) - pos - 0x20);
@@ -2521,7 +2521,7 @@ u16 Balore_GetAngleToTarget(struct EwramData_EntityData *entity)
  * @brief B6BF4 | Like Entity_DrawWithVelocityCopies, but 8 copies with the step
  * ext.baloreEmitter.stepX / _Y.
  */
-void BaloreEmitter_Draw(struct EwramData_EntityData *entity)
+void BaloreEmitter_Draw(struct Entity *entity)
 {
     s32 oldX = entity->posX.whole;
     s32 oldY = entity->posY.whole;

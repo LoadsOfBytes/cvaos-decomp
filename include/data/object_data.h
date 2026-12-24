@@ -178,7 +178,7 @@ extern struct TriggerZoneTrigger *sTriggerZoneTriggerLists[];
 extern const struct SpinningBladeStep sSpinningBladeSteps[4];
 extern const struct WarpLightPaletteStep sWarpLightPaletteSteps[12];
 extern const u8 sInputChallengePlatformEffectDurations[5];
-extern void (*const sRollerVariantFuncs[])(struct EwramData_EntityData *entity);
+extern void (*const sRollerVariantFuncs[])(struct Entity *entity);
 extern const struct BreakablePropGraphics sBreakablePropGraphics[];
 extern const struct BreakablePropVariant sBreakablePropVariants[];
 extern const u8 sBreakablePropDrops[][4];

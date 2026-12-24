@@ -76,7 +76,7 @@ s32 DebugObjDispTest_Run(s32 test)
 /**
  * @brief Show the animated test sprite at (0x96, 0x50).
  */
-void DebugObjDispTestSprite_Update(struct EwramData_EntityData *entity)
+void DebugObjDispTestSprite_Update(struct Entity *entity)
 {
     s32 gfx;
 
@@ -126,7 +126,7 @@ void DebugObjDispTest_Init(struct DebugObjTestState *state)
 void DebugObjDispTest_Exit(struct DebugObjTestState *state)
 {
     s32 i;
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
 
     for (i = 0; i < 2; i++)
     {
@@ -141,7 +141,7 @@ void DebugObjDispTest_Exit(struct DebugObjTestState *state)
 /**
  * @brief Empty update function of the first test entity.
  */
-void DebugObjDispTestDummy_Update(struct EwramData_EntityData *entity)
+void DebugObjDispTestDummy_Update(struct Entity *entity)
 {
     return;
 }

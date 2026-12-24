@@ -7,11 +7,11 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void FloorSwitchGateCreate(struct EwramData_EntityData *entity);
-extern void FloorSwitchGateUpdate(struct EwramData_EntityData *entity);
-extern void RotatingPlatformUpdate(struct EwramData_EntityData *entity);
-extern void RotatingPlatformCreate(struct EwramData_EntityData *entity);
-extern void SwingDoorCreate(struct EwramData_EntityData *entity);
-extern void SwingDoorUpdate(struct EwramData_EntityData *entity);
+extern void FloorSwitchGateCreate(struct Entity *entity);
+extern void FloorSwitchGateUpdate(struct Entity *entity);
+extern void RotatingPlatformUpdate(struct Entity *entity);
+extern void RotatingPlatformCreate(struct Entity *entity);
+extern void SwingDoorCreate(struct Entity *entity);
+extern void SwingDoorUpdate(struct Entity *entity);
 
 #endif /* SWITCH_DOORS_H */

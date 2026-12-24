@@ -22,21 +22,21 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 
-void KillerFish_UpdateSwimming(struct EwramData_EntityData *);
-void KillerFish_UpdateAttack(struct EwramData_EntityData *);
-void KillerFish_UpdateDeath(struct EwramData_EntityData *);
-u8 KillerFish_LoadGraphics(struct EwramData_EntityData *);
-void KillerFish_DamagePlayerOnContact(struct EwramData_EntityData *);
-void KillerFish_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void KillerFish_SpawnSwarmFish(struct EwramData_EntityData *);
-void KillerFish_SpawnOscillatingEffect(struct EwramData_EntityData *parent, s32 x, s32 y, s32 frame, s32 vx, s32 vy);
-void KillerFish_SpawnRisingSprite(struct EwramData_EntityData *, s32, s32, s32);
-void KillerFishSwarm_Update(struct EwramData_EntityData *);
-u8 KillerFishSwarm_LoadGraphics(struct EwramData_EntityData *, struct EwramData_EntityData *);
-void KillerFishSwarm_EnableHitBoxes(struct EwramData_EntityData *);
-void KillerFishSwarm_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void KillerFishSwarm_OnHit(struct EwramData_EntityData *entity, void *attacker, u16 *hit);
-void KillerFishEffect_UpdateOscillating(struct EwramData_EntityData *);
+void KillerFish_UpdateSwimming(struct Entity *);
+void KillerFish_UpdateAttack(struct Entity *);
+void KillerFish_UpdateDeath(struct Entity *);
+u8 KillerFish_LoadGraphics(struct Entity *);
+void KillerFish_DamagePlayerOnContact(struct Entity *);
+void KillerFish_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void KillerFish_SpawnSwarmFish(struct Entity *);
+void KillerFish_SpawnOscillatingEffect(struct Entity *parent, s32 x, s32 y, s32 frame, s32 vx, s32 vy);
+void KillerFish_SpawnRisingSprite(struct Entity *, s32, s32, s32);
+void KillerFishSwarm_Update(struct Entity *);
+u8 KillerFishSwarm_LoadGraphics(struct Entity *, struct Entity *);
+void KillerFishSwarm_EnableHitBoxes(struct Entity *);
+void KillerFishSwarm_DamagePlayerOnContact(struct Entity *entity);
+void KillerFishSwarm_OnHit(struct Entity *entity, void *attacker, u16 *hit);
+void KillerFishEffect_UpdateOscillating(struct Entity *);
 
 /* States of KillerFish (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -70,7 +70,7 @@ enum {
 
 /* Dispatch Killer Fish states and refresh its frame-dependent collision
  * data. */
-void EnemyKillerFishUpdate(struct EwramData_EntityData *entity)
+void EnemyKillerFishUpdate(struct Entity *entity)
 {
     struct HitResult result;
     u8 previous;
@@ -124,13 +124,13 @@ void EnemyKillerFishUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Initialize Killer Fish, choosing its ground or submerged setup. */
-static inline void FillParts(struct EwramData_EntityData *entity)
+static inline void FillParts(struct Entity *entity)
 {
     s32 index;
     for (index = 0; index < (s16)entity->spawnParam1; index++)
         KillerFish_SpawnSwarmFish(entity);
 }
-void EnemyKillerFishCreate(struct EwramData_EntityData *entity)
+void EnemyKillerFishCreate(struct Entity *entity)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     if (!KillerFish_LoadGraphics(entity))
@@ -163,7 +163,7 @@ void EnemyKillerFishCreate(struct EwramData_EntityData *entity)
     }
 }
 
-static inline s32 TileAt(struct EwramData_EntityData *entity, struct BgLayerState *bg)
+static inline s32 TileAt(struct Entity *entity, struct BgLayerState *bg)
 {
     s16 x = bg->xPos.split.pixel + Target_GetPixelXShort(entity);
     return Tile_Classify(x, (s16)(bg->yPos.split.pixel + Target_GetPixelYShort(entity)));
@@ -173,7 +173,7 @@ static inline s32 TileAt(struct EwramData_EntityData *entity, struct BgLayerStat
  * @brief Swim with vertical oscillation and surface correction; turn after
  * stalled movement and select attack when the target checks succeed.
  */
-void KillerFish_UpdateSwimming(struct EwramData_EntityData *entity)
+void KillerFish_UpdateSwimming(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 res;
@@ -275,7 +275,7 @@ void KillerFish_UpdateSwimming(struct EwramData_EntityData *entity)
 }
 
 /* Aim, release four effects, approach the sampled target and recover. */
-static inline void CorrectSurface(struct EwramData_EntityData *entity, s32 flags)
+static inline void CorrectSurface(struct Entity *entity, s32 flags)
 {
     s32 classification = flags & 0x80;
     if (!classification)
@@ -298,7 +298,7 @@ enum {
  * @brief Sample a target point, wait, emit four effects, approach the sampled
  * point and recover before returning to swimming.
  */
-void KillerFish_UpdateAttack(struct EwramData_EntityData *entity)
+void KillerFish_UpdateAttack(struct Entity *entity)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     switch (entity->subState)
@@ -397,7 +397,7 @@ enum {
  * @brief Invert the sprite, rise to the surface, oscillate and emit detached
  * sprites; apply the visibility table before deletion.
  */
-void KillerFish_UpdateDeath(struct EwramData_EntityData *entity)
+void KillerFish_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -448,7 +448,7 @@ void KillerFish_UpdateDeath(struct EwramData_EntityData *entity)
 }
 
 /* Apply a Killer Fish hit and select its death state when HP reaches zero. */
-void KillerFish_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void KillerFish_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
     s32 hp;
@@ -474,7 +474,7 @@ void KillerFish_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
 }
 
 /* Spawn and attach a Killer Fish part in the reserved enemy slots. */
-static inline void SetRelativePosition(struct EwramData_EntityData *parent, struct EwramData_EntityData *part, s16 x, s16 y)
+static inline void SetRelativePosition(struct Entity *parent, struct Entity *part, s16 x, s16 y)
 {
     if (parent->flipX)
         part->posX.split.pixel = parent->posX.split.pixel - x;
@@ -487,9 +487,9 @@ static inline void SetRelativePosition(struct EwramData_EntityData *parent, stru
  * spawnParam1 of them) on a random layer in front of or behind it, with a
  * quarter of its attack (attack >> 2).
  */
-void KillerFish_SpawnSwarmFish(struct EwramData_EntityData *parent)
+void KillerFish_SpawnSwarmFish(struct Entity *parent)
 {
-    struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, KillerFishSwarm_Update);
+    struct Entity *part = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, KillerFishSwarm_Update);
     if (part)
     {
         if (!KillerFishSwarm_LoadGraphics(parent, part))
@@ -533,9 +533,9 @@ static inline s32 CoordinateDelta(s32 target, s32 base)
  * and, when the target is close and in water, dart at it; scatter when the
  * owner attacks (state 4) or dies; state 2 blinks away.
  */
-void KillerFishSwarm_Update(struct EwramData_EntityData *entity)
+void KillerFishSwarm_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_CREATOR(entity);
+    struct Entity *owner = ENTITY_CREATOR(entity);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct HitResult result;
     s32 targetX, targetY, dx, dy, velocityX, velocityY;
@@ -727,7 +727,7 @@ restart:
  * @brief 70774 | Activate box slot 8 with KillerFishSwarm_DamagePlayerOnContact
  * / KillerFishSwarm_OnHit and set both boxes to HITBOX(-4, -4, 8, 8); clear HIT_NO_DAMAGE and HIT_NO_ATTACK.
  */
-void KillerFishSwarm_EnableHitBoxes(struct EwramData_EntityData *entity)
+void KillerFishSwarm_EnableHitBoxes(struct Entity *entity)
 {
     struct SpriteBox box = { -4, -4, 8, 8 };
 
@@ -742,9 +742,9 @@ void KillerFishSwarm_EnableHitBoxes(struct EwramData_EntityData *entity)
  * @brief Create a sprite effect with supplied position, velocity and frame;
  * reject it unless its initial tile classification is 3.
  */
-void KillerFish_SpawnOscillatingEffect(struct EwramData_EntityData *parent, s32 x, s32 y, s32 frame, s32 vx, s32 vy)
+void KillerFish_SpawnOscillatingEffect(struct Entity *parent, s32 x, s32 y, s32 frame, s32 vx, s32 vy)
 {
-    struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, KillerFishEffect_UpdateOscillating);
+    struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, KillerFishEffect_UpdateOscillating);
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     if (part)
     {
@@ -774,7 +774,7 @@ void KillerFish_SpawnOscillatingEffect(struct EwramData_EntityData *parent, s32 
  * @brief Damp and alternate horizontal velocity; delete when movement contact
  * classification no longer matches 0x80 under mask 0x88.
  */
-void KillerFishEffect_UpdateOscillating(struct EwramData_EntityData *entity)
+void KillerFishEffect_UpdateOscillating(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -802,7 +802,7 @@ void KillerFishEffect_UpdateOscillating(struct EwramData_EntityData *entity)
  * @brief Move upward with alternating horizontal velocity, decrement the frame
  * at tick 6 and delete after tick 11.
  */
-void KillerFishEffect_UpdateRising(struct EwramData_EntityData *entity)
+void KillerFishEffect_UpdateRising(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -833,7 +833,7 @@ void KillerFishEffect_UpdateRising(struct EwramData_EntityData *entity)
  * @brief Give part the Killer Fish graphics in the palette of parent, animation 0;
  * return 0 when the graphics are not loaded, else 1.
  */
-u8 KillerFishSwarm_LoadGraphics(struct EwramData_EntityData *parent, struct EwramData_EntityData *part)
+u8 KillerFishSwarm_LoadGraphics(struct Entity *parent, struct Entity *part)
 {
     s32 graphics = ObjGfx_LoadResource(sKillerFishGfx, 0);
     if (graphics < 0)
@@ -849,7 +849,7 @@ u8 KillerFishSwarm_LoadGraphics(struct EwramData_EntityData *parent, struct Ewra
  * @brief Contact: mark the bite (bitPlayer = 1) and
  * Player_ApplyContactDamage(attack, 0, 0, 1) at the fish position.
  */
-void KillerFishSwarm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void KillerFishSwarm_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage effect;
     effect.attack = entity->attack;
@@ -865,7 +865,7 @@ void KillerFishSwarm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief Hit: rising sprite 15 at the fish position, then KILLER_FISH_SWARM_STATE_DEATH (40 frames).
  */
-void KillerFishSwarm_OnHit(struct EwramData_EntityData *entity, void *attacker, u16 *hit)
+void KillerFishSwarm_OnHit(struct Entity *entity, void *attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
     KillerFish_SpawnRisingSprite(entity, entity->posX.whole, entity->posY.whole, 15);
@@ -878,9 +878,9 @@ void KillerFishSwarm_OnHit(struct EwramData_EntityData *entity, void *attacker, 
  * @brief Create a detached sprite with parent graphics and palette at the
  * supplied position and frame, one layer above the parent.
  */
-void KillerFish_SpawnRisingSprite(struct EwramData_EntityData *parent, s32 x, s32 y, s32 frame)
+void KillerFish_SpawnRisingSprite(struct Entity *parent, s32 x, s32 y, s32 frame)
 {
-    struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, KillerFishEffect_UpdateRising);
+    struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, KillerFishEffect_UpdateRising);
     if (part)
     {
         s32 graphics;
@@ -899,7 +899,7 @@ void KillerFish_SpawnRisingSprite(struct EwramData_EntityData *parent, s32 x, s3
 /**
  * @brief 70AC4 | Same as LegionWalkingCorpse_LoadGraphics.
  */
-u8 KillerFish_LoadGraphics(struct EwramData_EntityData *entity)
+u8 KillerFish_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sKillerFishGfx, 0);
 
@@ -914,7 +914,7 @@ u8 KillerFish_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 70B10 | Same as Enemy_DamagePlayerOnContact.
  */
-void KillerFish_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void KillerFish_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

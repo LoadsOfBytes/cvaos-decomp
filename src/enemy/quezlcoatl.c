@@ -21,16 +21,16 @@
 #include "constants/songs.h"
 #include "math_inline.h"
 
-void Quezlcoatl_UpdateFly(struct EwramData_EntityData *);
-void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *);
-void Quezlcoatl_SpawnDeathPiece(struct EwramData_EntityData *, s32, s32, s32);
-u8 Quezlcoatl_LoadGraphics(struct EwramData_EntityData *);
-void QuezlcoatlSegment_Update(struct EwramData_EntityData *);
-void QuezlcoatlSegment_EnableHitBoxes(struct EwramData_EntityData *);
-void Quezlcoatl_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Quezlcoatl_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void QuezlcoatlSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void QuezlcoatlPiece_Update(struct EwramData_EntityData *);
+void Quezlcoatl_UpdateFly(struct Entity *);
+void Quezlcoatl_UpdatePreview(struct Entity *);
+void Quezlcoatl_SpawnDeathPiece(struct Entity *, s32, s32, s32);
+u8 Quezlcoatl_LoadGraphics(struct Entity *);
+void QuezlcoatlSegment_Update(struct Entity *);
+void QuezlcoatlSegment_EnableHitBoxes(struct Entity *);
+void Quezlcoatl_DamagePlayerOnContact(struct Entity *entity);
+void Quezlcoatl_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void QuezlcoatlSegment_DamagePlayerOnContact(struct Entity *entity);
+void QuezlcoatlPiece_Update(struct Entity *);
 
 /* States of Quezlcoatl (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -67,7 +67,7 @@ enum {
 };
 
 /* Quezlcoatl dispatch and staged destruction of the parent entity. */
-void EnemyQuezlcoatlUpdate(struct EwramData_EntityData *entity)
+void EnemyQuezlcoatlUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state != QUEZLCOATL_STATE_DEATH && Entity_IsNearScreen(entity))
@@ -121,7 +121,7 @@ void EnemyQuezlcoatlUpdate(struct EwramData_EntityData *entity)
 /* Quetzalcoatl: allocate the displacement history and create fifteen
  * following body segments. */
 
-void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
+void EnemyQuezlcoatlCreate(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct SpriteBox box = { -8, -8, 16, 12 };
@@ -148,7 +148,7 @@ void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
     index = 14;
     do
     {
-        struct EwramData_EntityData *part = Entity_CreateObject(QuezlcoatlSegment_Update);
+        struct Entity *part = Entity_CreateObject(QuezlcoatlSegment_Update);
         s32 graphics;
 
         if (part)
@@ -200,7 +200,7 @@ void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
  * turning at the room edges (spawnParam0 or 15 px margin) with a wave motion,
  * and record the position history that the body segments follow.
  */
-void Quezlcoatl_UpdateFly(struct EwramData_EntityData *entity)
+void Quezlcoatl_UpdateFly(struct Entity *entity)
 {
     u8(*history)[2] = (u8(*)[2])entity->ext.quezlcoatl.history;
     s32 x, y, i, turn, collision;
@@ -280,7 +280,7 @@ void Quezlcoatl_UpdateFly(struct EwramData_EntityData *entity)
  * @brief Bestiary preview state (QUEZLCOATL_STATE_PREVIEW): swing between x 24 and 119 px with
  * the same wave motion, recording the position history for the segments.
  */
-void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *entity)
+void Quezlcoatl_UpdatePreview(struct Entity *entity)
 {
     u8(*history)[2] = (u8(*)[2])entity->ext.quezlcoatl.history;
     s32 x, y, i;
@@ -342,9 +342,9 @@ void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *entity)
 /**
  * @brief 7829C | Same as WingedSkeleton_OnHit.
  */
-void Quezlcoatl_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Quezlcoatl_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
     entity->hp = Hp_Subtract(entity->hp, damage);
@@ -364,9 +364,9 @@ void Quezlcoatl_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
  * @brief Body segment update: follow the owner (type 0x1A) through its position
  * history with its visibility and palette; delete when the owner is gone.
  */
-void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
+void QuezlcoatlSegment_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct HitResult result;
     if (entity->state == QUEZLCOATL_SEGMENT_STATE_ATTACHED)
@@ -440,7 +440,7 @@ void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
  * HITBOX(-4, -4, 8, 8);
  * clear HIT_NO_ATTACK, set HIT_NO_DAMAGE.
  */
-void QuezlcoatlSegment_EnableHitBoxes(struct EwramData_EntityData *entity)
+void QuezlcoatlSegment_EnableHitBoxes(struct Entity *entity)
 {
     struct SpriteBox box = { -4, -4, 8, 8 };
 
@@ -455,9 +455,9 @@ void QuezlcoatlSegment_EnableHitBoxes(struct EwramData_EntityData *entity)
  * @brief Spawn a falling death piece (frame) at (x, y) with the owner's
  * velocity plus a random part (QuezlcoatlPiece_Update).
  */
-void Quezlcoatl_SpawnDeathPiece(struct EwramData_EntityData *owner, s32 x, s32 y, s32 frame)
+void Quezlcoatl_SpawnDeathPiece(struct Entity *owner, s32 x, s32 y, s32 frame)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, QuezlcoatlPiece_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, QuezlcoatlPiece_Update);
     if (effect)
     {
         s32 graphics;
@@ -482,7 +482,7 @@ void Quezlcoatl_SpawnDeathPiece(struct EwramData_EntityData *owner, s32 x, s32 y
  * @brief Death piece update: fall, blink, spawn an effect every 8 frames and
  * delete when the timer ends.
  */
-void QuezlcoatlPiece_Update(struct EwramData_EntityData *entity)
+void QuezlcoatlPiece_Update(struct Entity *entity)
 {
     EntityAccelerateAndMove(entity, 0x70000);
     entity->hidden = Entity_GetVisibilityPattern(entity->timer);
@@ -495,7 +495,7 @@ void QuezlcoatlPiece_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 786B0 | Same as CrumblingPlatform_LoadGraphics.
  */
-u8 Quezlcoatl_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Quezlcoatl_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sQuezlcoatlWhiteDragonGfx, 0);
 
@@ -510,7 +510,7 @@ u8 Quezlcoatl_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 786FC | Same as Enemy_DamagePlayerOnContact.
  */
-void Quezlcoatl_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Quezlcoatl_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -518,7 +518,7 @@ void Quezlcoatl_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief 78728 | Same as Enemy_DamagePlayerOnContact.
  */
-void QuezlcoatlSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void QuezlcoatlSegment_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

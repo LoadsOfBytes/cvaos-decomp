@@ -41,6 +41,6 @@ struct HitInfo {
 
 #define HIT_INFO(e) ((struct HitInfo *)((u8 *)(e) + 0x70))
 
-u16 Hit_CheckWithPlayer(struct HitResult *res, struct EwramData_EntityData *entity);
+u16 Hit_CheckWithPlayer(struct HitResult *res, struct Entity *entity);
 
 #endif

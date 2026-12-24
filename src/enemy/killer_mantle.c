@@ -34,11 +34,11 @@
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 // The offsets are passed sign-extended here (u16 in the definition).
-void CockatriceFamilyAttack_Draw(struct EwramData_EntityData *entity);
-void CockatriceFamilyAttack_DamagePlayerOnContact(struct EwramData_EntityData *entity);
+void CockatriceFamilyAttack_Draw(struct Entity *entity);
+void CockatriceFamilyAttack_DamagePlayerOnContact(struct Entity *entity);
 
-void KillerMantle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void CockatriceFamily_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+void KillerMantle_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void CockatriceFamily_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* entity->subState of KillerMantle_UpdateHover */
 enum {
@@ -114,7 +114,7 @@ enum {
  * target is within 0xA0 x 0x46, otherwise turns and picks a new speed
  * (faster towards the target and after a dodge).
  */
-static inline u32 InRange(struct EwramData_EntityData *e)
+static inline u32 InRange(struct Entity *e)
 {
     if (Target_IsNearEntity(e, 0xA0, 0x46))
         return 1;
@@ -144,9 +144,9 @@ enum {
  * layer 0x14, objMode = 1, follows the owner at (-12, 4) until its
  * animation ends.
  */
-void KillerMantleLandingEffect_Update(struct EwramData_EntityData *entity)
+void KillerMantleLandingEffect_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
 
     switch (entity->state)
     {
@@ -174,9 +174,9 @@ void KillerMantleLandingEffect_Update(struct EwramData_EntityData *entity)
  * flag is set, then shrink and hide it. Pause for time stop or owner
  * hit flash; release the affine slot on owner death. Exact visual unresolved.
  */
-void KillerMantlePart_Update(struct EwramData_EntityData *entity)
+void KillerMantlePart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     u16 slot;
     s16 angle;
 
@@ -248,7 +248,7 @@ void KillerMantlePart_Update(struct EwramData_EntityData *entity)
     ObjAffine_Set(angle, entity->ext.killerMantlePart.scaleX, 0x10000, entity->flipX, 0, entity->affineIndex);
 }
 
-void KillerMantle_UpdateHover(struct EwramData_EntityData *entity)
+void KillerMantle_UpdateHover(struct Entity *entity)
 {
     s32 speed;
     u8 back;
@@ -328,9 +328,9 @@ void KillerMantle_UpdateHover(struct EwramData_EntityData *entity)
  * KillerMantleLandingEffect_Update, box slot bit 1 on, sprite 5 and slow down
  * by 0x1000 per frame until the animation ends, then state KILLER_MANTLE_STATE_HOVER.
  */
-void KillerMantle_UpdateJumpAttack(struct EwramData_EntityData *entity)
+void KillerMantle_UpdateJumpAttack(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     switch (entity->subState)
     {
@@ -387,9 +387,9 @@ void KillerMantle_UpdateJumpAttack(struct EwramData_EntityData *entity)
  * in a random direction and slowing down by 1/24 of its speed. Returns 1
  * once the animation ended.
  */
-s32 KillerMantle_UpdateDeath(struct EwramData_EntityData *entity)
+s32 KillerMantle_UpdateDeath(struct Entity *entity)
 {
-    struct EwramData_EntityData *effect;
+    struct Entity *effect;
     s16 angle;
     s32 timer;
 
@@ -429,9 +429,9 @@ s32 KillerMantle_UpdateDeath(struct EwramData_EntityData *entity)
  * otherwise box callbacks (Enemy_OnContactMask1 / KillerMantle_OnHit), boxes,
  * its part KillerMantlePart_Update and KILLER_MANTLE_STATE_WAIT_FOR_TARGET.
  */
-void EnemyKillerMantleCreate(struct EwramData_EntityData *entity)
+void EnemyKillerMantleCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     if (!Entity_LoadGraphics(entity, sKillerMantleGfx, sKillerMantlePalette, 0, sKillerMantleSpriteSheet))
     {
@@ -466,7 +466,7 @@ void EnemyKillerMantleCreate(struct EwramData_EntityData *entity)
  * enter death KILLER_MANTLE_STATE_DEATH with the substate counters reset. Same as
  * SkullMillioneFamily_OnHit.
  */
-void KillerMantle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void KillerMantle_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -485,7 +485,7 @@ void KillerMantle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
  * deletes the enemy when KillerMantle_UpdateDeath says so, state KILLER_MANTLE_STATE_ANIM_ONLY only
  * animates; then Enemy_CheckHitPlayer and animate.
  */
-void EnemyKillerMantleUpdate(struct EwramData_EntityData *entity)
+void EnemyKillerMantleUpdate(struct Entity *entity)
 {
     if (Enemy_PreUpdate(entity))
         return;
@@ -524,7 +524,7 @@ void EnemyKillerMantleUpdate(struct EwramData_EntityData *entity)
  * @brief Place the shared Cockatrice/Basilisk part at owner sprite point 4
  * plus a facing-dependent horizontal offset.
  */
-void CockatriceFamilyPart_FollowOwner(struct EwramData_EntityData *entity, struct EwramData_EntityData *owner)
+void CockatriceFamilyPart_FollowOwner(struct Entity *entity, struct Entity *owner)
 {
     struct {
         s16 x;
@@ -545,9 +545,9 @@ void CockatriceFamilyPart_FollowOwner(struct EwramData_EntityData *entity, struc
  * wobble; increase amplitude while it attacks. Free the affine slot
  * after the owner termination flag. Exact visual identity is unresolved.
  */
-void CockatriceFamilyPart_Update(struct EwramData_EntityData *entity)
+void CockatriceFamilyPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     u16 slot;
 
     switch (entity->state)
@@ -607,10 +607,10 @@ void CockatriceFamilyPart_Update(struct EwramData_EntityData *entity)
  * rotate and scale it for 32 updates and check player contact at update 16.
  * Stop the sound and free the affine slot on removal.
  */
-void CockatriceFamilyAttack_Update(struct EwramData_EntityData *entity)
+void CockatriceFamilyAttack_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     u16 slot;
     s32 scale;
     s32 growth;
@@ -686,7 +686,7 @@ static inline s32 FrameOffset(s32 frame)
  * or after animation cycles, and activate attack COCKATRICE_FAMILY_STATE_ATTACK near the target
  * or after damage.
  */
-void CockatriceFamily_UpdatePatrol(struct EwramData_EntityData *entity)
+void CockatriceFamily_UpdatePatrol(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -733,12 +733,12 @@ static inline s32 CockatriceFamily_GetWalkSpeed(u8 frame)
  * direction, distance and player flag tests allow it, then spawn the attack
  * effect at animation step 10. Recover for 32 updates.
  */
-void CockatriceFamily_UpdateAttack(struct EwramData_EntityData *entity)
+void CockatriceFamily_UpdateAttack(struct Entity *entity)
 {
     u8 frame;
     s32 speed;
     s32 attack;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     switch (entity->subState)
     {
@@ -798,11 +798,11 @@ void CockatriceFamily_UpdateAttack(struct EwramData_EntityData *entity)
  * palette flashes, then set the attached part termination flag. Return nonzero
  * on the following substate.
  */
-s32 CockatriceFamily_UpdateDeath(struct EwramData_EntityData *entity)
+s32 CockatriceFamily_UpdateDeath(struct Entity *entity)
 {
     s32 wave;
     s32 jitter;
-    struct EwramData_EntityData *spark;
+    struct Entity *spark;
 
     switch (entity->subState)
     {
@@ -850,9 +850,9 @@ s32 CockatriceFamily_UpdateDeath(struct EwramData_EntityData *entity)
  * the shared affine part. Bestiary preview uses COCKATRICE_FAMILY_STATE_PREVIEW; gameplay sets
  * hit callbacks and snaps to the ground. Delete on graphics failure.
  */
-void CockatriceFamily_Create(struct EwramData_EntityData *entity, s32 paletteSlot)
+void CockatriceFamily_Create(struct Entity *entity, s32 paletteSlot)
 {
-    struct EwramData_EntityData *part;
+    struct Entity *part;
 
     if (!Entity_LoadGraphics(entity, sCockatriceFamilyGfx, sCockatriceFamilyPalette, paletteSlot, sCockatriceFamilySpriteSheet))
     {
@@ -887,7 +887,7 @@ void CockatriceFamily_Create(struct EwramData_EntityData *entity, s32 paletteSlo
  * enter death COCKATRICE_FAMILY_STATE_DEATH with substate counters reset. Same as
  * HeadStackSegment_OnHit.
  */
-void CockatriceFamily_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void CockatriceFamily_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -903,7 +903,7 @@ void CockatriceFamily_OnHit(struct EwramData_EntityData *entity, s32 attacker, u
  * @brief Apply the shared attack damage at the effect position with
  * effect type 0x100 and zero effect flags.
  */
-void CockatriceFamilyAttack_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void CockatriceFamilyAttack_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -920,7 +920,7 @@ void CockatriceFamilyAttack_DamagePlayerOnContact(struct EwramData_EntityData *e
  * @brief Draw 16 sprite copies stepped by the stored direction vector,
  * then restore both full position values.
  */
-void CockatriceFamilyAttack_Draw(struct EwramData_EntityData *entity)
+void CockatriceFamilyAttack_Draw(struct Entity *entity)
 {
     s32 x = entity->posX.whole;
     s32 y = entity->posY.whole;
@@ -939,7 +939,7 @@ void CockatriceFamilyAttack_Draw(struct EwramData_EntityData *entity)
 /**
  * @brief BC158 | Cockatrice create: Cockatrice/Basilisk with palette row 0.
  */
-void EnemyCockatriceCreate(struct EwramData_EntityData *entity)
+void EnemyCockatriceCreate(struct Entity *entity)
 {
     CockatriceFamily_Create(entity, 0);
 }
@@ -951,7 +951,7 @@ void EnemyCockatriceCreate(struct EwramData_EntityData *entity)
  * CockatriceFamily_UpdateDeath (delete when nonzero), 3 only animate; then
  * Hit_CheckWithPlayer (not in COCKATRICE_FAMILY_STATE_DEATH) and animate.
  */
-void EnemyCockatriceUpdate(struct EwramData_EntityData *entity)
+void EnemyCockatriceUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -993,7 +993,7 @@ void EnemyCockatriceUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief BC1F8 | Basilisk create: CockatriceFamily_Create(entity, 1).
  */
-void EnemyBasiliskCreate(struct EwramData_EntityData *entity)
+void EnemyBasiliskCreate(struct Entity *entity)
 {
     CockatriceFamily_Create(entity, 1);
 }
@@ -1001,7 +1001,7 @@ void EnemyBasiliskCreate(struct EwramData_EntityData *entity)
 /**
  * @brief BC204 | Same as EnemyCockatriceUpdate.
  */
-void EnemyBasiliskUpdate(struct EwramData_EntityData *entity)
+void EnemyBasiliskUpdate(struct Entity *entity)
 {
     struct HitResult result;
 

@@ -35,29 +35,29 @@
 #include "constants/game_state_flags.h"
 #include "macros.h"
 
-void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity);
-void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity);
-void CreakingSkull_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
+void CreakingSkull_UpdateMovement(struct Entity *entity);
+void CreakingSkull_UpdateAttack(struct Entity *entity);
+void CreakingSkull_UpdateBestiaryPreview(struct Entity *entity);
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
-u8 CreakingSkull_LoadGraphics(struct EwramData_EntityData *entity);
-void CreakingSkullPart_Update(struct EwramData_EntityData *entity);
-void CreakingSkull_OnContact(struct EwramData_EntityData *entity);
-void CreakingSkullPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void CreakingSkull_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void CreakingSkull_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void CreakingSkull_AttachJointSetAngle(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length);
-void CreakingSkull_InterpolateJointsInOrder(struct EwramData_EntityData *entity, s8 *order);
-void CreakingSkull_FaceTarget(struct EwramData_EntityData *entity);
-void CreakingSkull_SaveJointPositions(struct EwramData_EntityData *entity);
-void CreakingSkull_RestoreJointPositions(struct EwramData_EntityData *entity);
-void CreakingSkull_AttachJoint(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length);
-void CreakingSkull_SpawnGuidedEffect(struct EwramData_EntityData *entity, s32 lateTargetX, s32 lateTargetY, s32 earlyTargetX, s32 earlyTargetY, s32 x, s32 y);
-void CreakingSkull_SpawnProjectile(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy);
-void CreakingSkullProjectile_Update(struct EwramData_EntityData *);
-void CreakingSkullProjectile_DamagePlayerOnContact(struct EwramData_EntityData *);
-void CreakingSkullProjectile_OnHit(struct EwramData_EntityData *);
+u8 CreakingSkull_LoadGraphics(struct Entity *entity);
+void CreakingSkullPart_Update(struct Entity *entity);
+void CreakingSkull_OnContact(struct Entity *entity);
+void CreakingSkullPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void CreakingSkull_DamagePlayerOnContact(struct Entity *entity);
+void CreakingSkull_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void CreakingSkull_AttachJointSetAngle(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length);
+void CreakingSkull_InterpolateJointsInOrder(struct Entity *entity, s8 *order);
+void CreakingSkull_FaceTarget(struct Entity *entity);
+void CreakingSkull_SaveJointPositions(struct Entity *entity);
+void CreakingSkull_RestoreJointPositions(struct Entity *entity);
+void CreakingSkull_AttachJoint(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length);
+void CreakingSkull_SpawnGuidedEffect(struct Entity *entity, s32 lateTargetX, s32 lateTargetY, s32 earlyTargetX, s32 earlyTargetY, s32 x, s32 y);
+void CreakingSkull_SpawnProjectile(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy);
+void CreakingSkullProjectile_Update(struct Entity *);
+void CreakingSkullProjectile_DamagePlayerOnContact(struct Entity *);
+void CreakingSkullProjectile_OnHit(struct Entity *);
 
 /* States of CreakingSkull (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -157,7 +157,7 @@ enum {
  * the parts (Heap_Free) when done, 3 CreakingSkull_UpdateBestiaryPreview; the
  * hit box (0x2C wide) follows part 5 of the 13 parts (mirrored by flipX).
  */
-void EnemyCreakingSkullUpdate(struct EwramData_EntityData *entity)
+void EnemyCreakingSkullUpdate(struct Entity *entity)
 {
     struct HitResult results[3];
     struct HitBoxBits box;
@@ -210,7 +210,7 @@ void EnemyCreakingSkullUpdate(struct EwramData_EntityData *entity)
 /* Creaking Skull create: allocates the 13-joint skeleton and one part entity
  * per joint. */
 
-void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
+void EnemyCreakingSkullCreate(struct Entity *entity)
 {
     u8 frames0[13];
     u8 frames1[13];
@@ -219,7 +219,7 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
     s8 chain[13];
     s32 i;
     s32 index;
-    struct EwramData_EntityData *part;
+    struct Entity *part;
     struct EntityJointPart *parts;
     const u8 *pose;
     const s32 *angles;
@@ -294,7 +294,7 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
             }
             if (!gEwramData->gameState.bestiaryPreview)
                 Hit_Enable(part, 8, CreakingSkull_OnContact, CreakingSkullPart_OnHit);
-            *(struct EwramData_EntityData **)parts[index].pad_2C = part;
+            *(struct Entity **)parts[index].pad_2C = part;
         }
         else
         {
@@ -471,7 +471,7 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
  * turns and attack selection. Shared with Giant Skeleton; retain the
  * unused stack copy, extra RNG call and macro/temporary structure.
  */
-void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
+void CreakingSkull_UpdateMovement(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     u8 times0[2], times1[2], times2[2], times3[2];
@@ -965,7 +965,7 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
  * @brief Attack state (1): coordinate arm swings, ground-smash/drag effects and
  * ranged attack sequences through joint poses and variant timing tables.
  */
-void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
+void CreakingSkull_UpdateAttack(struct Entity *entity)
 {
     s32 i;
     s32 step;
@@ -1255,7 +1255,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief Bestiary state (3): cycle four poses through the 13-joint chain
  * with the stored timers, then reset the joint angles and repeat.
  */
-void CreakingSkull_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void CreakingSkull_UpdateBestiaryPreview(struct Entity *entity)
 {
     s8 parts[13];
 
@@ -1311,7 +1311,7 @@ void CreakingSkull_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * hanging angle using the entity timer; also interpolate the pose rotation of
  * joint 2.
  */
-void CreakingSkull_InterpolateJoint(struct EwramData_EntityData *entity, s32 index)
+void CreakingSkull_InterpolateJoint(struct Entity *entity, s32 index)
 {
     struct EntityJointPart *parts = entity->ext.joint.parts;
     const u8 *pose = sCreakingSkullPartPoses[entity->ext.joint.pose];
@@ -1385,7 +1385,7 @@ void CreakingSkull_InterpolateJoint(struct EwramData_EntityData *entity, s32 ind
  * @brief When target-facing changes, flip and mirror all thirteen joint X
  * positions; reflect rotations for joints 0..2, 8 and 11.
  */
-void CreakingSkull_FaceTarget(struct EwramData_EntityData *entity)
+void CreakingSkull_FaceTarget(struct Entity *entity)
 {
     s32 facing = entity->flipX;
     if (facing != Entity_IsTargetRight(entity))
@@ -1408,7 +1408,7 @@ void CreakingSkull_FaceTarget(struct EwramData_EntityData *entity)
  * 0xFFFF are absolute, and that branch also replaces the current angle with the
  * mirrored target.
  */
-void CreakingSkull_AttachJointSetAngle(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
+void CreakingSkull_AttachJointSetAngle(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
     struct EntityJointPart *parts = entity->ext.joint.parts;
     struct EntityJointPart *part = ELEMENT_AT(parts, partIndex);
@@ -1470,7 +1470,7 @@ void CreakingSkull_AttachJointSetAngle(struct EwramData_EntityData *entity, s32 
  * the target angle by facing, treating absolute values above 0xFFFF in
  * magnitude as absolute angles.
  */
-void CreakingSkull_AttachJoint(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
+void CreakingSkull_AttachJoint(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
     struct EntityJointPart *parts = entity->ext.joint.parts;
     struct EntityJointPart *part = ELEMENT_AT(parts, partIndex);
@@ -1528,7 +1528,7 @@ void CreakingSkull_AttachJoint(struct EwramData_EntityData *entity, s32 partInde
  * defeat drop rewards, enter death CREAKING_SKULL_STATE_DEATH and optionally start boss
  * defeat effects and clear selected-target tracking.
  */
-void CreakingSkull_ApplyResolvedDamage(struct EwramData_EntityData *entity, s32 unused1, u16 *unused2, s32 damage)
+void CreakingSkull_ApplyResolvedDamage(struct Entity *entity, s32 unused1, u16 *unused2, s32 damage)
 {
     entity->hitFlashTimer = 8;
     entity->hp -= damage;
@@ -1566,12 +1566,12 @@ enum {
  * maintain per-part hit boxes and affine orientation. On root death
  * enter the existing joint-dependent breakup motion.
  */
-void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
+void CreakingSkullPart_Update(struct Entity *entity)
 {
     struct HitResult result;
     u8 timers[13];
     struct HitBoxBits box;
-    struct EwramData_EntityData *parent = entity->ext.jointPart.owner;
+    struct Entity *parent = entity->ext.jointPart.owner;
     struct EntityJointPart *parts;
     s32 x, y, size;
     u16 angle;
@@ -1785,7 +1785,7 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
  * 7, then toward the second point using frame 0x35. Delete at zero;
  * retain the original countdown divisions and unreachable branch form.
  */
-void CreakingSkullGuidedEffect_Update(struct EwramData_EntityData *entity)
+void CreakingSkullGuidedEffect_Update(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 dx;
@@ -1839,11 +1839,11 @@ void CreakingSkullGuidedEffect_Update(struct EwramData_EntityData *entity)
  * @brief Emit eight particles and create the ranged projectile at the supplied
  * owner-relative offset and velocity. Configure contact/hit callbacks.
  */
-void CreakingSkull_SpawnProjectile(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy)
+void CreakingSkull_SpawnProjectile(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy)
 {
     struct SpriteBox box = { -4, -4, 8, 8 };
     s32 i, particleX, particleY, graphics;
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     for (i = 0; i < 8; i++)
     {
         particleY = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
@@ -1888,7 +1888,7 @@ void CreakingSkull_SpawnProjectile(struct EwramData_EntityData *owner, s32 x, s3
  * CREAKING_SKULL_PROJECTILE_STATE_BURST emit six effects and remove. Delete when outside the screen during
  * normal motion.
  */
-void CreakingSkullProjectile_Update(struct EwramData_EntityData *entity)
+void CreakingSkullProjectile_Update(struct Entity *entity)
 {
     struct HitResult result;
     s32 vy, k;
@@ -1961,7 +1961,7 @@ void CreakingSkullProjectile_Update(struct EwramData_EntityData *entity)
 /**
  * @brief When timer is nonzero, interpolate joints 0..12 in numerical order.
  */
-void CreakingSkull_InterpolateJoints(struct EwramData_EntityData *entity)
+void CreakingSkull_InterpolateJoints(struct Entity *entity)
 {
     s32 i;
 
@@ -1976,7 +1976,7 @@ void CreakingSkull_InterpolateJoints(struct EwramData_EntityData *entity)
  * @brief When timer is nonzero, interpolate thirteen joints in the supplied
  * signed-byte index order.
  */
-void CreakingSkull_InterpolateJointsInOrder(struct EwramData_EntityData *entity, s8 *order)
+void CreakingSkull_InterpolateJointsInOrder(struct Entity *entity, s8 *order)
 {
     s32 i;
 
@@ -1990,7 +1990,7 @@ void CreakingSkull_InterpolateJointsInOrder(struct EwramData_EntityData *entity,
 /**
  * @brief Clear the selected joint target and current hanging-angle fields.
  */
-void CreakingSkull_ClearJointAngles(struct EwramData_EntityData *entity, s32 partIndex)
+void CreakingSkull_ClearJointAngles(struct Entity *entity, s32 partIndex)
 {
     struct EntityJointPart *parts = entity->ext.joint.parts;
 
@@ -2001,7 +2001,7 @@ void CreakingSkull_ClearJointAngles(struct EwramData_EntityData *entity, s32 par
 /**
  * @brief Save X/Y positions of all thirteen joints into their backup fields.
  */
-void CreakingSkull_SaveJointPositions(struct EwramData_EntityData *entity)
+void CreakingSkull_SaveJointPositions(struct Entity *entity)
 {
     struct EntityJointPart *parts = entity->ext.joint.parts;
     s32 i;
@@ -2016,7 +2016,7 @@ void CreakingSkull_SaveJointPositions(struct EwramData_EntityData *entity)
 /**
  * @brief Restore X/Y positions of all thirteen joints from their backup fields.
  */
-void CreakingSkull_RestoreJointPositions(struct EwramData_EntityData *entity)
+void CreakingSkull_RestoreJointPositions(struct Entity *entity)
 {
     struct EntityJointPart *parts = entity->ext.joint.parts;
     s32 i;
@@ -2032,7 +2032,7 @@ void CreakingSkull_RestoreJointPositions(struct EwramData_EntityData *entity)
  * @brief Apply player contact damage using the entity attack value, zero effect
  * fields and HIT_REACTION_KNOCKBACK at its current position.
  */
-void CreakingSkull_OnContact(struct EwramData_EntityData *entity)
+void CreakingSkull_OnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -2050,9 +2050,9 @@ void CreakingSkull_OnContact(struct EwramData_EntityData *entity)
  * root coordinates, display damage on that part and pass it to the
  * root resolved-damage helper.
  */
-void CreakingSkullPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void CreakingSkullPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    struct EwramData_EntityData *skull = entity->ext.jointPart.owner;
+    struct Entity *skull = entity->ext.jointPart.owner;
     s32 oldX = skull->posX.whole;
     s32 oldY = skull->posY.whole;
     s32 damage;
@@ -2060,7 +2060,7 @@ void CreakingSkullPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, 
     skull->posX.whole = entity->posX.whole;
     skull->posY.whole = entity->posY.whole;
     damage = Player_CalculateAttackPower(hit[2]);
-    damage = Hit_ResolveDamage(entity->ext.jointPart.owner, (struct EwramData_EntityData *)attacker, hit, damage);
+    damage = Hit_ResolveDamage(entity->ext.jointPart.owner, (struct Entity *)attacker, hit, damage);
     skull->posX.whole = oldX;
     skull->posY.whole = oldY;
     Entity_ShowDamage(entity, (s16)damage, 0);
@@ -2072,10 +2072,10 @@ void CreakingSkullPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, 
  * stored BG1-relative room targets, owner facing and countdown 20.
  * Exact visual identity remains unresolved.
  */
-void CreakingSkull_SpawnGuidedEffect(struct EwramData_EntityData *entity, s32 lateTargetX, s32 lateTargetY, s32 earlyTargetX, s32 earlyTargetY, s32 x, s32 y)
+void CreakingSkull_SpawnGuidedEffect(struct Entity *entity, s32 lateTargetX, s32 lateTargetY, s32 earlyTargetX, s32 earlyTargetY, s32 x, s32 y)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, CreakingSkullGuidedEffect_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, CreakingSkullGuidedEffect_Update);
     s32 gfx;
 
     if (child == NULL)
@@ -2100,7 +2100,7 @@ void CreakingSkull_SpawnGuidedEffect(struct EwramData_EntityData *entity, s32 la
  * @brief Apply stored damage with effect type 0 and flags 1, then
  * select burst CREAKING_SKULL_PROJECTILE_STATE_BURST and play sound 0x76.
  */
-void CreakingSkullProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void CreakingSkullProjectile_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -2118,7 +2118,7 @@ void CreakingSkullProjectile_DamagePlayerOnContact(struct EwramData_EntityData *
 /**
  * @brief Select burst CREAKING_SKULL_PROJECTILE_STATE_BURST and play sound 0x76.
  */
-void CreakingSkullProjectile_OnHit(struct EwramData_EntityData *entity)
+void CreakingSkullProjectile_OnHit(struct Entity *entity)
 {
     entity->state = CREAKING_SKULL_PROJECTILE_STATE_BURST;
     PlaySong(SE_PROJECTILE_IMPACT);
@@ -2129,7 +2129,7 @@ void CreakingSkullProjectile_OnHit(struct EwramData_EntityData *entity)
  * 0x21 or 1 for 0x5C. Return 0 on graphics-slot failure, otherwise
  * attach the sprite, set its draw callback and return 1.
  */
-u8 CreakingSkull_LoadGraphics(struct EwramData_EntityData *entity)
+u8 CreakingSkull_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sCreakingSkullGfx, 0);
 
@@ -2148,7 +2148,7 @@ u8 CreakingSkull_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief Apply root contact damage with effect type 0 and flags 1.
  * Distinct from the joint-part CreakingSkull_OnContact callback.
  */
-void CreakingSkull_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void CreakingSkull_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -2165,9 +2165,9 @@ void CreakingSkull_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief Resolve and display root body damage, then apply it through
  * the shared resolved-damage helper.
  */
-void CreakingSkull_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void CreakingSkull_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s16 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s16 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     Entity_ShowDamage(entity, (s16)damage, 0);
     CreakingSkull_ApplyResolvedDamage(entity, attacker, hit, (s16)damage);
@@ -2176,7 +2176,7 @@ void CreakingSkull_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
 /**
  * @brief 98EEC | Giant Skeleton update: same as Creaking Skull.
  */
-void EnemyGiantSkeletonUpdate(struct EwramData_EntityData *entity)
+void EnemyGiantSkeletonUpdate(struct Entity *entity)
 {
     EnemyCreakingSkullUpdate(entity);
 }
@@ -2184,7 +2184,7 @@ void EnemyGiantSkeletonUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 98EF8 | Giant Skeleton create: same as Creaking Skull.
  */
-void EnemyGiantSkeletonCreate(struct EwramData_EntityData *entity)
+void EnemyGiantSkeletonCreate(struct Entity *entity)
 {
     EnemyCreakingSkullCreate(entity);
 }

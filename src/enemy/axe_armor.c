@@ -19,7 +19,7 @@
 #include "oam.h"
 #include "constants/songs.h"
 
-void AxeArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData);
+void AxeArmor_OnHit(struct Entity *entity, s32 attacker, u16 *hitData);
 
 /* States of AxeArmorAxe (entity->state). */
 enum {
@@ -50,7 +50,7 @@ enum {
  * @brief Initialize and update the spinning thrown axe; release its affine slot
  * on destruction.
  */
-void AxeArmorAxe_Update(struct EwramData_EntityData *entity)
+void AxeArmorAxe_Update(struct Entity *entity)
 {
     struct HitResult result;
     u16 slot;
@@ -127,7 +127,7 @@ void AxeArmorAxe_Update(struct EwramData_EntityData *entity)
  * @brief Walk at animation-dependent speed; turn or enter attack AXE_ARMOR_STATE_ATTACK at the
  * designated animation step.
  */
-void AxeArmor_UpdateWalking(struct EwramData_EntityData *entity)
+void AxeArmor_UpdateWalking(struct Entity *entity)
 {
     u8 frame;
     s32 speed;
@@ -168,9 +168,9 @@ void AxeArmor_UpdateWalking(struct EwramData_EntityData *entity)
  * @brief Choose a throw animation, create an axe on its event, then retreat or
  * resume walking.
  */
-void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
+void AxeArmor_UpdateAttack(struct Entity *entity)
 {
-    struct EwramData_EntityData *axe;
+    struct Entity *axe;
     u16 dx;
     s32 m1;
     u8 frame;
@@ -253,7 +253,7 @@ void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
  * second effect every eighth frame. Returns 1 once the animation reports flag
  * 4.
  */
-s32 AxeArmor_UpdateDeath(struct EwramData_EntityData *entity)
+s32 AxeArmor_UpdateDeath(struct Entity *entity)
 {
     u8 state = entity->subState;
     switch (state)
@@ -281,7 +281,7 @@ s32 AxeArmor_UpdateDeath(struct EwramData_EntityData *entity)
             break;
         if ((timer & state) == 0)
         {
-            struct EwramData_EntityData *debris;
+            struct Entity *debris;
             s32 offset = Sin(phase + 0x9000);
             x = entity->posX.whole + (offset << 4) + RandomSigned(0x40000);
             debris = Effect_SpawnShared(x, y, 1, 8);
@@ -310,7 +310,7 @@ s32 AxeArmor_UpdateDeath(struct EwramData_EntityData *entity)
  * set, otherwise collision callbacks, boxes, one pixel lower, scrollWithBg and
  * state AXE_ARMOR_STATE_WALKING.
  */
-void EnemyAxeArmorCreate(struct EwramData_EntityData *entity)
+void EnemyAxeArmorCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sAxeArmorGfx, sAxeArmorPalette, 0, sAxeArmorSpriteSheet))
     {
@@ -338,7 +338,7 @@ void EnemyAxeArmorCreate(struct EwramData_EntityData *entity)
  * @brief Face the target and apply damage; on death drop rewards, restore the
  * palette and enter AXE_ARMOR_STATE_DEATH.
  */
-void AxeArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData)
+void AxeArmor_OnHit(struct Entity *entity, s32 attacker, u16 *hitData)
 {
     Entity_FaceTarget(entity);
     if (Enemy_TakeDamage(entity, attacker, hitData))
@@ -354,7 +354,7 @@ void AxeArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitD
 /**
  * @brief Clear axe health so its next update starts destruction.
  */
-void AxeArmorAxe_ClearHealth(struct EwramData_EntityData *entity)
+void AxeArmorAxe_ClearHealth(struct Entity *entity)
 {
     entity->hp = 0;
 }
@@ -365,7 +365,7 @@ void AxeArmorAxe_ClearHealth(struct EwramData_EntityData *entity)
  * AxeArmor_UpdateDeath - delete when it returns nonzero, 3 only animate) and
  * then Enemy_CheckHitPlayer / Entity_AnimateWithBoxes.
  */
-void EnemyAxeArmorUpdate(struct EwramData_EntityData *entity)
+void EnemyAxeArmorUpdate(struct Entity *entity)
 {
     if (Enemy_PreUpdate(entity))
         return;

@@ -22,22 +22,22 @@
 #include "constants/room_entities.h"
 #include "math_inline.h"
 
-void Altair_UpdateFlight(struct EwramData_EntityData *);
-void Altair_UpdateDeath(struct EwramData_EntityData *);
-void Altair_UpdateSpawner(struct EwramData_EntityData *);
-s32 Altair_CreateCarriedEnemy(struct EwramData_EntityData *entity, u8 type, u16 spawnParam0, u16 spawnParam1);
-void Altair_UpdateBestiaryPreview(struct EwramData_EntityData *);
-void Altair_DamagePlayerOnContact(struct EwramData_EntityData *);
-u8 Altair_LoadGraphics(struct EwramData_EntityData *);
-void Altair_OnHit(struct EwramData_EntityData *, struct EwramData_EntityData *, u16 *);
-u8 Altair_LoadGraphics(struct EwramData_EntityData *);
-void Altair_OnHit(struct EwramData_EntityData *, struct EwramData_EntityData *, u16 *);
-struct EwramData_EntityData *Altair_CreateFeather(struct EwramData_EntityData *);
-void AltairFeather_SetPhase(struct EwramData_EntityData *entity, u8 phase);
-u8 Altair_LoadGraphics(struct EwramData_EntityData *);
-void Altair_OnHit(struct EwramData_EntityData *, struct EwramData_EntityData *, u16 *);
-s32 AltairFeather_SetupGraphics(struct EwramData_EntityData *entity);
-u8 AltairFeather_LoadGraphics(struct EwramData_EntityData *entity);
+void Altair_UpdateFlight(struct Entity *);
+void Altair_UpdateDeath(struct Entity *);
+void Altair_UpdateSpawner(struct Entity *);
+s32 Altair_CreateCarriedEnemy(struct Entity *entity, u8 type, u16 spawnParam0, u16 spawnParam1);
+void Altair_UpdateBestiaryPreview(struct Entity *);
+void Altair_DamagePlayerOnContact(struct Entity *);
+u8 Altair_LoadGraphics(struct Entity *);
+void Altair_OnHit(struct Entity *, struct Entity *, u16 *);
+u8 Altair_LoadGraphics(struct Entity *);
+void Altair_OnHit(struct Entity *, struct Entity *, u16 *);
+struct Entity *Altair_CreateFeather(struct Entity *);
+void AltairFeather_SetPhase(struct Entity *entity, u8 phase);
+u8 Altair_LoadGraphics(struct Entity *);
+void Altair_OnHit(struct Entity *, struct Entity *, u16 *);
+s32 AltairFeather_SetupGraphics(struct Entity *entity);
+u8 AltairFeather_LoadGraphics(struct Entity *entity);
 
 /* from entity_util.h (not included: see the module notes) */
 
@@ -67,9 +67,9 @@ enum {
     ALTAIR_CARRIED_STATE_DEATH = 255,
 };
 
-void EnemyAltairCreate(struct EwramData_EntityData *entity)
+void EnemyAltairCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent;
+    struct Entity *parent;
     if (!Altair_LoadGraphics(entity))
         return;
     entity->spriteLayer = 3;
@@ -129,11 +129,11 @@ void EnemyAltairCreate(struct EwramData_EntityData *entity)
 
 /* Altair creation, update, graphics setup and hit response. */
 
-void EnemyAltairUpdate(struct EwramData_EntityData *entity)
+void EnemyAltairUpdate(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *child = entity->ext.altair.carried;
-    struct EwramData_EntityData *parent;
+    struct Entity *child = entity->ext.altair.carried;
+    struct Entity *parent;
     if (entity->state == ALTAIR_STATE_PREVIEW)
     {
         Altair_UpdateBestiaryPreview(entity);
@@ -184,9 +184,9 @@ void EnemyAltairUpdate(struct EwramData_EntityData *entity)
  * events, then fly offscreen. Request child termination when leaving before
  * release.
  */
-void Altair_UpdateFlight(struct EwramData_EntityData *entity)
+void Altair_UpdateFlight(struct Entity *entity)
 {
-    struct EwramData_EntityData *child = entity->ext.altair.carried;
+    struct Entity *child = entity->ext.altair.carried;
     s32 distance;
     switch (entity->subState)
     {
@@ -286,7 +286,7 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
         padding = *position;
         if (x < -padding - 0x80 || x > padding + 0x170)
         {
-            struct EwramData_EntityData *attached;
+            struct Entity *attached;
             entity->deleteRequested = 1;
             attached = entity->ext.altair.carried;
             if (attached != NULL && entity->subState <= ALTAIR_FLIGHT_START_RELEASE)
@@ -302,10 +302,10 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
  * @brief Death state (2): terminate an attached child, create five feathers,
  * then move and update fragment death.
  */
-void Altair_UpdateDeath(struct EwramData_EntityData *entity)
+void Altair_UpdateDeath(struct Entity *entity)
 {
-    struct EwramData_EntityData *attached = entity->ext.altair.carried;
-    struct EwramData_EntityData *child;
+    struct Entity *attached = entity->ext.altair.carried;
+    struct Entity *child;
     u32 randomMask;
     s32 count;
     switch (entity->subState)
@@ -345,10 +345,10 @@ void Altair_UpdateDeath(struct EwramData_EntityData *entity)
  * the active count allows it, copy enemy parameters and link it back
  * to this spawner. Flight instances decrement the count on requested deletion.
  */
-void Altair_UpdateSpawner(struct EwramData_EntityData *entity)
+void Altair_UpdateSpawner(struct Entity *entity)
 {
     u32 random = RandomNumberGenerator() & 0x3F;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     if (random != 0 || entity->ext.altair.spawnCount > 1)
         return;
     child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
@@ -374,7 +374,7 @@ void Altair_UpdateSpawner(struct EwramData_EntityData *entity)
  * @brief Resolve damage, apply hit flash and subtract HP; on defeat drop
  * rewards, restore the palette, reset movement and enter death state ALTAIR_STATE_DEATH.
  */
-void Altair_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Altair_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
@@ -400,15 +400,15 @@ void Altair_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
  * and call its template create callback. Return nonzero if it remains
  * active; update linked spawner counters using the existing rules.
  */
-s32 Altair_CreateCarriedEnemy(struct EwramData_EntityData *entity, u8 type, u16 spawnParam0, u16 spawnParam1)
+s32 Altair_CreateCarriedEnemy(struct Entity *entity, u8 type, u16 spawnParam0, u16 spawnParam1)
 {
     u8 result = 0;
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
     entity->ext.altair.carried = child;
     if (child != NULL)
     {
         const struct EntityTemplate *entry;
-        struct EwramData_EntityData *parent;
+        struct Entity *parent;
         s32 x;
         entity->ext.altair.carrying = 1;
         x = entity->posX.whole;
@@ -449,9 +449,9 @@ enum {
  * @brief Initialize a feather near the owner, drift downward with sine wobble,
  * then request deletion at the phase threshold.
  */
-void AltairFeather_Update(struct EwramData_EntityData *entity)
+void AltairFeather_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.altairFeather.owner;
+    struct Entity *parent = entity->ext.altairFeather.owner;
     s32 phase;
     u32 value;
     switch (entity->state)
@@ -496,13 +496,13 @@ void AltairFeather_Update(struct EwramData_EntityData *entity)
  * start animation 0. Return 1 on success; delete and return 0 on the
  * existing graphics/palette failure paths.
  */
-u8 Altair_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Altair_LoadGraphics(struct Entity *entity)
 {
     u8 *palette = sAltairPalette;
     u8 *sprite = sAltairSpriteSheet;
     u8 *graphicsData = sAltairGfx;
     s32 graphics = ObjGfx_Find(graphicsData);
-    struct EwramData_EntityData *saved = entity;
+    struct Entity *saved = entity;
     if (graphics < 0)
         graphics = ObjGfx_LoadResource(graphicsData, 0);
     if (graphics >= 0)
@@ -527,7 +527,7 @@ u8 Altair_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief Bestiary state (4): start animation 0 once, then update it. Same as
  * Imp_UpdateBestiaryPreview.
  */
-void Altair_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void Altair_UpdateBestiaryPreview(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -544,7 +544,7 @@ void Altair_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * @brief Apply the entity damage with zero effect type and flags at its
  * position.
  */
-void Altair_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Altair_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -553,9 +553,9 @@ void Altair_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief Allocate a feather, attach its graphics and store the owner pointer.
  * Return the feather or NULL.
  */
-struct EwramData_EntityData *Altair_CreateFeather(struct EwramData_EntityData *entity)
+struct Entity *Altair_CreateFeather(struct Entity *entity)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, AltairFeather_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, AltairFeather_Update);
 
     if (child != NULL)
     {
@@ -572,7 +572,7 @@ struct EwramData_EntityData *Altair_CreateFeather(struct EwramData_EntityData *e
 /**
  * @brief Return whether the feather graphics loader succeeds.
  */
-s32 AltairFeather_SetupGraphics(struct EwramData_EntityData *entity)
+s32 AltairFeather_SetupGraphics(struct Entity *entity)
 {
     return AltairFeather_LoadGraphics(entity) != 0;
 }
@@ -581,7 +581,7 @@ s32 AltairFeather_SetupGraphics(struct EwramData_EntityData *entity)
  * @brief Attach frame 9 using already-loaded Altair graphics and a palette.
  * Return 1 on success; delete the entity and return 0 on failure.
  */
-u8 AltairFeather_LoadGraphics(struct EwramData_EntityData *entity)
+u8 AltairFeather_LoadGraphics(struct Entity *entity)
 {
     void *palette = sAltairPalette;
     void *sprite = sAltairSpriteSheet;
@@ -606,7 +606,7 @@ u8 AltairFeather_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief Set the feather phase to zero or 0x8000 according to the supplied
  * flag.
  */
-void AltairFeather_SetPhase(struct EwramData_EntityData *entity, u8 phase)
+void AltairFeather_SetPhase(struct Entity *entity, u8 phase)
 {
     if (phase == 0)
         entity->ext.altairFeather.swayPhase = phase;

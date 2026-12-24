@@ -167,7 +167,7 @@ static inline void FillRowOfs(s32 xo, s32 y, u16 tile, s32 count)
 
 /* Draw the scroll arrows of an item list: up arrow when scrolled down,
  * down arrow when more than 8 entries remain below. */
-void MenuList_DrawScrollArrows(struct EwramData_EntityData *page, s32 raised)
+void MenuList_DrawScrollArrows(struct Entity *page, s32 raised)
 {
     s32 tile = 0xB34D;
     s32 y = 11;
@@ -717,7 +717,7 @@ void HudMap_ZeroTiles(s32 x, s32 y, s32 count)
 /**
  * @brief Set the menu page mode cursor and clear top.
  */
-void MenuPage_SetMode(struct EwramData_EntityData *entity, u8 mode)
+void MenuPage_SetMode(struct Entity *entity, u8 mode)
 {
     entity->ext.menuPage.top = 0;
     entity->ext.menuPage.cursor = mode;

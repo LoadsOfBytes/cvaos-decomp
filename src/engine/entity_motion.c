@@ -20,9 +20,9 @@ extern u16 Sqrt(u32 num);
  * @brief Return 1 when the player is within the supplied unsigned fixed-point
  * limit on both axes. This is an axis-aligned test, not Euclidean distance.
  */
-s32 Entity_IsPlayerWithinAxisRange(struct EwramData_EntityData *entity, u32 range)
+s32 Entity_IsPlayerWithinAxisRange(struct Entity *entity, u32 range)
 {
-    struct EwramData_EntityData *player = gEwramData->playerState.player;
+    struct Entity *player = gEwramData->playerState.player;
     s32 dist;
 
     // |entity - player| per axis; written as -player + entity for the load order
@@ -95,7 +95,7 @@ static inline s32 Sq(s32 v)
  * @brief Unreferenced: compute the velocity for a ballistic arc from (x, y) to
  * the target with the given apex height, gravity and speed limit.
  */
-s32 Entity_ComputeArcVelocity(struct EwramData_EntityData *entity, s32 x, s32 y, s32 targetX, s32 targetY, s32 height, s32 maxSpeed, u16 gravity, u16 time)
+s32 Entity_ComputeArcVelocity(struct Entity *entity, s32 x, s32 y, s32 targetX, s32 targetY, s32 height, s32 maxSpeed, u16 gravity, u16 time)
 {
     s16 s;
     s32 speed;
@@ -120,7 +120,7 @@ s32 Entity_ComputeArcVelocity(struct EwramData_EntityData *entity, s32 x, s32 y,
 }
 
 /* Move a fraction of the remaining distance towards another entity. */
-static inline s32 MoveAngle(struct EwramData_EntityData *entity, u16 angle, s32 speed, s32 target, s16 acceleration, u16 time)
+static inline s32 MoveAngle(struct Entity *entity, u16 angle, s32 speed, s32 target, s16 acceleration, u16 time)
 {
     s32 step = speed + time * acceleration;
     if ((target > speed && step > target) || (target < speed && step < target))
@@ -134,7 +134,7 @@ static inline s32 MoveAngle(struct EwramData_EntityData *entity, u16 angle, s32 
  * @brief Move toward the supplied entity using distance shifted by the signed
  * interpretation of shift. Return that fixed-point step.
  */
-s32 Entity_MoveTowardEntityFraction(struct EwramData_EntityData *entity, struct EwramData_EntityData *target, u8 shift)
+s32 Entity_MoveTowardEntityFraction(struct Entity *entity, struct Entity *target, u8 shift)
 {
     s32 dx = (entity->posX.whole - target->posX.whole) >> 16;
     s32 dy;
@@ -179,9 +179,9 @@ void SharedObjPalette_ClearSlot(u8 palette)
  * @brief Return integer-pixel Euclidean distance to the actual player as a
  * fixed-point value.
  */
-s32 Entity_DistanceToPlayer(struct EwramData_EntityData *entity)
+s32 Entity_DistanceToPlayer(struct Entity *entity)
 {
-    struct EwramData_EntityData *player = PLAYER_ENTITY;
+    struct Entity *player = PLAYER_ENTITY;
     s32 playerX = player->posX.whole;
     s32 playerY = player->posY.whole;
     s32 dx2;
@@ -197,7 +197,7 @@ s32 Entity_DistanceToPlayer(struct EwramData_EntityData *entity)
 /**
  * @brief Return absolute fixed-point horizontal distance to the player.
  */
-s32 Entity_GetPlayerDistanceX(struct EwramData_EntityData *entity)
+s32 Entity_GetPlayerDistanceX(struct Entity *entity)
 {
     s32 playerX = PLAYER_ENTITY->posX.whole;
     s32 dist = entity->posX.whole - playerX;
@@ -210,7 +210,7 @@ s32 Entity_GetPlayerDistanceX(struct EwramData_EntityData *entity)
 /**
  * @brief Return absolute fixed-point vertical distance to the player.
  */
-s32 Entity_GetPlayerDistanceY(struct EwramData_EntityData *entity)
+s32 Entity_GetPlayerDistanceY(struct Entity *entity)
 {
     s32 playerY = PLAYER_ENTITY->posY.whole;
     s32 dist = entity->posY.whole - playerY;
@@ -223,7 +223,7 @@ s32 Entity_GetPlayerDistanceY(struct EwramData_EntityData *entity)
 /**
  * @brief 689F8 | Distance between two entities (integer part, as 16.16).
  */
-s32 EntityDistance(struct EwramData_EntityData *entity, struct EwramData_EntityData *target)
+s32 EntityDistance(struct Entity *entity, struct Entity *target)
 {
     s32 dx2;
     s32 dy;
@@ -234,12 +234,12 @@ s32 EntityDistance(struct EwramData_EntityData *entity, struct EwramData_EntityD
     return Sqrt(dx2 + dy * dy) << 16;
 }
 
-static inline s16 GetPixelX(struct EwramData_EntityData *entity)
+static inline s16 GetPixelX(struct Entity *entity)
 {
     return entity->posX.split.pixel;
 }
 
-static inline s16 GetPixelY(struct EwramData_EntityData *entity)
+static inline s16 GetPixelY(struct Entity *entity)
 {
     return entity->posY.split.pixel;
 }
@@ -248,9 +248,9 @@ static inline s16 GetPixelY(struct EwramData_EntityData *entity)
  * @brief Return the angle to a point 16 pixels above the player.
  * Each pixel difference is truncated to signed 16 bits before ArcTan2.
  */
-u16 Entity_AngleToPointAbovePlayer(struct EwramData_EntityData *entity)
+u16 Entity_AngleToPointAbovePlayer(struct Entity *entity)
 {
-    struct EwramData_EntityData *player = gEwramData->playerState.player;
+    struct Entity *player = gEwramData->playerState.player;
     s32 x = (s16)(GetPixelX(player) - entity->posX.split.pixel);
     s32 y = (s16)(GetPixelY(player) - entity->posY.split.pixel - 16);
 
@@ -260,7 +260,7 @@ u16 Entity_AngleToPointAbovePlayer(struct EwramData_EntityData *entity)
 /**
  * @brief 68A70 | Angle from entity to target.
  */
-u16 EntityAngleTo(struct EwramData_EntityData *entity, struct EwramData_EntityData *target)
+u16 EntityAngleTo(struct Entity *entity, struct Entity *target)
 {
     return (u16)ArcTan2((s16)(target->posX.split.pixel - entity->posX.split.pixel),
         (s16)(target->posY.split.pixel - entity->posY.split.pixel));
@@ -304,7 +304,7 @@ s32 Screen_MirrorFixedY(s32 y)
  * @brief 68AD4 | Whether the entity lies in the rectangle at (left,
  * top) of size (width, height) (16-bit wrap-around comparison).
  */
-s32 Entity_IsInRect(struct EwramData_EntityData *entity, s32 left_, s32 top_, s32 width_, s32 height_)
+s32 Entity_IsInRect(struct Entity *entity, s32 left_, s32 top_, s32 width_, s32 height_)
 {
     u16 left = left_;
     u16 top = top_;
@@ -321,7 +321,7 @@ s32 Entity_IsInRect(struct EwramData_EntityData *entity, s32 left_, s32 top_, s3
  * @brief Return 1 when the player is right of the entity, -1 when
  * left and 0 at equal fixed-point X.
  */
-s32 Entity_GetPlayerDirectionX(struct EwramData_EntityData *entity)
+s32 Entity_GetPlayerDirectionX(struct Entity *entity)
 {
     s32 playerX = PLAYER_ENTITY->posX.whole;
 
@@ -336,7 +336,7 @@ s32 Entity_GetPlayerDirectionX(struct EwramData_EntityData *entity)
  * @brief Return 1 when the player is below the entity, -1 when
  * above and 0 at equal fixed-point Y.
  */
-s32 Entity_GetPlayerDirectionY(struct EwramData_EntityData *entity)
+s32 Entity_GetPlayerDirectionY(struct Entity *entity)
 {
     s32 playerY = PLAYER_ENTITY->posY.whole;
 
@@ -352,9 +352,9 @@ s32 Entity_GetPlayerDirectionY(struct EwramData_EntityData *entity)
  * player, shifted to fixed point and compared unsigned, is within
  * the supplied limit. This is distinct from the axis-range test.
  */
-s32 Entity_IsPlayerWithinDistance(struct EwramData_EntityData *entity, u32 distance)
+s32 Entity_IsPlayerWithinDistance(struct Entity *entity, u32 distance)
 {
-    struct EwramData_EntityData *player = PLAYER_ENTITY;
+    struct Entity *player = PLAYER_ENTITY;
     s32 playerX = player->posX.whole;
     s32 playerY = player->posY.whole;
     s32 dx2;
@@ -389,7 +389,7 @@ s32 AngleTurnDirection(u16 from, u16 to)
  * @brief Rotate the current position around the supplied center using the
  * original products of values shifted by 8.
  */
-void Entity_RotateAroundPoint(struct EwramData_EntityData *entity, u16 angle, s32 centerX, s32 centerY)
+void Entity_RotateAroundPoint(struct Entity *entity, u16 angle, s32 centerX, s32 centerY)
 {
     s32 cosine = Cos(angle);
     s32 x = ((entity->posX.whole - centerX) >> 8) * (cosine >> 8)
@@ -405,7 +405,7 @@ void Entity_RotateAroundPoint(struct EwramData_EntityData *entity, u16 angle, s3
  * against the supplied step limit in the direction from initial
  * to limit. Return the applied step; this does not set velocity.
  */
-s32 Entity_MoveXWithClampedStep(struct EwramData_EntityData *entity, s32 speed, s32 targetSpeed, s16 accel, u16 steps)
+s32 Entity_MoveXWithClampedStep(struct Entity *entity, s32 speed, s32 targetSpeed, s16 accel, u16 steps)
 {
     s32 step = speed + steps * accel;
 
@@ -420,7 +420,7 @@ s32 Entity_MoveXWithClampedStep(struct EwramData_EntityData *entity, s32 speed, 
  * against the supplied step limit in the direction from initial
  * to limit. Return the applied step; this does not set velocity.
  */
-s32 Entity_MoveYWithClampedStep(struct EwramData_EntityData *entity, s32 speed, s32 targetSpeed, s16 accel, u16 steps)
+s32 Entity_MoveYWithClampedStep(struct Entity *entity, s32 speed, s32 targetSpeed, s16 accel, u16 steps)
 {
     s32 step = speed + steps * accel;
 
@@ -434,7 +434,7 @@ s32 Entity_MoveYWithClampedStep(struct EwramData_EntityData *entity, s32 speed, 
  * @brief Move the entity along angle by step = speed + time * acceleration,
  * clamped so it does not pass target, and return that step.
  */
-s32 Entity_AccelerateAlongAngle(struct EwramData_EntityData *entity, u16 angle, s32 speed, s32 target, s16 acceleration, u16 time)
+s32 Entity_AccelerateAlongAngle(struct Entity *entity, u16 angle, s32 speed, s32 target, s16 acceleration, u16 time)
 {
     s32 step = speed + time * acceleration;
     if ((target > speed && step > target) || (target < speed && step < target))
@@ -449,7 +449,7 @@ s32 Entity_AccelerateAlongAngle(struct EwramData_EntityData *entity, u16 angle, 
  * speed plus acceleration times time, clamped toward its limit.
  * Preserve 16-bit direction truncation and products shifted by 8.
  */
-void Entity_MoveWithTimedAngle(struct EwramData_EntityData *entity, u16 angle, s32 speed, s32 target, s16 acceleration, u16 time)
+void Entity_MoveWithTimedAngle(struct Entity *entity, u16 angle, s32 speed, s32 target, s16 acceleration, u16 time)
 {
     u16 direction = angle * time;
     s32 step = speed + acceleration * time;
@@ -464,7 +464,7 @@ void Entity_MoveWithTimedAngle(struct EwramData_EntityData *entity, u16 angle, s
  * angle plus rate times time against the signed nonzero limit,
  * then multiply by time again to obtain the 16-bit direction.
  */
-void Entity_SetCircularPositionAtTime(struct EwramData_EntityData *entity, s32 centerX, s32 centerY, u32 radius, s32 angle, s32 target, s32 rate, u16 time)
+void Entity_SetCircularPositionAtTime(struct Entity *entity, s32 centerX, s32 centerY, u32 radius, s32 angle, s32 target, s32 rate, u16 time)
 {
     u16 direction;
     s32 current = angle + rate * time;
@@ -480,14 +480,14 @@ void Entity_SetCircularPositionAtTime(struct EwramData_EntityData *entity, s32 c
  * time to Y. Preserve the separate vertical term and shifted
  * sine products; this helper does not update velocity fields.
  */
-void Entity_MoveAtAngleWithVerticalStep(struct EwramData_EntityData *entity, u16 angle, s32 speed, s16 vertical, u16 time)
+void Entity_MoveAtAngleWithVerticalStep(struct Entity *entity, u16 angle, s32 speed, s16 vertical, u16 time)
 {
     entity->posX.whole += (speed >> 8) * (Cos(angle) >> 8);
     entity->posY.whole += (speed >> 8) * (Sin(angle) >> 8) + vertical * time;
 }
 
 /* Rotate an entity position around a fixed center using 8.8 products. */
-static inline void RotateAround(struct EwramData_EntityData *entity, u16 angle, s32 centerX, s32 centerY)
+static inline void RotateAround(struct Entity *entity, u16 angle, s32 centerX, s32 centerY)
 {
     s32 cosine = Cos(angle);
     s32 x = ((entity->posX.whole - centerX) >> 8) * (cosine >> 8)
@@ -504,7 +504,7 @@ static inline void RotateAround(struct EwramData_EntityData *entity, u16 angle, 
  * one sine cycle and amplitude; optionally rotate about the origin.
  * Preserve integer division order and the original duration behavior.
  */
-void Entity_SetSinePathPosition(struct EwramData_EntityData *entity, s32 originX, s32 originY,
+void Entity_SetSinePathPosition(struct Entity *entity, s32 originX, s32 originY,
     u16 rotation, s32 amplitude, s32 travel, u16 duration, u16 time)
 {
     u16 phase = (0x10000 / duration) * time;
@@ -533,7 +533,7 @@ void SharedObjPalette_ResetSlots(void)
  * flipX/flipY each frame; PARTICLE_FLAG_BLINK blinks out over 40 frames.
  * Deleted when the animation ends, otherwise animated.
  */
-void Effect_UpdateParticle(struct EwramData_EntityData *entity)
+void Effect_UpdateParticle(struct Entity *entity)
 {
     if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_X)
         EntityDampVelocityX(entity, 8);
@@ -560,7 +560,7 @@ void Effect_UpdateParticle(struct EwramData_EntityData *entity)
  * @brief Apply optional axis damping, movement, random flips and probabilistic
  * visibility fade. Advance animation probabilistically and delete on animDone.
  */
-void Effect_UpdateRandomlyAnimatedParticle(struct EwramData_EntityData *entity)
+void Effect_UpdateRandomlyAnimatedParticle(struct Entity *entity)
 {
     if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_X)
         EntityDampVelocityX(entity, 8);
@@ -588,7 +588,7 @@ void Effect_UpdateRandomlyAnimatedParticle(struct EwramData_EntityData *entity)
  * then count down to removal. Flag 4 enables visibility blinking
  * and flag 8 enables animation while the timer is nonzero.
  */
-void Effect_UpdateTimedParticle(struct EwramData_EntityData *entity)
+void Effect_UpdateTimedParticle(struct Entity *entity)
 {
     if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_X)
         EntityDampVelocityX(entity, 8);
@@ -613,7 +613,7 @@ void Effect_UpdateTimedParticle(struct EwramData_EntityData *entity)
  * fade. On animDone free the affine slot before deleting; otherwise
  * advance animation. No active source creator is established here.
  */
-void Effect_UpdateAffineParticle(struct EwramData_EntityData *entity)
+void Effect_UpdateAffineParticle(struct Entity *entity)
 {
     if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_X)
         EntityDampVelocityX(entity, 8);
@@ -644,7 +644,7 @@ void Effect_UpdateAffineParticle(struct EwramData_EntityData *entity)
  * random flips. Saturate the timer at 250, optionally hide after
  * 40 and optionally animate every other update; delete on animDone.
  */
-void Effect_UpdateParticleWithDamping(struct EwramData_EntityData *entity)
+void Effect_UpdateParticleWithDamping(struct Entity *entity)
 {
     if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_X)
         EntityDampVelocityX(entity, entity->ext.particle.damping);
@@ -682,7 +682,7 @@ void Effect_UpdateParticleWithDamping(struct EwramData_EntityData *entity)
  * speed times signed pixel differences by the 16-bit distance.
  * Return 1 within one speed step; retain zero-distance division.
  */
-s32 Entity_AimVelocityAtPointByDistance(struct EwramData_EntityData *entity, s32 targetX, s32 targetY, s32 speed)
+s32 Entity_AimVelocityAtPointByDistance(struct Entity *entity, s32 targetX, s32 targetY, s32 speed)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     s32 dx = PIXEL_DIFF(targetX, background->xPos.whole + entity->posX.whole);
@@ -707,7 +707,7 @@ s32 Entity_AimVelocityAtPointByDistance(struct EwramData_EntityData *entity, s32
  * position + camera of background 1) at the world point (targetX,
  * targetY); 1 when the point is at most speed away.
  */
-s32 Entity_AimVelocityAtPoint(struct EwramData_EntityData *entity, s32 targetX, s32 targetY, s32 speed)
+s32 Entity_AimVelocityAtPoint(struct Entity *entity, s32 targetX, s32 targetY, s32 speed)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 dx;
@@ -740,7 +740,7 @@ s32 Entity_AimVelocityAtPoint(struct EwramData_EntityData *entity, s32 targetX, 
  * room point through ArcTan2 and fixed sine products. Return 1
  * when the integer-pixel distance is within the supplied magnitude.
  */
-s32 Entity_AimAccelerationAtPoint(struct EwramData_EntityData *entity, s32 targetX, s32 targetY, s32 speed)
+s32 Entity_AimAccelerationAtPoint(struct Entity *entity, s32 targetX, s32 targetY, s32 speed)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 dx;
@@ -773,7 +773,7 @@ s32 Entity_AimAccelerationAtPoint(struct EwramData_EntityData *entity, s32 targe
  * and move one step; return 1 when the remaining distance is within speed, else
  * 0.
  */
-s32 Entity_MoveTowardPoint(struct EwramData_EntityData *entity, s32 targetX, s32 targetY, s32 speed)
+s32 Entity_MoveTowardPoint(struct Entity *entity, s32 targetX, s32 targetY, s32 speed)
 {
     s32 dx = PIXEL_DIFF(targetX, entity->posX.whole);
     s32 dy;
@@ -806,7 +806,7 @@ static inline s32 PixelCoordinate(s32 origin, s32 value)
  * ceiling and floor regardless of vertical direction. At zero
  * X velocity query both walls; floor correction sets landing velocity.
  */
-s32 Entity_MoveWithPointCollision(struct EwramData_EntityData *entity, s32 landingVelocity, s32 ceilingOffset)
+s32 Entity_MoveWithPointCollision(struct Entity *entity, s32 landingVelocity, s32 ceilingOffset)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     s32 flags = 0;
@@ -852,7 +852,7 @@ s32 Entity_MoveWithPointCollision(struct EwramData_EntityData *entity, s32 landi
 }
 
 /* Move an entity and resolve walls, ceiling and floor in background 1. */
-s32 Entity_MoveWithCollisionAlt(struct EwramData_EntityData *entity, s32 landingVelocity, s32 ceilingOffset, s32 speedLimit)
+s32 Entity_MoveWithCollisionAlt(struct Entity *entity, s32 landingVelocity, s32 ceilingOffset, s32 speedLimit)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     s32 flags = 0;
@@ -911,7 +911,7 @@ s32 Entity_MoveWithCollisionAlt(struct EwramData_EntityData *entity, s32 landing
 }
 
 /* Move an entity and resolve walls, ceiling and floor in background 1. */
-s32 Entity_MoveWithCollision(struct EwramData_EntityData *entity, s32 landingVelocity, s32 ceilingOffset, s32 speedLimit, s16 wallOffset)
+s32 Entity_MoveWithCollision(struct Entity *entity, s32 landingVelocity, s32 ceilingOffset, s32 speedLimit, s16 wallOffset)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     s32 flags = 0;
@@ -980,7 +980,7 @@ static inline s32 QueryCoordinate(s32 origin, s32 value)
  * @brief Move and correct walls, optional ceiling and floor, then classify
  * upper/lower points for tile class 3.
  */
-s32 Entity_MoveWithClassifiedPointCollision(struct EwramData_EntityData *entity, s32 unused, s32 ceilingOffset, s32 checkCeiling)
+s32 Entity_MoveWithClassifiedPointCollision(struct Entity *entity, s32 unused, s32 ceilingOffset, s32 checkCeiling)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     s32 flags = 0;
@@ -1043,7 +1043,7 @@ static inline s32 NegativeCoordinate(s32 origin, s32 value)
         return origin + ((-value) >> 16);
     return origin - (value >> 16);
 }
-s32 Entity_MoveAndCollide(struct EwramData_EntityData *entity, s32 sideOffset, s32 ceilingOffset, s32 checkCeiling, s32 speedLimit)
+s32 Entity_MoveAndCollide(struct Entity *entity, s32 sideOffset, s32 ceilingOffset, s32 checkCeiling, s32 speedLimit)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     s32 flags = 0;
@@ -1116,7 +1116,7 @@ s32 Entity_MoveAndCollide(struct EwramData_EntityData *entity, s32 sideOffset, s
  * 0x80000, optionally checking the supplied ceiling offset. Return
  * wall/floor/ceiling flags and tile-class-3 flags 0x40/0x80.
  */
-s32 Entity_MoveWithOptionalCeilingCollision(struct EwramData_EntityData *entity, s32 landingVelocity, s32 ceilingOffset, s32 checkCeiling)
+s32 Entity_MoveWithOptionalCeilingCollision(struct Entity *entity, s32 landingVelocity, s32 ceilingOffset, s32 checkCeiling)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     s32 flags = 0;
@@ -1182,7 +1182,7 @@ s32 Entity_MoveWithOptionalCeilingCollision(struct EwramData_EntityData *entity,
  * @brief Move and report wall, optional ceiling, floor and class-3 contact
  * flags without position correction or landing velocity assignment.
  */
-s32 Entity_MoveAndProbePointCollision(struct EwramData_EntityData *entity, s32 unused, s32 ceilingOffset, s32 checkCeiling)
+s32 Entity_MoveAndProbePointCollision(struct Entity *entity, s32 unused, s32 ceilingOffset, s32 checkCeiling)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     s32 flags = 0;

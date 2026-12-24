@@ -17,15 +17,15 @@
 #include "hitbox.h"
 #include "entity_hit.h"
 
-void BlueCrow_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void BlueCrow_SpawnDeathParts(struct EwramData_EntityData *entity);
-void BlueCrowDeathPart_Update(struct EwramData_EntityData *entity);
-void BlueCrow_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
-void RedCrow_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void RedCrow_SpawnDeathParts(struct EwramData_EntityData *entity);
-void RedCrowDeathPart_Update(struct EwramData_EntityData *entity);
-void RedCrow_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
-void RedCrow_UpdateDeath(struct EwramData_EntityData *entity);
+void BlueCrow_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void BlueCrow_SpawnDeathParts(struct Entity *entity);
+void BlueCrowDeathPart_Update(struct Entity *entity);
+void BlueCrow_UpdateBestiaryPreview(struct Entity *entity);
+void RedCrow_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void RedCrow_SpawnDeathParts(struct Entity *entity);
+void RedCrowDeathPart_Update(struct Entity *entity);
+void RedCrow_UpdateBestiaryPreview(struct Entity *entity);
+void RedCrow_UpdateDeath(struct Entity *entity);
 
 /* States of BlueCrow (entity->state). */
 enum {
@@ -75,7 +75,7 @@ enum {
  * that fails), start the animation, layer 3, BLUE_CROW_STATE_FLIGHT, hit boxes; BLUE_CROW_STATE_PREVIEW
  * instead when bestiaryPreview is set.
  */
-void EnemyBlueCrowCreate(struct EwramData_EntityData *entity)
+void EnemyBlueCrowCreate(struct Entity *entity)
 {
     u8 *palette = sBlueCrowRedCrowPalette;
     u8 *sheet = sBlueCrowRedCrowSpriteSheet;
@@ -123,7 +123,7 @@ enum {
  * @brief Alive movement: activate near the target, manage flight substates and
  * aim at a point above and beside the player.
  */
-void BlueCrow_UpdateMovement(struct EwramData_EntityData *entity)
+void BlueCrow_UpdateMovement(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 targetX = Target_GetX(entity) + bg->xPos.whole;
@@ -220,7 +220,7 @@ void BlueCrow_UpdateMovement(struct EwramData_EntityData *entity)
  * @brief Death state (2): spawn two parts, drop rewards and fall with
  * hit/fragment effects. Restore the palette and update animation internally.
  */
-void BlueCrow_UpdateDeath(struct EwramData_EntityData *entity)
+void BlueCrow_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -253,9 +253,9 @@ void BlueCrow_UpdateDeath(struct EwramData_EntityData *entity)
  * @brief Spawn two frame-8 death parts at opposite offsets, copying the
  * owner palette and selecting mirrored movement by index.
  */
-void BlueCrow_SpawnDeathParts(struct EwramData_EntityData *entity)
+void BlueCrow_SpawnDeathParts(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     s32 i;
 
     for (i = 0; i <= 1; i++)
@@ -294,7 +294,7 @@ enum {
  * the timer bit, then request deletion after two countdowns. Exact visual
  * unresolved.
  */
-void BlueCrowDeathPart_Update(struct EwramData_EntityData *entity)
+void BlueCrowDeathPart_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -335,7 +335,7 @@ void BlueCrowDeathPart_Update(struct EwramData_EntityData *entity)
  * BLUE_CROW_STATE_DEATH -> BlueCrow_UpdateDeath, otherwise the normal behaviour
  * (BlueCrow_UpdateMovement) unless Enemy_IsStunned says otherwise.
  */
-void EnemyBlueCrowUpdate(struct EwramData_EntityData *entity)
+void EnemyBlueCrowUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -366,7 +366,7 @@ void EnemyBlueCrowUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief Bestiary state (3): select animation 0 once and update it.
  */
-void BlueCrow_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void BlueCrow_UpdateBestiaryPreview(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
@@ -381,7 +381,7 @@ void BlueCrow_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * @brief Apply enemy damage; on defeat enter death BLUE_CROW_STATE_DEATH with the
  * substate counters reset. The death helper owns reward drops.
  */
-void BlueCrow_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void BlueCrow_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -395,7 +395,7 @@ void BlueCrow_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
  * @brief CA04C | Red Crow create: like EnemyBlueCrowCreate, but palette
  * argument 1 for Entity_LoadGraphics.
  */
-void EnemyRedCrowCreate(struct EwramData_EntityData *entity)
+void EnemyRedCrowCreate(struct Entity *entity)
 {
     u8 *palette = sBlueCrowRedCrowPalette;
     u8 *sheet = sBlueCrowRedCrowSpriteSheet;
@@ -433,7 +433,7 @@ enum {
  * and accelerating flight, optionally play a reset animation when out
  * of range. Preserve facing changes and timer-underflow completion.
  */
-void RedCrow_UpdateMovement(struct EwramData_EntityData *entity)
+void RedCrow_UpdateMovement(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -545,7 +545,7 @@ void RedCrow_UpdateMovement(struct EwramData_EntityData *entity)
  * @brief Death state (2): spawn two parts, drop rewards and fall with
  * hit/fragment effects. Restore the palette and update animation internally.
  */
-void RedCrow_UpdateDeath(struct EwramData_EntityData *entity)
+void RedCrow_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -578,9 +578,9 @@ void RedCrow_UpdateDeath(struct EwramData_EntityData *entity)
  * @brief Spawn two frame-8 death parts at opposite offsets, copying the
  * owner palette and selecting mirrored movement by index.
  */
-void RedCrow_SpawnDeathParts(struct EwramData_EntityData *entity)
+void RedCrow_SpawnDeathParts(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     s32 i;
 
     for (i = 0; i <= 1; i++)
@@ -612,7 +612,7 @@ void RedCrow_SpawnDeathParts(struct EwramData_EntityData *entity)
  * the timer bit, then request deletion after two countdowns. Exact visual
  * unresolved.
  */
-void RedCrowDeathPart_Update(struct EwramData_EntityData *entity)
+void RedCrowDeathPart_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -651,7 +651,7 @@ void RedCrowDeathPart_Update(struct EwramData_EntityData *entity)
 /**
  * @brief CA544 | Same as EnemyBlueCrowUpdate.
  */
-void EnemyRedCrowUpdate(struct EwramData_EntityData *entity)
+void EnemyRedCrowUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -682,7 +682,7 @@ void EnemyRedCrowUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief Bestiary state (3): select animation 0 once and update it.
  */
-void RedCrow_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void RedCrow_UpdateBestiaryPreview(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
@@ -697,7 +697,7 @@ void RedCrow_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * @brief Apply enemy damage; on defeat enter death RED_CROW_STATE_DEATH with the
  * substate counters reset. The death helper owns reward drops.
  */
-void RedCrow_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void RedCrow_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {

@@ -33,11 +33,11 @@
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 extern const u16 sEnemyNameTextIds[];
 
-void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page);
-s32 BestiaryMenu_SpawnEnemyPreview(struct EwramData_EntityData *menu);
-void BestiaryMenu_DrawDetailTitle(struct EwramData_EntityData *page);
+void BestiaryMenu_DrawEntry(struct Entity *page);
+s32 BestiaryMenu_SpawnEnemyPreview(struct Entity *menu);
+void BestiaryMenu_DrawDetailTitle(struct Entity *page);
 s32 BestiaryMenu_DrawDescription(s32 id, s32 mode);
-void BestiaryMenu_PrintDrops(struct EwramData_EntityData *menu);
+void BestiaryMenu_PrintDrops(struct Entity *menu);
 void BestiaryMenu_DrawAttributeIcon(s32 x, s32 y, s32 type);
 
 /* entity->subState of BestiaryMenu_ */
@@ -56,7 +56,7 @@ enum {
  *
  * @return 1 when the cursor moved, 0 otherwise
  */
-s32 BestiaryMenu_MoveCursor(struct EwramData_EntityData *page, s32 input)
+s32 BestiaryMenu_MoveCursor(struct Entity *page, s32 input)
 {
     s32 moved = 0;
     s32 cursor;
@@ -119,7 +119,7 @@ enum {
  * preview (BestiaryMenu_SpawnEnemyPreview) and the list
  * (BestiaryMenu_DrawEntry); leaving mode 3 switches to mode 7 with timer = 1.
  */
-void BestiaryMenu_UpdateDetailScreen(struct EwramData_EntityData *entity)
+void BestiaryMenu_UpdateDetailScreen(struct Entity *entity)
 {
     u8 *set;
 
@@ -166,16 +166,16 @@ void BestiaryMenu_UpdateDetailScreen(struct EwramData_EntityData *entity)
  * the template index, then call the template's createFunc. Non-void in
  * the original (returns through r1) but no value is returned.
  */
-s32 BestiaryMenu_SpawnEnemyPreview(struct EwramData_EntityData *menu)
+s32 BestiaryMenu_SpawnEnemyPreview(struct Entity *menu)
 {
     u8 index = menu->ext.menuPage.cursor;
     const struct EntityTemplate *template = &sEnemyData[index];
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
 
     Heap_Reset();
     /* The original adds the slot offset to the loaded gEwramData in place. */
-    entity = (struct EwramData_EntityData *)gEwramData;
-    entity = (struct EwramData_EntityData *)((u32)entity + OFFSET_OF(struct EwramData, entityData[18]));
+    entity = (struct Entity *)gEwramData;
+    entity = (struct Entity *)((u32)entity + OFFSET_OF(struct EwramData, entityData[18]));
     Sprite_Free(entity, 1);
     Hit_Disable(entity);
     entity = Entity_CreateObject(EntityUpdateNothing);
@@ -198,7 +198,7 @@ s32 BestiaryMenu_SpawnEnemyPreview(struct EwramData_EntityData *menu)
  * and its soul name (only when the soul is owned), up/down (or L/R) moves to
  * the previous / next defeated enemy, B closes the view.
  */
-void BestiaryMenu_UpdateDetail(struct EwramData_EntityData *page)
+void BestiaryMenu_UpdateDetail(struct Entity *page)
 {
     const struct EntityTemplate *entry;
     s32 new;
@@ -286,7 +286,7 @@ void BestiaryMenu_UpdateDetail(struct EwramData_EntityData *page)
  * memcpy calls on byte offsets: the builtin expands the even (2-aligned)
  * destinations to ldrh/strh and keeps the library call for the odd ones.
  */
-void BestiaryMenu_Close(struct EwramData_EntityData *page)
+void BestiaryMenu_Close(struct Entity *page)
 {
     BestiaryMenu_ReleaseResources();
     gEwramData->gameState.bestiaryPreview = 0;
@@ -314,7 +314,7 @@ void BestiaryMenu_ReleaseResources(void)
     s32 i;
     s32 bg;
     s32 n;
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
 
     for (i = 0; i <= 3; i++)
     {
@@ -335,7 +335,7 @@ void BestiaryMenu_ReleaseResources(void)
             EntityGetSlot(entity);
             Sprite_Free(entity, 1);
             Hit_Disable(entity);
-            DMA_FILL_32(3, 0, entity, sizeof(struct EwramData_EntityData));
+            DMA_FILL_32(3, 0, entity, sizeof(struct Entity));
             entity->spriteSlot = 0xFF;
         }
     }
@@ -391,7 +391,7 @@ s32 MenuText_Measure(s32 text, s32 mode)
  * @brief Draw the enemy entry under the cursor: number, HP, EXP, drop names,
  * detail title, description, weak/resist icons and soul icon.
  */
-void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
+void BestiaryMenu_DrawEntry(struct Entity *page)
 {
     const struct EntityTemplate *entry;
     s32 num;
@@ -513,7 +513,7 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
  * obtained (enemyDropFlags) prints text 10, no drop
  * prints TEXT_NONE.
  */
-void BestiaryMenu_PrintDrops(struct EwramData_EntityData *menu)
+void BestiaryMenu_PrintDrops(struct Entity *menu)
 {
     struct EwramData *ewram = gEwramData;
     struct PlayerStatus *player = &ewram->playerStatus;
@@ -548,7 +548,7 @@ void BestiaryMenu_PrintDrops(struct EwramData_EntityData *menu)
  * Note: total is used uninitialised when the entry has no soul, as in
  * the original.
  */
-void BestiaryMenu_DrawDetailTitle(struct EwramData_EntityData *page)
+void BestiaryMenu_DrawDetailTitle(struct Entity *page)
 {
     s32 id;
     const struct EntityTemplate *entry;
@@ -674,7 +674,7 @@ enum {
  * cursor (name, number), blank rows, the page counter and the header;
  * state 0 first clears the rows.
  */
-void BestiaryMenu_DrawList(struct EwramData_EntityData *page)
+void BestiaryMenu_DrawList(struct Entity *page)
 {
     s32 n;
     s32 id;

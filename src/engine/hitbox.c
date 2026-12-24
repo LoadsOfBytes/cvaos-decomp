@@ -33,7 +33,7 @@ extern struct Rect16 gPlayerHurtRect;
  *
  * @return 1 on overlap, 0 otherwise (also when either hitbox is 1 pixel wide or high)
  */
-u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struct EwramData_EntityData *e2, struct SpriteBox *hb2)
+u32 HitBox_Overlap(struct Entity *e1, struct SpriteBox *hb1, struct Entity *e2, struct SpriteBox *hb2)
 {
     s32 l1, r1, l2, r2;
 
@@ -125,7 +125,7 @@ u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struc
 /**
  * @brief 415A8 | Same as HitBox_SetHitRect.
  */
-void HitBox_SetHitRect2(struct EwramData_EntityData *entity, struct SpriteBox *box)
+void HitBox_SetHitRect2(struct Entity *entity, struct SpriteBox *box)
 {
     s32 size;
 
@@ -163,7 +163,7 @@ void HitBox_SetHitRect2(struct EwramData_EntityData *entity, struct SpriteBox *b
  * @param box Hitbox (signed offset, width, height)
  * @return 1 on overlap, 0 otherwise (also when the rectangle or the hitbox is degenerate)
  */
-u32 HitBox_OverlapsHitRect(struct EwramData_EntityData *entity, struct SpriteBox *box)
+u32 HitBox_OverlapsHitRect(struct Entity *entity, struct SpriteBox *box)
 {
     s32 left;
     s32 right;
@@ -222,7 +222,7 @@ u32 HitBox_OverlapsHitRect(struct EwramData_EntityData *entity, struct SpriteBox
     return 0;
 }
 
-u32 HitBox_OverlapsRect(struct Rect16 *rect, struct EwramData_EntityData *entity, struct SpriteBox *box)
+u32 HitBox_OverlapsRect(struct Rect16 *rect, struct Entity *entity, struct SpriteBox *box)
 {
     s32 left;
     s32 right;
@@ -328,13 +328,13 @@ u32 Hit_Check(u8 *a, u8 *b)
     dst = b + 0x70;
     hb = &gEntityBoxes[a[0x73]];
     hb2 = &gEntityBoxes[b[0x73]];
-    HitBox_SetHitRect2((struct EwramData_EntityData *)b, (struct SpriteBox *)&hb2->body);
-    if (HitBox_OverlapsHitRect((struct EwramData_EntityData *)a, (struct SpriteBox *)&hb->attack))
+    HitBox_SetHitRect2((struct Entity *)b, (struct SpriteBox *)&hb2->body);
+    if (HitBox_OverlapsHitRect((struct Entity *)a, (struct SpriteBox *)&hb->attack))
     {
         AddHit(dst, src);
         return 1;
     }
-    if (src[1] == 0 && HitBox_OverlapsHitRect((struct EwramData_EntityData *)a, (struct SpriteBox *)&hb->body))
+    if (src[1] == 0 && HitBox_OverlapsHitRect((struct Entity *)a, (struct SpriteBox *)&hb->body))
     {
         AddHit(dst, src);
         return 2;
@@ -351,7 +351,7 @@ u32 Hit_CheckPlayerAttack(u8 *e)
     src = (u8 *)gEwramData->playerState.player + 0x70;
     dst = e + 0x70;
     hb = &gEntityBoxes[e[0x73]].body;
-    if (HitBox_OverlapsRect((void *)&gPlayerAttackRect, (struct EwramData_EntityData *)e, hb))
+    if (HitBox_OverlapsRect((void *)&gPlayerAttackRect, (struct Entity *)e, hb))
     {
         if (dst[4] == 0)
         {
@@ -384,12 +384,12 @@ u32 Hit_CheckPlayerHurt(u8 *e)
     src = e + 0x70;
     hb = &gEntityBoxes[e[0x73]];
     rect = (void *)&gPlayerHurtRect;
-    if (HitBox_OverlapsRect(rect, (struct EwramData_EntityData *)e, (struct SpriteBox *)&hb->attack))
+    if (HitBox_OverlapsRect(rect, (struct Entity *)e, (struct SpriteBox *)&hb->attack))
     {
         AddHit(dst, src);
         return 1;
     }
-    if (src[1] == 0 && HitBox_OverlapsRect(rect, (struct EwramData_EntityData *)e, (struct SpriteBox *)&hb->body))
+    if (src[1] == 0 && HitBox_OverlapsRect(rect, (struct Entity *)e, (struct SpriteBox *)&hb->body))
     {
         AddHit(dst, src);
         return 2;
@@ -405,7 +405,7 @@ u32 Hit_CheckPlayerHurt(u8 *e)
  * @param entity Entity
  * @return 1, or 0 when the hit block is inactive
  */
-s32 HitBox_GetBoxes(struct SpriteBox *attack, struct SpriteBox *body, struct EwramData_EntityData *entity)
+s32 HitBox_GetBoxes(struct SpriteBox *attack, struct SpriteBox *body, struct Entity *entity)
 {
     struct SpriteBox *src;
     struct EntityHit *hit = &entity->hit;
@@ -498,7 +498,7 @@ u32 Hit_CheckPair(struct HitResult *res, u8 *a, u8 *b)
  *
  * @return res->flags
  */
-u16 Hit_CheckWithPlayer(struct HitResult *res, struct EwramData_EntityData *entity)
+u16 Hit_CheckWithPlayer(struct HitResult *res, struct Entity *entity)
 {
     u8 *b = (u8 *)entity;
     struct HitInfo *pi;
@@ -565,7 +565,7 @@ u16 Hit_CheckWithPlayer(struct HitResult *res, struct EwramData_EntityData *enti
             {
                 res->flags |= 2;
                 res->typeB = ie->type;
-                HitBox_SetHitRect2((struct EwramData_EntityData *)e, (struct SpriteBox *)hb0);
+                HitBox_SetHitRect2((struct Entity *)e, (struct SpriteBox *)hb0);
                 res->box = *(struct Box8 *)&gEwramData->hitRectLeft;
                 if (ie->onHit != NULL)
                     ie->onHit(e, b, res);
@@ -593,7 +593,7 @@ u16 Hit_CheckWithPlayer(struct HitResult *res, struct EwramData_EntityData *enti
                     continue;
                 res->flags |= 8;
                 res->typeB = ie->type;
-                HitBox_SetHitRect2((struct EwramData_EntityData *)e, (struct SpriteBox *)hb);
+                HitBox_SetHitRect2((struct Entity *)e, (struct SpriteBox *)hb);
                 res->box = *(struct Box8 *)&gEwramData->hitRectLeft;
                 if (ie->onHit != NULL)
                     ie->onHit(e, b, res);
@@ -625,7 +625,7 @@ u16 Hit_CheckWithPlayer(struct HitResult *res, struct EwramData_EntityData *enti
                 continue;
             res->flags |= 0x10;
             res->typeB = ie2->type;
-            HitBox_SetHitRect2((struct EwramData_EntityData *)e2, (struct SpriteBox *)hb2);
+            HitBox_SetHitRect2((struct Entity *)e2, (struct SpriteBox *)hb2);
             res->box = *(struct Box8 *)&gEwramData->hitRectLeft;
             if (ie2->onHit != NULL)
                 ie2->onHit(e2, b, res);
@@ -652,7 +652,7 @@ u16 Hit_CheckWithPlayer(struct HitResult *res, struct EwramData_EntityData *enti
  * flipX/flipY. */
 void HitBox_UpdatePlayerRects(void)
 {
-    struct EwramData_EntityData *p;
+    struct Entity *p;
     struct SpriteBox *b0;
     struct SpriteBox *b1;
     struct Rect16 *r;
@@ -715,7 +715,7 @@ void HitBox_UpdatePlayerRects(void)
  *
  * @param entity Entity
  */
-void Hit_UpdateTimers(struct EwramData_EntityData *entity)
+void Hit_UpdateTimers(struct Entity *entity)
 {
     struct EntityHit *hit = &entity->hit;
 
@@ -746,7 +746,7 @@ void Hit_UpdateTimers(struct EwramData_EntityData *entity)
  * @param type Attack type
  * @return 1 on success, 0 when all three entries hold other types
  */
-s32 Hit_AddHitBy(struct EwramData_EntityData *entity, s32 type)
+s32 Hit_AddHitBy(struct Entity *entity, s32 type)
 {
     struct EntityHit *hit = &entity->hit;
 
@@ -801,7 +801,7 @@ void HitBox_ClearAll(void)
  * @param onHurt Callback when this entity is hit (a function address)
  * @return Always 1
  */
-s32 Hit_Enable(struct EwramData_EntityData *entity, s32 type, void *onHit, void *onHurt)
+s32 Hit_Enable(struct Entity *entity, s32 type, void *onHit, void *onHurt)
 {
     struct EntityHit *hit = &entity->hit;
 
@@ -829,7 +829,7 @@ s32 Hit_Enable(struct EwramData_EntityData *entity, s32 type, void *onHit, void 
  * @param onHurt Callback when this entity is hit (a function address)
  * @return Always 1
  */
-s32 Hit_EnableContact(struct EwramData_EntityData *entity, s32 type, void *onHit, void *onHurt)
+s32 Hit_EnableContact(struct Entity *entity, s32 type, void *onHit, void *onHurt)
 {
     struct EntityHit *hit = &entity->hit;
 
@@ -858,7 +858,7 @@ s32 Hit_EnableContact(struct EwramData_EntityData *entity, s32 type, void *onHit
  * @param onHurt Callback when this entity is hit
  * @return Always 1
  */
-s32 Hit_EnableContactEx(struct EwramData_EntityData *entity, s32 type, s32 unused, void *onHit, void *onHurt)
+s32 Hit_EnableContactEx(struct Entity *entity, s32 type, s32 unused, void *onHit, void *onHurt)
 {
     struct EntityHit *hit = &entity->hit;
 
@@ -882,7 +882,7 @@ s32 Hit_EnableContactEx(struct EwramData_EntityData *entity, s32 type, s32 unuse
  *
  * @param entity Entity
  */
-void Hit_Disable(struct EwramData_EntityData *entity)
+void Hit_Disable(struct Entity *entity)
 {
     struct EntityHit *hit = &entity->hit;
 
@@ -906,7 +906,7 @@ void Hit_Disable(struct EwramData_EntityData *entity)
  * @param box SpriteBox (byte aligned, copied byte by byte)
  * @return 0 when the hit block is inactive, otherwise 1
  */
-s32 HitBox_SetAttack(struct EwramData_EntityData *entity, const void *box)
+s32 HitBox_SetAttack(struct Entity *entity, const void *box)
 {
     struct EntityHit *hit = &entity->hit;
 
@@ -932,7 +932,7 @@ s32 HitBox_SetAttack(struct EwramData_EntityData *entity, const void *box)
  * @param box Packed box (x, y, width, height bytes)
  * @return 0 when the hit block is inactive, otherwise 1
  */
-s32 HitBox_SetAttackRaw(struct EwramData_EntityData *entity, s32 box)
+s32 HitBox_SetAttackRaw(struct Entity *entity, s32 box)
 {
     struct EntityHit *hit = &entity->hit;
 
@@ -952,7 +952,7 @@ s32 HitBox_SetAttackRaw(struct EwramData_EntityData *entity, s32 box)
  * @param box SpriteBox (byte aligned, copied byte by byte)
  * @return 0 when the hit block is inactive, otherwise 1
  */
-s32 HitBox_SetBody(struct EwramData_EntityData *entity, void *box)
+s32 HitBox_SetBody(struct Entity *entity, void *box)
 {
     struct EntityHit *hit = &entity->hit;
 
@@ -977,7 +977,7 @@ s32 HitBox_SetBody(struct EwramData_EntityData *entity, void *box)
  * @param box Packed box (x, y, width, height bytes)
  * @return 0 when the hit block is inactive, otherwise 1
  */
-s32 HitBox_SetBodyRaw(struct EwramData_EntityData *entity, s32 box)
+s32 HitBox_SetBodyRaw(struct Entity *entity, s32 box)
 {
     struct EntityHit *hit = &entity->hit;
 
@@ -999,7 +999,7 @@ struct RectangleWords {
  * @brief Unreferenced: when the entity hit is enabled, store the rectangles of
  * its two hit boxes in first/second and return 1, else 0.
  */
-s32 HitBox_GetBothRects(struct RectangleWords *first, struct RectangleWords *second, struct EwramData_EntityData *entity)
+s32 HitBox_GetBothRects(struct RectangleWords *first, struct RectangleWords *second, struct Entity *entity)
 {
     struct EntityHit *state = &entity->hit;
     if (state->flags & 1)
@@ -1019,7 +1019,7 @@ s32 HitBox_GetBothRects(struct RectangleWords *first, struct RectangleWords *sec
  * @brief Unreferenced: clear the hit record (attacker and timer) of the given
  * attacker in the entity's three slots; return 1 when found.
  */
-s32 Hit_ClearHitBy(struct EwramData_EntityData *entity, s32 attacker)
+s32 Hit_ClearHitBy(struct Entity *entity, s32 attacker)
 {
     struct EntityHit *hit = &entity->hit;
     if (hit->hitBy[0] == attacker)
@@ -1046,7 +1046,7 @@ s32 Hit_ClearHitBy(struct EwramData_EntityData *entity, s32 attacker)
  * @brief Copy three hit-history slots from owner to entity, check collision
  * with the player and copy them back only when the check reports a hit.
  */
-u16 Hit_CheckWithPlayerSharedHistory(struct HitResult *res, struct EwramData_EntityData *entity, struct EwramData_EntityData *owner)
+u16 Hit_CheckWithPlayerSharedHistory(struct HitResult *res, struct Entity *entity, struct Entity *owner)
 {
     s32 i;
     u32 hit;
@@ -1080,7 +1080,7 @@ void Hit_SetTimerOverride(s32 index, s32 value)
  * @brief Return the EntityBoxes record indexed by the entity hit boxSlot,
  * retaining unchecked indexing.
  */
-struct EntityBoxes *Hit_GetEntityBoxes(struct EwramData_EntityData *entity)
+struct EntityBoxes *Hit_GetEntityBoxes(struct Entity *entity)
 {
     return &gEntityBoxes[entity->hit.boxSlot];
 }

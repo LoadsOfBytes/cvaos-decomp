@@ -196,7 +196,7 @@ const u8 pad_080e1f92[] = { 0, 0 };
 void DebugTestMenu_UpdateTestEnemySpawner(struct DebugEnemySpawnerState *spawner)
 {
     s32 i;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     switch (spawner->state)
     {
@@ -375,7 +375,7 @@ s32 DebugTestMenu_EnemyTest(void)
     u8 unused[0x40];
     s32 flip;
     s32 i;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     struct PlayerStatus *playerStatus;
     struct GameState *gameState;
     const struct EntityTemplate *enemy;
@@ -557,7 +557,7 @@ const OBJ_GFX_FRAME_LIST(4) sDebugTestMenuGfx = {
  * @brief OBJTEST viewer entity: show the sprite at sJuliusSpriteSheet and step
  * its animation index with Up/Down.
  */
-void DebugTestMenuObjTestViewer_Update(struct EwramData_EntityData *entity)
+void DebugTestMenuObjTestViewer_Update(struct Entity *entity)
 {
     s32 gfx;
 
@@ -662,7 +662,7 @@ s32 DebugTestMenu_SoundTest(void)
 s32 DebugTestMenu_ObjTest(void)
 {
     u8 unused[0x40];
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     switch (gEwramData->debugMenuWork.state)
     {
@@ -695,7 +695,7 @@ void DebugTestMenu_UnusedStub(void)
  * @brief Carry callback of the debug platform: when flagged, copy its x
  * fraction to the player and return its x velocity.
  */
-s32 DebugPlatform_GetCarryVelocity(struct EwramData_EntityData *entity)
+s32 DebugPlatform_GetCarryVelocity(struct Entity *entity)
 {
     if ((u8)entity->ext.debug.platformCarrying == 0)
         return 0;
@@ -709,12 +709,12 @@ s32 DebugPlatform_GetCarryVelocity(struct EwramData_EntityData *entity)
  * @brief Take player attack damage; at zero HP start the falling death state
  * 2. Show the damage number.
  */
-void DebugTestEnemy_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void DebugTestEnemy_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     s32 attackPower;
 
     attackPower = (s16)Player_CalculateAttackPower(hit[2]);
-    Hit_ResolveDamageWide(entity, (struct EwramData_EntityData *)attacker, hit, attackPower);
+    Hit_ResolveDamageWide(entity, (struct Entity *)attacker, hit, attackPower);
     entity->hitFlashTimer = 8;
 
     entity->hp -= attackPower;
@@ -735,7 +735,7 @@ void DebugTestEnemy_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
  * @brief While alive and the hit-flash timer runs, alternate palette 4 and
  * return 1.
  */
-s32 DebugTestEnemy_UpdateHitFlash(struct EwramData_EntityData *entity)
+s32 DebugTestEnemy_UpdateHitFlash(struct Entity *entity)
 {
     if ((s16)entity->hp > 0)
     {
@@ -760,7 +760,7 @@ s32 DebugTestEnemy_UpdateHitFlash(struct EwramData_EntityData *entity)
  * @brief Debug test enemy (100 HP): circle with a knockback impulse, on death
  * fall with random effects and delete itself.
  */
-void DebugTestEnemy_Update(struct EwramData_EntityData *entity)
+void DebugTestEnemy_Update(struct Entity *entity)
 {
     struct HitResult result;
     s32 gfx;
@@ -845,7 +845,7 @@ void DebugTestEnemy_Update(struct EwramData_EntityData *entity)
 /**
  * @brief Knock the player away and apply contact damage.
  */
-void DebugTestEnemy_OnPlayerContact(struct EwramData_EntityData *entity)
+void DebugTestEnemy_OnPlayerContact(struct Entity *entity)
 {
     struct PlayerContactDamage subroutine_arg0;
     s32 knockbackX;

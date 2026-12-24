@@ -30,17 +30,17 @@
 /* Triton movement (Triton_UpdateMove) and attack: fire the homing shot, or raise the spear and emit wave
  * particles until the spear comes back. */
 
-void Triton_SpawnHomingShot(struct EwramData_EntityData *, s32, s32);
-void Triton_SpawnWaveParticle(struct EwramData_EntityData *, s32, s32);
+void Triton_SpawnHomingShot(struct Entity *, s32, s32);
+void Triton_SpawnWaveParticle(struct Entity *, s32, s32);
 
-void TritonSpear_Update(struct EwramData_EntityData *);
-void TritonSpear_DamagePlayerOnContact(struct EwramData_EntityData *);
-void TritonSpear_SpawnEffect(struct EwramData_EntityData *, s32, s32);
-void TritonHomingShot_DamagePlayerOnContact(struct EwramData_EntityData *);
-void TritonHomingShot_OnHit(struct EwramData_EntityData *);
-void TritonHomingShot_Update(struct EwramData_EntityData *entity);
-void TritonWaveParticle_Update(struct EwramData_EntityData *entity);
-void TritonEffect_Update(struct EwramData_EntityData *);
+void TritonSpear_Update(struct Entity *);
+void TritonSpear_DamagePlayerOnContact(struct Entity *);
+void TritonSpear_SpawnEffect(struct Entity *, s32, s32);
+void TritonHomingShot_DamagePlayerOnContact(struct Entity *);
+void TritonHomingShot_OnHit(struct Entity *);
+void TritonHomingShot_Update(struct Entity *entity);
+void TritonWaveParticle_Update(struct Entity *entity);
+void TritonEffect_Update(struct Entity *);
 
 /* States of Triton (entity->state). */
 enum {
@@ -92,7 +92,7 @@ enum {
 };
 
 /* Triton: dispatch movement, attack, death fade and display states. */
-void EnemyTritonUpdate(struct EwramData_EntityData *entity)
+void EnemyTritonUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state != TRITON_STATE_DEATH)
@@ -134,9 +134,9 @@ void EnemyTritonUpdate(struct EwramData_EntityData *entity)
 
 /* Create the Triton with its spear (Triton_CreateSpear) and contact
  * callbacks. */
-void EnemyTritonCreate(struct EwramData_EntityData *entity)
+void EnemyTritonCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *spear;
+    struct Entity *spear;
     if (!Triton_LoadGraphics(entity))
     {
         EntityDelete(entity);
@@ -169,7 +169,7 @@ void EnemyTritonCreate(struct EwramData_EntityData *entity)
 
 /* Triton movement: wait for the target in range, walk/swim towards it,
  * turn around, and switch to the attack (TRITON_STATE_ATTACK) when close enough. */
-void Triton_UpdateMove(struct EwramData_EntityData *entity)
+void Triton_UpdateMove(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s32 flags;
@@ -275,9 +275,9 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
  * homing shot (Triton_SpawnHomingShot) or send wave particles
  * (Triton_SpawnWaveParticle); then back to TRITON_STATE_MOVE.
  */
-void Triton_UpdateAttack(struct EwramData_EntityData *entity)
+void Triton_UpdateAttack(struct Entity *entity)
 {
-    struct EwramData_EntityData *spear = entity->ext.triton.spear;
+    struct Entity *spear = entity->ext.triton.spear;
     switch (entity->subState)
     {
     case TRITON_ATTACK_CHOOSE:
@@ -383,9 +383,9 @@ void Triton_UpdateAttack(struct EwramData_EntityData *entity)
  * set palette, timer 0x28, TRITON_STATE_DEATH). Same template as
  * WingedSkeleton_OnHit.
  */
-void Triton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Triton_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
     entity->hp = Hp_Subtract(entity->hp, damage);
@@ -405,10 +405,10 @@ void Triton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 /* Create the Triton's spear (TritonSpear_Update) with its own affine slot,
  * hit box -3, -15, 6x6 and contact callback
  * TritonSpear_DamagePlayerOnContact. */
-struct EwramData_EntityData *Triton_CreateSpear(struct EwramData_EntityData *owner)
+struct Entity *Triton_CreateSpear(struct Entity *owner)
 {
     struct SpriteBox box;
-    struct EwramData_EntityData *part = Entity_CreateObject(TritonSpear_Update);
+    struct Entity *part = Entity_CreateObject(TritonSpear_Update);
     if (part != NULL)
     {
         s32 graphics;
@@ -452,9 +452,9 @@ struct EwramData_EntityData *Triton_CreateSpear(struct EwramData_EntityData *own
 #define PIXEL(v) ((v) < 0 ? -((-(v)) >> 16) : (v) >> 16)
 /* Triton spear update. Angle targets are derived from a point 24 pixels
  * below the spear. */
-void TritonSpear_Update(struct EwramData_EntityData *spear)
+void TritonSpear_Update(struct Entity *spear)
 {
-    struct EwramData_EntityData *owner = spear->ext.tritonSpear.owner;
+    struct Entity *owner = spear->ext.tritonSpear.owner;
     struct HitResult result;
     s8 offsets[32];
     struct SpriteBox box;
@@ -704,9 +704,9 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
 
 /* Create the homing shot (TritonHomingShot_Update) at the owner + (x, y),
  * starting towards the side the target is on. */
-void Triton_SpawnHomingShot(struct EwramData_EntityData *owner, s32 x, s32 y)
+void Triton_SpawnHomingShot(struct Entity *owner, s32 x, s32 y)
 {
-    struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, TritonHomingShot_Update);
+    struct Entity *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, TritonHomingShot_Update);
     struct SpriteBox box = { -2, -2, 4, 4 };
     if (shot != NULL)
     {
@@ -738,7 +738,7 @@ void Triton_SpawnHomingShot(struct EwramData_EntityData *owner, s32 x, s32 y)
 /* Homing shot: after 50 frames accelerate towards the target (at most
  * SHOT_MAX_SPEED horizontally and half of it vertically); despawn after 180
  * frames. */
-void TritonHomingShot_Update(struct EwramData_EntityData *entity)
+void TritonHomingShot_Update(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->animScriptIndex == 7 && entity->animDone)
@@ -785,9 +785,9 @@ void TritonHomingShot_Update(struct EwramData_EntityData *entity)
 
 /* Create the wave particle (TritonWaveParticle_Update) at the owner + (x,
  * y), its starting angle depending on the owner's facing. */
-void Triton_SpawnWaveParticle(struct EwramData_EntityData *owner, s32 x, s32 y)
+void Triton_SpawnWaveParticle(struct Entity *owner, s32 x, s32 y)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, TritonWaveParticle_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, TritonWaveParticle_Update);
     if (effect != NULL)
     {
         s32 graphics;
@@ -815,7 +815,7 @@ void Triton_SpawnWaveParticle(struct EwramData_EntityData *owner, s32 x, s32 y)
 }
 /* Wave particle: swing the angle back and forth while moving, blink out
  * and despawn after 60 frames or off screen. */
-void TritonWaveParticle_Update(struct EwramData_EntityData *entity)
+void TritonWaveParticle_Update(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state == 0)
@@ -842,7 +842,7 @@ void TritonWaveParticle_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 87C24 | Same as DevilPart_DamagePlayerOnContact.
  */
-void TritonSpear_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void TritonSpear_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -857,7 +857,7 @@ void TritonSpear_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 
 /* Homing shot contact: Player_ApplyContactDamage at the position and set
  * timer to 0xFA. */
-void TritonHomingShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void TritonHomingShot_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage effect;
     effect.attack = entity->attack;
@@ -871,15 +871,15 @@ void TritonHomingShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 /* Only set timer to 0xFA (callbacks registered with
  * TritonHomingShot_DamagePlayerOnContact). */
-void TritonHomingShot_OnHit(struct EwramData_EntityData *entity)
+void TritonHomingShot_OnHit(struct Entity *entity)
 {
     entity->timer = 0xFA;
 }
 /* Create the effect entity TritonEffect_Update at the owner + (x, y), one layer
  * below, facing the same way. */
-void TritonSpear_SpawnEffect(struct EwramData_EntityData *owner, s32 x, s32 y)
+void TritonSpear_SpawnEffect(struct Entity *owner, s32 x, s32 y)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, TritonEffect_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, TritonEffect_Update);
     if (effect != NULL)
     {
         s32 graphics;
@@ -899,7 +899,7 @@ void TritonSpear_SpawnEffect(struct EwramData_EntityData *owner, s32 x, s32 y)
 /**
  * @brief 87D24 | Same as LegionWalkingCorpse_LoadGraphics.
  */
-u8 Triton_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Triton_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sTritonGfx, 0);
 
@@ -914,7 +914,7 @@ u8 Triton_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 87D70 | Same as Enemy_DamagePlayerOnContact.
  */
-void Triton_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Triton_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -922,7 +922,7 @@ void Triton_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief 87D9C | Same as GolemIdleEffect_Update.
  */
-void TritonEffect_Update(struct EwramData_EntityData *entity)
+void TritonEffect_Update(struct Entity *entity)
 {
     Anim_Update(entity);
     if (entity->animDone)

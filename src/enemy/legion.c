@@ -34,36 +34,36 @@
 #include "constants/hit_flags.h"
 #include "constants/game_state_flags.h"
 
-void Legion_UpdateCircle(struct EwramData_EntityData *);
-void Legion_UpdateBounce(struct EwramData_EntityData *);
-void Legion_UpdateDeath(struct EwramData_EntityData *);
-void Legion_UpdatePreview(struct EwramData_EntityData *);
-s32 Legion_LoadGraphics(struct EwramData_EntityData *entity);
-struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *entity, s32 x, s32 y, s32 kind);
-struct EwramData_EntityData *Legion_CreateCorpse(struct EwramData_EntityData *entity, s32 x, s32 y, s32 index);
-void Legion_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Legion_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-s32 Legion_UpdateIntro(struct EwramData_EntityData *entity);
-void Legion_SteerX(struct EwramData_EntityData *entity, s32 target);
-void Legion_SteerY(struct EwramData_EntityData *entity, s32 target);
+void Legion_UpdateCircle(struct Entity *);
+void Legion_UpdateBounce(struct Entity *);
+void Legion_UpdateDeath(struct Entity *);
+void Legion_UpdatePreview(struct Entity *);
+s32 Legion_LoadGraphics(struct Entity *entity);
+struct Entity *Legion_CreateCorePart(struct Entity *entity, s32 x, s32 y, s32 kind);
+struct Entity *Legion_CreateCorpse(struct Entity *entity, s32 x, s32 y, s32 index);
+void Legion_DamagePlayerOnContact(struct Entity *entity);
+void Legion_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+s32 Legion_UpdateIntro(struct Entity *entity);
+void Legion_SteerX(struct Entity *entity, s32 target);
+void Legion_SteerY(struct Entity *entity, s32 target);
 s32 Legion_GetPathEdge(s32 x, s32 y, s32 size);
-struct EwramData_EntityData *Legion_CreateShellPart(struct EwramData_EntityData *entity, s32 center, s32 kind);
-void Legion_SpawnDebris(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy, s32 frame);
-void LegionCorpse_Update(struct EwramData_EntityData *entity);
-struct EwramData_EntityData *LegionCorePart_CreateDetail(struct EwramData_EntityData *entity, s32 x, s32 y, s32 kind, s32 tiles);
-void LegionCorePart_Update(struct EwramData_EntityData *entity);
-void LegionCorePart_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void Legion_SpawnFragment(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy, s32 graphics);
-void Legion_SpawnDestructibleFragment(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy, s32 graphics);
-void LegionCoreDetail_Update(struct EwramData_EntityData *entity);
-void LegionFragment_Update(struct EwramData_EntityData *);
-void LegionDestructibleFragment_Update(struct EwramData_EntityData *);
-void LegionDestructibleFragment_DamagePlayerOnContact(struct EwramData_EntityData *);
-void LegionDestructibleFragment_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void LegionShellPart_Update(struct EwramData_EntityData *entity);
-void LegionShellPart_FireShot(struct EwramData_EntityData *owner, s32 dx, s32 dy, s32 unused, s32 angle);
-void LegionShot_Update(struct EwramData_EntityData *entity);
-void LegionShot_DamagePlayerOnContact(struct EwramData_EntityData *entity);
+struct Entity *Legion_CreateShellPart(struct Entity *entity, s32 center, s32 kind);
+void Legion_SpawnDebris(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy, s32 frame);
+void LegionCorpse_Update(struct Entity *entity);
+struct Entity *LegionCorePart_CreateDetail(struct Entity *entity, s32 x, s32 y, s32 kind, s32 tiles);
+void LegionCorePart_Update(struct Entity *entity);
+void LegionCorePart_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void Legion_SpawnFragment(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy, s32 graphics);
+void Legion_SpawnDestructibleFragment(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy, s32 graphics);
+void LegionCoreDetail_Update(struct Entity *entity);
+void LegionFragment_Update(struct Entity *);
+void LegionDestructibleFragment_Update(struct Entity *);
+void LegionDestructibleFragment_DamagePlayerOnContact(struct Entity *);
+void LegionDestructibleFragment_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void LegionShellPart_Update(struct Entity *entity);
+void LegionShellPart_FireShot(struct Entity *owner, s32 dx, s32 dy, s32 unused, s32 angle);
+void LegionShot_Update(struct Entity *entity);
+void LegionShot_DamagePlayerOnContact(struct Entity *entity);
 
 struct ShotData {
     s32 graphics;
@@ -186,7 +186,7 @@ enum {
     LEGION_CORE_STATE_GONE = 11,
 };
 
-void EnemyLegionUpdate(struct EwramData_EntityData *entity)
+void EnemyLegionUpdate(struct Entity *entity)
 {
     /* Original scratch area is 0x30 bytes. */
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
@@ -246,7 +246,7 @@ struct LegionData {
  * then flags = 6 and the block starts at the room position with a random
  * 120..247 timer.
  */
-void EnemyLegionCreate(struct EwramData_EntityData *entity)
+void EnemyLegionCreate(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     struct SpriteBox box = { -16, -16, 32, 32 };
@@ -399,11 +399,11 @@ struct LegionState {
     struct LegionShell shells[3];
 };
 
-void Legion_UpdateCircle(struct EwramData_EntityData *entity)
+void Legion_UpdateCircle(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     struct LegionState *data = (struct LegionState *)entity->ext.legion.data.value;
-    struct EwramData_EntityData *part;
+    struct Entity *part;
     struct LegionShell *shell;
     s32 i;
     s32 dir;
@@ -837,7 +837,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
         entity->accelY.whole = -entity->accelY.whole; \
     }
 
-void Legion_UpdateBounce(struct EwramData_EntityData *entity)
+void Legion_UpdateBounce(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     struct LegionState *data = (struct LegionState *)entity->ext.legion.data.value;
@@ -995,7 +995,7 @@ void Legion_UpdateBounce(struct EwramData_EntityData *entity)
     { \
         s32 x = entity->posX.whole + (RandomSigned(0x10) << 16); \
         s32 y = entity->posY.whole + (RandomSigned(0x10) << 16); \
-        struct EwramData_EntityData *spark = Effect_CreateFromTable(x, y, RandomSigned(0x1000), 0, 4, 7); \
+        struct Entity *spark = Effect_CreateFromTable(x, y, RandomSigned(0x1000), 0, 4, 7); \
         if (spark != NULL) \
         { \
             spark->velY.whole = RandomSigned(0x4000) - 0x10000; \
@@ -1008,7 +1008,7 @@ void Legion_UpdateBounce(struct EwramData_EntityData *entity)
  * @brief Death state (LEGION_STATE_DEATH): debris (Legion_SpawnDebris), sounds 0x6E /
  * 0x6F, then request deletion (the update frees the state block).
  */
-void Legion_UpdateDeath(struct EwramData_EntityData *entity)
+void Legion_UpdateDeath(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     struct LegionState *data = (struct LegionState *)entity->ext.legion.data.value;
@@ -1171,7 +1171,7 @@ enum {
  * @brief Intro sequence run by Legion_UpdateCircle before the fight; returns
  * nonzero when it has finished.
  */
-s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
+s32 Legion_UpdateIntro(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     u8 state = STAGE;
@@ -1323,7 +1323,7 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
  * graphics slot and both variants in the shared data block at data; 0 when
  * the graphics are not loaded.
  */
-s32 Legion_LoadGraphics(struct EwramData_EntityData *entity)
+s32 Legion_LoadGraphics(struct Entity *entity)
 {
     s32 graphics;
     s32 *data = (s32 *)entity->ext.legion.data.ptr;
@@ -1340,7 +1340,7 @@ s32 Legion_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-void Legion_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Legion_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
@@ -1368,10 +1368,10 @@ void Legion_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
  * index > 9 starts in state 1.5 with animation sLegionAnimScript2. Returns the
  * part or NULL.
  */
-struct EwramData_EntityData *Legion_CreateCorpse(struct EwramData_EntityData *entity, s32 x, s32 y, s32 index)
+struct Entity *Legion_CreateCorpse(struct Entity *entity, s32 x, s32 y, s32 index)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LegionCorpse_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LegionCorpse_Update);
     u32 *data = (u32 *)entity->ext.legion.data.value;
     u32 tiles, r;
 
@@ -1438,9 +1438,9 @@ struct EwramData_EntityData *Legion_CreateCorpse(struct EwramData_EntityData *en
             V += 0x4000; \
     }
 
-void LegionCorpse_Update(struct EwramData_EntityData *entity)
+void LegionCorpse_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.legionPart.owner;
+    struct Entity *owner = entity->ext.legionPart.owner;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 dx, dy;
     s32 k;
@@ -1592,9 +1592,9 @@ void LegionCorpse_Update(struct EwramData_EntityData *entity)
 #define CORE(k) LegionCorePart_CreateDetail(part, -part->ext.legionPart.offsetX, -part->ext.legionPart.offsetY, k, *data)
 
 /* Spawn a body part of a multi-part enemy. */
-struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *entity, s32 x, s32 y, s32 kind)
+struct Entity *Legion_CreateCorePart(struct Entity *entity, s32 x, s32 y, s32 kind)
 {
-    struct EwramData_EntityData *part = Entity_CreateObject(LegionCorePart_Update);
+    struct Entity *part = Entity_CreateObject(LegionCorePart_Update);
     struct SpriteBox box = { -16, -16, 16, 16 };
     s32 *data = (s32 *)entity->ext.legion.data.value;
     s16 slot;
@@ -1687,9 +1687,9 @@ struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *
 
 /* Owner-attached effect: follow the owner, animate through a table of sprite
  * parts and spawn particles on timer ticks. */
-void LegionCorePart_Update(struct EwramData_EntityData *entity)
+void LegionCorePart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.legionPart.owner;
+    struct Entity *owner = entity->ext.legionPart.owner;
     struct HitResult result;
     u32 b0 = 0x1934FFE4, b1 = 0x1524ECF5;
     u32 b4 = 0x1932E8E6, b5 = 0x1521FFF7;
@@ -1961,9 +1961,9 @@ void LegionCorePart_Update(struct EwramData_EntityData *entity)
 
 /* Take damage; on death start the death state, otherwise occasionally emit
  * a piece (at most four, counted in the Legion state block). */
-void LegionCorePart_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void LegionCorePart_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
-    struct EwramData_EntityData *base = entity->ext.legionPart.owner;
+    struct Entity *base = entity->ext.legionPart.owner;
     s16 scale = Player_CalculateAttackPower(hit[2]);
     struct LegionState *state = (struct LegionState *)base->ext.legion.data.value;
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, scale);
@@ -2035,9 +2035,9 @@ void LegionCorePart_OnHit(struct EwramData_EntityData *entity, struct EwramData_
  * given tiles, frame kind + 4, animMode = 2, owner set, boxes off.
  * Returns the part or NULL.
  */
-struct EwramData_EntityData *LegionCorePart_CreateDetail(struct EwramData_EntityData *entity, s32 x, s32 y, s32 kind, s32 tiles)
+struct Entity *LegionCorePart_CreateDetail(struct Entity *entity, s32 x, s32 y, s32 kind, s32 tiles)
 {
-    struct EwramData_EntityData *part = Entity_CreateObject(LegionCoreDetail_Update);
+    struct Entity *part = Entity_CreateObject(LegionCoreDetail_Update);
 
     if (part != NULL)
     {
@@ -2091,9 +2091,9 @@ struct EwramData_EntityData *LegionCorePart_CreateDetail(struct EwramData_Entity
  * slot passed in, sprites 082258FC); lifetime 60, updated by
  * LegionFragment_Update. */
 
-void Legion_SpawnFragment(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy, s32 graphics)
+void Legion_SpawnFragment(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy, s32 graphics)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LegionFragment_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LegionFragment_Update);
     if (entity == NULL)
         return;
     entity->posX.whole = x;
@@ -2123,9 +2123,9 @@ void Legion_SpawnFragment(struct EwramData_EntityData *owner, s32 x, s32 y, s32 
  * LegionDestructibleFragment_OnHit) at (x, y) with velocity (vx, vy),
  * animation 08528328, palette from the owner animPalette, facing the direction
  * of vx. */
-void Legion_SpawnDestructibleFragment(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy, s32 graphics)
+void Legion_SpawnDestructibleFragment(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy, s32 graphics)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LegionDestructibleFragment_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LegionDestructibleFragment_Update);
     if (entity == NULL)
         return;
     entity->posX.whole = x;
@@ -2163,9 +2163,9 @@ struct FragmentOwnerData {
     s32 count;
 };
 
-void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
+void LegionDestructibleFragment_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.legionPart.owner;
+    struct Entity *owner = entity->ext.legionPart.owner;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     struct SpriteBox box = { -3, -28, 6, 28 };
     struct FragmentOwnerData *ownerData;
@@ -2263,7 +2263,7 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-void LegionDestructibleFragment_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void LegionDestructibleFragment_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
@@ -2291,10 +2291,10 @@ void LegionDestructibleFragment_OnHit(struct EwramData_EntityData *entity, struc
  * when the palette allocation fails the part is deleted and the original
  * returns whatever EntityDelete leaves in r0.
  */
-struct EwramData_EntityData *Legion_CreateShellPart(struct EwramData_EntityData *entity, s32 center, s32 kind)
+struct Entity *Legion_CreateShellPart(struct Entity *entity, s32 center, s32 kind)
 {
     u32 *data = (u32 *)entity->ext.legion.data.value;
-    struct EwramData_EntityData *part = Entity_CreateObject(LegionShellPart_Update);
+    struct Entity *part = Entity_CreateObject(LegionShellPart_Update);
     u16 palette;
     u32 tiles;
 
@@ -2321,7 +2321,7 @@ struct EwramData_EntityData *Legion_CreateShellPart(struct EwramData_EntityData 
         }
         part->hidden = 1;
         part->ext.legionPart.owner = entity;
-        part->ext.legionShell.center = (struct EwramData_EntityData *)center;
+        part->ext.legionShell.center = (struct Entity *)center;
         part->ext.legionShell.kind = kind;
         part->attack = entity->attack;
         part->scrollWithBg = 0;
@@ -2336,10 +2336,10 @@ struct EwramData_EntityData *Legion_CreateShellPart(struct EwramData_EntityData 
 
 /* Legion shell part: orbits the core at a radius set by the shell state,
  * fires, falls off. */
-void LegionShellPart_Update(struct EwramData_EntityData *entity)
+void LegionShellPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.legionPart.owner;
-    struct EwramData_EntityData *center = entity->ext.legionShell.center;
+    struct Entity *owner = entity->ext.legionPart.owner;
+    struct Entity *center = entity->ext.legionShell.center;
     struct HitResult result;
     struct ShellRadii radii = sLegionShellRadii;
     struct LegionState *data = (struct LegionState *)owner->ext.legion.data.value;
@@ -2511,14 +2511,14 @@ void LegionShellPart_Update(struct EwramData_EntityData *entity)
  * the given angle; graphics and palette come from the owner's parent data,
  * the frame and flip from a 24-entry table indexed by the angle. */
 
-void LegionShellPart_FireShot(struct EwramData_EntityData *owner, s32 dx, s32 dy, s32 unused, s32 angle)
+void LegionShellPart_FireShot(struct Entity *owner, s32 dx, s32 dy, s32 unused, s32 angle)
 {
     u16 *base;
 
     struct SpriteBox box = { -4, -4, 8, 8 };
-    struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LegionShot_Update);
+    struct Entity *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LegionShot_Update);
     struct LegionShotFrames frames = sLegionShotFrames;
-    struct EwramData_EntityData *parent = owner->ext.legionPart.owner;
+    struct Entity *parent = owner->ext.legionPart.owner;
     struct ShotData *data = (struct ShotData *)parent->ext.legion.data.ptr;
     s32 vx, vy, graphics, index;
     u16 *flags;
@@ -2560,9 +2560,9 @@ void LegionShellPart_FireShot(struct EwramData_EntityData *owner, s32 dx, s32 dy
  * lifetime 60 and the given frame; graphics slot and palette come from the
  * shared data block owner->ext.legion.data (see Legion_LoadGraphics). */
 
-void Legion_SpawnDebris(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy, s32 frame)
+void Legion_SpawnDebris(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy, s32 frame)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTimedParticle);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTimedParticle);
     s32 *data = (s32 *)owner->ext.legion.data.ptr;
     s32 graphics;
 
@@ -2590,7 +2590,7 @@ void Legion_SpawnDebris(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx
  * @brief 9FE4C | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
-void LegionDestructibleFragment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void LegionDestructibleFragment_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -2600,9 +2600,9 @@ void LegionDestructibleFragment_DamagePlayerOnContact(struct EwramData_EntityDat
  * with its visibility; delete when the parent is gone or changed type
  * (enemyId).
  */
-void LegionCoreDetail_Update(struct EwramData_EntityData *entity)
+void LegionCoreDetail_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *core = entity->ext.legionPart.owner;
+    struct Entity *core = entity->ext.legionPart.owner;
 
     if (core != NULL && core->updateFunc != NULL
         && core->enemyId == entity->enemyId)
@@ -2620,7 +2620,7 @@ void LegionCoreDetail_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 9FED0 | Fall (max 0x40000), blink, delete after timer.
  */
-void LegionFragment_Update(struct EwramData_EntityData *entity)
+void LegionFragment_Update(struct Entity *entity)
 {
     EntityAccelerateAndMove(entity, 0x40000);
     entity->hidden = Entity_GetVisibilityPattern(entity->timer);
@@ -2631,7 +2631,7 @@ void LegionFragment_Update(struct EwramData_EntityData *entity)
 /**
  * @brief Accelerate the path position x (parent word 0x0C) toward target.
  */
-void Legion_SteerX(struct EwramData_EntityData *entity, s32 target)
+void Legion_SteerX(struct Entity *entity, s32 target)
 {
     struct LegionData *parent = (struct LegionData *)entity->ext.legion.data.value;
     if (parent->roomX < target)
@@ -2645,7 +2645,7 @@ void Legion_SteerX(struct EwramData_EntityData *entity, s32 target)
 /**
  * @brief Accelerate the path position y (parent word 0x10) toward target.
  */
-void Legion_SteerY(struct EwramData_EntityData *entity, s32 target)
+void Legion_SteerY(struct Entity *entity, s32 target)
 {
     struct LegionData *parent = (struct LegionData *)entity->ext.legion.data.value;
     if (parent->roomY < target)
@@ -2677,7 +2677,7 @@ s32 Legion_GetPathEdge(s32 x, s32 y, s32 size)
  * @brief 9FFEC | Move with a hitbox; delete when off screen or after
  * 0xF0 frames.
  */
-void LegionShot_Update(struct EwramData_EntityData *entity)
+void LegionShot_Update(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -2692,7 +2692,7 @@ void LegionShot_Update(struct EwramData_EntityData *entity)
 /**
  * @brief A0030 | Same as Enemy_DamagePlayerOnContact.
  */
-void LegionShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void LegionShot_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -2701,7 +2701,7 @@ void LegionShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief A005C | Substate 0: PaletteAnim_Start with palette (s8)animPalette; then
  * advance the phase in velX by 0x200 and bob posY by sin(phase) / 16.
  */
-void Legion_UpdatePreview(struct EwramData_EntityData *entity)
+void Legion_UpdatePreview(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
@@ -2715,7 +2715,7 @@ void Legion_UpdatePreview(struct EwramData_EntityData *entity)
 /**
  * @brief A00AC | Same as PopUpTrapSmall_OnPlayerContact.
  */
-void Legion_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Legion_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 

@@ -26,23 +26,23 @@
 #include "constants/entity_states.h"
 #include "sprite_slot.h"
 
-s32 Alastor_CreateLinkedPart(struct EwramData_EntityData *);
-void Alastor_OnHit(struct EwramData_EntityData *entity, s32 kind, u16 *hit);
-void Alastor_UpdateHitBoxes(struct EwramData_EntityData *);
-void Alastor_UpdateAppear(struct EwramData_EntityData *);
-void Alastor_UpdateBestiaryPreview(struct EwramData_EntityData *);
-void Alastor_UpdateDeath(struct EwramData_EntityData *);
-void Alastor_UpdateApproach(struct EwramData_EntityData *);
-void Alastor_UpdateAttackSelection(struct EwramData_EntityData *);
-void Alastor_UpdateRushAttack(struct EwramData_EntityData *);
-void Alastor_UpdatePatternAttack(struct EwramData_EntityData *);
-void Alastor_UpdateAimedCharge(struct EwramData_EntityData *);
-void Alastor_UpdateSpinningLeap(struct EwramData_EntityData *);
-void Alastor_UpdateRecoil(struct EwramData_EntityData *);
-s32 Alastor_IsTargetInUpperBox(struct EwramData_EntityData *, u16, u16);
-void AlastorAfterimage_Update(struct EwramData_EntityData *);
-s32 Alastor_IsTargetInLowerBox(struct EwramData_EntityData *, u16, u16);
-void AlastorPart_Update(struct EwramData_EntityData *);
+s32 Alastor_CreateLinkedPart(struct Entity *);
+void Alastor_OnHit(struct Entity *entity, s32 kind, u16 *hit);
+void Alastor_UpdateHitBoxes(struct Entity *);
+void Alastor_UpdateAppear(struct Entity *);
+void Alastor_UpdateBestiaryPreview(struct Entity *);
+void Alastor_UpdateDeath(struct Entity *);
+void Alastor_UpdateApproach(struct Entity *);
+void Alastor_UpdateAttackSelection(struct Entity *);
+void Alastor_UpdateRushAttack(struct Entity *);
+void Alastor_UpdatePatternAttack(struct Entity *);
+void Alastor_UpdateAimedCharge(struct Entity *);
+void Alastor_UpdateSpinningLeap(struct Entity *);
+void Alastor_UpdateRecoil(struct Entity *);
+s32 Alastor_IsTargetInUpperBox(struct Entity *, u16, u16);
+void AlastorAfterimage_Update(struct Entity *);
+s32 Alastor_IsTargetInLowerBox(struct Entity *, u16, u16);
+void AlastorPart_Update(struct Entity *);
 
 /* States of Alastor (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -103,7 +103,7 @@ enum {
 };
 
 /* Alastor graphics, affine transform and callbacks. */
-void EnemyAlastorCreate(struct EwramData_EntityData *entity)
+void EnemyAlastorCreate(struct Entity *entity)
 {
     void *palette = sAlastorPalette;
     void *sprite = sAlastorSpriteSheet;
@@ -145,7 +145,7 @@ void EnemyAlastorCreate(struct EwramData_EntityData *entity)
 }
 
 /* Alastor behavior dispatch and collision/animation refresh. */
-void EnemyAlastorUpdate(struct EwramData_EntityData *entity)
+void EnemyAlastorUpdate(struct Entity *entity)
 {
     struct HitResult result;
     s32 previous = entity->ext.alastor.angle;
@@ -223,9 +223,9 @@ enum {
  * @brief Appearance state (0): hide the owner and linked part, wait for
  * proximity, blink them into view and hand off to approach state ALASTOR_STATE_APPROACH.
  */
-void Alastor_UpdateAppear(struct EwramData_EntityData *entity)
+void Alastor_UpdateAppear(struct Entity *entity)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[entity->ext.alastorPart.index];
+    struct Entity *part = &gEwramData->entityData[entity->ext.alastorPart.index];
     switch (entity->subState)
     {
     case ALASTOR_APPEAR_INIT:
@@ -296,7 +296,7 @@ void Alastor_UpdateAppear(struct EwramData_EntityData *entity)
  * @brief Approach state (1): move beside and above the target while rocking the
  * angle; enter attack selection state ALASTOR_STATE_ATTACK_SELECTION on reaching both axes.
  */
-void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
+void Alastor_UpdateApproach(struct Entity *entity)
 {
     struct
     {
@@ -404,9 +404,9 @@ enum {
  * toward preparatory angles, then choose ALASTOR_STATE_RUSH_ATTACK .. ALASTOR_STATE_SPINNING_LEAP from the
  * selected attack table and advance its index.
  */
-void Alastor_UpdateAttackSelection(struct EwramData_EntityData *entity)
+void Alastor_UpdateAttackSelection(struct Entity *entity)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[entity->ext.alastorPart.index];
+    struct Entity *part = &gEwramData->entityData[entity->ext.alastorPart.index];
     s32 speed = 0x20000;
     s32 target = 0xC000;
     switch (entity->subState)
@@ -509,7 +509,7 @@ void Alastor_UpdateAttackSelection(struct EwramData_EntityData *entity)
  * @brief Compute the offset and orientation-dependent rectangle from
  * angle/facing and write it to both body and attack hit boxes.
  */
-void Alastor_UpdateHitBoxes(struct EwramData_EntityData *entity)
+void Alastor_UpdateHitBoxes(struct Entity *entity)
 {
     s32 angle = entity->ext.alastor.angle;
     s32 horizontal = (angle + ANGLE_90) & 0xFFFF;
@@ -551,7 +551,7 @@ enum {
  * target is in the upper test box, reverse into a rising attack with
  * afterimages, then recover to approach.
  */
-void Alastor_UpdateRushAttack(struct EwramData_EntityData *entity)
+void Alastor_UpdateRushAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -667,7 +667,7 @@ void Alastor_UpdateRushAttack(struct EwramData_EntityData *entity)
  * @brief Attack state (4): execute table-defined position, rotation and
  * duration segments, stop at the sentinel and recover to approach.
  */
-void Alastor_UpdatePatternAttack(struct EwramData_EntityData *entity)
+void Alastor_UpdatePatternAttack(struct Entity *entity)
 {
     const s16(*segments)[4] = sAlastorAttackSegments;
     const s16 *segment = segments[entity->ext.alastorPattern.step];
@@ -731,7 +731,7 @@ void Alastor_UpdatePatternAttack(struct EwramData_EntityData *entity)
  * @brief Attack state (5): spin during wind-up, aim velocity toward the target,
  * travel for the computed duration and return to approach.
  */
-void Alastor_UpdateAimedCharge(struct EwramData_EntityData *entity)
+void Alastor_UpdateAimedCharge(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 targetX = Target_GetX(entity) + bg->xPos.whole;
@@ -791,12 +791,12 @@ void Alastor_UpdateAimedCharge(struct EwramData_EntityData *entity)
  * timer and owner link. Allocate its own affine slot and return the copy or
  * NULL.
  */
-struct EwramData_EntityData *Alastor_CreateAfterimage(struct EwramData_EntityData *entity, u8 timer)
+struct Entity *Alastor_CreateAfterimage(struct Entity *entity, u8 timer)
 {
     s32 graphics = Sprite_GetTileSlot(entity);
     struct SpriteSheet *source = SpriteSlot_GetSheet(&entity->spriteSlot);
     struct SpriteSheet *sprite = source;
-    struct EwramData_EntityData *copy = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, AlastorAfterimage_Update);
+    struct Entity *copy = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, AlastorAfterimage_Update);
     s32 affine;
     if (!copy)
         return NULL;
@@ -832,7 +832,7 @@ struct EwramData_EntityData *Alastor_CreateAfterimage(struct EwramData_EntityDat
 }
 
 /* Alastor spinning leap, conditional dive, and recovery. */
-static inline void Advance(struct EwramData_EntityData *e, s32 amount, u8 zero)
+static inline void Advance(struct Entity *e, s32 amount, u8 zero)
 {
     e->subState += amount;
     e->stage = zero;
@@ -855,7 +855,7 @@ enum {
  * @brief Attack state (6): spin through a leap while spawning copies,
  * optionally dive when the target is in the lower test box, then recover.
  */
-void Alastor_UpdateSpinningLeap(struct EwramData_EntityData *entity)
+void Alastor_UpdateSpinningLeap(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -958,9 +958,9 @@ enum {
  * part reaction; when it rests, return to ALASTOR_STATE_APPROACH or ALASTOR_STATE_DEATH
  * according to HP. Set ALASTOR_FLAG_DEAD while defeated.
  */
-void Alastor_UpdateRecoil(struct EwramData_EntityData *entity)
+void Alastor_UpdateRecoil(struct Entity *entity)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[entity->ext.alastorPart.index];
+    struct Entity *part = &gEwramData->entityData[entity->ext.alastorPart.index];
     switch (entity->subState)
     {
     case ALASTOR_RECOIL_START:
@@ -1024,7 +1024,7 @@ enum {
  * the owner affine slot and request deletion of both owner and linked
  * part on the existing bounds/timer condition.
  */
-void Alastor_UpdateDeath(struct EwramData_EntityData *entity)
+void Alastor_UpdateDeath(struct Entity *entity)
 {
     s32 state = entity->subState;
     switch (state)
@@ -1089,9 +1089,9 @@ void Alastor_UpdateDeath(struct EwramData_EntityData *entity)
  * on the reaction threshold or defeat, coordinate linked-part ALASTOR_STATE_RUSH_ATTACK
  * and enter recoil state ALASTOR_STATE_RECOIL. Drop rewards on defeat and reveal the owner.
  */
-void Alastor_OnHit(struct EwramData_EntityData *entity, s32 kind, u16 *hit)
+void Alastor_OnHit(struct Entity *entity, s32 kind, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamageWide(entity, (struct EwramData_EntityData *)kind, hit, (s16)Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamageWide(entity, (struct Entity *)kind, hit, (s16)Player_CalculateAttackPower(hit[2]));
     u16 hp = entity->hp;
 
     damage = (s16)damage;
@@ -1122,13 +1122,13 @@ void Alastor_OnHit(struct EwramData_EntityData *entity, s32 kind, u16 *hit)
  * links and initialize its update. Return 1 on success, otherwise 0;
  * preserve the existing sprite-attachment failure cleanup behavior.
  */
-s32 Alastor_CreateLinkedPart(struct EwramData_EntityData *entity)
+s32 Alastor_CreateLinkedPart(struct Entity *entity)
 {
     void *palette = sAlastorPalette;
     void *sprite = sAlastorSpriteSheet;
     u8 *graphics = sAlastorGfx;
     EntityFunc update = AlastorPart_Update;
-    struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, update);
+    struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, update);
     if (part)
     {
         s32 graphic = ObjGfx_Find(graphics);
@@ -1157,9 +1157,9 @@ s32 Alastor_CreateLinkedPart(struct EwramData_EntityData *entity)
  * then blink and hide at rest. State transitions coordinate with the
  * owner attack-selection and recoil helpers. Exact visual identity unresolved.
  */
-void AlastorPart_Update(struct EwramData_EntityData *entity)
+void AlastorPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     if (Enemy_IsStunned(entity))
         return;
     switch (entity->state)
@@ -1259,11 +1259,11 @@ void AlastorPart_Update(struct EwramData_EntityData *entity)
 /**
  * @brief CED90 | Same as Effect_FollowParentHitBox.
  */
-void Effect_FollowParentHitBoxCopy(struct EwramData_EntityData *entity)
+void Effect_FollowParentHitBoxCopy(struct Entity *entity)
 {
     struct SpriteBox attackBox;
     struct SpriteBox bodyBox;
-    struct EwramData_EntityData *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
     HitBox_GetBoxes(&attackBox, &bodyBox, parent);
     switch (entity->state)
@@ -1287,7 +1287,7 @@ void Effect_FollowParentHitBoxCopy(struct EwramData_EntityData *entity)
 /**
  * @brief Bestiary state (8): move the displayed entity up 16 pixels once.
  */
-void Alastor_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void Alastor_UpdateBestiaryPreview(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
@@ -1300,9 +1300,9 @@ void Alastor_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * @brief Test the current target in a supplied-size rectangle centered
  * horizontally on the owner and starting 40 pixels below it.
  */
-s32 Alastor_IsTargetInLowerBox(struct EwramData_EntityData *entity, u16 width, u16 height)
+s32 Alastor_IsTargetInLowerBox(struct Entity *entity, u16 width, u16 height)
 {
-    struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
+    struct Entity *target = gEwramData->playerState.enemyTarget;
     u16 left = entity->posX.split.pixel - (width >> 1);
     u16 top = entity->posY.split.pixel + 0x28;
 
@@ -1313,9 +1313,9 @@ s32 Alastor_IsTargetInLowerBox(struct EwramData_EntityData *entity, u16 width, u
  * @brief Test the current target in a supplied-size rectangle centered
  * horizontally on the owner and ending at its Y coordinate.
  */
-s32 Alastor_IsTargetInUpperBox(struct EwramData_EntityData *entity, u16 width, u16 height)
+s32 Alastor_IsTargetInUpperBox(struct Entity *entity, u16 width, u16 height)
 {
-    struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
+    struct Entity *target = gEwramData->playerState.enemyTarget;
     u16 left = entity->posX.split.pixel - (width >> 1);
     u16 top = entity->posY.split.pixel - height;
 
@@ -1326,9 +1326,9 @@ s32 Alastor_IsTargetInUpperBox(struct EwramData_EntityData *entity, u16 width, u
  * @brief On timer underflow or owner removal, free the affine slot and
  * delete the copied sprite.
  */
-void AlastorAfterimage_Update(struct EwramData_EntityData *entity)
+void AlastorAfterimage_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
     if (--entity->timer == 0xFF || owner->updateFunc == NULL)
     {

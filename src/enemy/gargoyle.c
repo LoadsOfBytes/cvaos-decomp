@@ -21,9 +21,9 @@
 #include "constants/songs.h"
 #include "math_inline.h"
 
-u8 Gargoyle_LoadGraphics(struct EwramData_EntityData *entity);
-void Gargoyle_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Gargoyle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+u8 Gargoyle_LoadGraphics(struct Entity *entity);
+void Gargoyle_DamagePlayerOnContact(struct Entity *entity);
+void Gargoyle_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* States of Gargoyle (entity->state). */
 enum {
@@ -46,7 +46,7 @@ enum {
  * @brief 864A0 | Gargoyle create: like EnemyValkyrieCreate, but GARGOYLE_STATE_PREVIEW when
  * bestiaryPreview is set.
  */
-void EnemyGargoyleCreate(struct EwramData_EntityData *entity)
+void EnemyGargoyleCreate(struct Entity *entity)
 {
     if (!Gargoyle_LoadGraphics(entity))
     {
@@ -75,7 +75,7 @@ void EnemyGargoyleCreate(struct EwramData_EntityData *entity)
 #define MAX_SPEED(e) ((e)->accelY.whole)
 /* Gargoyle AI: fly towards a point 64 px above the target, swoop down,
  * glide along and climb back. */
-void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
+void Gargoyle_UpdateFly(struct Entity *entity)
 {
     s32 x, y;
     switch (entity->subState)
@@ -217,9 +217,9 @@ void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
 }
 
 /* Gargoyle hit: flash, subtract HP; at 0 HP start falling (GARGOYLE_STATE_DEATH). */
-void Gargoyle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Gargoyle_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
     entity->hp = Hp_Subtract(entity->hp, damage);
@@ -237,7 +237,7 @@ void Gargoyle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
     }
 }
 /* Load the Gargoyle graphics; palette 0 for entity type 0x57, else 1. */
-u8 Gargoyle_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Gargoyle_LoadGraphics(struct Entity *entity)
 {
     s32 graphics = ObjGfx_LoadResource(sGargoyleGfx, 0);
 
@@ -255,14 +255,14 @@ u8 Gargoyle_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 86964 | Same as Enemy_DamagePlayerOnContact.
  */
-void Gargoyle_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Gargoyle_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /* Gargoyle: dispatch the AI state, a knocked-back state and the display
  * state. */
-void EnemyGargoyleUpdate(struct EwramData_EntityData *entity)
+void EnemyGargoyleUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (Enemy_PreUpdate(entity))

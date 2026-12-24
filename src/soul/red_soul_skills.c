@@ -172,9 +172,9 @@ static inline u8 Enable(u8 value)
 }
 /* Student Witch soul projectile: fall, slide, wait after collision, then
  * release its active-soul slot. */
-void SkillStudentWitchUse(struct EwramData_EntityData *entity)
+void SkillStudentWitchUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
     s32 collision;
     switch (entity->state)
     {
@@ -250,12 +250,12 @@ void SkillStudentWitchUse(struct EwramData_EntityData *entity)
  * the owner, random horizontal speed and an upward kick, gravity 0x2000;
  * updated by Effect_UpdateBallisticDebris. Stops at the first failed spawn.
  */
-void BoneSoul_SpawnShatterDebris(struct EwramData_EntityData *owner)
+void BoneSoul_SpawnShatterDebris(struct Entity *owner)
 {
     s32 i;
     for (i = 0; i <= 3; i++)
     {
-        struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateBallisticDebris);
+        struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateBallisticDebris);
         s32 graphics, offset;
         if (entity == NULL)
             return;
@@ -287,7 +287,7 @@ enum {
  * @brief Move with acceleration and delete the effect when it leaves the
  * screen.
  */
-void BoneSoulEffect_Update(struct EwramData_EntityData *entity)
+void BoneSoulEffect_Update(struct Entity *entity)
 {
     EntityAccelerateAndMoveX(entity, 0x80000);
     EntityAccelerateAndMoveY(entity, 0x80000);
@@ -314,10 +314,10 @@ struct EffectPoint {
  * @brief Create a red-soul effect (animation 5, update BoneSoulEffect_Update)
  * at the bone projectile.
  */
-void BoneSoul_SpawnFlyingEffect(struct EwramData_EntityData *owner)
+void BoneSoul_SpawnFlyingEffect(struct Entity *owner)
 {
     const struct RedSoulShotInfo *info = &sRedSoulShotInfo[owner->ext.redSoul.param];
-    struct EwramData_EntityData *entity = RedSoul_CreateEntity(owner, BoneSoulEffect_Update);
+    struct Entity *entity = RedSoul_CreateEntity(owner, BoneSoulEffect_Update);
     struct EffectPoint point;
     if (entity != NULL)
     {
@@ -336,9 +336,9 @@ void BoneSoul_SpawnFlyingEffect(struct EwramData_EntityData *owner)
 
 /* Skeleton-family red soul (bone throw and variants), driven by sRedSoulShotInfo. */
 
-static inline struct EwramData_EntityData *SpawnBone(s32 x, s32 y, u8 frame)
+static inline struct Entity *SpawnBone(s32 x, s32 y, u8 frame)
 {
-    struct EwramData_EntityData *bone = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SoulBoneFragment_Update);
+    struct Entity *bone = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SoulBoneFragment_Update);
 
     if (bone == NULL)
         return NULL;
@@ -352,10 +352,10 @@ static inline struct EwramData_EntityData *SpawnBone(s32 x, s32 y, u8 frame)
     return bone;
 }
 
-void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberArmor_Use(struct EwramData_EntityData *entity)
+void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberArmor_Use(struct Entity *entity)
 {
     const struct RedSoulShotInfo *info = &sRedSoulShotInfo[entity->ext.redSoul.param];
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
     s32 result;
     s32 vx;
 
@@ -451,7 +451,7 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
                 entity->drawSkip = 1;
             if (entity->timer <= 0xF && !(entity->timer & 1))
             {
-                struct EwramData_EntityData *debris = Effect_SpawnShared(entity->posX.whole + RandomSpread(0x80000), entity->posY.whole + RandomSpread(0x80000), 4, 6);
+                struct Entity *debris = Effect_SpawnShared(entity->posX.whole + RandomSpread(0x80000), entity->posY.whole + RandomSpread(0x80000), 4, 6);
 
                 if (debris != NULL)
                     debris->accelY.whole = (RandomNumberGenerator() & 0x3FF) + -0x1A00;
@@ -508,7 +508,7 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
                 s32 i;
                 s32 x = entity->posX.whole;
                 s32 y = entity->posY.whole;
-                struct EwramData_EntityData *fx = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RedSoulEffect_UpdateAccelerated);
+                struct Entity *fx = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RedSoulEffect_UpdateAccelerated);
 
                 if (fx != NULL)
                 {
@@ -525,7 +525,7 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
                     u8 frame = RandomNumberGenerator() % 2; /* % 2: result in the constant register */
                     s32 bx = entity->posX.whole;
                     s32 by = entity->posY.whole;
-                    struct EwramData_EntityData *bone = SpawnBone(bx, by, frame + 10);
+                    struct Entity *bone = SpawnBone(bx, by, frame + 10);
 
                     if (bone == NULL)
                         break;
@@ -593,9 +593,9 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
  * timer override 20) kept at the owner position plus its tipX/tipY
  * offset; frees its red soul slot when the owner reaches state 3.
  */
-void SkillWingedSkeletonHitBoxUpdate(struct EwramData_EntityData *entity)
+void SkillWingedSkeletonHitBoxUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.redSoul.owner;
+    struct Entity *owner = entity->ext.redSoul.owner;
     entity->roomActive = 1;
     if (owner->state == WINGED_SKELETON_SKILL_STATE_END)
     {
@@ -625,10 +625,10 @@ void SkillWingedSkeletonHitBoxUpdate(struct EwramData_EntityData *entity)
  * ahead hits a solid tile (Collision_GetTile, not Collision_IsPointSolid) it waits 32
  * frames, then frees its slot.
  */
-void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
+void SkillWingedSkeletonUse(struct Entity *entity)
 {
     u16 slot;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     s32 angle;
     u16 x;
     u16 y;
@@ -744,10 +744,10 @@ void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
  * set it also gives RedSoul_CreateTrailCopy(7) / (3) objMode = 1. Ends on hit
  * or off screen.
  */
-void SkillSirenUse(struct EwramData_EntityData *entity)
+void SkillSirenUse(struct Entity *entity)
 {
     s32 note;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     switch (entity->state)
     {
@@ -822,9 +822,9 @@ void SkillSirenUse(struct EwramData_EntityData *entity)
  * on landing (bit 3, song 0xE0) it waits 0x80 frames or until hit, then
  * sprouts (animation 4, song 0xE8) with the frame hit box until it ends.
  */
-void SkillUneUse(struct EwramData_EntityData *entity)
+void SkillUneUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
     s32 result;
 
     switch (entity->state)
@@ -894,9 +894,9 @@ void SkillUneUse(struct EwramData_EntityData *entity)
  * (ENTITY_HALF_510); enabled between owner states 2 and 3, removed with its red
  * soul slot at owner state 4.
  */
-void SkillRedMinotaurHitBoxUpdate(struct EwramData_EntityData *entity)
+void SkillRedMinotaurHitBoxUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
     s32 angle, angle2;
     s32 dx, dy;
 
@@ -955,10 +955,10 @@ void SkillRedMinotaurHitBoxUpdate(struct EwramData_EntityData *entity)
  * the swing lasts 0x50 frames, then it decelerates by 2 * swingAccel while
  * shrinking.
  */
-void SkillRedMinotaurUse(struct EwramData_EntityData *entity)
+void SkillRedMinotaurUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
-    struct EwramData_EntityData *child;
+    struct Entity *parent = entity->ext.redSoul.owner;
+    struct Entity *child;
     u16 slot;
 
     switch (entity->state)
@@ -1045,9 +1045,9 @@ void SkillRedMinotaurUse(struct EwramData_EntityData *entity)
  * callback), song 0xE2; then animate with the current frame's hit box until
  * the animation ends, then free the red soul slot.
  */
-void SkillBatUse(struct EwramData_EntityData *entity)
+void SkillBatUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
 
     if (entity->state == OBJ_STATE_INIT)
     {
@@ -1081,9 +1081,9 @@ void SkillBatUse(struct EwramData_EntityData *entity)
  * box 0x1010F8F8) accelerating horizontally for 16 updates and dropping
  * one falling spark, then moving without its box until off screen.
  */
-void SkillMermanProjectileUpdate(struct EwramData_EntityData *entity)
+void SkillMermanProjectileUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     entity->roomActive = 1;
     switch (entity->state)
@@ -1138,7 +1138,7 @@ void SkillMermanProjectileUpdate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-static inline void FreeRedSoul(struct EwramData_EntityData *entity)
+static inline void FreeRedSoul(struct Entity *entity)
 {
     gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
     gEwramData->playerState.nbrActiveRedSoulEntities--;
@@ -1152,10 +1152,10 @@ static inline void FreeRedSoul(struct EwramData_EntityData *entity)
  * (mirrored with the caster), accelX = -velX / 128, gravity 0x2000 and spark
  * frame i + 2; then follows the caster (0 / -0x1A) until its animation ends.
  */
-void SkillMermanUse(struct EwramData_EntityData *entity)
+void SkillMermanUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
-    struct EwramData_EntityData *child;
+    struct Entity *parent = entity->ext.redSoul.owner;
+    struct Entity *child;
     s32 i;
 
     entity->roomActive = 1;
@@ -1204,9 +1204,9 @@ void SkillMermanUse(struct EwramData_EntityData *entity)
  * rotated by it and stretched by the owner distance (at most 64 px).
  * Ends with owner state 2; the scale is uninitialised outside SKILL_STATE_ACTIVE.
  */
-void SkillDiscArmorScaledSpriteUpdate(struct EwramData_EntityData *entity)
+void SkillDiscArmorScaledSpriteUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
     s32 scale;
     u16 slot;
     s32 dx, dy, d;
@@ -1267,9 +1267,9 @@ void SkillDiscArmorScaledSpriteUpdate(struct EwramData_EntityData *entity)
  * 1260) px; it spins by spawnParam0 += 0x1B00 and is scaled by the same sine
  * (scale).
  */
-void SkillDiscArmorUse(struct EwramData_EntityData *entity)
+void SkillDiscArmorUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
     u16 slot;
     s32 dx, dy;
     s32 rot;
@@ -1344,9 +1344,9 @@ void SkillDiscArmorUse(struct EwramData_EntityData *entity)
  * callback), song 0xEB; follows the caster with the current frame's hit box
  * while the caster has RED_SOUL without HURT, until the animation ends.
  */
-void Skill_Werejaguar_Weretiger_Use(struct EwramData_EntityData *entity)
+void Skill_Werejaguar_Weretiger_Use(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
 
     entity->roomActive = 1;
     switch (entity->state)
@@ -1392,9 +1392,9 @@ void Skill_Werejaguar_Weretiger_Use(struct EwramData_EntityData *entity)
  * (timer, from 0x10) grows by 8 per frame; on frame 8 the palette
  * sSkillLightningDollPalette is loaded once. Ends with the animation or off screen.
  */
-void SkillLightningDollUse(struct EwramData_EntityData *entity)
+void SkillLightningDollUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
 
     entity->roomActive = 1;
     switch (entity->state)
@@ -1456,9 +1456,9 @@ void SkillLightningDollUse(struct EwramData_EntityData *entity)
  * with blinking palette (2 / 4), then to the looping animation 0 with the box
  * enabled, flying off at 0x80000 acceleration (song 0xEE on frame 2).
  */
-void SkillAltairUse(struct EwramData_EntityData *entity)
+void SkillAltairUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
     s32 state;
     s32 timer;
 
@@ -1525,17 +1525,17 @@ void SkillAltairUse(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-static inline struct EwramData_EntityData *NearestTarget(struct EwramData_EntityData *entity)
+static inline struct Entity *NearestTarget(struct Entity *entity)
 {
     u32 bestDistance = -1;
-    struct EwramData_EntityData *best = NULL;
-    struct EwramData_EntityData *selected = gEwramData->playerState.selectedTarget;
+    struct Entity *best = NULL;
+    struct Entity *selected = gEwramData->playerState.selectedTarget;
     s32 i;
     if (selected != NULL)
         return selected;
     for (i = 0; i < 4; i++)
     {
-        struct EwramData_EntityData *target = gEwramData->playerState.trackedEntities[i];
+        struct Entity *target = gEwramData->playerState.trackedEntities[i];
         if (target != NULL)
         {
             s32 dx = (s16)target->posX.split.pixel - (s16)entity->posX.split.pixel;
@@ -1551,9 +1551,9 @@ static inline struct EwramData_EntityData *NearestTarget(struct EwramData_Entity
     return best;
 }
 
-void SkillKillerFishUse(struct EwramData_EntityData *entity)
+void SkillKillerFishUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
     s32 r;
     s16 x;
     s16 y;
@@ -1588,7 +1588,7 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
         y = GetEntityRoomYPositionInteger(entity);
         if (Collision_IsPointSolid(x, y) || Collision_IsPointSolid(x, y - 0x10))
         {
-            struct EwramData_EntityData *target = NearestTarget(entity);
+            struct Entity *target = NearestTarget(entity);
             if (target != NULL)
             {
                 s32 ady;
@@ -1679,7 +1679,7 @@ struct SkillNeedlesCopyView {
  * around the entity, alternating halves by timer parity, with animFrame set to
  * the index.
  */
-void SkillNeedlesDraw(struct EwramData_EntityData *entity)
+void SkillNeedlesDraw(struct Entity *entity)
 {
     s32 x, y;
     s32 i;
@@ -1718,9 +1718,9 @@ void SkillNeedlesDraw(struct EwramData_EntityData *entity)
  * spread out at angles 0xF000 + i * 0x3333 (+ random), radius growing by timer
  * * 32 for 33 frames.
  */
-void SkillNeedlesUse(struct EwramData_EntityData *entity)
+void SkillNeedlesUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
     struct SkillNeedlesCopyView *block;
     s32 i;
     s32 angle;
@@ -1796,11 +1796,11 @@ void SkillNeedlesUse(struct EwramData_EntityData *entity)
  * while the link holds and the target keeps its box, then stays 16 frames with
  * drawSkip set.
  */
-void SkillDryadUse(struct EwramData_EntityData *entity)
+void SkillDryadUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
-    struct EwramData_EntityData *link;
-    struct EwramData_EntityData *target;
+    struct Entity *parent = entity->ext.redSoul.owner;
+    struct Entity *link;
+    struct Entity *target;
     s32 r;
 
     switch (entity->state)
@@ -1894,9 +1894,9 @@ void SkillDryadUse(struct EwramData_EntityData *entity)
  * 0x4000, probe sRedSoulWalkProbe) with the current frame's hit box until the
  * animation ends.
  */
-void SkillWerewolfUse(struct EwramData_EntityData *entity)
+void SkillWerewolfUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
 
     entity->roomActive = 1;
     switch (entity->state)
@@ -1940,7 +1940,7 @@ void SkillWerewolfUse(struct EwramData_EntityData *entity)
  * and sound 0xD9; animate with frame hit boxes until the animation
  * ends, then free its red soul slot and delete.
  */
-void SkillBiphronAttackUpdate(struct EwramData_EntityData *entity)
+void SkillBiphronAttackUpdate(struct Entity *entity)
 {
     entity->roomActive = 1;
     switch (entity->state)
@@ -1973,10 +1973,10 @@ void SkillBiphronAttackUpdate(struct EwramData_EntityData *entity)
  * growing from 0x8000 by 0x1000 up to 0x20000, turning around on walls, and
  * spawns a SkillBiphronAttackUpdate attack at its position every 8 frames.
  */
-void SkillBiphronUse(struct EwramData_EntityData *entity)
+void SkillBiphronUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
-    struct EwramData_EntityData *child;
+    struct Entity *parent = entity->ext.redSoul.owner;
+    struct Entity *child;
 
     entity->roomActive = 1;
     switch (entity->state)
@@ -2033,9 +2033,9 @@ void SkillBiphronUse(struct EwramData_EntityData *entity)
  * integer halves of velX / velY. Sound 0xCE plays from frame 10 until the
  * animation ends or it leaves the screen.
  */
-void SkillBeamSkeletonUse(struct EwramData_EntityData *entity)
+void SkillBeamSkeletonUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
 
     switch (entity->state)
     {
@@ -2085,7 +2085,7 @@ void SkillBeamSkeletonUse(struct EwramData_EntityData *entity)
  * velX 0x60000, box 0x0202FF08) whose hit callback links a follower
  * entity; after a hit it stays 16 updates hidden, also ends off screen.
  */
-void SkillSkullArcherArrowUpdate(struct EwramData_EntityData *entity)
+void SkillSkullArcherArrowUpdate(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -2145,9 +2145,9 @@ void SkillSkullArcherArrowUpdate(struct EwramData_EntityData *entity)
  * arrow SkillSkullArcherArrowUpdate at its position; ends when the animation ends or the
  * entity leaves the screen, then frees the red soul slot.
  */
-void SkillSkullArcherUse(struct EwramData_EntityData *entity)
+void SkillSkullArcherUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
 
     switch (entity->state)
     {
@@ -2164,7 +2164,7 @@ void SkillSkullArcherUse(struct EwramData_EntityData *entity)
     case SKILL_STATE_ACTIVE:
         if (entity->animStep == 14 && entity->animTimer == 0)
         {
-            struct EwramData_EntityData *child = RedSoul_CreateEntity(entity, SkillSkullArcherArrowUpdate);
+            struct Entity *child = RedSoul_CreateEntity(entity, SkillSkullArcherArrowUpdate);
             if (child != NULL)
                 Entity_PlaceRelativeToWide(child, entity, 0, 0);
         }
@@ -2193,10 +2193,10 @@ void SkillSkullArcherUse(struct EwramData_EntityData *entity)
     } while (0)
 
 /* Arachne red soul: spawn bones and scatter them as in the skeleton skill. */
-void SkillArachneUse(struct EwramData_EntityData *entity)
+void SkillArachneUse(struct Entity *entity)
 {
     const struct RedSoulShotInfo *info = &sRedSoulShotInfo[entity->ext.redSoul.param];
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
     u32 v;
     s32 i;
     s32 vx;
@@ -2249,7 +2249,7 @@ void SkillArachneUse(struct EwramData_EntityData *entity)
             u8 frame = RandomNumberGenerator() % 2;
             s32 bx = entity->posX.whole;
             s32 by = entity->posY.whole;
-            struct EwramData_EntityData *bone = SpawnBone(bx, by, frame + 10);
+            struct Entity *bone = SpawnBone(bx, by, frame + 10);
 
             if (bone == NULL)
                 break;
@@ -2266,7 +2266,7 @@ void SkillArachneUse(struct EwramData_EntityData *entity)
         break;
     case ARACHNE_SKILL_STATE_STUCK:
         v = (u32)entity->ext.redSoul.anchor;
-        if (((struct EwramData_EntityData *)v)->ext.redSoulAnchor.targetDead != 0)
+        if (((struct Entity *)v)->ext.redSoulAnchor.targetDead != 0)
         {
             DEL(entity);
             return;
@@ -2280,7 +2280,7 @@ void SkillArachneUse(struct EwramData_EntityData *entity)
         return;
     case ARACHNE_SKILL_STATE_ANIMATE:
         v = (u32)entity->ext.redSoul.anchor;
-        v = ((struct EwramData_EntityData *)v)->ext.redSoulAnchor.targetDead;
+        v = ((struct Entity *)v)->ext.redSoulAnchor.targetDead;
         if (v != 0)
         {
             DEL(entity);
@@ -2305,7 +2305,7 @@ void SkillArachneUse(struct EwramData_EntityData *entity)
  * animation 3, box 0x1010F8F8, SoulAttack_MarkHit) moving until off
  * screen, hidden or marked; frees its red soul slot on deletion.
  */
-void SkillFlameDemonProjectileUpdate(struct EwramData_EntityData *entity)
+void SkillFlameDemonProjectileUpdate(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -2340,10 +2340,10 @@ void SkillFlameDemonProjectileUpdate(struct EwramData_EntityData *entity)
  * with acceleration velocity / 64. The original then sets roomActive through
  * the last child pointer (NULL or uninitialised in some paths).
  */
-void SkillFlameDemonUse(struct EwramData_EntityData *entity)
+void SkillFlameDemonUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
-    struct EwramData_EntityData *child;
+    struct Entity *parent = entity->ext.redSoul.owner;
+    struct Entity *child;
     s32 i, n;
 
     switch (entity->state)
@@ -2392,9 +2392,9 @@ void SkillFlameDemonUse(struct EwramData_EntityData *entity)
  * owner until the animation ends or it leaves the screen; frees its
  * red soul slot on deletion.
  */
-void SkillCockatriceEffectUpdate(struct EwramData_EntityData *entity)
+void SkillCockatriceEffectUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.redSoul.owner;
+    struct Entity *owner = entity->ext.redSoul.owner;
 
     switch (entity->state)
     {
@@ -2432,9 +2432,9 @@ void SkillCockatriceEffectUpdate(struct EwramData_EntityData *entity)
  * vertical scale is sin(timer << 10) and the box (16 x 16) is moved along the
  * angle by (timer & 7) * 32 * sin/cos.
  */
-void SkillCockatriceUse(struct EwramData_EntityData *entity)
+void SkillCockatriceUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
     u16 slot;
     u16 bx, by;
 
@@ -2519,9 +2519,9 @@ void SkillCockatriceUse(struct EwramData_EntityData *entity)
  * -5..-4 px). Then animation 1 with drawSkip set and random Effect_SpawnShared
  * flames every 4 frames for 16 frames.
  */
-void SkillFleamanUse(struct EwramData_EntityData *entity)
+void SkillFleamanUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
     s32 r;
 
     switch (entity->state)
@@ -2594,7 +2594,7 @@ void SkillFleamanUse(struct EwramData_EntityData *entity)
 }
 
 /* The selected target, else the first tracked entity from a random start slot. */
-static inline struct EwramData_EntityData *TinyDevil_PickTarget(s32 mask)
+static inline struct Entity *TinyDevil_PickTarget(s32 mask)
 {
     s32 i, j;
 
@@ -2614,11 +2614,11 @@ static inline struct EwramData_EntityData *TinyDevil_PickTarget(s32 mask)
 /* Homing bat of SkillTinyDevilUse: when the animation ends it targets
  * selectedTarget or a random non-empty entry of trackedEntities and turns
  * towards it for up to 64 frames, then flies straight. */
-void SkillTinyDevilUpdate(struct EwramData_EntityData *entity)
+void SkillTinyDevilUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *target;
-    struct EwramData_EntityData *child;
-    struct EwramData_EntityData *victim;
+    struct Entity *target;
+    struct Entity *child;
+    struct Entity *victim;
     s32 r;
     s32 angle, diff;
     s32 timer;
@@ -2727,9 +2727,9 @@ void SkillTinyDevilUpdate(struct EwramData_EntityData *entity)
  * angles -0x1800, 0, 0x1800 in ENTITY_HALF_510 (mirrored as -0x8000 - angle
  * when facing left); then free the red soul slot.
  */
-void SkillTinyDevilUse(struct EwramData_EntityData *entity)
+void SkillTinyDevilUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
     s32 i;
     s32 angle;
 
@@ -2744,7 +2744,7 @@ void SkillTinyDevilUse(struct EwramData_EntityData *entity)
         PlaySong(0x1A3);
         for (i = 0, angle = 0; i <= 2; angle += 0x1800, i++)
         {
-            struct EwramData_EntityData *child = RedSoul_CreateEntity(entity, SkillTinyDevilUpdate);
+            struct Entity *child = RedSoul_CreateEntity(entity, SkillTinyDevilUpdate);
             s32 a;
             if (child == NULL)
                 break;
@@ -2772,9 +2772,9 @@ void SkillTinyDevilUse(struct EwramData_EntityData *entity)
  * (scale += 0x1000 up to 0x10000) and stays 240 frames or until hit,
  * then shrinks by 0x2000 per frame and ends; also ends off screen.
  */
-void SkillUkobackUse(struct EwramData_EntityData *entity)
+void SkillUkobackUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    struct Entity *parent = entity->ext.redSoul.owner;
     u16 slot;
 
     switch (entity->state)

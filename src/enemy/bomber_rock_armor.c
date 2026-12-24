@@ -23,11 +23,11 @@
 #include "constants/entity_states.h"
 #include "constants/attack_attributes.h"
 
-void BomberArmorBomb_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void ArmorProjectile_OnHit(struct EwramData_EntityData *entity);
-void BomberArmorBombTrail_Update(struct EwramData_EntityData *entity);
-void RockArmorRock_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void BomberRockArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+void BomberArmorBomb_DamagePlayerOnContact(struct Entity *entity);
+void ArmorProjectile_OnHit(struct Entity *entity);
+void BomberArmorBombTrail_Update(struct Entity *entity);
+void RockArmorRock_DamagePlayerOnContact(struct Entity *entity);
+void BomberRockArmor_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* States of BomberArmorBomb (entity->state). */
 enum {
@@ -81,10 +81,10 @@ enum {
  * (Effect_SpawnParticleTemplateList) 16 frames after landing or when its HP
  * runs out. Frozen while timeStopTimer is set.
  */
-void BomberArmorBomb_Update(struct EwramData_EntityData *entity)
+void BomberArmorBomb_Update(struct Entity *entity)
 {
     struct HitResult hit;
-    struct EwramData_EntityData *trail;
+    struct Entity *trail;
     s32 result;
 
     Hit_CheckWithPlayer(&hit, entity);
@@ -173,7 +173,7 @@ void BomberArmorBomb_Update(struct EwramData_EntityData *entity)
  * (Collision_GetGroundOffset 4 px below), bounces once at half speed and keeps
  * falling; finished outside the screen margin.
  */
-void RockArmorRockPiece_Update(struct EwramData_EntityData *entity)
+void RockArmorRockPiece_Update(struct Entity *entity)
 {
     s32 r, vx, x;
     struct BgLayerState *bg;
@@ -228,11 +228,11 @@ void RockArmorRockPiece_Update(struct EwramData_EntityData *entity)
  * on landing or when its HP runs out burst into eight RockArmorRockPiece_Update pieces.
  * Frozen while timeStopTimer is set; deleted when far outside the screen.
  */
-void RockArmorRock_Update(struct EwramData_EntityData *entity)
+void RockArmorRock_Update(struct Entity *entity)
 {
     struct HitResult result;
     s32 i;
-    struct EwramData_EntityData *piece;
+    struct Entity *piece;
 
     Hit_CheckWithPlayer(&result, entity);
     if (entity->state != ROCK_ARMOR_ROCK_STATE_INIT)
@@ -289,7 +289,7 @@ void RockArmorRock_Update(struct EwramData_EntityData *entity)
         EntityDelete(entity);
 }
 
-static inline s32 CanAttack(struct EwramData_EntityData *e, s32 range)
+static inline s32 CanAttack(struct Entity *e, s32 range)
 {
     s32 result;
     if (((e->flipX && (s8)Entity_GetTargetDirection(e) >= 0) || (!e->flipX && (s8)Entity_GetTargetDirection(e) <= 0))
@@ -304,7 +304,7 @@ static inline s32 Speed(s32 phase, s32 base)
 {
     return (phase << 14) + base;
 }
-void BomberRockArmor_UpdateWalk(struct EwramData_EntityData *entity)
+void BomberRockArmor_UpdateWalk(struct Entity *entity)
 {
     s32 state = entity->subState;
     if (state == 0)
@@ -343,7 +343,7 @@ void BomberRockArmor_UpdateWalk(struct EwramData_EntityData *entity)
  * bouncing bomb (BomberArmorBomb_Update, sound 0x88); back to BOMBER_ROCK_ARMOR_STATE_WALK when
  * the animation ends.
  */
-void BomberArmor_UpdateAttack(struct EwramData_EntityData *entity)
+void BomberArmor_UpdateAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -354,7 +354,7 @@ void BomberArmor_UpdateAttack(struct EwramData_EntityData *entity)
     case BOMBER_ARMOR_ATTACK_THROW:
         if (entity->animStep == 7 && entity->animTimer == 0)
         {
-            struct EwramData_EntityData *child;
+            struct Entity *child;
             PlaySong(0x88);
             child = Entity_CreateObject(BomberArmorBomb_Update);
             if (child != NULL)
@@ -399,7 +399,7 @@ void BomberArmor_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-void RockArmor_UpdateAttack(struct EwramData_EntityData *entity)
+void RockArmor_UpdateAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -410,7 +410,7 @@ void RockArmor_UpdateAttack(struct EwramData_EntityData *entity)
     case ROCK_ARMOR_ATTACK_THROW:
         if (entity->animStep == 7 && entity->animTimer == 0)
         {
-            struct EwramData_EntityData *child;
+            struct Entity *child;
             PlaySong(0x88);
             child = Entity_CreateObject(RockArmorRock_Update);
             if (child != NULL)
@@ -441,7 +441,7 @@ void RockArmor_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-s32 BomberRockArmor_UpdateDeath(struct EwramData_EntityData *entity)
+s32 BomberRockArmor_UpdateDeath(struct Entity *entity)
 {
     s32 state = entity->subState;
     switch (state)
@@ -462,7 +462,7 @@ s32 BomberRockArmor_UpdateDeath(struct EwramData_EntityData *entity)
         entity->velX.whole += 0x5000;
         if (!(entity->timer & 3))
         {
-            struct EwramData_EntityData *effect;
+            struct Entity *effect;
             s32 offset;
             x = Cos(entity->velX.whole);
             offset = RandomSigned(0x40000);
@@ -490,7 +490,7 @@ s32 BomberRockArmor_UpdateDeath(struct EwramData_EntityData *entity)
     return 0;
 }
 
-void EnemyBomberArmorCreate(struct EwramData_EntityData *entity)
+void EnemyBomberArmorCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sBomberArmorRockArmorGfx, sBomberArmorRockArmorPalette, 0, sBomberArmorSpriteSheet))
     {
@@ -514,7 +514,7 @@ void EnemyBomberArmorCreate(struct EwramData_EntityData *entity)
     entity->state = BOMBER_ROCK_ARMOR_STATE_WALK;
 }
 
-void EnemyRockArmorCreate(struct EwramData_EntityData *entity)
+void EnemyRockArmorCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sBomberArmorRockArmorGfx, sBomberArmorRockArmorPalette, 1, sRockArmorSpriteSheet))
     {
@@ -540,7 +540,7 @@ void EnemyRockArmorCreate(struct EwramData_EntityData *entity)
 /**
  * @brief B2F10 | Same as AxeArmor_OnHit.
  */
-void BomberRockArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void BomberRockArmor_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     Entity_FaceTarget(entity);
     if (Enemy_TakeDamage(entity, attacker, hit))
@@ -556,7 +556,7 @@ void BomberRockArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u1
 /**
  * @brief B2F5C | Clear the HP.
  */
-void ArmorProjectile_OnHit(struct EwramData_EntityData *entity)
+void ArmorProjectile_OnHit(struct Entity *entity)
 {
     entity->hp = 0;
 }
@@ -564,7 +564,7 @@ void ArmorProjectile_OnHit(struct EwramData_EntityData *entity)
 /**
  * @brief B2F64 | Same as HeadStackProjectile_DamagePlayerOnContact.
  */
-void BomberArmorBomb_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void BomberArmorBomb_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -580,7 +580,7 @@ void BomberArmorBomb_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief B2F94 | Same as DeathPillar_DamagePlayerOnContact.
  */
-void RockArmorRock_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void RockArmorRock_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -598,7 +598,7 @@ void RockArmorRock_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * on failure), starts animation 4 and sets spriteLayer = 0x12 and scrollWithBg.
  * Every frame deleteRequested is set once the animation returns 3.
  */
-void BomberArmorBombTrail_Update(struct EwramData_EntityData *entity)
+void BomberArmorBombTrail_Update(struct Entity *entity)
 {
     if (entity->state == OBJ_STATE_INIT)
     {
@@ -619,7 +619,7 @@ void BomberArmorBombTrail_Update(struct EwramData_EntityData *entity)
 /**
  * @brief B3040 | Same as EnemyAxeArmorUpdate.
  */
-void EnemyBomberArmorUpdate(struct EwramData_EntityData *entity)
+void EnemyBomberArmorUpdate(struct Entity *entity)
 {
     if (Enemy_PreUpdate(entity))
         return;
@@ -646,7 +646,7 @@ void EnemyBomberArmorUpdate(struct EwramData_EntityData *entity)
     Entity_AnimateWithBoxes(entity);
 }
 
-void EnemyRockArmorUpdate(struct EwramData_EntityData *entity)
+void EnemyRockArmorUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (Enemy_PreUpdate(entity))

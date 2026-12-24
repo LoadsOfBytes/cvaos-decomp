@@ -7,13 +7,13 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void ChaoticRealmPortalCreate(struct EwramData_EntityData *entity);
-extern void ChaoticRealmPortalUpdate(struct EwramData_EntityData *entity);
-extern void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity);
-extern void ChaoticRealmVortexCreate(struct EwramData_EntityData *entity);
-extern void ElevatorCreate(struct EwramData_EntityData *entity);
-extern void ElevatorUpdate(struct EwramData_EntityData *entity);
-extern void BreakableCoinContainerCreate(struct EwramData_EntityData *entity);
-extern void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity);
+extern void ChaoticRealmPortalCreate(struct Entity *entity);
+extern void ChaoticRealmPortalUpdate(struct Entity *entity);
+extern void ChaoticRealmVortexUpdate(struct Entity *entity);
+extern void ChaoticRealmVortexCreate(struct Entity *entity);
+extern void ElevatorCreate(struct Entity *entity);
+extern void ElevatorUpdate(struct Entity *entity);
+extern void BreakableCoinContainerCreate(struct Entity *entity);
+extern void BreakableCoinContainerUpdate(struct Entity *entity);
 
 #endif /* ELEVATOR_PORTAL_H */

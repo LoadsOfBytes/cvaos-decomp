@@ -316,7 +316,7 @@ u8 sMapScreenExcludedCells[][2] = {
     }
 };
 
-static inline struct EwramData_EntityData *MapScreen_GetPlayer()
+static inline struct Entity *MapScreen_GetPlayer()
 {
     return gEwramData->playerState.player;
 }
@@ -464,7 +464,7 @@ void MapScreen_UpdatePlayerMarker(struct GameState *gameState)
 {
     s32 markerY;
     s32 markerX;
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     s32 bossRush;
     s32 phase;
     s32 radius;
@@ -643,7 +643,7 @@ void MapScreen_Open(struct GameState *gameState)
  */
 void Map_MarkCurrentCell(struct GameState *gameState)
 {
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     s32 roomX;
     s32 roomY;
     s32 cellX;
@@ -880,7 +880,7 @@ s32 WarpMenu_Update(struct GameState *gameState)
  * @brief Return 0 when the living player is beyond the room width, above
  * 0x30 or below the room height, or stands on exit tile 0xF0; else 1.
  */
-s32 Room_IsPlayerInside(struct EwramData_EntityData *entity)
+s32 Room_IsPlayerInside(struct Entity *entity)
 {
     struct BgLayerState *bg;
     struct BgMapMetadata *metadata;

@@ -27,8 +27,8 @@ extern s32 (*gObjAffineGetFlipYFunc)(s32);
 extern u16 *(*gObjAllocManyFunc)(u32);
 extern void (*gObjAddToLayerFunc)(u16 *, u32);
 extern s32 (*gObjTilesGetTileFunc)(s32, s32, s32);
-extern s32 (*gSpriteDrawAffineFunc)(struct EwramData_EntityData *entity);
-extern s32 (*gSpriteDrawFunc)(struct EwramData_EntityData *entity);
+extern s32 (*gSpriteDrawAffineFunc)(struct Entity *entity);
+extern s32 (*gSpriteDrawFunc)(struct Entity *entity);
 extern u8 gSpriteDrawArmCode[];
 extern u8 gSpriteDrawAffineArmCode[];
 
@@ -252,7 +252,7 @@ static inline void Mirror(s32 *dst, s32 *src, s32 *origin, s32 shape, s32 size, 
  * @param entity Entity with a sprite
  * @return s32 1 if drawn, 0 without a sheet or when out of objects
  */
-s32 Sprite_DrawParts(struct EwramData_EntityData *entity)
+s32 Sprite_DrawParts(struct Entity *entity)
 {
     s32 origin[2];
     s32 position[2];
@@ -356,7 +356,7 @@ static inline void Rotate(s32 *dst, s32 *src, s32 *origin, struct Matrix2 *matri
  * @param entity Entity with a sprite
  * @return s32 1 if drawn, 0 without a sheet or when out of objects
  */
-s32 Sprite_DrawPartsAffine(struct EwramData_EntityData *entity)
+s32 Sprite_DrawPartsAffine(struct Entity *entity)
 {
     struct Matrix2 matrix;
     s32 origin[2];
@@ -474,8 +474,8 @@ void Sprite_Init(void)
     __Obj_InstallCallbacks_from_thumb();
     CPU_COPY_32(Sprite_DrawPartsArm, gSpriteDrawArmCode, 0x400);
     CPU_COPY_32(Sprite_DrawPartsAffineArm, gSpriteDrawAffineArmCode, 0x600);
-    gSpriteDrawFunc = (s32 (*)(struct EwramData_EntityData *))gSpriteDrawArmCode;
-    gSpriteDrawAffineFunc = (s32 (*)(struct EwramData_EntityData *))gSpriteDrawAffineArmCode;
+    gSpriteDrawFunc = (s32 (*)(struct Entity *))gSpriteDrawArmCode;
+    gSpriteDrawAffineFunc = (s32 (*)(struct Entity *))gSpriteDrawAffineArmCode;
 }
 
 static inline void *TileAddress(s32 offset)
@@ -836,7 +836,7 @@ static inline s32 SpriteSlotPrev(u32 slot)
  * @param entity Entity
  * @param freeGfx Nonzero: also unload the graphics (ObjGfx_Release + ObjTiles_Free)
  */
-void Sprite_Free(struct EwramData_EntityData *entity, u32 freeGfx)
+void Sprite_Free(struct Entity *entity, u32 freeGfx)
 {
     s32 tileSlot;
     s16 freeHead;
@@ -904,7 +904,7 @@ void Sprite_Free(struct EwramData_EntityData *entity, u32 freeGfx)
  * @param entity Entity
  * @return s32 1 if drawn (or hidden), 0 otherwise
  */
-s32 Sprite_Draw(struct EwramData_EntityData *entity)
+s32 Sprite_Draw(struct Entity *entity)
 {
     s32 skip;
     s32 result;
@@ -969,7 +969,7 @@ s32 Sprite_Draw(struct EwramData_EntityData *entity)
  * @param entity Entity with a sprite
  * @return s32 1 if built, 0 without a sheet
  */
-s32 Sprite_BuildSingle(struct EwramData_EntityData *entity)
+s32 Sprite_BuildSingle(struct Entity *entity)
 {
     s32 origin[2];
     s32 position[2];
@@ -1040,7 +1040,7 @@ struct SingleSpriteOamView {
  * @param entity Entity
  * @return s32 1 if drawn, 0 if off screen or no OAM entry is free
  */
-s32 Sprite_DrawSingle(struct EwramData_EntityData *entity)
+s32 Sprite_DrawSingle(struct Entity *entity)
 {
     s16 screenY;
     s32 y;
@@ -1428,7 +1428,7 @@ s32 ObjGfx_GetFrame(s32 tileSlot, s32 index)
  * @param palette OBJ palette
  * @return s32 1 if attached
  */
-s32 Sprite_AttachDefault(struct EwramData_EntityData *entity, s32 tileSlot, s32 palette)
+s32 Sprite_AttachDefault(struct Entity *entity, s32 tileSlot, s32 palette)
 {
     s32 result;
     u8 size;
@@ -1462,7 +1462,7 @@ s32 Sprite_AttachDefault(struct EwramData_EntityData *entity, s32 tileSlot, s32 
  * @param palette OBJ palette
  * @return s32 1 if attached, 0 if the entity has a sprite or no slot is free
  */
-s32 Sprite_Attach(struct EwramData_EntityData *entity, void *sheet, s32 tileSlot, u32 palette)
+s32 Sprite_Attach(struct Entity *entity, void *sheet, s32 tileSlot, u32 palette)
 {
     s32 slot;
 
@@ -1501,7 +1501,7 @@ void ObjGfx_Unload(s32 tileSlot)
  * @param entity Entity with a sprite
  * @return s32 First tile slot
  */
-s32 Sprite_GetTileSlot(struct EwramData_EntityData *entity)
+s32 Sprite_GetTileSlot(struct Entity *entity)
 {
     return gEwramData->spriteSlots[entity->spriteSlot].tileSlot;
 }
@@ -1524,7 +1524,7 @@ void ObjGfx_Decompress(void *resource)
  *
  * @param entity Entity
  */
-void Sprite_DrawEntity(struct EwramData_EntityData *entity)
+void Sprite_DrawEntity(struct Entity *entity)
 {
     Sprite_Draw(entity);
 }

@@ -23,10 +23,10 @@
 #include "constants/songs.h"
 #include "constants/room_entities.h"
 
-void Nightmare_Draw(struct EwramData_EntityData *);
-void Nightmare_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void Nightmare_UpdateRun(struct EwramData_EntityData *);
-s32 Nightmare_UpdateDeath(struct EwramData_EntityData *);
+void Nightmare_Draw(struct Entity *);
+void Nightmare_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void Nightmare_UpdateRun(struct Entity *);
+s32 Nightmare_UpdateDeath(struct Entity *);
 
 /* States of Nightmare (entity->state). */
 enum {
@@ -53,10 +53,10 @@ enum {
  * @brief Alive state (1): accelerate, brake with particles and reverse
  * direction. Select animation and hit box changes from the entity variant.
  */
-void Nightmare_UpdateRun(struct EwramData_EntityData *entity)
+void Nightmare_UpdateRun(struct Entity *entity)
 {
     s32 timer;
-    struct EwramData_EntityData *effect;
+    struct Entity *effect;
     Entity_Walk(entity, entity->ext.nightmare.runSpeed, sNightmareWalkProfile, 4);
     switch (entity->subState)
     {
@@ -123,7 +123,7 @@ void Nightmare_UpdateRun(struct EwramData_EntityData *entity)
  * backward and upward, flash and emit particles. Return nonzero on the
  * existing bounds or animation/timer removal condition.
  */
-s32 Nightmare_UpdateDeath(struct EwramData_EntityData *entity)
+s32 Nightmare_UpdateDeath(struct Entity *entity)
 {
     s32 timer;
     s32 x;
@@ -184,7 +184,7 @@ s32 Nightmare_UpdateDeath(struct EwramData_EntityData *entity)
 }
 
 /* Nightmare initialisation and state dispatch. */
-void EnemyNightmareCreate(struct EwramData_EntityData *entity)
+void EnemyNightmareCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sNightmareGfx, sNightmarePalette, 0, sNightmareSpriteSheet))
     {
@@ -223,11 +223,11 @@ void EnemyNightmareCreate(struct EwramData_EntityData *entity)
     entity->ext.nightmare.runTimer = 0x28;
 }
 
-void EnemyNightmareUpdate(struct EwramData_EntityData *entity)
+void EnemyNightmareUpdate(struct Entity *entity)
 {
     struct HitResult result;
     s32 enabled = 1;
-    struct EwramData_EntityData *effect;
+    struct Entity *effect;
     entity->ext.nightmare.roomX = GetEntityRoomXPositionInteger(entity);
     entity->ext.nightmare.roomY = GetEntityRoomYPositionInteger(entity);
     Entity_HideAboveY(entity, -0x20);
@@ -289,7 +289,7 @@ void EnemyNightmareUpdate(struct EwramData_EntityData *entity)
  * enter death NIGHTMARE_STATE_DEATH with the substate counters reset. Same as
  * HeadStackSegment_OnHit.
  */
-void Nightmare_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Nightmare_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -305,7 +305,7 @@ void Nightmare_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
  * @brief Draw at the cached room coordinates relative to background 1,
  * then restore both full position values.
  */
-void Nightmare_Draw(struct EwramData_EntityData *entity)
+void Nightmare_Draw(struct Entity *entity)
 {
     s32 oldX = entity->posX.whole;
     s32 oldY = entity->posY.whole;

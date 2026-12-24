@@ -36,9 +36,9 @@
 #include "constants/game_flags.h"
 #include "constants/item_categories.h"
 
-void ElevatorFollower_Update(struct EwramData_EntityData *);
-void ElevatorEffect_Update(struct EwramData_EntityData *);
-void BreakableCoinContainer_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker);
+void ElevatorFollower_Update(struct Entity *);
+void ElevatorEffect_Update(struct Entity *);
+void BreakableCoinContainer_OnHit(struct Entity *entity, struct Entity *attacker);
 
 /* States of Portal (entity->state). */
 enum {
@@ -83,9 +83,9 @@ enum {
  * @brief Sprite of object 0x15 placed around its owner at the owner angle
  * angle and radius radius.
  */
-void ChaoticRealmPortalOrbiter_Update(struct EwramData_EntityData *entity)
+void ChaoticRealmPortalOrbiter_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     if (entity->state == OBJ_STATE_INIT)
     {
         if (!Entity_LoadGraphics(entity, sChaoticRealmPortalGfx, sAreaPropsPalette2, 8, sChaoticRealmPortalSpriteSheet))
@@ -103,9 +103,9 @@ void ChaoticRealmPortalOrbiter_Update(struct EwramData_EntityData *entity)
     entity->posY.whole = owner->posY.whole + entity->velY.whole;
 }
 
-void ChaoticRealmPortalCreate(struct EwramData_EntityData *entity)
+void ChaoticRealmPortalCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     if (!Entity_LoadGraphics(entity, sChaoticRealmPortalGfx, sAreaPropsPalette2, 8, sChaoticRealmPortalSpriteSheet))
     {
         EntityDelete(entity);
@@ -136,11 +136,11 @@ void ChaoticRealmPortalCreate(struct EwramData_EntityData *entity)
 
 /* Object 15 interaction: capture player input, animate, show one of two
  * messages, switch UI state and restore the palette transition. */
-static inline struct EwramData_EntityData *Player(struct EwramData *e)
+static inline struct Entity *Player(struct EwramData *e)
 {
     return e->playerState.player;
 }
-void ChaoticRealmPortalUpdate(struct EwramData_EntityData *entity)
+void ChaoticRealmPortalUpdate(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -206,7 +206,7 @@ void ChaoticRealmPortalUpdate(struct EwramData_EntityData *entity)
  * @brief One-shot effect of object 0x16: play its animation, then delete after
  * 8 frames.
  */
-void ChaoticRealmVortexEffect_Update(struct EwramData_EntityData *entity)
+void ChaoticRealmVortexEffect_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -250,16 +250,16 @@ void ChaoticRealmVortexEffect_Update(struct EwramData_EntityData *entity)
 /* ChaoticRealmVortexUpdate: affine zoom-out cutscene object with rising dust
  * particles. */
 
-static inline struct EwramData_EntityData *Player2(void)
+static inline struct Entity *Player2(void)
 {
     return gEwramData->playerState.player;
 }
 
-void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity)
+void ChaoticRealmVortexUpdate(struct Entity *entity)
 {
     struct BgAffineSrcData src;
-    struct EwramData_EntityData *child;
-    struct EwramData_EntityData *player;
+    struct Entity *child;
+    struct Entity *player;
     s32 t;
     u32 r;
 
@@ -363,7 +363,7 @@ void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity)
  * sChaoticRealmVortexPaletteAnim, layer 0x12, scale = 0xF00, angle = 0,
  * spin = 0x40, timer = 0x100.
  */
-void ChaoticRealmVortexCreate(struct EwramData_EntityData *entity)
+void ChaoticRealmVortexCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sChaoticRealmVortexGfx, sChaoticRealmVortexPalette, 0, sChaoticRealmVortexSpriteSheet))
     {
@@ -383,9 +383,9 @@ void ChaoticRealmVortexCreate(struct EwramData_EntityData *entity)
  * @brief Follow the parent and mirror its states: show with animation 2 when
  * it enters ELEVATOR_STATE_START, animation 3 at ELEVATOR_STATE_ARRIVED, hide again at ELEVATOR_STATE_IDLE.
  */
-void ElevatorOverlay_Update(struct EwramData_EntityData *entity)
+void ElevatorOverlay_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
 
     entity->posX.whole = owner->posX.whole;
     entity->posY.whole = owner->posY.whole;
@@ -424,12 +424,12 @@ static inline struct BgLayerState *Bg1(void)
     return &gEwramData->bgInfo[1];
 }
 
-void ElevatorCreate(struct EwramData_EntityData *entity)
+void ElevatorCreate(struct Entity *entity)
 {
     s32 i;
     s32 j;
     s16 y;
-    struct EwramData_EntityData *e;
+    struct Entity *e;
     struct BgLayerState *bg;
 
     if (!Entity_LoadGraphics(entity, sElevatorGfx, sAreaPropsPalette, 4, sElevatorSpriteSheet))
@@ -514,12 +514,12 @@ static inline s32 AddBgY(s32 v)
     return v + bg->yPos.whole;
 }
 
-void ElevatorUpdate(struct EwramData_EntityData *entity)
+void ElevatorUpdate(struct Entity *entity)
 {
     s32 y;
     u16 yi;
     s16 *tbl;
-    struct EwramData_EntityData *player;
+    struct Entity *player;
 
     if (!entity->roomActive)
     {
@@ -640,7 +640,7 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
  * its top edge y - 0x18, using the integer part of velY): the depth below
  * the edge, else 0.
  */
-s32 Elevator_CeilingCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
+s32 Elevator_CeilingCorrection(struct Entity *entity, s16 x, s16 y)
 {
     struct BgLayerState *bg;
     s32 sx = x;
@@ -664,7 +664,7 @@ s32 Elevator_CeilingCorrection(struct EwramData_EntityData *entity, s16 x, s16 y
  * @brief 535A0 | As Elevator_CeilingCorrection with the next 16.16 y position
  * (posY + velY + camera) and the edge 0x1F above it; returns minus the offset.
  */
-s32 Elevator_FloorCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
+s32 Elevator_FloorCorrection(struct Entity *entity, s16 x, s16 y)
 {
     struct BgLayerState *bg;
     s32 sx = x;
@@ -710,7 +710,7 @@ s32 Elevator_WallRightCorrection(void)
  * @brief Load the effect once (animation subState), then advance it every
  * update.
  */
-void ElevatorEffect_Update(struct EwramData_EntityData *entity)
+void ElevatorEffect_Update(struct Entity *entity)
 {
     if (entity->state == OBJ_STATE_INIT)
     {
@@ -729,9 +729,9 @@ void ElevatorEffect_Update(struct EwramData_EntityData *entity)
 /**
  * @brief Follow the entity in owner and advance the animation.
  */
-void ElevatorFollower_Update(struct EwramData_EntityData *entity)
+void ElevatorFollower_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     entity->posX.whole = parent->posX.whole;
     entity->posY.whole = parent->posY.whole;
     Anim_Update(entity);
@@ -741,7 +741,7 @@ void ElevatorFollower_Update(struct EwramData_EntityData *entity)
  * @brief Same as BreakablePropPiece_Update: slide, fall and burst with dust
  * when it lands.
  */
-void BreakableCoinContainerDebris_Update(struct EwramData_EntityData *entity)
+void BreakableCoinContainerDebris_Update(struct Entity *entity)
 {
     struct BgLayerState *bg;
     s32 x;
@@ -753,7 +753,7 @@ void BreakableCoinContainerDebris_Update(struct EwramData_EntityData *entity)
     if (Collision_GetGroundOffsetWide(x + (s16)bg->xPos.split.pixel,
             (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel))
     {
-        struct EwramData_EntityData *effect = Effect_SpawnShared(entity->posX.whole, entity->posY.whole - 0x40000, 4, 6);
+        struct Entity *effect = Effect_SpawnShared(entity->posX.whole, entity->posY.whole - 0x40000, 4, 6);
 
         if (effect != NULL)
         {
@@ -784,9 +784,9 @@ void BreakableCoinContainerDebris_Update(struct EwramData_EntityData *entity)
  * BreakableCoinContainerDebris_Update) of the parent at its part offsets, flung
  * with a share of its speed.
  */
-void BreakableCoinContainer_SpawnDebris(struct EwramData_EntityData *parent)
+void BreakableCoinContainer_SpawnDebris(struct Entity *parent)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     s32 frame;
     s32 i;
     s16 offset[2];
@@ -820,7 +820,7 @@ void BreakableCoinContainer_SpawnDebris(struct EwramData_EntityData *parent)
     }
 }
 
-void BreakableCoinContainerCreate(struct EwramData_EntityData *entity)
+void BreakableCoinContainerCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sBreakableCoinContainerGfx, sBreakableCoinContainerPalette, 0, sBreakableCoinContainerSpriteSheet))
     {
@@ -845,11 +845,11 @@ void BreakableCoinContainerCreate(struct EwramData_EntityData *entity)
  * for 40 frames; with spawnParam0 set it instead releases enemy 0x4A
  * (sEnemyData[0x4A]) every 4th frame for 32 frames.
  */
-void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
+void BreakableCoinContainerUpdate(struct Entity *entity)
 {
     struct HitResult result;
     s32 i;
-    struct EwramData_EntityData *e;
+    struct Entity *e;
     const struct EntityTemplate *info;
     u16 hit = Hit_CheckWithPlayer(&result, entity);
     s32 x = (s16)entity->posX.split.pixel;
@@ -933,7 +933,7 @@ void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
  * @brief Hit callback of object 0x18: set velX to +1/-1 away from the attacker.
  * Same as BreakableProp_OnHit.
  */
-void BreakableCoinContainer_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker)
+void BreakableCoinContainer_OnHit(struct Entity *entity, struct Entity *attacker)
 {
     entity->velX.whole = 1;
     if (entity->posX.whole < attacker->posX.whole)

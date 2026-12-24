@@ -8,16 +8,16 @@
 #include "structs/main.h"
 
 extern void EquipmentMenu_PrintEquippedNames(void);
-extern void EquipmentMenu_DrawStatPreview(struct EwramData_EntityData *page);
+extern void EquipmentMenu_DrawStatPreview(struct Entity *page);
 extern void Equipment_PrepareBonuses(s32 category, s32 item);
 extern void Player_RefreshEquipmentStats(void);
 extern void EquipmentList_Insert(s32 type, s32 item);
 
-extern void EquipmentMenu_ShowSlotDescription(struct PlayerStatus *stats, struct EwramData_EntityData *page);
+extern void EquipmentMenu_ShowSlotDescription(struct PlayerStatus *stats, struct Entity *page);
 extern void EquipmentMenu_DrawEquippedIcons(struct PlayerStatus *stats, void *unusedPage);
-extern void EquipmentMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityData *page, s32 slot);
-extern void EquipmentMenu_CountList(struct PlayerStatus *stats, struct EwramData_EntityData *page, s32 slot);
+extern void EquipmentMenu_DrawList(struct PlayerStatus *stats, struct Entity *page, s32 slot);
+extern void EquipmentMenu_CountList(struct PlayerStatus *stats, struct Entity *page, s32 slot);
 
-extern void EquipmentList_UpdateForEquip(struct EwramData_EntityData *page);
+extern void EquipmentList_UpdateForEquip(struct Entity *page);
 
 #endif /* EQUIPMENT_MENU_H */

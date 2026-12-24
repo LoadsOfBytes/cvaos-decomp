@@ -24,16 +24,16 @@
 #include "constants/hit_flags.h"
 #include "constants/attack_attributes.h"
 
-void Gorgon_UpdateWalk(struct EwramData_EntityData *);
-void Gorgon_UpdateAttack(struct EwramData_EntityData *);
-void Gorgon_SpawnDeathPieces(struct EwramData_EntityData *);
-u8 Gorgon_LoadGraphics(struct EwramData_EntityData *);
-void Gorgon_DamagePlayerOnContact(struct EwramData_EntityData *);
-void Gorgon_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void GorgonBreath_Spawn(struct EwramData_EntityData *, s32, s32, s32, s32);
-void GorgonBreath_Update(struct EwramData_EntityData *);
-void GorgonBreath_DamagePlayerOnContact(struct EwramData_EntityData *);
-void GorgonPiece_Update(struct EwramData_EntityData *);
+void Gorgon_UpdateWalk(struct Entity *);
+void Gorgon_UpdateAttack(struct Entity *);
+void Gorgon_SpawnDeathPieces(struct Entity *);
+u8 Gorgon_LoadGraphics(struct Entity *);
+void Gorgon_DamagePlayerOnContact(struct Entity *);
+void Gorgon_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void GorgonBreath_Spawn(struct Entity *, s32, s32, s32, s32);
+void GorgonBreath_Update(struct Entity *);
+void GorgonBreath_DamagePlayerOnContact(struct Entity *);
+void GorgonPiece_Update(struct Entity *);
 
 /* States of Gorgon (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -59,7 +59,7 @@ enum {
 };
 
 /* Dispatch Gorgon/Catoblepas states and support an overridden single frame. */
-void EnemyGorgonUpdate(struct EwramData_EntityData *entity)
+void EnemyGorgonUpdate(struct Entity *entity)
 {
     struct HitResult result;
     struct SingleFrameAnimation animation = sGorgonFrameAnim;
@@ -143,7 +143,7 @@ void EnemyGorgonUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Initialize the shared Gorgon/Catoblepas body and its collision callbacks. */
-void EnemyGorgonCreate(struct EwramData_EntityData *entity)
+void EnemyGorgonCreate(struct Entity *entity)
 {
     if (!Gorgon_LoadGraphics(entity))
     {
@@ -169,7 +169,7 @@ void EnemyGorgonCreate(struct EwramData_EntityData *entity)
 }
 
 /* Ground activation, timed gait, turning and backward retreat. */
-static inline s32 TileAhead(struct EwramData_EntityData *entity, struct BgLayerState *background, s32 offset)
+static inline s32 TileAhead(struct Entity *entity, struct BgLayerState *background, s32 offset)
 {
     return Tile_Classify((s16)(background->xPos.split.pixel + entity->posX.split.pixel + offset),
         (s16)(background->yPos.split.pixel + entity->posY.split.pixel));
@@ -187,7 +187,7 @@ enum {
  * is in the 180 x 120 box or the Gorgon is damaged, then walk with the gait
  * tables sGorgonWalk / sGorgonTurn and start the breath attack.
  */
-void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
+void Gorgon_UpdateWalk(struct Entity *entity)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     s8 walk[16], turn[12];
@@ -363,7 +363,7 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
  * step on, emit breath puffs (GorgonBreath_Spawn) for the attack duration, then
  * return to GORGON_STATE_WALK.
  */
-void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
+void Gorgon_UpdateAttack(struct Entity *entity)
 {
     s32 phase = entity->subState;
     switch (phase)
@@ -436,7 +436,7 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
  * the HP and show it, mark the Gorgon as hit (hit = 1); at HP <= 0 drop the
  * rewards and die (song 0x71, 60 frames, GORGON_STATE_DEATH).
  */
-void Gorgon_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Gorgon_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s16 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
     s32 hp;
@@ -461,9 +461,9 @@ void Gorgon_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
  * @brief Spawn a breath puff at offset (x, y) from parent moving with (vx, vy);
  * contact damage GorgonBreath_DamagePlayerOnContact (attribute 0x100).
  */
-void GorgonBreath_Spawn(struct EwramData_EntityData *parent, s32 x, s32 y, s32 vx, s32 vy)
+void GorgonBreath_Spawn(struct Entity *parent, s32 x, s32 y, s32 vx, s32 vy)
 {
-    struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GorgonBreath_Update);
+    struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GorgonBreath_Update);
     struct SpriteBox box = { -4, -4, 8, 8 };
     if (part)
     {
@@ -493,7 +493,7 @@ void GorgonBreath_Spawn(struct EwramData_EntityData *parent, s32 x, s32 y, s32 v
  * @brief Breath puff update: slow down, flicker with random flips, grow its hit
  * box at frame 25 and vanish after 40 frames; contact test every other frame.
  */
-void GorgonBreath_Update(struct EwramData_EntityData *entity)
+void GorgonBreath_Update(struct Entity *entity)
 {
     struct HitResult result;
     struct SpriteBox box;
@@ -526,12 +526,12 @@ void GorgonBreath_Update(struct EwramData_EntityData *entity)
  * @brief Spawn the six body pieces (frames 17..22) that drop away when the
  * Gorgon dies, with a random horizontal speed and lifetime 40..55 frames.
  */
-void Gorgon_SpawnDeathPieces(struct EwramData_EntityData *parent)
+void Gorgon_SpawnDeathPieces(struct Entity *parent)
 {
     s32 index;
     for (index = 5; index >= 0; index--)
     {
-        struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GorgonPiece_Update);
+        struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GorgonPiece_Update);
         if (part)
         {
             s32 graphics;
@@ -557,7 +557,7 @@ void Gorgon_SpawnDeathPieces(struct EwramData_EntityData *parent)
 /**
  * @brief 899CC | Like ArachneBeam_DamagePlayerOnContact, but attributes = 0x100.
  */
-void GorgonBreath_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void GorgonBreath_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -574,7 +574,7 @@ void GorgonBreath_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief Falling body piece: from frame 40 down, slow horizontally, fall and blink;
  * delete when the timer ends.
  */
-void GorgonPiece_Update(struct EwramData_EntityData *entity)
+void GorgonPiece_Update(struct Entity *entity)
 {
     if (entity->timer <= 40)
     {
@@ -591,7 +591,7 @@ void GorgonPiece_Update(struct EwramData_EntityData *entity)
  * @brief Load the Gorgon graphics with palette variant 0 for type 0x33, else 1;
  * return 0 when no graphics slot is free, else 1.
  */
-u8 Gorgon_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Gorgon_LoadGraphics(struct Entity *entity)
 {
     s32 graphics = ObjGfx_LoadResource(sGorgonGfx, 0);
     if (graphics < 0)
@@ -608,19 +608,19 @@ u8 Gorgon_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 89AB4 | Same as Enemy_DamagePlayerOnContact.
  */
-void Gorgon_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Gorgon_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /* Forward this enemy variant to its shared implementation. */
-void EnemyCatoblepasUpdate(struct EwramData_EntityData *entity)
+void EnemyCatoblepasUpdate(struct Entity *entity)
 {
     EnemyGorgonUpdate(entity);
 }
 
 /* Forward this enemy variant to its shared implementation. */
-void EnemyCatoblepasCreate(struct EwramData_EntityData *entity)
+void EnemyCatoblepasCreate(struct Entity *entity)
 {
     EnemyGorgonCreate(entity);
 }

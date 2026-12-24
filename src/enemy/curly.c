@@ -20,9 +20,9 @@
 #include "entity_hit.h"
 #include "math_inline.h"
 
-u8 Curly_LoadGraphics(struct EwramData_EntityData *);
-void Curly_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Curly_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
+u8 Curly_LoadGraphics(struct Entity *);
+void Curly_DamagePlayerOnContact(struct Entity *entity);
+void Curly_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
 
 /* States of Curly (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -32,7 +32,7 @@ enum {
     CURLY_STATE_ANIM_ONLY = 3,
 };
 
-void EnemyCurlyCreate(struct EwramData_EntityData *entity)
+void EnemyCurlyCreate(struct Entity *entity)
 {
     if (!Curly_LoadGraphics(entity))
     {
@@ -72,7 +72,7 @@ enum {
  * state 1 (after Enemy_IsDamaged) always faces the player. In frame 1 with the
  * player in the 0x64 x 0x46 box it attacks (state = 1) with a 3/4 chance.
  */
-void Curly_UpdateWalk(struct EwramData_EntityData *entity)
+void Curly_UpdateWalk(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 res;
@@ -172,7 +172,7 @@ void Curly_UpdateWalk(struct EwramData_EntityData *entity)
  * at the end of the animation it returns to state CURLY_STATE_WALK walking at 0x8000;
  * otherwise song 0x85 on frames 4, 7, 10 and 13.
  */
-void Curly_UpdateAttack(struct EwramData_EntityData *entity)
+void Curly_UpdateAttack(struct Entity *entity)
 {
     if (entity->subState != 0)
         return;
@@ -207,7 +207,7 @@ void Curly_UpdateAttack(struct EwramData_EntityData *entity)
         PlaySong(SE_SWING);
 }
 
-u8 Curly_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Curly_LoadGraphics(struct Entity *entity)
 {
     s32 slot = ObjGfx_LoadResource(sCurlyGfx, 0);
     u16 x, y;
@@ -229,7 +229,7 @@ u8 Curly_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-void Curly_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Curly_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
@@ -251,7 +251,7 @@ void Curly_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
 /**
  * @brief 93674 | Same as Enemy_DamagePlayerOnContact.
  */
-void Curly_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Curly_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -259,7 +259,7 @@ void Curly_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief 936A0 | Same as EnemySkeletonKnightUpdate.
  */
-void EnemyCurlyUpdate(struct EwramData_EntityData *entity)
+void EnemyCurlyUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -285,13 +285,13 @@ void EnemyCurlyUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Forward this enemy variant to its shared implementation. */
-void EnemyDurgaUpdate(struct EwramData_EntityData *entity)
+void EnemyDurgaUpdate(struct Entity *entity)
 {
     EnemyCurlyUpdate(entity);
 }
 
 /* Forward this enemy variant to its shared implementation. */
-void EnemyDurgaCreate(struct EwramData_EntityData *entity)
+void EnemyDurgaCreate(struct Entity *entity)
 {
     EnemyCurlyCreate(entity);
 }

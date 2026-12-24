@@ -7,6 +7,6 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void Werejaguar_UpdateDeath(struct EwramData_EntityData *entity);
+extern void Werejaguar_UpdateDeath(struct Entity *entity);
 
 #endif /* WEREJAGUAR_H */

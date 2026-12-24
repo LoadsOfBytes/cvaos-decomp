@@ -27,15 +27,15 @@
 
 extern s32 Target_GetVelocityX(void);
 
-void SkullMillioneFamily_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void SkullMillioneFamily_UpdateAttack(struct EwramData_EntityData *);
-s32 SkullMillioneFamily_UpdateDeath(struct EwramData_EntityData *);
-s32 SkullMillioneFamily_CreatePart(struct EwramData_EntityData *);
-void SkullMillioneFamily_UpdateWait(struct EwramData_EntityData *);
-void SkullMillioneFamily_UpdateApproach(struct EwramData_EntityData *);
-s32 SkullMillioneFamily_CreatePart(struct EwramData_EntityData *);
-void SkullMillioneFamily_UpdateWait(struct EwramData_EntityData *);
-void SkullMillioneFamily_UpdateApproach(struct EwramData_EntityData *);
+void SkullMillioneFamily_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void SkullMillioneFamily_UpdateAttack(struct Entity *);
+s32 SkullMillioneFamily_UpdateDeath(struct Entity *);
+s32 SkullMillioneFamily_CreatePart(struct Entity *);
+void SkullMillioneFamily_UpdateWait(struct Entity *);
+void SkullMillioneFamily_UpdateApproach(struct Entity *);
+s32 SkullMillioneFamily_CreatePart(struct Entity *);
+void SkullMillioneFamily_UpdateWait(struct Entity *);
+void SkullMillioneFamily_UpdateApproach(struct Entity *);
 
 /* Rotating attached part: follow the parent during animation 3, then fall
  * and release its affine slot when the parent dies. */
@@ -92,7 +92,7 @@ enum {
  * attack attributes only in attack SKULL_MILLIONE_FAMILY_STATE_ATTACK. Variant 2 adds the existing
  * player-stat-derived amount to the entity damage value.
  */
-void SkullMillioneFamily_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void SkullMillioneFamily_DamagePlayerOnContact(struct Entity *entity)
 {
     const struct SkullMillioneFamilyVariant *attack = &sSkullMillioneFamilyVariants[entity->ext.skullMillione.variant];
     struct PlayerContactDamage effect;
@@ -126,9 +126,9 @@ void SkullMillioneFamily_DamagePlayerOnContact(struct EwramData_EntityData *enti
  * On owner death, detach and fall; release the affine slot when removed.
  * The visual identity of this attached part is unresolved.
  */
-void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
+void SkullMillioneFamilyPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     u16 offset;
     s32 rotation;
     s32 value;
@@ -212,9 +212,9 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
  * @brief Create a hidden attached sprite with an affine slot and the selected
  * variant graphics. Return 1 on success, 0 on allocation or graphics failure.
  */
-s32 SkullMillioneFamily_CreatePart(struct EwramData_EntityData *entity)
+s32 SkullMillioneFamily_CreatePart(struct Entity *entity)
 {
-    struct EwramData_EntityData *child = Entity_CreateObject(SkullMillioneFamilyPart_Update);
+    struct Entity *child = Entity_CreateObject(SkullMillioneFamilyPart_Update);
     const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[entity->ext.skullMillione.variant];
     u16 slot;
     if (child == NULL || !Entity_LoadGraphics(child, sSkullMillioneFamilyGfx, sSkullMillioneFamilyPalette, info->palette, info->sprites))
@@ -239,7 +239,7 @@ s32 SkullMillioneFamily_CreatePart(struct EwramData_EntityData *entity)
  * @brief Wait state (0): bob vertically during the variant delay, then
  * activate near the target and select animation 3 for the applicable variant.
  */
-void SkullMillioneFamily_UpdateWait(struct EwramData_EntityData *entity)
+void SkullMillioneFamily_UpdateWait(struct Entity *entity)
 {
     const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[entity->ext.skullMillione.variant];
     switch (entity->subState)
@@ -277,7 +277,7 @@ void SkullMillioneFamily_UpdateWait(struct EwramData_EntityData *entity)
  * @brief Approach state (1): increase the aiming speed and move toward a
  * swaying point above and beside the target; enter attack state on arrival.
  */
-void SkullMillioneFamily_UpdateApproach(struct EwramData_EntityData *entity)
+void SkullMillioneFamily_UpdateApproach(struct Entity *entity)
 {
     const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[entity->ext.skullMillione.variant];
     s32 x;
@@ -317,7 +317,7 @@ void SkullMillioneFamily_UpdateApproach(struct EwramData_EntityData *entity)
  * @brief Attack state (2): perform the variant dive and recovery sequence.
  * Behavior flag 2 adds a timed tracking phase before the dive.
  */
-void SkullMillioneFamily_UpdateAttack(struct EwramData_EntityData *entity)
+void SkullMillioneFamily_UpdateAttack(struct Entity *entity)
 {
     const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[entity->ext.skullMillione.variant];
     switch (entity->subState)
@@ -408,10 +408,10 @@ void SkullMillioneFamily_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief Death state (3): emit particles, then fall with fragment effects.
  * Return nonzero outside the removal rectangle.
  */
-s32 SkullMillioneFamily_UpdateDeath(struct EwramData_EntityData *entity)
+s32 SkullMillioneFamily_UpdateDeath(struct Entity *entity)
 {
     s32 x;
-    struct EwramData_EntityData *particle;
+    struct Entity *particle;
     switch (entity->subState)
     {
     case SKULL_MILLIONE_FAMILY_DEATH_START:
@@ -456,7 +456,7 @@ s32 SkullMillioneFamily_UpdateDeath(struct EwramData_EntityData *entity)
  * Set up graphics, hit callbacks and an optional attached part; bestiary
  * preview uses state SKULL_MILLIONE_FAMILY_STATE_ANIM_ONLY. Return 0 on success, 1 on failure.
  */
-s32 SkullMillioneFamily_Init(struct EwramData_EntityData *entity, u8 variant)
+s32 SkullMillioneFamily_Init(struct Entity *entity, u8 variant)
 {
     const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[variant];
     if (!Entity_LoadGraphics(entity, sSkullMillioneFamilyGfx, sSkullMillioneFamilyPalette, info->palette, info->sprites))
@@ -487,7 +487,7 @@ s32 SkullMillioneFamily_Init(struct EwramData_EntityData *entity, u8 variant)
  * @brief Shared variant dispatcher: update visibility, tracking, stun handling,
  * state logic, hit checks and animation; remove the completed death state.
  */
-void SkullMillioneFamily_Update(struct EwramData_EntityData *entity)
+void SkullMillioneFamily_Update(struct Entity *entity)
 {
     struct HitResult result;
     u32 outside = EntityIsOutsideScreen(entity, 4);
@@ -534,7 +534,7 @@ void SkullMillioneFamily_Update(struct EwramData_EntityData *entity)
  * @brief Apply enemy damage; on defeat drop rewards, restore the palette
  * and enter death SKULL_MILLIONE_FAMILY_STATE_DEATH with the substate counters reset.
  */
-void SkullMillioneFamily_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void SkullMillioneFamily_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -550,7 +550,7 @@ void SkullMillioneFamily_OnHit(struct EwramData_EntityData *entity, s32 attacker
  * @brief B8044 | Skull Millione create: SkullMillioneFamily_Init variant 0,
  * delete the entity when that fails.
  */
-void EnemySkullMillioneCreate(struct EwramData_EntityData *entity)
+void EnemySkullMillioneCreate(struct Entity *entity)
 {
     if (SkullMillioneFamily_Init(entity, 0))
         EntityDelete(entity);
@@ -559,7 +559,7 @@ void EnemySkullMillioneCreate(struct EwramData_EntityData *entity)
 /**
  * @brief B8060 | Skull Millione update.
  */
-void EnemySkullMillioneUpdate(struct EwramData_EntityData *entity)
+void EnemySkullMillioneUpdate(struct Entity *entity)
 {
     SkullMillioneFamily_Update(entity);
 }
@@ -567,7 +567,7 @@ void EnemySkullMillioneUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief B806C | Cagnazzo create: variant 1.
  */
-void EnemyCagnazzoCreate(struct EwramData_EntityData *entity)
+void EnemyCagnazzoCreate(struct Entity *entity)
 {
     if (SkullMillioneFamily_Init(entity, 1))
         EntityDelete(entity);
@@ -576,7 +576,7 @@ void EnemyCagnazzoCreate(struct EwramData_EntityData *entity)
 /**
  * @brief B8088 | Cagnazzo update: same as Skull Millione.
  */
-void EnemyCagnazzoUpdate(struct EwramData_EntityData *entity)
+void EnemyCagnazzoUpdate(struct Entity *entity)
 {
     SkullMillioneFamily_Update(entity);
 }
@@ -584,7 +584,7 @@ void EnemyCagnazzoUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief B8094 | Lubicant create: variant 2.
  */
-void EnemyLubicantCreate(struct EwramData_EntityData *entity)
+void EnemyLubicantCreate(struct Entity *entity)
 {
     if (SkullMillioneFamily_Init(entity, 2))
         EntityDelete(entity);
@@ -593,7 +593,7 @@ void EnemyLubicantCreate(struct EwramData_EntityData *entity)
 /**
  * @brief B80B0 | Lubicant update: same as Skull Millione.
  */
-void EnemyLubicantUpdate(struct EwramData_EntityData *entity)
+void EnemyLubicantUpdate(struct Entity *entity)
 {
     SkullMillioneFamily_Update(entity);
 }

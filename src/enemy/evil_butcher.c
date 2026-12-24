@@ -21,8 +21,8 @@
 #include "bg_and_collision.h"
 #include "constants/songs.h"
 
-void EvilButcherProjectile_OnHit(struct EwramData_EntityData *);
-void EvilButcher_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+void EvilButcherProjectile_OnHit(struct Entity *);
+void EvilButcher_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* States of EvilButcher (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -65,7 +65,7 @@ enum {
  * @brief Display frame 9 using the selected palette, enable drawSkip at
  * countdown 4 and request deletion when the countdown expires.
  */
-void EvilButcherDeathParticle_Update(struct EwramData_EntityData *entity)
+void EvilButcherDeathParticle_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -94,7 +94,7 @@ void EvilButcherDeathParticle_Update(struct EwramData_EntityData *entity)
 
 /* Thrown projectile: flies sideways until it is destroyed (burst) or hits a
  * wall, then bounces off spinning and falls out of the screen. */
-void EvilButcherProjectile_Update(struct EwramData_EntityData *entity)
+void EvilButcherProjectile_Update(struct Entity *entity)
 {
     struct HitResult res;
     u16 slot;
@@ -180,7 +180,7 @@ void EvilButcherProjectile_Update(struct EwramData_EntityData *entity)
  * floor, then flies off spinning with a random speed and direction; deleted
  * off screen. */
 
-void EvilButcherDebris_Update(struct EwramData_EntityData *entity)
+void EvilButcherDebris_Update(struct Entity *entity)
 {
     u16 slot;
     s32 x;
@@ -253,7 +253,7 @@ void EvilButcherDebris_Update(struct EwramData_EntityData *entity)
  * @brief Walk state (0): vary speed by animation, turn after cycles or
  * terrain obstruction, and enter throw state EVIL_BUTCHER_STATE_THROW when the target is near.
  */
-void EvilButcher_UpdateWalk(struct EwramData_EntityData *entity)
+void EvilButcher_UpdateWalk(struct Entity *entity)
 {
     s32 speed;
     s32 odd;
@@ -289,9 +289,9 @@ void EvilButcher_UpdateWalk(struct EwramData_EntityData *entity)
  * combined animation-step/timer event 0x202 and return to walking
  * when the animation finishes.
  */
-void EvilButcher_UpdateThrow(struct EwramData_EntityData *entity)
+void EvilButcher_UpdateThrow(struct Entity *entity)
 {
-    struct EwramData_EntityData *projectile;
+    struct Entity *projectile;
     u16 offset;
     s32 offsetX;
     switch (entity->subState)
@@ -336,9 +336,9 @@ void EvilButcher_UpdateThrow(struct EwramData_EntityData *entity)
  * random fragments or death particles for the countdown. Return nonzero
  * when removal is allowed.
  */
-s32 EvilButcher_UpdateDeath(struct EwramData_EntityData *entity)
+s32 EvilButcher_UpdateDeath(struct Entity *entity)
 {
-    struct EwramData_EntityData *particle;
+    struct Entity *particle;
     s32 offset;
     s32 x;
     switch (entity->subState)
@@ -394,7 +394,7 @@ s32 EvilButcher_UpdateDeath(struct EwramData_EntityData *entity)
     return 0;
 }
 
-void EnemyEvilButcherCreate(struct EwramData_EntityData *entity)
+void EnemyEvilButcherCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sEvilButcherGfx, sEvilButcherPalette, entity->spawnParam1, sEvilButcherSpriteSheet))
     {
@@ -423,7 +423,7 @@ void EnemyEvilButcherCreate(struct EwramData_EntityData *entity)
  * enter death EVIL_BUTCHER_STATE_DEATH with substate counters reset. Same as
  * HeadStackSegment_OnHit.
  */
-void EvilButcher_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void EvilButcher_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -438,12 +438,12 @@ void EvilButcher_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *h
 /**
  * @brief Clear projectile HP so its update bursts and removes it.
  */
-void EvilButcherProjectile_OnHit(struct EwramData_EntityData *entity)
+void EvilButcherProjectile_OnHit(struct Entity *entity)
 {
     entity->hp = 0;
 }
 
-void EnemyEvilButcherUpdate(struct EwramData_EntityData *entity)
+void EnemyEvilButcherUpdate(struct Entity *entity)
 {
     if (Enemy_PreUpdate(entity))
         return;

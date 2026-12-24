@@ -33,7 +33,7 @@
 #include "hitbox.h"
 #include "math_inline.h"
 
-s32 EventSceneJuliusKeepsPromiseDebris_Update(struct EwramData_EntityData *entity);
+s32 EventSceneJuliusKeepsPromiseDebris_Update(struct Entity *entity);
 
 /* States of EventEnding (entity->state). */
 enum {
@@ -140,7 +140,7 @@ enum {
  *
  * Unresolved original return value: the assembly returns the incoming r9.
  */
-s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
+s32 EventSceneEnding_Update(struct Entity *entity)
 {
     s32 result;
     switch (entity->state)
@@ -279,7 +279,7 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
     }
     else
     {
-        struct EwramData_EntityData **player = &gEwramData->playerState.player;
+        struct Entity **player = &gEwramData->playerState.player;
         (*player)->posX.split.pixel = 120;
         (*player)->posY.split.pixel = 80;
         (*player)->velX.whole = 0;
@@ -296,9 +296,9 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
  * player at x <= 0x4F, then runs its own animation script in subState (jump
  * away to the right, returns KEY_L / KEY_RIGHT while moving).
  */
-s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
+s32 EventSceneOpening_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     s32 ret;
 
     player = gEwramData->playerState.player;
@@ -390,7 +390,7 @@ enum {
  * Declared with an int result as in object/doors.c: the original compares the
  * returned value without sign extension.
  */
-s32 EventSceneUnusedOpening_Update(struct EwramData_EntityData *entity)
+s32 EventSceneUnusedOpening_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -444,7 +444,7 @@ void EventSceneUnusedOpening_Init(void)
  * to its right, set STATE_EVENT_RUNNING, fade palettes and clear BG VRAM, hide
  * BG0.
  */
-void EventSceneJuliusModeEnding_Init(struct EwramData_EntityData *entity)
+void EventSceneJuliusModeEnding_Init(struct Entity *entity)
 {
     struct EwramData *ewram;
     struct BgLayerState *bg;
@@ -484,7 +484,7 @@ enum {
  * and show BG0, count down 0xFF frames, fade to black, then save (slot
  * currentSaveSlot) and switch to game mode 0xA. Always returns 0.
  */
-s32 EventSceneJuliusModeEnding_Update(struct EwramData_EntityData *entity)
+s32 EventSceneJuliusModeEnding_Update(struct Entity *entity)
 {
     s32 ret = 0;
 
@@ -570,7 +570,7 @@ s32 EventSceneJuliusKeepsPromise_SpawnBlockDebris(s16 x, s16 y)
 
     for (i = 0; i < 12; i++, info++)
     {
-        struct EwramData_EntityData *entity = Entity_CreateFromObjectTable(11);
+        struct Entity *entity = Entity_CreateFromObjectTable(11);
 
         if (entity != NULL)
         {
@@ -592,7 +592,7 @@ s32 EventSceneJuliusKeepsPromise_SpawnBlockDebris(s16 x, s16 y)
  * into debris (EventSceneJuliusKeepsPromise_SpawnBlockDebris, song 0xAA) and
  * switch to frame 8.
  */
-s32 EventSceneJuliusKeepsPromiseFallingBlock_Update(struct EwramData_EntityData *entity)
+s32 EventSceneJuliusKeepsPromiseFallingBlock_Update(struct Entity *entity)
 {
     u8 state = entity->state;
 
@@ -636,7 +636,7 @@ s32 EventSceneJuliusKeepsPromiseFallingBlock_Update(struct EwramData_EntityData 
  * sEventSceneJuliusKeepsPromisePaletteSteps of entity (ext.event31.paletteTick
  * / _STEP): returns 0 after the last step, else 1.
  */
-s32 EventSceneJuliusKeepsPromise_StepPaletteAnim(struct EwramData_EntityData *entity)
+s32 EventSceneJuliusKeepsPromise_StepPaletteAnim(struct Entity *entity)
 {
     const struct EventSceneJuliusKeepsPromisePaletteStep *anim = &sEventSceneJuliusKeepsPromisePaletteSteps[entity->ext.event31.paletteStep];
 
@@ -662,7 +662,7 @@ s32 EventSceneJuliusKeepsPromise_StepPaletteAnim(struct EwramData_EntityData *en
  * (EventSceneJuliusKeepsPromise_StepPaletteAnim), then BLOCK_HOLDER_STATE_DONE. States 0 and
  * 1 run Anim_Update while idle.
  */
-s32 EventSceneJuliusKeepsPromiseBlockHolder_Update(struct EwramData_EntityData *entity)
+s32 EventSceneJuliusKeepsPromiseBlockHolder_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -685,7 +685,7 @@ s32 EventSceneJuliusKeepsPromiseBlockHolder_Update(struct EwramData_EntityData *
         {
             s32 x = (s16)(entity->posX.split.pixel - 0xB);
             s32 y = (s16)(entity->posY.split.pixel - 0x10);
-            struct EwramData_EntityData *block = Entity_CreateFromObjectTable(11);
+            struct Entity *block = Entity_CreateFromObjectTable(11);
 
             if (block != NULL)
             {
@@ -725,11 +725,11 @@ s32 EventSceneJuliusKeepsPromiseBlockHolder_Update(struct EwramData_EntityData *
  * the player to (0xA0, 0xBF), set STATE_EVENT_RUNNING and STATE_ENDING_SEQUENCE, fade palettes,
  * clear BG VRAM and hide BG0.
  */
-void EventSceneJuliusKeepsPromise_Init(struct EwramData_EntityData *entity)
+void EventSceneJuliusKeepsPromise_Init(struct Entity *entity)
 {
     struct EwramData *ewram;
     struct BgLayerState *bg;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     struct BgLayerState *bg1;
     struct BgLayerState *bg2;
 
@@ -787,7 +787,7 @@ struct SignedCamera {
  * table entry); returns the player input mask. Scene sequence; animation and
  * transition semantics are not fully identified.
  */
-s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
+s32 EventSceneJuliusKeepsPromise_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -840,8 +840,8 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
             if ((u8)--entity->timer == 0xFF)
             {
                 struct EwramData *ew = gEwramData;
-                struct EwramData_EntityData **player = &ew->playerState.player;
-                struct EwramData_EntityData *initial = *player;
+                struct Entity **player = &ew->playerState.player;
+                struct Entity *initial = *player;
                 struct BgLayerState *bg = &ew->bgInfo[1];
                 initial->posX.split.pixel = 208 - bg->xPos.split.pixel;
                 (*player)->posY.split.pixel = 191 - bg->yPos.split.pixel;
@@ -882,7 +882,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
             }
             else
             {
-                struct EwramData_EntityData **player = &ew->playerState.player;
+                struct Entity **player = &ew->playerState.player;
                 (*player)->posX.split.pixel = 160 - bg->x;
                 (*player)->posY.split.pixel = 191 - bg->y;
                 entity->subState++;
@@ -966,7 +966,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
         }
         if ((u8)--entity->timer == 0xFF)
         {
-            struct EwramData_EntityData *other;
+            struct Entity *other;
 
             entity->ext.event31.blockHolder->state++;
             other = entity->ext.event31.blockHolder;
@@ -1013,7 +1013,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
  * @brief 5CB08 | Update of a debris piece: fall with gravity accelY until
  * it touches the terrain, then set deleteRequested.
  */
-s32 EventSceneJuliusKeepsPromiseDebris_Update(struct EwramData_EntityData *entity)
+s32 EventSceneJuliusKeepsPromiseDebris_Update(struct Entity *entity)
 {
     struct BgLayerState *bg;
     s32 x = (s16)entity->posX.split.pixel;
@@ -1035,7 +1035,7 @@ s32 EventSceneJuliusKeepsPromiseDebris_Update(struct EwramData_EntityData *entit
 /**
  * @brief Init of EVENT_SCENE_EMPTY (sEventSceneCreateFuncs).
  */
-void EventSceneEmpty_Init(struct EwramData_EntityData *entity)
+void EventSceneEmpty_Init(struct Entity *entity)
 {
 }
 
@@ -1043,6 +1043,6 @@ void EventSceneEmpty_Init(struct EwramData_EntityData *entity)
  * @brief Update of event scene variant 2 (sEventSceneUpdateFuncs[2]); returns
  * the player input mask.
  */
-void EventSceneEmpty_Update(struct EwramData_EntityData *entity)
+void EventSceneEmpty_Update(struct Entity *entity)
 {
 }

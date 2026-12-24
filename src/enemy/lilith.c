@@ -24,15 +24,15 @@
 #include "constants/attack_attributes.h"
 #include "math_inline.h"
 
-void Lilith_UpdateWalk(struct EwramData_EntityData *);
-void Lilith_UpdateAttack(struct EwramData_EntityData *);
-u8 Lilith_LoadGraphics(struct EwramData_EntityData *);
-void Lilith_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Lilith_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void Lilith_SpawnShot(struct EwramData_EntityData *, s32, s32);
-void LilithShot_Update(struct EwramData_EntityData *);
-void LilithShot_DamagePlayerOnContact(struct EwramData_EntityData *);
-void LilithShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+void Lilith_UpdateWalk(struct Entity *);
+void Lilith_UpdateAttack(struct Entity *);
+u8 Lilith_LoadGraphics(struct Entity *);
+void Lilith_DamagePlayerOnContact(struct Entity *entity);
+void Lilith_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void Lilith_SpawnShot(struct Entity *, s32, s32);
+void LilithShot_Update(struct Entity *);
+void LilithShot_DamagePlayerOnContact(struct Entity *);
+void LilithShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* States of Lilith (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -69,7 +69,7 @@ enum {
     LILITH_SHOT_STATE_CONTACT = 2,
 };
 
-void EnemyLilithUpdate(struct EwramData_EntityData *entity)
+void EnemyLilithUpdate(struct Entity *entity)
 {
     /* Original reserves 0x30 bytes for this scratch area. */
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
@@ -110,7 +110,7 @@ void EnemyLilithUpdate(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(results, entity);
 }
 
-void EnemyLilithCreate(struct EwramData_EntityData *entity)
+void EnemyLilithCreate(struct Entity *entity)
 {
     if (!Lilith_LoadGraphics(entity))
     {
@@ -148,7 +148,7 @@ void EnemyLilithCreate(struct EwramData_EntityData *entity)
  * (walkFrame) a distant player (0xC8 px) triggers attack 10 (state = 1), a close
  * one attack 0.
  */
-void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
+void Lilith_UpdateWalk(struct Entity *entity)
 {
     s32 found2;
     s32 land;
@@ -355,7 +355,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
  * (Lilith_SpawnShot, sound 0x7B) in animation 6. Both paths return to the walk
  * animation 5.
  */
-void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
+void Lilith_UpdateAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -464,7 +464,7 @@ void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-void Lilith_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Lilith_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
@@ -487,9 +487,9 @@ void Lilith_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
  * @brief Spawn the wavy shot at owner + (dx, dy), two layers below
  * (LilithShot_Update).
  */
-void Lilith_SpawnShot(struct EwramData_EntityData *owner, s32 dx, s32 dy)
+void Lilith_SpawnShot(struct Entity *owner, s32 dx, s32 dy)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LilithShot_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LilithShot_Update);
     struct SpriteBox box = { -5, -5, 10, 10 };
     if (entity != NULL)
     {
@@ -525,7 +525,7 @@ void Lilith_SpawnShot(struct EwramData_EntityData *owner, s32 dx, s32 dy)
     }
 }
 
-void LilithShot_Update(struct EwramData_EntityData *entity)
+void LilithShot_Update(struct Entity *entity)
 {
     struct HitResult result;
     switch (entity->state)
@@ -566,7 +566,7 @@ void LilithShot_Update(struct EwramData_EntityData *entity)
  * @brief 95250 | Player_ApplyContactDamage with (attack, 0x80, 0, 0) and state
  * 2.
  */
-void LilithShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void LilithShot_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -585,7 +585,7 @@ void LilithShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief 95288 | Hit: call Player_CalculateAttackPower on the damage value
  * (result unused) and go to LILITH_SHOT_STATE_HIT.
  */
-void LilithShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void LilithShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
     entity->state = LILITH_SHOT_STATE_HIT;
@@ -595,7 +595,7 @@ void LilithShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
 /**
  * @brief 952A0 | Same as CrumblingPlatform_LoadGraphics.
  */
-u8 Lilith_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Lilith_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sLilithSuccubusGfx, 0);
 
@@ -611,7 +611,7 @@ u8 Lilith_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 952EC | Set ext.lilithLunge.hit and Player_ApplyContactDamage with
  * (attack, 0, 0, 1) at the entity position.
  */
-void Lilith_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Lilith_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 

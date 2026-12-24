@@ -7,7 +7,7 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void BossDefeatParticle_Update(struct EwramData_EntityData *entity);
+extern void BossDefeatParticle_Update(struct Entity *entity);
 extern void BossDefeatEffect_Spawn(s32 x, s32 y);
 extern void BossDefeat_LoadEffectTiles(void);
 extern void BossDefeat_RestoreEffectTiles(void);

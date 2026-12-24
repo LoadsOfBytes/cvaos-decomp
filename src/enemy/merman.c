@@ -24,18 +24,18 @@
 #include "constants/attack_attributes.h"
 #include "constants/room_entities.h"
 
-void EnemyMermanCreate(struct EwramData_EntityData *);
-void Merman_UpdateMove(struct EwramData_EntityData *);
-void Merman_UpdateAttack(struct EwramData_EntityData *);
-u8 Merman_LoadGraphics(struct EwramData_EntityData *);
-void Enemy_DamagePlayerOnContact(struct EwramData_EntityData *);
-void Merman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void Merman_SpawnShot(struct EwramData_EntityData *);
-void MermanShot_Update(struct EwramData_EntityData *);
-u8 MermanShot_LoadGraphics(struct EwramData_EntityData *, struct EwramData_EntityData *);
-void MermanShot_EnableHitBoxes(struct EwramData_EntityData *);
-void MermanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void MermanShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+void EnemyMermanCreate(struct Entity *);
+void Merman_UpdateMove(struct Entity *);
+void Merman_UpdateAttack(struct Entity *);
+u8 Merman_LoadGraphics(struct Entity *);
+void Enemy_DamagePlayerOnContact(struct Entity *);
+void Merman_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void Merman_SpawnShot(struct Entity *);
+void MermanShot_Update(struct Entity *);
+u8 MermanShot_LoadGraphics(struct Entity *, struct Entity *);
+void MermanShot_EnableHitBoxes(struct Entity *);
+void MermanShot_DamagePlayerOnContact(struct Entity *entity);
+void MermanShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* States of Merman (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -67,7 +67,7 @@ enum {
 };
 
 /* Dispatch Merman states, including the hidden instance's child spawning. */
-void EnemyMermanUpdate(struct EwramData_EntityData *entity)
+void EnemyMermanUpdate(struct Entity *entity)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     struct HitResult result;
@@ -101,7 +101,7 @@ void EnemyMermanUpdate(struct EwramData_EntityData *entity)
         break;
     case MERMAN_STATE_DEATH:
     {
-        struct EwramData_EntityData *parent;
+        struct Entity *parent;
         Entity_MoveWithOptionalCeilingCollision(entity, 0x20000, -0x200000, 0);
         Enemy_UpdateFragmentDeath(entity);
         if (entity->deleteRequested)
@@ -118,7 +118,7 @@ void EnemyMermanUpdate(struct EwramData_EntityData *entity)
     case MERMAN_STATE_SPAWNER:
     {
         s32 zero = RandomNumberGenerator() & 7;
-        struct EwramData_EntityData *child;
+        struct Entity *child;
         s32 mode;
         if (zero != 0)
             return;
@@ -158,7 +158,7 @@ void EnemyMermanUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Initialize Merman's hidden, waiting or jumping entry mode. */
-void EnemyMermanCreate(struct EwramData_EntityData *entity)
+void EnemyMermanCreate(struct Entity *entity)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     s32 mode;
@@ -232,7 +232,7 @@ static inline s16 Merman_GetPoolRightX(void)
  * @brief Movement state machine (MERMAN_STATE_MOVE): swim, jump out of the water, land
  * and walk; starts the shot attack (state MERMAN_STATE_ATTACK).
  */
-void Merman_UpdateMove(struct EwramData_EntityData *entity)
+void Merman_UpdateMove(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s32 flags;
@@ -487,7 +487,7 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
 }
 
 /* Play the Merman attack, emit its projectile and restart movement. */
-static inline void RestartJump(struct EwramData_EntityData *entity)
+static inline void RestartJump(struct Entity *entity)
 {
     entity->state = MERMAN_STATE_MOVE;
     entity->subState = MERMAN_MOVE_JUMP_OUT;
@@ -505,7 +505,7 @@ static inline void RestartJump(struct EwramData_EntityData *entity)
         entity->velX.whole = -Q16(0.5);
     entity->timer = 0;
 }
-static inline void RestartSwim(struct EwramData_EntityData *entity)
+static inline void RestartSwim(struct Entity *entity)
 {
     entity->state = MERMAN_STATE_MOVE;
     entity->subState = MERMAN_MOVE_WALK;
@@ -534,7 +534,7 @@ enum {
  * @brief Attack state machine (MERMAN_STATE_ATTACK): animation 3 and, from its fourth step,
  * sound 0x7A and Merman_SpawnShot; then back to MERMAN_STATE_MOVE.
  */
-void Merman_UpdateAttack(struct EwramData_EntityData *entity)
+void Merman_UpdateAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -563,7 +563,7 @@ void Merman_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /* Apply a Merman hit and begin the falling death state when HP is exhausted. */
-void Merman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Merman_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
     s32 hp;
@@ -591,9 +591,9 @@ void Merman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
  * @brief Spawn the horizontal shot 5 px in front of and 24 px above parent at
  * 2 px per frame in its facing direction.
  */
-void Merman_SpawnShot(struct EwramData_EntityData *parent)
+void Merman_SpawnShot(struct Entity *parent)
 {
-    struct EwramData_EntityData *projectile = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, MermanShot_Update);
+    struct Entity *projectile = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, MermanShot_Update);
     if (projectile)
     {
         if (!MermanShot_LoadGraphics(parent, projectile))
@@ -624,7 +624,7 @@ void Merman_SpawnShot(struct EwramData_EntityData *parent)
  * @brief 7171C | Activate box slot 0xA with MermanShot_DamagePlayerOnContact /
  * MermanShot_OnHit and set both boxes to HITBOX(-8, -4, 16, 8); clear HIT_NO_ATTACK and HIT_NO_DAMAGE.
  */
-void MermanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
+void MermanShot_EnableHitBoxes(struct Entity *entity)
 {
     struct SpriteBox box = { -8, -4, 16, 8 };
 
@@ -639,7 +639,7 @@ void MermanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
  * @brief Shot update: fly until off screen (MERMAN_SHOT_STATE_FLY); MERMAN_SHOT_STATE_BURST bursts into two
  * random effects and deletes the shot.
  */
-void MermanShot_Update(struct EwramData_EntityData *entity)
+void MermanShot_Update(struct Entity *entity)
 {
     struct HitResult result;
     switch (entity->state)
@@ -668,7 +668,7 @@ void MermanShot_Update(struct EwramData_EntityData *entity)
  * @brief 717E0 | Give projectile Merman's graphics (palette row of entity),
  * animation 6; 0 when no graphics slot is free.
  */
-u8 MermanShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData_EntityData *projectile)
+u8 MermanShot_LoadGraphics(struct Entity *entity, struct Entity *projectile)
 {
     s32 gfx = ObjGfx_Find(sMermanGfx);
 
@@ -685,7 +685,7 @@ u8 MermanShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData
  * @brief 71830 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1), then
  * MERMAN_SHOT_STATE_BURST with a 0x28 frame timer.
  */
-void MermanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void MermanShot_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -704,7 +704,7 @@ void MermanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief 71870 | Hit: hit effect, then MERMAN_SHOT_STATE_BURST with a 0x28 frame timer.
  */
-void MermanShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void MermanShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
     entity->state = MERMAN_SHOT_STATE_BURST;
@@ -715,7 +715,7 @@ void MermanShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
 /**
  * @brief 7188C | Load the graphics of Merman; 0 when no slot is free.
  */
-u8 Merman_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Merman_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sMermanGfx, 0);
 
@@ -731,7 +731,7 @@ u8 Merman_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 718D8 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
-void Enemy_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Enemy_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

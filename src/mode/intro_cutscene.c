@@ -68,7 +68,7 @@ enum {
  */
 s32 GameModeBossRushMenuUpdate(void)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     s32 gameMode;
     s32 choice;
     s32 i;
@@ -207,7 +207,7 @@ s32 GameModeIntroCutsceneUpdate(void)
     s32 gameMode;
     struct EwramData *ewram;
     struct EwramData *ewram2;
-    struct EwramData_EntityData *textEntity;
+    struct Entity *textEntity;
     s32 step;
     struct SavedDisplayState *saved;
     struct BgLayerState *bg;
@@ -457,7 +457,7 @@ void Game_SetStartPosition(s32 arg0)
  * @brief Intro sprite at (0x78, 0x9E) that rises in steps with its animation
  * and the BG1 scroll; deleted when the scroll passes 0x20.
  */
-void IntroCutscene_UpdateRisingSprite(struct EwramData_EntityData *entity)
+void IntroCutscene_UpdateRisingSprite(struct Entity *entity)
 {
     struct BgLayerState *bg;
 
@@ -497,7 +497,7 @@ void IntroCutscene_UpdateRisingSprite(struct EwramData_EntityData *entity)
 /**
  * @brief Draw the sprite and a mirrored copy 0x80 px to the side.
  */
-void IntroCutscene_DrawMirrored(struct EwramData_EntityData *entity)
+void IntroCutscene_DrawMirrored(struct Entity *entity)
 {
     s32 oldX;
     u32 flipX;
@@ -523,7 +523,7 @@ void IntroCutscene_DrawMirrored(struct EwramData_EntityData *entity)
  * @brief Semi-transparent mirrored sprite drifting sideways; the first one
  * fades the blend alpha after the scroll passes 0x20.
  */
-void IntroCutscene_UpdateDriftingSprite(struct EwramData_EntityData *entity)
+void IntroCutscene_UpdateDriftingSprite(struct Entity *entity)
 {
     struct BgLayerState *bg;
     s32 alpha;
@@ -587,7 +587,7 @@ void IntroCutscene_UpdateDriftingSprite(struct EwramData_EntityData *entity)
  * @brief Affine sprite that appears with sound 318 when the scroll passes
  * 0x1E, rises with damping and shrinks to nothing.
  */
-void IntroCutscene_UpdateShrinkingSprite(struct EwramData_EntityData *entity)
+void IntroCutscene_UpdateShrinkingSprite(struct Entity *entity)
 {
     struct BgLayerState *bg;
     s16 affineIndex;
@@ -645,7 +645,7 @@ void IntroCutscene_UpdateShrinkingSprite(struct EwramData_EntityData *entity)
  * @brief Affine sprite that floats upwards on a Lissajous path and is freed
  * below y 0x12C.
  */
-void IntroCutscene_UpdateFloatingSprite(struct EwramData_EntityData *entity)
+void IntroCutscene_UpdateFloatingSprite(struct Entity *entity)
 {
     struct BgLayerState *bg;
     s32 swayX;
@@ -706,7 +706,7 @@ void IntroCutscene_UpdateFloatingSprite(struct EwramData_EntityData *entity)
  * @brief Print the next line of the intro story text (TEXT_INTRO_STORY) into the
  * scrolling text window.
  */
-s32 IntroCutsceneText_PrintNextLine(struct EwramData_EntityData *entity)
+s32 IntroCutsceneText_PrintNextLine(struct Entity *entity)
 {
     s32 pos;
     u8 *script;
@@ -765,14 +765,14 @@ s32 IntroCutsceneText_PrintNextLine(struct EwramData_EntityData *entity)
  * @brief Turn the entity into the story text scroller and create the five
  * intro sprites.
  */
-void IntroCutscene_CreateEntities(struct EwramData_EntityData *entity)
+void IntroCutscene_CreateEntities(struct Entity *entity)
 {
     s32 gfx;
-    struct EwramData_EntityData *rising;
-    struct EwramData_EntityData *shrinking;
-    struct EwramData_EntityData *floating;
-    struct EwramData_EntityData *drifting;
-    struct EwramData_EntityData *drifting2;
+    struct Entity *rising;
+    struct Entity *shrinking;
+    struct Entity *floating;
+    struct Entity *drifting;
+    struct Entity *drifting2;
     s32 spriteGfx;
 
     EntityDelete(entity);
@@ -816,9 +816,9 @@ void IntroCutscene_CreateEntities(struct EwramData_EntityData *entity)
  * @brief Unreferenced: create an intro sprite with the given update and
  * palette.
  */
-struct EwramData_EntityData *IntroCutscene_CreateSprite(EntityFunc updateFunc, u8 palette)
+struct Entity *IntroCutscene_CreateSprite(EntityFunc updateFunc, u8 palette)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     s32 gfx;
 
     child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, updateFunc);
@@ -831,7 +831,7 @@ struct EwramData_EntityData *IntroCutscene_CreateSprite(EntityFunc updateFunc, u
  * @brief Scroll the story text one line every 5 frames, printing a new line
  * every 12 pixels; unload when the cutscene ends.
  */
-void IntroCutsceneText_Update(struct EwramData_EntityData *entity)
+void IntroCutsceneText_Update(struct Entity *entity)
 {
     s32 scroll;
 

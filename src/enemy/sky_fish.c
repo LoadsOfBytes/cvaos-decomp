@@ -20,13 +20,13 @@
 #include "entity_hit.h"
 #include "math_inline.h"
 
-void SkyFish_UpdateFly(struct EwramData_EntityData *);
-void SkyFish_UpdateDeath(struct EwramData_EntityData *);
-u8 SkyFish_LoadGraphics(struct EwramData_EntityData *);
-void SkyFish_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void SkyFish_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void SkyFish_SpawnTrail(struct EwramData_EntityData *, s32, s32, s32, s32);
-void SkyFish_SpawnRisingTrail(struct EwramData_EntityData *, s32, s32, s32, s32);
+void SkyFish_UpdateFly(struct Entity *);
+void SkyFish_UpdateDeath(struct Entity *);
+u8 SkyFish_LoadGraphics(struct Entity *);
+void SkyFish_DamagePlayerOnContact(struct Entity *entity);
+void SkyFish_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void SkyFish_SpawnTrail(struct Entity *, s32, s32, s32, s32);
+void SkyFish_SpawnRisingTrail(struct Entity *, s32, s32, s32, s32);
 
 /* States of SkyFish (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -42,7 +42,7 @@ enum {
     SKY_FISH_FLY_STOPPED_TIME = 2,
 };
 
-void EnemySkyFishUpdate(struct EwramData_EntityData *entity)
+void EnemySkyFishUpdate(struct Entity *entity)
 {
     /* Original reserves 0x30 bytes for this scratch area. */
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
@@ -78,7 +78,7 @@ void EnemySkyFishUpdate(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(results, entity);
 }
 
-void EnemySkyFishCreate(struct EwramData_EntityData *entity)
+void EnemySkyFishCreate(struct Entity *entity)
 {
     if (!SkyFish_LoadGraphics(entity))
     {
@@ -112,7 +112,7 @@ void EnemySkyFishCreate(struct EwramData_EntityData *entity)
 /* Fast traversal; SkillChronomageUse sets and decrements the global 0x4BE
  * countdown. While active it switches this fish to a slower animation/movement
  * state, rather than simply stopping its updates. */
-void SkyFish_UpdateFly(struct EwramData_EntityData *entity)
+void SkyFish_UpdateFly(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -172,7 +172,7 @@ void SkyFish_UpdateFly(struct EwramData_EntityData *entity)
 }
 
 /* Fall, blink, emit a small effect every eight frames, then end. */
-void SkyFish_UpdateDeath(struct EwramData_EntityData *entity)
+void SkyFish_UpdateDeath(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
@@ -194,7 +194,7 @@ void SkyFish_UpdateDeath(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
 }
 
-void SkyFish_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void SkyFish_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
@@ -213,9 +213,9 @@ void SkyFish_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityD
 }
 
 /* Create a moving animated effect. Position arguments use 16.16 fixed point. */
-void SkyFish_SpawnTrail(struct EwramData_EntityData *parent, s32 x, s32 y, s32 priority, s32 param)
+void SkyFish_SpawnTrail(struct Entity *parent, s32 x, s32 y, s32 priority, s32 param)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     if (child != NULL)
     {
         s32 tiles;
@@ -244,9 +244,9 @@ void SkyFish_SpawnTrail(struct EwramData_EntityData *parent, s32 x, s32 y, s32 p
 }
 
 /* Companion effect with upward acceleration. */
-void SkyFish_SpawnRisingTrail(struct EwramData_EntityData *parent, s32 x, s32 y, s32 priority, s32 param)
+void SkyFish_SpawnRisingTrail(struct Entity *parent, s32 x, s32 y, s32 priority, s32 param)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     if (child != NULL)
     {
         s32 tiles;
@@ -273,7 +273,7 @@ void SkyFish_SpawnRisingTrail(struct EwramData_EntityData *parent, s32 x, s32 y,
 /**
  * @brief A8194 | Same as LegionWalkingCorpse_LoadGraphics.
  */
-u8 SkyFish_LoadGraphics(struct EwramData_EntityData *entity)
+u8 SkyFish_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sSkyFishGfx, 0);
 
@@ -288,19 +288,19 @@ u8 SkyFish_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief A81E0 | Same as Enemy_DamagePlayerOnContact.
  */
-void SkyFish_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void SkyFish_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /* Forward this enemy variant to its shared implementation. */
-void EnemyGremlinUpdate(struct EwramData_EntityData *entity)
+void EnemyGremlinUpdate(struct Entity *entity)
 {
     EnemyGargoyleUpdate(entity);
 }
 
 /* Forward this enemy variant to its shared implementation. */
-void EnemyGremlinCreate(struct EwramData_EntityData *entity)
+void EnemyGremlinCreate(struct Entity *entity)
 {
     EnemyGargoyleCreate(entity);
 }

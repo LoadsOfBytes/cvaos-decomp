@@ -21,15 +21,15 @@
 #include "constants/songs.h"
 #include "math_inline.h"
 
-s32 KillerDoll_LoadGraphics(struct EwramData_EntityData *entity);
-void KillerDoll_OnContact(struct EwramData_EntityData *entity);
-void KillerDoll_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data);
-void KillerDoll_ResetActive(struct EwramData_EntityData *entity);
-void KillerDoll_SpawnDeathParts(struct EwramData_EntityData *entity);
-void KillerDoll_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
-void KillerDoll_UpdateActive(struct EwramData_EntityData *entity);
-void KillerDoll_UpdateDeath(struct EwramData_EntityData *entity);
-void KillerDoll_ResolveMovementBounds(struct EwramData_EntityData *entity);
+s32 KillerDoll_LoadGraphics(struct Entity *entity);
+void KillerDoll_OnContact(struct Entity *entity);
+void KillerDoll_OnHit(struct Entity *entity, s32 hit, u16 *data);
+void KillerDoll_ResetActive(struct Entity *entity);
+void KillerDoll_SpawnDeathParts(struct Entity *entity);
+void KillerDoll_UpdateBestiaryPreview(struct Entity *entity);
+void KillerDoll_UpdateActive(struct Entity *entity);
+void KillerDoll_UpdateDeath(struct Entity *entity);
+void KillerDoll_ResolveMovementBounds(struct Entity *entity);
 
 /* EnemyKillerDollCreate. */
 
@@ -57,7 +57,7 @@ enum {
  * that fails), layer 9, hit boxes and KillerDoll_ResetActive; KILLER_DOLL_STATE_PREVIEW instead
  * when bestiaryPreview is set.
  */
-void EnemyKillerDollCreate(struct EwramData_EntityData *entity)
+void EnemyKillerDollCreate(struct Entity *entity)
 {
     if (!KillerDoll_LoadGraphics(entity))
     {
@@ -84,7 +84,7 @@ void EnemyKillerDollCreate(struct EwramData_EntityData *entity)
  * @brief Find or load graphics and palette, attach the sprite and start
  * animation 0; return 0 on failure, 1 on success.
  */
-s32 KillerDoll_LoadGraphics(struct EwramData_EntityData *entity)
+s32 KillerDoll_LoadGraphics(struct Entity *entity)
 {
     void *palette = sKillerDollLightningDollPalette;
     void *sprite = sKillerDollSpriteSheet;
@@ -115,7 +115,7 @@ s32 KillerDoll_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief Clear velocity and acceleration, snap to ground and enter state KILLER_DOLL_STATE_ACTIVE with
  * three randomized behavior countdowns.
  */
-void KillerDoll_ResetActive(struct EwramData_EntityData *entity)
+void KillerDoll_ResetActive(struct Entity *entity)
 {
     entity->accelX.whole = 0;
     entity->velX.whole = 0;
@@ -163,7 +163,7 @@ enum {
  * @brief Dispatch awakening, floating movement, turning, charge and floor-wait
  * substates; integrate velocity and use three countdowns to select behavior.
  */
-void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
+void KillerDoll_UpdateActive(struct Entity *entity)
 {
     Target_GetX(entity);
     Target_GetY(entity);
@@ -375,9 +375,9 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
  * @brief Resolve damage and flash; on lethal damage spawn counted body parts,
  * drop rewards and wait for the part count to reach zero.
  */
-void KillerDoll_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
+void KillerDoll_OnHit(struct Entity *entity, s32 hit, u16 *data)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)hit, data, Player_CalculateAttackPower(data[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)hit, data, Player_CalculateAttackPower(data[2]));
     entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     entity->hitFlashTimer = 8;
@@ -399,9 +399,9 @@ void KillerDoll_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
  * @brief Attach cached effect graphics and follow the body part with its table-
  * derived vertical offset while advancing animation.
  */
-void KillerDollPartEffect_Update(struct EwramData_EntityData *entity)
+void KillerDollPartEffect_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *doll = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *doll = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
     switch (entity->state)
     {
@@ -427,7 +427,7 @@ void KillerDollPartEffect_Update(struct EwramData_EntityData *entity)
 
 /* Killer Doll body parts after death. */
 
-static inline s32 Hidden(struct EwramData_EntityData *e)
+static inline s32 Hidden(struct Entity *e)
 {
     return 1 - e->hidden;
 }
@@ -443,10 +443,10 @@ enum {
  * optionally bounce; decrement the parent count after the attached animation
  * completes.
  */
-void KillerDollPart_Update(struct EwramData_EntityData *entity)
+void KillerDollPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
-    struct EwramData_EntityData *child = &gEwramData->entityData[entity->ext.dollPart.effectIndex];
+    struct Entity *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct Entity *child = &gEwramData->entityData[entity->ext.dollPart.effectIndex];
     s32 x, y;
     s32 state = entity->state;
 
@@ -457,7 +457,7 @@ void KillerDollPart_Update(struct EwramData_EntityData *entity)
         s32 graphics;
         s32 sprite, vx, vy, timer;
         void *spriteData;
-        struct EwramData_EntityData *effect;
+        struct Entity *effect;
         entity->scrollWithBg = 1;
         spriteData = sKillerDollSpriteSheet;
         graphics = Sprite_GetTileSlot(parent);
@@ -586,7 +586,7 @@ void KillerDollPart_Update(struct EwramData_EntityData *entity)
  * @brief Reverse velocity at room boundaries; apply directional tile
  * corrections and stop the affected velocity component on collision.
  */
-void KillerDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
+void KillerDoll_ResolveMovementBounds(struct Entity *entity)
 {
     s32 size;
     s32 tile;
@@ -652,7 +652,7 @@ void KillerDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
 
 /* Killer Doll update and death waiting for the body parts to disappear. */
 
-void EnemyKillerDollUpdate(struct EwramData_EntityData *entity)
+void EnemyKillerDollUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -687,7 +687,7 @@ void EnemyKillerDollUpdate(struct EwramData_EntityData *entity)
  * @brief Spawn body parts and drop rewards once, restore the palette and
  * request deletion when the live-part count reaches zero.
  */
-void KillerDoll_UpdateDeath(struct EwramData_EntityData *entity)
+void KillerDoll_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -709,7 +709,7 @@ void KillerDoll_UpdateDeath(struct EwramData_EntityData *entity)
  * @brief Start animation 0 once and then advance it. Bestiary preview
  * (KILLER_DOLL_STATE_PREVIEW). Same as Ukoback_UpdateBestiaryPreview.
  */
-void KillerDoll_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void KillerDoll_UpdateBestiaryPreview(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
@@ -722,7 +722,7 @@ void KillerDoll_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 /**
  * @brief Submit the attack contact record with mode fields 0, 0, 0.
  */
-void KillerDoll_OnContact(struct EwramData_EntityData *entity)
+void KillerDoll_OnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -731,14 +731,14 @@ void KillerDoll_OnContact(struct EwramData_EntityData *entity)
  * @brief Hide the parent and attempt to create five indexed body parts; store
  * the parent slot and increment its live-part count for each success.
  */
-void KillerDoll_SpawnDeathParts(struct EwramData_EntityData *entity)
+void KillerDoll_SpawnDeathParts(struct Entity *entity)
 {
     s32 i;
 
     entity->hidden = 1;
     for (i = 0; i < 5; i++)
     {
-        struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, KillerDollPart_Update);
+        struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, KillerDollPart_Update);
 
         if (child != NULL)
         {

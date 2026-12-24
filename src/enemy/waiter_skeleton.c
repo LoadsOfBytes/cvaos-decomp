@@ -23,9 +23,9 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
-void WaiterSkeletonThrownTray_DamagePlayerOnContact(struct EwramData_EntityData *);
-void WaiterSkeletonThrownTray_OnHit(struct EwramData_EntityData *);
-void WaiterSkeleton_OnHit(struct EwramData_EntityData *, s32, u16 *);
+void WaiterSkeletonThrownTray_DamagePlayerOnContact(struct Entity *);
+void WaiterSkeletonThrownTray_OnHit(struct Entity *);
+void WaiterSkeleton_OnHit(struct Entity *, s32, u16 *);
 
 /* States of WaiterSkeleton (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -74,10 +74,10 @@ enum {
 
 /* Attached animated effect: follows a sprite part while its owner's flag 2
  * is set. */
-void WaiterSkeletonTray_Update(struct EwramData_EntityData *entity)
+void WaiterSkeletonTray_Update(struct Entity *entity)
 {
     u16 offset[2];
-    struct EwramData_EntityData *parent = entity->ext.waiterTray.owner;
+    struct Entity *parent = entity->ext.waiterTray.owner;
     if (parent->state == WAITER_SKELETON_STATE_DEATH || !(parent->ext.waiterSkeleton.flags & WAITER_SKELETON_FLAG_TRAY_ITEM))
     {
         entity->deleteRequested = 1;
@@ -116,18 +116,18 @@ void WaiterSkeletonTray_Update(struct EwramData_EntityData *entity)
 
 /* Parent-linked affine entity part: attachment, release, motion and deletion. */
 
-static inline void BoxA(struct EwramData_EntityData *e, s32 box)
+static inline void BoxA(struct Entity *e, s32 box)
 {
     HitBox_SetAttackRaw(e, box);
 }
-static inline void BoxB(struct EwramData_EntityData *e, s32 box)
+static inline void BoxB(struct Entity *e, s32 box)
 {
     HitBox_SetBodyRaw(e, box);
 }
 
-void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
+void WaiterSkeletonThrownTray_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.waiterTray.owner;
+    struct Entity *parent = entity->ext.waiterTray.owner;
     struct HitResult result;
     s16 offset[2];
     if (entity->state != WAITER_SKELETON_THROWN_TRAY_STATE_BURST && (s16)entity->hp <= 0)
@@ -287,7 +287,7 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
 }
 
 /* Waiter Skeleton: choose and create a thrown object, then resume its walk. */
-void WaiterSkeleton_UpdateThrow(struct EwramData_EntityData *entity)
+void WaiterSkeleton_UpdateThrow(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -299,7 +299,7 @@ void WaiterSkeleton_UpdateThrow(struct EwramData_EntityData *entity)
         break;
     case WAITER_SKELETON_THROW_THROW_TRAY:
     {
-        struct EwramData_EntityData *child = Entity_CreateObject(WaiterSkeletonThrownTray_Update);
+        struct Entity *child = Entity_CreateObject(WaiterSkeletonThrownTray_Update);
         if (child != NULL)
         {
             child->ext.waiterTray.owner = entity;
@@ -324,7 +324,7 @@ void WaiterSkeleton_UpdateThrow(struct EwramData_EntityData *entity)
         break;
     case WAITER_SKELETON_THROW_THROW_PLATE:
     {
-        struct EwramData_EntityData *child = Entity_CreateObject(WaiterSkeletonThrownTray_Update);
+        struct Entity *child = Entity_CreateObject(WaiterSkeletonThrownTray_Update);
         if (child != NULL)
         {
             child->ext.waiterTray.owner = entity;
@@ -351,7 +351,7 @@ void WaiterSkeleton_UpdateThrow(struct EwramData_EntityData *entity)
 }
 
 /* Waiter Skeleton walking/approach states and breakup animation. */
-void WaiterSkeleton_UpdateWalk(struct EwramData_EntityData *entity)
+void WaiterSkeleton_UpdateWalk(struct Entity *entity)
 {
     s32 speed = 0x8000;
     switch (entity->subState)
@@ -426,7 +426,7 @@ void WaiterSkeleton_UpdateWalk(struct EwramData_EntityData *entity)
 }
 
 /* Spawn fragments using frames 10..16 (or 11..16 without flag 2). */
-s32 WaiterSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity)
+s32 WaiterSkeleton_SpawnDeathPieces(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -439,7 +439,7 @@ s32 WaiterSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity)
             frame = 11;
         for (; frame <= 16; frame++)
         {
-            struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateSpriteDebris);
+            struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateSpriteDebris);
             if (part != NULL)
             {
                 s32 tiles;
@@ -471,7 +471,7 @@ s32 WaiterSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity)
 }
 
 /* In the bestiary the enemy only plays its animation. */
-static inline s32 WaiterSkeleton_StartPreview(struct EwramData_EntityData *entity)
+static inline s32 WaiterSkeleton_StartPreview(struct Entity *entity)
 {
     if (!gEwramData->gameState.bestiaryPreview)
         return FALSE;
@@ -480,9 +480,9 @@ static inline s32 WaiterSkeleton_StartPreview(struct EwramData_EntityData *entit
 }
 
 /* Waiter Skeleton creation and attached sprite setup. */
-void EnemyWaiterSkeletonCreate(struct EwramData_EntityData *entity)
+void EnemyWaiterSkeletonCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *effect;
+    struct Entity *effect;
 
     if (!Entity_LoadGraphics(entity, sWaiterSkeletonGfx, sSkeletonWaiterSkeletonPalette, 0, sWaiterSkeletonSpriteSheet))
     {
@@ -514,7 +514,7 @@ void EnemyWaiterSkeletonCreate(struct EwramData_EntityData *entity)
     entity->state = WAITER_SKELETON_STATE_WAIT_FOR_TARGET;
 }
 
-void EnemyWaiterSkeletonUpdate(struct EwramData_EntityData *entity)
+void EnemyWaiterSkeletonUpdate(struct Entity *entity)
 {
     if (Enemy_PreUpdate(entity))
         return;
@@ -551,7 +551,7 @@ void EnemyWaiterSkeletonUpdate(struct EwramData_EntityData *entity)
 
 /* Enemy helpers decompiled from assembly. */
 
-void WaiterSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void WaiterSkeleton_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -565,10 +565,10 @@ void WaiterSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
 }
 
 /* Notify the parent when its ENTITY_INDEX still matches the child's. */
-void WaiterSkeletonThrownTray_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void WaiterSkeletonThrownTray_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage effect;
-    struct EwramData_EntityData *parent = entity->ext.waiterTray.owner;
+    struct Entity *parent = entity->ext.waiterTray.owner;
     effect.attributes = 0;
     effect.unused = 0;
     effect.attack = entity->attack;
@@ -580,7 +580,7 @@ void WaiterSkeletonThrownTray_DamagePlayerOnContact(struct EwramData_EntityData 
         parent->ext.waiterSkeleton.flags |= WAITER_SKELETON_FLAG_TRAY_HIT;
 }
 
-void WaiterSkeletonThrownTray_OnHit(struct EwramData_EntityData *entity)
+void WaiterSkeletonThrownTray_OnHit(struct Entity *entity)
 {
     entity->hp = 0;
 }

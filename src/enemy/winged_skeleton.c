@@ -24,19 +24,19 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
-void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity);
-void WingedSkeleton_UpdateAttack(struct EwramData_EntityData *entity);
-void WingedSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity);
-void EnemyWingedSkeletonCreate(struct EwramData_EntityData *entity);
-u8 WingedSkeleton_LoadGraphics(struct EwramData_EntityData *);
-void WingedSkeleton_DamagePlayerOnContact(struct EwramData_EntityData *);
-void WingedSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void WingedSkeleton_ThrowShot(struct EwramData_EntityData *entity);
-void WingedSkeletonShot_Update(struct EwramData_EntityData *entity);
-s32 WingedSkeletonShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData_EntityData *child);
-void WingedSkeletonShot_EnableHitBoxes(struct EwramData_EntityData *entity);
-void WingedSkeletonPiece_Update(struct EwramData_EntityData *);
-void WingedSkeletonShot_DamagePlayerOnContact(struct EwramData_EntityData *entity);
+void WingedSkeleton_UpdateFly(struct Entity *entity);
+void WingedSkeleton_UpdateAttack(struct Entity *entity);
+void WingedSkeleton_SpawnDeathPieces(struct Entity *entity);
+void EnemyWingedSkeletonCreate(struct Entity *entity);
+u8 WingedSkeleton_LoadGraphics(struct Entity *);
+void WingedSkeleton_DamagePlayerOnContact(struct Entity *);
+void WingedSkeleton_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void WingedSkeleton_ThrowShot(struct Entity *entity);
+void WingedSkeletonShot_Update(struct Entity *entity);
+s32 WingedSkeletonShot_LoadGraphics(struct Entity *entity, struct Entity *child);
+void WingedSkeletonShot_EnableHitBoxes(struct Entity *entity);
+void WingedSkeletonPiece_Update(struct Entity *);
+void WingedSkeletonShot_DamagePlayerOnContact(struct Entity *entity);
 
 /* States of WingedSkeleton (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -82,11 +82,11 @@ enum {
  * room edge farther from the player, y above / below / in the view depending on
  * the vertical camera speed of bgInfo[1].
  */
-void EnemyWingedSkeletonUpdate(struct EwramData_EntityData *entity)
+void EnemyWingedSkeletonUpdate(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *parent;
-    struct EwramData_EntityData *head;
+    struct Entity *parent;
+    struct Entity *head;
     s32 x;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
@@ -171,7 +171,7 @@ void EnemyWingedSkeletonUpdate(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-void EnemyWingedSkeletonCreate(struct EwramData_EntityData *entity)
+void EnemyWingedSkeletonCreate(struct Entity *entity)
 {
     if (!WingedSkeleton_LoadGraphics(entity))
     {
@@ -331,7 +331,7 @@ void EnemyWingedSkeletonCreate(struct EwramData_EntityData *entity)
  * @brief Flight state machine (WINGED_SKELETON_STATE_FLY): fly across the view toward the target
  * and turn; start the throw (WINGED_SKELETON_STATE_ATTACK) when the target is roughly diagonal.
  */
-void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
+void WingedSkeleton_UpdateFly(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
@@ -408,7 +408,7 @@ void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
  * the same with animation 7. When the animation ends (animDone) animation 1 is
  * set and the main state returns to WINGED_SKELETON_STATE_FLY with WINGED_SKELETON_FLY_LEAVE.
  */
-void WingedSkeleton_UpdateAttack(struct EwramData_EntityData *entity)
+void WingedSkeleton_UpdateAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -473,9 +473,9 @@ void WingedSkeleton_UpdateAttack(struct EwramData_EntityData *entity)
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x6B, set palette,
  * timer 40, WINGED_SKELETON_STATE_DEATH).
  */
-void WingedSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void WingedSkeleton_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
     entity->hp = Hp_Subtract(entity->hp, damage);
@@ -498,9 +498,9 @@ void WingedSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
  * front and 9 px above it, velX +-0x20000, velY 0x20000, no acceleration;
  * copies spawnIndex, basePalette and attack from the owner.
  */
-void WingedSkeleton_ThrowShot(struct EwramData_EntityData *entity)
+void WingedSkeleton_ThrowShot(struct Entity *entity)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, WingedSkeletonShot_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, WingedSkeletonShot_Update);
 
     if (child == NULL)
         return;
@@ -538,7 +538,7 @@ void WingedSkeleton_ThrowShot(struct EwramData_EntityData *entity)
  * its box disabled, blinking (Entity_GetVisibilityPattern -> hidden) for the
  * last 40. Deleted off screen or at the end.
  */
-void WingedSkeletonShot_Update(struct EwramData_EntityData *entity)
+void WingedSkeletonShot_Update(struct Entity *entity)
 {
     struct HitResult result;
     struct SpriteBox box0 = { 0, -4, 4, 4 };
@@ -596,12 +596,12 @@ void WingedSkeletonShot_Update(struct EwramData_EntityData *entity)
  * random velocities, gravity 0x1800, the owner palette and facing, and a
  * lifetime of 40-43 frames (WingedSkeletonPiece_Update). */
 
-void WingedSkeleton_SpawnDeathPieces(struct EwramData_EntityData *owner)
+void WingedSkeleton_SpawnDeathPieces(struct Entity *owner)
 {
     s32 i;
     for (i = 0; i <= 6; i++)
     {
-        struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WingedSkeletonPiece_Update);
+        struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WingedSkeletonPiece_Update);
         if (effect != NULL)
         {
             effect->posX.whole = owner->posX.whole;
@@ -624,7 +624,7 @@ void WingedSkeleton_SpawnDeathPieces(struct EwramData_EntityData *owner)
  * @brief 754E0 | Load the graphics of the Winged Skeleton; 0 when no slot is
  * free.
  */
-u8 WingedSkeleton_LoadGraphics(struct EwramData_EntityData *entity)
+u8 WingedSkeleton_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sWingedSkeletonGfx, 0);
 
@@ -640,7 +640,7 @@ u8 WingedSkeleton_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 7552C | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
-void WingedSkeleton_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void WingedSkeleton_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -649,7 +649,7 @@ void WingedSkeleton_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief 75558 | Give child the Winged Skeleton graphics (palette row of
  * entity), animation 8; 0 when no graphics slot is free.
  */
-s32 WingedSkeletonShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData_EntityData *child)
+s32 WingedSkeletonShot_LoadGraphics(struct Entity *entity, struct Entity *child)
 {
     s32 gfx = ObjGfx_Find(sWingedSkeletonGfx);
 
@@ -666,7 +666,7 @@ s32 WingedSkeletonShot_LoadGraphics(struct EwramData_EntityData *entity, struct 
  * @brief 755A8 | Register the hit box 0x0404FC00 (contact
  * WingedSkeletonShot_DamagePlayerOnContact).
  */
-void WingedSkeletonShot_EnableHitBoxes(struct EwramData_EntityData *entity)
+void WingedSkeletonShot_EnableHitBoxes(struct Entity *entity)
 {
     struct SpriteBox box = { 0, -4, 4, 4 };
 
@@ -679,7 +679,7 @@ void WingedSkeletonShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 /**
  * @brief 755E4 | Contact: Player_ApplyContactDamage with (attack, 0, 0, 1).
  */
-void WingedSkeletonShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void WingedSkeletonShot_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -696,7 +696,7 @@ void WingedSkeletonShot_DamagePlayerOnContact(struct EwramData_EntityData *entit
  * @brief Death piece: slow down, fall, blink during the last 0x28 frames and
  * delete after timer.
  */
-void WingedSkeletonPiece_Update(struct EwramData_EntityData *entity)
+void WingedSkeletonPiece_Update(struct Entity *entity)
 {
     EntityDampVelocityX(entity, 8);
     EntityAccelerateAndMove(entity, 0x80000);

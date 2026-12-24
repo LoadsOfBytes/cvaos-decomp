@@ -29,9 +29,9 @@
 #include "constants/entity_states.h"
 #include "constants/attack_attributes.h"
 
-void DiscArmorRing_Draw(struct EwramData_EntityData *);
-void DiscArmorDisc_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void DiscArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+void DiscArmorRing_Draw(struct Entity *);
+void DiscArmorDisc_DamagePlayerOnContact(struct Entity *entity);
+void DiscArmor_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* from sound.h (not included: see the module notes) */
 
@@ -80,7 +80,7 @@ enum {
 /* State 0 loads graphics, starts the animation selected by anim and sets
  * spriteLayer = 0x12 and scrollWithBg.  Every frame (including the first) it then
  * accelerates with 0x80000 and sets deleteRequested when the animation returns 3. */
-void DiscArmorSpark_Update(struct EwramData_EntityData *entity)
+void DiscArmorSpark_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -110,7 +110,7 @@ void DiscArmorSpark_Update(struct EwramData_EntityData *entity)
  * divided by 3 and 32): stepX/stepY become cos/sin of the angle
  * times the scale and the matrix is rotated/scaled accordingly.
  */
-void DiscArmorRing_Update(struct EwramData_EntityData *entity)
+void DiscArmorRing_Update(struct Entity *entity)
 {
     s32 dist, scale, y;
 
@@ -173,8 +173,8 @@ static inline s32 PixelDelta(s16 pos, s32 centre)
  * length the distance (16.16 pixels) and the disc is moved onto the centre.
  * Returns that distance, or 0 without a disc.
  */
-s32 DiscArmorRing_Aim(struct EwramData_EntityData *disc, struct EwramData_EntityData *entity,
-    struct EwramData_EntityData *owner)
+s32 DiscArmorRing_Aim(struct Entity *disc, struct Entity *entity,
+    struct Entity *owner)
 {
     s32 dx, dy, distance;
 
@@ -199,7 +199,7 @@ s32 DiscArmorRing_Aim(struct EwramData_EntityData *disc, struct EwramData_Entity
 
 #define ABS_DIFF(a, b) ((a) - (b) < 0 ? (b) - (a) : (a) - (b))
 
-static inline s16 PushOutOfFloor(struct EwramData_EntityData *entity, s16 x, s16 y)
+static inline s16 PushOutOfFloor(struct Entity *entity, s16 x, s16 y)
 {
     s16 push = Collision_GetPushUp(x, y);
 
@@ -208,12 +208,12 @@ static inline s16 PushOutOfFloor(struct EwramData_EntityData *entity, s16 x, s16
     return push;
 }
 
-static inline void SpawnSpark(struct EwramData_EntityData *entity, u8 type)
+static inline void SpawnSpark(struct Entity *entity, u8 type)
 {
     s32 x = (s16)entity->posX.split.pixel;
     s32 y = (s16)(entity->posY.split.pixel + 16);
     s32 flip = entity->flipX;
-    struct EwramData_EntityData *spark = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, DiscArmorSpark_Update);
+    struct Entity *spark = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, DiscArmorSpark_Update);
 
     if (spark != NULL)
     {
@@ -229,10 +229,10 @@ static inline void SpawnSpark(struct EwramData_EntityData *entity, u8 type)
  * with the ring effect (DiscArmorRing_Update) and sparks, signal the owner
  * (DISC_ARMOR_FLAG_DISC_BACK) when it returns.
  */
-void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
+void DiscArmorDisc_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.discArmorDisc.owner;
-    struct EwramData_EntityData *ring = entity->ext.discArmorDisc.ring;
+    struct Entity *owner = entity->ext.discArmorDisc.owner;
+    struct Entity *ring = entity->ext.discArmorDisc.ring;
     s32 oldX = entity->posX.whole;
     s32 oldY = entity->posY.whole;
     struct HitResult hit;
@@ -556,7 +556,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             entity->ext.discArmorDisc.angle += 0x2F00;
     }
     DISC_ARMOR_DISC_LAST_DX(entity) = entity->posX.whole - oldX;
-    DISC_ARMOR_DISC_LAST_DY(entity) = (struct EwramData_EntityData *)(entity->posY.whole - oldY);
+    DISC_ARMOR_DISC_LAST_DY(entity) = (struct Entity *)(entity->posY.whole - oldY);
     ObjAffine_Set(entity->ext.discArmorDisc.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
 }
 
@@ -564,7 +564,7 @@ static inline s32 WalkSpeed(s32 frame, s32 base)
 {
     return (frame << 13) + base;
 }
-void DiscArmor_UpdateWalk(struct EwramData_EntityData *entity)
+void DiscArmor_UpdateWalk(struct Entity *entity)
 {
     u8 frame;
     s32 speed;
@@ -626,9 +626,9 @@ void DiscArmor_UpdateWalk(struct EwramData_EntityData *entity)
  * State 2 eases the pair back to -10/-16 and, when the animation reports
  * flag 4, clears flags and the states and faces the player again.
  */
-void DiscArmor_UpdateThrow(struct EwramData_EntityData *entity)
+void DiscArmor_UpdateThrow(struct Entity *entity)
 {
-    struct EwramData_EntityData *disc;
+    struct Entity *disc;
 
     switch (entity->subState)
     {
@@ -681,7 +681,7 @@ void DiscArmor_UpdateThrow(struct EwramData_EntityData *entity)
  * every eighth frame, without a frame limit.  Returns 1 once the animation
  * reports flag 4.
  */
-s32 DiscArmor_UpdateDeath(struct EwramData_EntityData *entity)
+s32 DiscArmor_UpdateDeath(struct Entity *entity)
 {
     u8 state = entity->subState;
     switch (state)
@@ -705,7 +705,7 @@ s32 DiscArmor_UpdateDeath(struct EwramData_EntityData *entity)
         entity->velX.whole = phase + 0x5000;
         if ((timer & state) == 0)
         {
-            struct EwramData_EntityData *debris;
+            struct Entity *debris;
             s32 offset = Sin(phase + 0x9000);
             x = entity->posX.whole + (offset << 4) + RandomSigned(0x40000);
             debris = Effect_SpawnShared(x, y, 1, 7);
@@ -730,7 +730,7 @@ s32 DiscArmor_UpdateDeath(struct EwramData_EntityData *entity)
     return 0;
 }
 
-void EnemyDiscArmorCreate(struct EwramData_EntityData *entity)
+void EnemyDiscArmorCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sDiscArmorGfx, sDiscArmorPalette, 0, sDiscArmorSpriteSheet))
     {
@@ -754,7 +754,7 @@ void EnemyDiscArmorCreate(struct EwramData_EntityData *entity)
     entity->state = DISC_ARMOR_STATE_WALK;
 }
 
-void EnemyDiscArmorUpdate(struct EwramData_EntityData *entity)
+void EnemyDiscArmorUpdate(struct Entity *entity)
 {
     struct HitResult result;
     s32 y = entity->ext.discArmorHand.offsetY;
@@ -794,7 +794,7 @@ void EnemyDiscArmorUpdate(struct EwramData_EntityData *entity)
  * (Enemy_TakeDamage), Enemy_DropRewards, set palette and state
  * 2.
  */
-void DiscArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void DiscArmor_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (entity->state == DISC_ARMOR_STATE_WALK)
         Entity_FaceTargetWide(entity, attacker, hit);
@@ -813,7 +813,7 @@ void DiscArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
  * @brief B23C4 | Like Entity_DrawWithVelocityCopies, but 3 copies with the step
  * stepX / stepY.
  */
-void DiscArmorRing_Draw(struct EwramData_EntityData *entity)
+void DiscArmorRing_Draw(struct Entity *entity)
 {
     s32 oldX = entity->posX.whole;
     s32 oldY = entity->posY.whole;
@@ -834,7 +834,7 @@ void DiscArmorRing_Draw(struct EwramData_EntityData *entity)
 /**
  * @brief B240C | Same as MinotaurAxe_DamagePlayerOnContact.
  */
-void DiscArmorDisc_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void DiscArmorDisc_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 

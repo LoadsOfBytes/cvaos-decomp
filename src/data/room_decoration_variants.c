@@ -5,8 +5,8 @@
 #include "types.h"
 #include "data/object_data.h"
 
-void RoomDecorationVariant0_Update(struct EwramData_EntityData *entity);
-void RoomDecorationVariant2_Update(struct EwramData_EntityData *entity);
+void RoomDecorationVariant0_Update(struct Entity *entity);
+void RoomDecorationVariant2_Update(struct Entity *entity);
 
 extern u8 sRoomEffectParallaxSpriteGfx[];
 extern u8 sRoomEffectParallaxSpritePalette[];

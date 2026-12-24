@@ -21,20 +21,20 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
-void Mudman_UpdateWalk(struct EwramData_EntityData *);
-void Mudman_UpdateAttack(struct EwramData_EntityData *);
-void Mudman_UpdateDeath(struct EwramData_EntityData *);
-void Mudman_UpdateHurt(struct EwramData_EntityData *);
-void Mudman_ThrowShot(struct EwramData_EntityData *);
-void Mudman_SpawnPiece(struct EwramData_EntityData *, s32, s32, s32, s32);
-void MudmanShot_Update(struct EwramData_EntityData *);
-u8 MudmanShot_LoadGraphics(struct EwramData_EntityData *, struct EwramData_EntityData *);
-void MudmanShot_EnableHitBoxes(struct EwramData_EntityData *);
-void MudmanPiece_Update(struct EwramData_EntityData *);
-void MudmanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void MudmanShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-u8 Mudman_LoadGraphics(struct EwramData_EntityData *);
-void Mudman_DamagePlayerOnContact(struct EwramData_EntityData *entity);
+void Mudman_UpdateWalk(struct Entity *);
+void Mudman_UpdateAttack(struct Entity *);
+void Mudman_UpdateDeath(struct Entity *);
+void Mudman_UpdateHurt(struct Entity *);
+void Mudman_ThrowShot(struct Entity *);
+void Mudman_SpawnPiece(struct Entity *, s32, s32, s32, s32);
+void MudmanShot_Update(struct Entity *);
+u8 MudmanShot_LoadGraphics(struct Entity *, struct Entity *);
+void MudmanShot_EnableHitBoxes(struct Entity *);
+void MudmanPiece_Update(struct Entity *);
+void MudmanShot_DamagePlayerOnContact(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void MudmanShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+u8 Mudman_LoadGraphics(struct Entity *);
+void Mudman_DamagePlayerOnContact(struct Entity *entity);
 
 /* States of Mudman (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -60,7 +60,7 @@ enum {
 };
 
 /* Dispatch Mudman states while preserving hit-flash and freeze update gates. */
-void EnemyMudmanUpdate(struct EwramData_EntityData *entity)
+void EnemyMudmanUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state != MUDMAN_STATE_DEATH && Entity_IsNearScreen(entity))
@@ -104,7 +104,7 @@ void EnemyMudmanUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Detect a nearby target, emerge and alternate movement with attacks. */
-static inline void Emerge(struct EwramData_EntityData *entity)
+static inline void Emerge(struct Entity *entity)
 {
     entity->subState++;
     entity->animFlags &= ~ANIM_FLAG_PAUSED;
@@ -115,7 +115,7 @@ static inline void Emerge(struct EwramData_EntityData *entity)
  * is in the 120 x 80 box (or as configured by spawnParam1), emerge, then
  * alternate walking toward the target with the mud-throw attack (state MUDMAN_STATE_ATTACK).
  */
-void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
+void Mudman_UpdateWalk(struct Entity *entity)
 {
     s32 substate = entity->subState;
     switch (substate)
@@ -194,7 +194,7 @@ enum {
  * @brief Attack state machine (MUDMAN_STATE_ATTACK): animation 3, from its second step
  * Mudman_ThrowShot with sound 0x85; then back to state MUDMAN_STATE_WALK.
  */
-void Mudman_UpdateAttack(struct EwramData_EntityData *entity)
+void Mudman_UpdateAttack(struct Entity *entity)
 {
     s32 substate = entity->subState;
     switch (substate)
@@ -239,7 +239,7 @@ static inline s32 AddSpeed(s32 speed, s16 amount)
     return speed + amount;
 }
 
-static inline void EmitLeft(struct EwramData_EntityData *entity)
+static inline void EmitLeft(struct Entity *entity)
 {
     {
         s32 vx = -0x1000 - (RandomNumberGenerator() & 0xFFFF);
@@ -253,7 +253,7 @@ static inline void EmitLeft(struct EwramData_EntityData *entity)
     }
 }
 
-static inline void EmitRight(struct EwramData_EntityData *entity)
+static inline void EmitRight(struct Entity *entity)
 {
     {
         s32 vx = AddSpeed(RandomNumberGenerator() & 0xFFFF, 0x1000);
@@ -271,7 +271,7 @@ static inline void EmitRight(struct EwramData_EntityData *entity)
  * @brief Hurt state machine (MUDMAN_STATE_HURT): face the target, hop with two mud pieces
  * thrown backwards and return to state MUDMAN_STATE_WALK on landing.
  */
-void Mudman_UpdateHurt(struct EwramData_EntityData *entity)
+void Mudman_UpdateHurt(struct Entity *entity)
 {
     s32 substate = entity->subState;
     switch (substate)
@@ -310,7 +310,7 @@ enum {
  * @brief Death state machine (MUDMAN_STATE_DEATH): fall apart with splashing mud pieces,
  * then request deletion.
  */
-void Mudman_UpdateDeath(struct EwramData_EntityData *entity)
+void Mudman_UpdateDeath(struct Entity *entity)
 {
     s32 substate = entity->subState;
     switch (substate)
@@ -364,7 +364,7 @@ void Mudman_UpdateDeath(struct EwramData_EntityData *entity)
  * rewards and die (song 0x70, animation 4, state MUDMAN_STATE_DEATH); a hit of type 3 or 4
  * starts the hurt state MUDMAN_STATE_HURT.
  */
-void Mudman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Mudman_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 power = Player_CalculateAttackPower(hit[2]);
     struct EntityHit *attackerHit = &attacker->hit;
@@ -398,9 +398,9 @@ void Mudman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
  * @brief Spawn the mud shot 16 px in front of parent at 2 px per frame in its
  * facing direction.
  */
-void Mudman_ThrowShot(struct EwramData_EntityData *parent)
+void Mudman_ThrowShot(struct Entity *parent)
 {
-    struct EwramData_EntityData *projectile = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, MudmanShot_Update);
+    struct Entity *projectile = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, MudmanShot_Update);
     if (projectile)
     {
         if (!MudmanShot_LoadGraphics(parent, projectile))
@@ -431,9 +431,9 @@ void Mudman_ThrowShot(struct EwramData_EntityData *parent)
 }
 
 /* Handle projectile impacts, debris and attachment to a moving entity. */
-static inline void EmitDebris(struct EwramData_EntityData *parent, s32 x, s32 y, s32 vx, s32 vy, s32 zero)
+static inline void EmitDebris(struct Entity *parent, s32 x, s32 y, s32 vx, s32 vy, s32 zero)
 {
-    struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, MudmanPiece_Update);
+    struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, MudmanPiece_Update);
     if (part)
     {
         s32 graphics;
@@ -463,7 +463,7 @@ static inline void EmitDebris(struct EwramData_EntityData *parent, s32 x, s32 y,
  * floor splash into a piece and vanish; MUDMAN_SHOT_STATE_SPLASH (struck) splashes; MUDMAN_SHOT_STATE_STUCK
  * sticks to the entity it hit until the splat animation ends.
  */
-void MudmanShot_Update(struct EwramData_EntityData *entity)
+void MudmanShot_Update(struct Entity *entity)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     struct HitResult result;
@@ -507,7 +507,7 @@ void MudmanShot_Update(struct EwramData_EntityData *entity)
             /* fall through */
         case STEP_RUN:
         {
-            struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+            struct Entity *parent = ENTITY_OWNER(entity);
             if (parent && parent->updateFunc)
             {
                 entity->posX.whole += parent->posX.whole + background->xPos.whole - entity->ext.mudmanShot.ownerX;
@@ -534,7 +534,7 @@ void MudmanShot_Update(struct EwramData_EntityData *entity)
  * @brief 72434 | Activate box slot 0xA with MudmanShot_DamagePlayerOnContact /
  * MudmanShot_OnHit and set both boxes to HITBOX(-4, -4, 8, 8); clear HIT_NO_ATTACK and HIT_NO_DAMAGE.
  */
-void MudmanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
+void MudmanShot_EnableHitBoxes(struct Entity *entity)
 {
     struct SpriteBox box = { -4, -4, 8, 8 };
 
@@ -550,7 +550,7 @@ void MudmanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
  * entity hit and its room position (ENTITY_OWNER / ext.mudmanShot.ownerX / _Y)
  * and stick to it (MUDMAN_SHOT_STATE_STUCK).
  */
-void MudmanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void MudmanShot_DamagePlayerOnContact(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     struct PlayerContactDamage effect;
@@ -575,9 +575,9 @@ void MudmanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity, struc
  * @brief Spawn a mud piece at (x, y) moving with (vx, vy) under gravity, frame
  * 21 or 18 by direction, flipped vertically when moving down.
  */
-void Mudman_SpawnPiece(struct EwramData_EntityData *parent, s32 x, s32 y, s32 vx, s32 vy)
+void Mudman_SpawnPiece(struct Entity *parent, s32 x, s32 y, s32 vx, s32 vy)
 {
-    struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, MudmanPiece_Update);
+    struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, MudmanPiece_Update);
     if (part)
     {
         s32 graphics;
@@ -607,7 +607,7 @@ void Mudman_SpawnPiece(struct EwramData_EntityData *parent, s32 x, s32 y, s32 vx
  * @brief Mud piece update: fall and step the frame at 6 and 12 frames; delete
  * after 18 frames.
  */
-void MudmanPiece_Update(struct EwramData_EntityData *entity)
+void MudmanPiece_Update(struct Entity *entity)
 {
     entity->timer++;
     EntityAccelerateAndMove(entity, 0x80000);
@@ -623,7 +623,7 @@ void MudmanPiece_Update(struct EwramData_EntityData *entity)
  * @brief 72608 | Give projectile the already loaded Mudman graphics (palette
  * of entity), animation 5; 0 when they are not loaded.
  */
-u8 MudmanShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData_EntityData *projectile)
+u8 MudmanShot_LoadGraphics(struct Entity *entity, struct Entity *projectile)
 {
     s32 gfx = ObjGfx_Find(sMudmanGfx);
 
@@ -640,7 +640,7 @@ u8 MudmanShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData
  * @brief 72658 | Hit: call Player_CalculateAttackPower on the damage value
  * (result unused) and go to MUDMAN_SHOT_STATE_SPLASH.
  */
-void MudmanShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void MudmanShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
     entity->state = MUDMAN_SHOT_STATE_SPLASH;
@@ -648,7 +648,7 @@ void MudmanShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
 }
 
 /* Mudman begins its spawn animation or the display-mode idle animation. */
-void EnemyMudmanCreate(struct EwramData_EntityData *entity)
+void EnemyMudmanCreate(struct Entity *entity)
 {
     if (!Mudman_LoadGraphics(entity))
     {
@@ -675,7 +675,7 @@ void EnemyMudmanCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 726F0 | Same as LegionWalkingCorpse_LoadGraphics.
  */
-u8 Mudman_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Mudman_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sMudmanGfx, 0);
 
@@ -690,7 +690,7 @@ u8 Mudman_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 7273C | Same as Enemy_DamagePlayerOnContact.
  */
-void Mudman_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Mudman_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

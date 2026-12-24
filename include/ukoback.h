@@ -7,7 +7,7 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void Ukoback_OnContact(struct EwramData_EntityData *entity);
-extern void Ukoback_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+extern void Ukoback_OnContact(struct Entity *entity);
+extern void Ukoback_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 #endif /* UKOBACK_H */

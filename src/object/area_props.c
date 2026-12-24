@@ -27,50 +27,50 @@
 
 /* Target_IsInRect (engine/entity_common.c) takes u16 there; the callers here pass
  * sign-extended values. */
-u8 PopUpTrap_LoadGraphics(struct EwramData_EntityData *entity);
-void PopUpTrap_UpdateState(struct EwramData_EntityData *entity);
+u8 PopUpTrap_LoadGraphics(struct Entity *entity);
+void PopUpTrap_UpdateState(struct Entity *entity);
 
-u8 ArenaAnimatedProp_LoadGraphics(struct EwramData_EntityData *entity);
-u8 FlickeringFlame_LoadGraphics(struct EwramData_EntityData *entity);
-void LegionWalkingCorpse_UpdateState(struct EwramData_EntityData *entity);
-u8 LegionWalkingCorpse_LoadGraphics(struct EwramData_EntityData *entity);
-u8 PopUpTrapSmall_LoadGraphics(struct EwramData_EntityData *entity);
-void PopUpTrapSmall_UpdateState(struct EwramData_EntityData *entity);
-void PopUpTrapSmall_OnPlayerContact(struct EwramData_EntityData *entity);
-void PopUpTrapLarge_UpdateState(struct EwramData_EntityData *entity);
-void PopUpTrapLarge_OnPlayerContact(struct EwramData_EntityData *entity);
-u8 PopUpTrapLarge_LoadGraphics(struct EwramData_EntityData *entity);
-u8 GardenAnimatedProp_LoadGraphics(struct EwramData_EntityData *entity);
-void DriftingCloudsLayer_Update(struct EwramData_EntityData *entity);
-void DriftingClouds_SetupLayer(struct EwramData_EntityData *entity);
-u8 DriftingClouds_LoadGraphics(struct EwramData_EntityData *entity);
-u8 ReactiveProp_LoadGraphics(struct EwramData_EntityData *entity);
-u8 ProximityBurst_LoadGraphics(struct EwramData_EntityData *entity);
-void ProximityBurst_UpdateState(struct EwramData_EntityData *entity);
-void ProximityBurstPiece_Update(struct EwramData_EntityData *entity);
-void ProximityBurst_SpawnRisingParticle(struct EwramData_EntityData *entity, s32 x, s32 y);
-u8 JuliusArenaProp_LoadGraphics(struct EwramData_EntityData *entity);
-void JuliusArenaProp_UpdateState(struct EwramData_EntityData *entity);
-void FallingLeaf_Update(struct EwramData_EntityData *entity);
-u8 LeafSpawner_LoadGraphics(struct EwramData_EntityData *entity);
-void LeafSpawner_UpdateState(struct EwramData_EntityData *entity);
-u8 JuliusArenaDebris_LoadGraphics(struct EwramData_EntityData *entity);
-void JuliusArenaDebris_UpdateState(struct EwramData_EntityData *entity);
-void JuliusArenaDebris_SpawnDust(struct EwramData_EntityData *entity, s32 offsetX, s32 offsetY);
-u8 CrumblingPlatform_LoadGraphics(struct EwramData_EntityData *entity);
-void CrumblingPlatform_UpdateState(struct EwramData_EntityData *entity);
-void CrumblingPlatform_SpawnDebris(struct EwramData_EntityData *entity, s32 frame, s32 index);
-void CrumblingPlatformDebris_Update(struct EwramData_EntityData *entity);
-u8 SparkEmitter_LoadGraphics(struct EwramData_EntityData *entity);
-void SparkEmitter_SpawnFlyingSpark(struct EwramData_EntityData *entity);
-void SparkEmitter_SpawnFallingSpark(struct EwramData_EntityData *entity);
-void SparkEmitterFallingSpark_Update(struct EwramData_EntityData *entity);
-void SparkEmitter_UpdateState(struct EwramData_EntityData *entity);
-void SparkEmitterFlyingSpark_Update(struct EwramData_EntityData *entity);
-u8 PendulumPlatform_LoadGraphics(struct EwramData_EntityData *entity);
-void PendulumPlatform_SpawnPart(struct EwramData_EntityData *entity, s32 part);
-void PendulumPlatformPart_Update(struct EwramData_EntityData *entity);
-void PendulumPlatformPart_Draw(struct EwramData_EntityData *entity);
+u8 ArenaAnimatedProp_LoadGraphics(struct Entity *entity);
+u8 FlickeringFlame_LoadGraphics(struct Entity *entity);
+void LegionWalkingCorpse_UpdateState(struct Entity *entity);
+u8 LegionWalkingCorpse_LoadGraphics(struct Entity *entity);
+u8 PopUpTrapSmall_LoadGraphics(struct Entity *entity);
+void PopUpTrapSmall_UpdateState(struct Entity *entity);
+void PopUpTrapSmall_OnPlayerContact(struct Entity *entity);
+void PopUpTrapLarge_UpdateState(struct Entity *entity);
+void PopUpTrapLarge_OnPlayerContact(struct Entity *entity);
+u8 PopUpTrapLarge_LoadGraphics(struct Entity *entity);
+u8 GardenAnimatedProp_LoadGraphics(struct Entity *entity);
+void DriftingCloudsLayer_Update(struct Entity *entity);
+void DriftingClouds_SetupLayer(struct Entity *entity);
+u8 DriftingClouds_LoadGraphics(struct Entity *entity);
+u8 ReactiveProp_LoadGraphics(struct Entity *entity);
+u8 ProximityBurst_LoadGraphics(struct Entity *entity);
+void ProximityBurst_UpdateState(struct Entity *entity);
+void ProximityBurstPiece_Update(struct Entity *entity);
+void ProximityBurst_SpawnRisingParticle(struct Entity *entity, s32 x, s32 y);
+u8 JuliusArenaProp_LoadGraphics(struct Entity *entity);
+void JuliusArenaProp_UpdateState(struct Entity *entity);
+void FallingLeaf_Update(struct Entity *entity);
+u8 LeafSpawner_LoadGraphics(struct Entity *entity);
+void LeafSpawner_UpdateState(struct Entity *entity);
+u8 JuliusArenaDebris_LoadGraphics(struct Entity *entity);
+void JuliusArenaDebris_UpdateState(struct Entity *entity);
+void JuliusArenaDebris_SpawnDust(struct Entity *entity, s32 offsetX, s32 offsetY);
+u8 CrumblingPlatform_LoadGraphics(struct Entity *entity);
+void CrumblingPlatform_UpdateState(struct Entity *entity);
+void CrumblingPlatform_SpawnDebris(struct Entity *entity, s32 frame, s32 index);
+void CrumblingPlatformDebris_Update(struct Entity *entity);
+u8 SparkEmitter_LoadGraphics(struct Entity *entity);
+void SparkEmitter_SpawnFlyingSpark(struct Entity *entity);
+void SparkEmitter_SpawnFallingSpark(struct Entity *entity);
+void SparkEmitterFallingSpark_Update(struct Entity *entity);
+void SparkEmitter_UpdateState(struct Entity *entity);
+void SparkEmitterFlyingSpark_Update(struct Entity *entity);
+u8 PendulumPlatform_LoadGraphics(struct Entity *entity);
+void PendulumPlatform_SpawnPart(struct Entity *entity, s32 part);
+void PendulumPlatformPart_Update(struct Entity *entity);
+void PendulumPlatformPart_Draw(struct Entity *entity);
 
 /* States of WalkingCorpse (entity->state). */
 enum {
@@ -116,7 +116,7 @@ enum {
 /**
  * @brief 577FC | Object 0x23 update: animate.
  */
-void ArenaAnimatedPropUpdate(struct EwramData_EntityData *entity)
+void ArenaAnimatedPropUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -127,7 +127,7 @@ void ArenaAnimatedPropUpdate(struct EwramData_EntityData *entity)
  * @brief 5780C | Object 0x23 create: load the graphics (delete the object
  * when that fails), set animation 1 and layer 0x14.
  */
-void ArenaAnimatedPropCreate(struct EwramData_EntityData *entity)
+void ArenaAnimatedPropCreate(struct Entity *entity)
 {
     if (!ArenaAnimatedProp_LoadGraphics(entity))
     {
@@ -144,7 +144,7 @@ void ArenaAnimatedPropCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 57858 | Load the graphics of object 0x23; 0 when no slot is free.
  */
-u8 ArenaAnimatedProp_LoadGraphics(struct EwramData_EntityData *entity)
+u8 ArenaAnimatedProp_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sCrusherArenaPropGfx, 0);
 
@@ -161,7 +161,7 @@ u8 ArenaAnimatedProp_LoadGraphics(struct EwramData_EntityData *entity)
  * when that fails), set animation 2 with random animTimer (0..15) and
  * animStep (0..2), layer 0x13.
  */
-void FlickeringFlameCreate(struct EwramData_EntityData *entity)
+void FlickeringFlameCreate(struct Entity *entity)
 {
     if (!FlickeringFlame_LoadGraphics(entity))
     {
@@ -181,7 +181,7 @@ void FlickeringFlameCreate(struct EwramData_EntityData *entity)
  * @brief 5790C | Object 0x24 update: animate on 7 of 8 frames at random and
  * toggle hidden every frame (flicker).
  */
-void FlickeringFlameUpdate(struct EwramData_EntityData *entity)
+void FlickeringFlameUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -196,7 +196,7 @@ void FlickeringFlameUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 57958 | Load the graphics of object 0x24; 0 when no slot is free.
  */
-u8 FlickeringFlame_LoadGraphics(struct EwramData_EntityData *entity)
+u8 FlickeringFlame_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sFlickeringFlameGfx, 0);
 
@@ -214,10 +214,10 @@ u8 FlickeringFlame_LoadGraphics(struct EwramData_EntityData *entity)
  * (50 %) creates up to 10 copies of itself at a random point of its variant's
  * list (screen relative to BG 1).
  */
-void LegionWalkingCorpseUpdate(struct EwramData_EntityData *entity)
+void LegionWalkingCorpseUpdate(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     const struct LegionWalkingCorpsePoint *points;
     u32 pointIndex;
     struct HitResult result;
@@ -263,7 +263,7 @@ void LegionWalkingCorpseUpdate(struct EwramData_EntityData *entity)
  * starts moving at once. Deleted when bossRushMode == 0 and bossEventFlags bit
  * 5.
  */
-void LegionWalkingCorpseCreate(struct EwramData_EntityData *entity)
+void LegionWalkingCorpseCreate(struct Entity *entity)
 {
     if (gEwramData->gameState.bossRushMode == 0 && (gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_LEGION))
     {
@@ -313,10 +313,10 @@ void LegionWalkingCorpseCreate(struct EwramData_EntityData *entity)
  * substate 10 blinks with Effect_SpawnRandom effects and finally ends the object,
  * decrementing the spawner's counter (spawner -> childCount).
  */
-void LegionWalkingCorpse_UpdateState(struct EwramData_EntityData *entity)
+void LegionWalkingCorpse_UpdateState(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    struct EwramData_EntityData *spawner = entity->ext.legionWalkingCorpse.spawner;
+    struct Entity *spawner = entity->ext.legionWalkingCorpse.spawner;
     struct HitResult result;
 
     switch (entity->subState)
@@ -385,9 +385,9 @@ void LegionWalkingCorpse_UpdateState(struct EwramData_EntityData *entity)
  * @brief 57D38 | Object 0x25 hit: apply the damage of hit to the HP; at 0
  * switch to substate 10 (dying) with animation sLegionWalkingCorpseAnimScript2.
  */
-void LegionWalkingCorpse_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void LegionWalkingCorpse_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
     damage = (s16)damage;
@@ -407,7 +407,7 @@ void LegionWalkingCorpse_OnHit(struct EwramData_EntityData *entity, s32 attacker
  * @brief 57DB8 | Load the graphics of object 0x25; 0 when no slot is free.
  * The same code exists 28 times in the ROM with other data.
  */
-u8 LegionWalkingCorpse_LoadGraphics(struct EwramData_EntityData *entity)
+u8 LegionWalkingCorpse_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sLegionWalkingCorpseGfx, 0);
 
@@ -424,9 +424,9 @@ u8 LegionWalkingCorpse_LoadGraphics(struct EwramData_EntityData *entity)
  * when that fails), set up and spawn objects 0x28 (-0x15, +0x44) and 0x27
  * (+0x12, +0x2C) linked back through their owner.
  */
-void PopUpTrapCreate(struct EwramData_EntityData *entity)
+void PopUpTrapCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     if (!PopUpTrap_LoadGraphics(entity))
     {
@@ -465,7 +465,7 @@ void PopUpTrapCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 57EE0 | Object 0x26 update.
  */
-void PopUpTrapUpdate(struct EwramData_EntityData *entity)
+void PopUpTrapUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -477,7 +477,7 @@ void PopUpTrapUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 57F00 | Load the graphics of object 0x26; 0 when no slot is free.
  */
-u8 PopUpTrap_LoadGraphics(struct EwramData_EntityData *entity)
+u8 PopUpTrap_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sArenaTrapGfx, 0);
 
@@ -494,7 +494,7 @@ u8 PopUpTrap_LoadGraphics(struct EwramData_EntityData *entity)
  * (x-0x46, y-0x64, 0x8C x 0xC8) count up clock27 / clock28; hidden
  * is set either way.
  */
-void PopUpTrap_UpdateState(struct EwramData_EntityData *entity)
+void PopUpTrap_UpdateState(struct Entity *entity)
 {
     if (entity->subState != 0)
         return;
@@ -515,7 +515,7 @@ void PopUpTrap_UpdateState(struct EwramData_EntityData *entity)
  * (PopUpTrapSmall_OnPlayerContact on contact), damage from the player's stats,
  * allocate an affine slot (delete the object when anything fails).
  */
-void PopUpTrapSmallCreate(struct EwramData_EntityData *entity)
+void PopUpTrapSmallCreate(struct Entity *entity)
 {
     struct EwramData *ew = gEwramData;
     u16 affineIndex;
@@ -565,9 +565,9 @@ enum {
  * 0xC000 to 0x10000, stay with an active hit box for 30 frames, shrink back
  * and hide again.
  */
-void PopUpTrapSmall_UpdateState(struct EwramData_EntityData *entity)
+void PopUpTrapSmall_UpdateState(struct Entity *entity)
 {
-    struct EwramData_EntityData *controller = ENTITY_OWNER(entity);
+    struct Entity *controller = ENTITY_OWNER(entity);
     struct SpriteBox hitBox = { -8, -4, 16, 16 };
 
     switch (entity->subState)
@@ -619,7 +619,7 @@ void PopUpTrapSmall_UpdateState(struct EwramData_EntityData *entity)
 /**
  * @brief 581B4 | Object 0x28 update.
  */
-void PopUpTrapSmallUpdate(struct EwramData_EntityData *entity)
+void PopUpTrapSmallUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -632,7 +632,7 @@ void PopUpTrapSmallUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 581DC | Same as PopUpTrap_LoadGraphics.
  */
-u8 PopUpTrapSmall_LoadGraphics(struct EwramData_EntityData *entity)
+u8 PopUpTrapSmall_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sArenaTrapGfx, 0);
 
@@ -648,7 +648,7 @@ u8 PopUpTrapSmall_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 58228 | Contact callback: Player_ApplyContactDamage with (attack, 0,
  * 0, 1) at the object position.
  */
-void PopUpTrapSmall_OnPlayerContact(struct EwramData_EntityData *entity)
+void PopUpTrapSmall_OnPlayerContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -665,7 +665,7 @@ void PopUpTrapSmall_OnPlayerContact(struct EwramData_EntityData *entity)
  * @brief 58258 | Object 0x27 create: same as PopUpTrapSmallCreate with
  * animation 2.
  */
-void PopUpTrapLargeCreate(struct EwramData_EntityData *entity)
+void PopUpTrapLargeCreate(struct Entity *entity)
 {
     struct EwramData *ew = gEwramData;
     u16 affineIndex;
@@ -705,9 +705,9 @@ void PopUpTrapLargeCreate(struct EwramData_EntityData *entity)
  * @brief 58344 | Object 0x27, state 0: same as PopUpTrapSmall_UpdateState with
  * the parent counter clock27 and a bigger hit box.
  */
-void PopUpTrapLarge_UpdateState(struct EwramData_EntityData *entity)
+void PopUpTrapLarge_UpdateState(struct Entity *entity)
 {
-    struct EwramData_EntityData *controller = ENTITY_OWNER(entity);
+    struct Entity *controller = ENTITY_OWNER(entity);
     struct SpriteBox hitBox = { -8, -16, 16, 32 };
 
     switch (entity->subState)
@@ -759,7 +759,7 @@ void PopUpTrapLarge_UpdateState(struct EwramData_EntityData *entity)
 /**
  * @brief 58464 | Object 0x27 update.
  */
-void PopUpTrapLargeUpdate(struct EwramData_EntityData *entity)
+void PopUpTrapLargeUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -772,7 +772,7 @@ void PopUpTrapLargeUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 5848C | Same as PopUpTrap_LoadGraphics.
  */
-u8 PopUpTrapLarge_LoadGraphics(struct EwramData_EntityData *entity)
+u8 PopUpTrapLarge_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sArenaTrapGfx, 0);
 
@@ -787,7 +787,7 @@ u8 PopUpTrapLarge_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 584D8 | Same as PopUpTrapSmall_OnPlayerContact.
  */
-void PopUpTrapLarge_OnPlayerContact(struct EwramData_EntityData *entity)
+void PopUpTrapLarge_OnPlayerContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -804,7 +804,7 @@ void PopUpTrapLarge_OnPlayerContact(struct EwramData_EntityData *entity)
  * @brief 58508 | Object 0x2B create: load the graphics (delete the object
  * when that fails), animation 1, layer 0x12.
  */
-void GardenAnimatedPropCreate(struct EwramData_EntityData *entity)
+void GardenAnimatedPropCreate(struct Entity *entity)
 {
     if (!GardenAnimatedProp_LoadGraphics(entity))
     {
@@ -820,7 +820,7 @@ void GardenAnimatedPropCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 58544 | Object 0x2B update: animate.
  */
-void GardenAnimatedPropUpdate(struct EwramData_EntityData *entity)
+void GardenAnimatedPropUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -831,7 +831,7 @@ void GardenAnimatedPropUpdate(struct EwramData_EntityData *entity)
  * @brief 58554 | Load the graphics of object 0x2B (with palette data
  * sGardenAnimatedPropPaletteAnim); 0 when no slot is free.
  */
-u8 GardenAnimatedProp_LoadGraphics(struct EwramData_EntityData *entity)
+u8 GardenAnimatedProp_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sGardenAnimatedPropGfx, 0);
 
@@ -849,9 +849,9 @@ u8 GardenAnimatedProp_LoadGraphics(struct EwramData_EntityData *entity)
  * layers at a random x, y 0x1E/0x3E/0x56/0x66, moving right with speeds
  * 0x4000..0x1000.
  */
-void DriftingCloudsCreate(struct EwramData_EntityData *entity)
+void DriftingCloudsCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     s32 i;
 
     for (i = 0; i <= 3; i++)
@@ -893,7 +893,7 @@ void DriftingCloudsCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 58664 | Object 0x2C update: nothing.
  */
-void DriftingCloudsUpdate(struct EwramData_EntityData *entity)
+void DriftingCloudsUpdate(struct Entity *entity)
 {
     struct HitResult result;
 }
@@ -902,7 +902,7 @@ void DriftingCloudsUpdate(struct EwramData_EntityData *entity)
  * @brief 5866C | Object 0x2C layer: move right and wrap to x -0x3C after
  * leaving the screen.
  */
-void DriftingCloudsLayer_Update(struct EwramData_EntityData *entity)
+void DriftingCloudsLayer_Update(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
@@ -916,7 +916,7 @@ void DriftingCloudsLayer_Update(struct EwramData_EntityData *entity)
  * @brief 5869C | Set up an object 0x2C layer: load the graphics (delete it
  * when that fails), layer 0x1D.
  */
-void DriftingClouds_SetupLayer(struct EwramData_EntityData *entity)
+void DriftingClouds_SetupLayer(struct Entity *entity)
 {
     if (!DriftingClouds_LoadGraphics(entity))
     {
@@ -933,7 +933,7 @@ void DriftingClouds_SetupLayer(struct EwramData_EntityData *entity)
 /**
  * @brief 586E0 | Load the graphics of object 0x2C; 0 when no slot is free.
  */
-u8 DriftingClouds_LoadGraphics(struct EwramData_EntityData *entity)
+u8 DriftingClouds_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sDriftingCloudsGfx, 0);
 
@@ -954,9 +954,9 @@ u8 DriftingClouds_LoadGraphics(struct EwramData_EntityData *entity)
  * 2 -> 4, 1 -> 3, and back to 10 when the player leaves. Hidden while
  * outside the screen.
  */
-void ReactiveProp_UpdateState(struct EwramData_EntityData *entity)
+void ReactiveProp_UpdateState(struct Entity *entity)
 {
-    struct EwramData_EntityData *player = PLAYER_ENTITY;
+    struct Entity *player = PLAYER_ENTITY;
     s32 dx = player->posX.whole - entity->posX.whole;
     s32 dy = player->posY.whole - entity->posY.whole;
     s32 dist;
@@ -1020,7 +1020,7 @@ void ReactiveProp_UpdateState(struct EwramData_EntityData *entity)
  * @brief 588EC | Object 0x2D create: load the graphics (delete the object
  * when that fails), animation 2, start in substate 10.
  */
-void ReactivePropCreate(struct EwramData_EntityData *entity)
+void ReactivePropCreate(struct Entity *entity)
 {
     if (!ReactiveProp_LoadGraphics(entity))
     {
@@ -1039,7 +1039,7 @@ void ReactivePropCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 58938 | Object 0x2D update.
  */
-void ReactivePropUpdate(struct EwramData_EntityData *entity)
+void ReactivePropUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -1051,7 +1051,7 @@ void ReactivePropUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 58958 | Load the graphics of object 0x2D; 0 when no slot is free.
  */
-u8 ReactiveProp_LoadGraphics(struct EwramData_EntityData *entity)
+u8 ReactiveProp_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sReactivePropGfx, 0);
 
@@ -1068,9 +1068,9 @@ u8 ReactiveProp_LoadGraphics(struct EwramData_EntityData *entity)
  * offset (offsetX, offsetY) with random frame and facing, plus a
  * ProximityBurst_SpawnRisingParticle effect 8 px below it.
  */
-void ProximityBurst_SpawnPiece(struct EwramData_EntityData *entity, s32 offsetX, s32 offsetY)
+void ProximityBurst_SpawnPiece(struct Entity *entity, s32 offsetX, s32 offsetY)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ProximityBurstPiece_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ProximityBurstPiece_Update);
     s32 gfx;
 
     if (child == NULL)
@@ -1096,7 +1096,7 @@ void ProximityBurst_SpawnPiece(struct EwramData_EntityData *entity, s32 offsetX,
  * @brief 58A70 | Object 0x2E create: load the graphics (delete the object
  * when that fails), hidden until triggered.
  */
-void ProximityBurstCreate(struct EwramData_EntityData *entity)
+void ProximityBurstCreate(struct Entity *entity)
 {
     if (!ProximityBurst_LoadGraphics(entity))
     {
@@ -1113,7 +1113,7 @@ void ProximityBurstCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 58AB8 | Object 0x2E update.
  */
-void ProximityBurstUpdate(struct EwramData_EntityData *entity)
+void ProximityBurstUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -1124,7 +1124,7 @@ void ProximityBurstUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 58AD0 | Load the graphics of object 0x2E; 0 when no slot is free.
  */
-u8 ProximityBurst_LoadGraphics(struct EwramData_EntityData *entity)
+u8 ProximityBurst_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sProximityBurstGfx, 0);
 
@@ -1141,7 +1141,7 @@ u8 ProximityBurst_LoadGraphics(struct EwramData_EntityData *entity)
  * 0x40 x 0x70) is entered, spawn three pieces (left, above, right) and
  * play sound 0x78.
  */
-void ProximityBurst_UpdateState(struct EwramData_EntityData *entity)
+void ProximityBurst_UpdateState(struct Entity *entity)
 {
     if (entity->subState == 0
         && Target_IsInRect((s16)(entity->posX.split.pixel - 0x20), (s16)(entity->posY.split.pixel - 0x20), 0x40, 0x70))
@@ -1157,7 +1157,7 @@ void ProximityBurst_UpdateState(struct EwramData_EntityData *entity)
 /**
  * @brief 58B84 | Object 0x2E piece update: animate.
  */
-void ProximityBurstPiece_Update(struct EwramData_EntityData *entity)
+void ProximityBurstPiece_Update(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -1168,9 +1168,9 @@ void ProximityBurstPiece_Update(struct EwramData_EntityData *entity)
  * @brief 58B94 | Spawn a rising Effect_UpdateParticle effect at (x, y)
  * one layer below the entity.
  */
-void ProximityBurst_SpawnRisingParticle(struct EwramData_EntityData *entity, s32 x, s32 y)
+void ProximityBurst_SpawnRisingParticle(struct Entity *entity, s32 x, s32 y)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     s32 gfx;
 
     if (child == NULL)
@@ -1193,7 +1193,7 @@ void ProximityBurst_SpawnRisingParticle(struct EwramData_EntityData *entity, s32
  * @brief 58C1C | Object 0x2F create: deleted when BOSS_DEFEATED_JULIUS is set
  * or the graphics fail; random frame, start position by variant (spawnParam0).
  */
-void JuliusArenaPropCreate(struct EwramData_EntityData *entity)
+void JuliusArenaPropCreate(struct Entity *entity)
 {
     struct EwramData *ew = gEwramData;
     u16 xs[3];
@@ -1219,7 +1219,7 @@ void JuliusArenaPropCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 58CD8 | Object 0x2F update.
  */
-void JuliusArenaPropUpdate(struct EwramData_EntityData *entity)
+void JuliusArenaPropUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -1231,7 +1231,7 @@ void JuliusArenaPropUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 58CF8 | Load the graphics of object 0x2F; 0 when no slot is free.
  */
-u8 JuliusArenaProp_LoadGraphics(struct EwramData_EntityData *entity)
+u8 JuliusArenaProp_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sGardenPropGfx, 0);
 
@@ -1246,7 +1246,7 @@ u8 JuliusArenaProp_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 58D44 | Object 0x2F, state 0: appear once STATE_JULIUS_ARENA is set.
  */
-void JuliusArenaProp_UpdateState(struct EwramData_EntityData *entity)
+void JuliusArenaProp_UpdateState(struct Entity *entity)
 {
     struct EwramData *ewram = gEwramData;
 
@@ -1262,9 +1262,9 @@ void JuliusArenaProp_UpdateState(struct EwramData_EntityData *entity)
  * top of the screen: kind 0..2 (kind) picks animation, fall speed and
  * parallax; random spin acceleration (accelY) and facing.
  */
-void LeafSpawner_SpawnFallingLeaf(struct EwramData_EntityData *entity)
+void LeafSpawner_SpawnFallingLeaf(struct Entity *entity)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, FallingLeaf_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, FallingLeaf_Update);
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 gfx;
     u16 affineIndex;
@@ -1309,7 +1309,7 @@ void LeafSpawner_SpawnFallingLeaf(struct EwramData_EntityData *entity)
  * the BG 1 scroll with parallax 1/4, 1/8 or 3/8 by kind; deleted (with its
  * affine slot) when outside the screen.
  */
-void FallingLeaf_Update(struct EwramData_EntityData *entity)
+void FallingLeaf_Update(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 parallax;
@@ -1341,7 +1341,7 @@ void FallingLeaf_Update(struct EwramData_EntityData *entity)
  * @brief 58F88 | Object 0x30 create (leaf spawner): load the graphics
  * (delete the object when that fails), hidden, layer 0x19.
  */
-void LeafSpawnerCreate(struct EwramData_EntityData *entity)
+void LeafSpawnerCreate(struct Entity *entity)
 {
     if (!LeafSpawner_LoadGraphics(entity))
     {
@@ -1358,7 +1358,7 @@ void LeafSpawnerCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 58FD0 | Object 0x30 update.
  */
-void LeafSpawnerUpdate(struct EwramData_EntityData *entity)
+void LeafSpawnerUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -1369,7 +1369,7 @@ void LeafSpawnerUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 58FE8 | Same as JuliusArenaProp_LoadGraphics.
  */
-u8 LeafSpawner_LoadGraphics(struct EwramData_EntityData *entity)
+u8 LeafSpawner_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sGardenPropGfx, 0);
 
@@ -1385,7 +1385,7 @@ u8 LeafSpawner_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 59034 | Object 0x30, state 0: once STATE_JULIUS_ARENA is set, spawn a
  * leaf every 0x20..0x9F frames.
  */
-void LeafSpawner_UpdateState(struct EwramData_EntityData *entity)
+void LeafSpawner_UpdateState(struct Entity *entity)
 {
     struct EwramData *ewram = gEwramData;
 
@@ -1409,7 +1409,7 @@ void LeafSpawner_UpdateState(struct EwramData_EntityData *entity)
  * the graphics fail; position, animation and delay by variant (spawnParam0);
  * variants 0 and 2 get an affine slot.
  */
-void JuliusArenaDebrisCreate(struct EwramData_EntityData *entity)
+void JuliusArenaDebrisCreate(struct Entity *entity)
 {
     struct EwramData *ew = gEwramData;
     u16 xs[4];
@@ -1456,7 +1456,7 @@ void JuliusArenaDebrisCreate(struct EwramData_EntityData *entity)
  * sideways with a dust effect and fall spinning (affine angle in angle,
  * spin speed up to 0x60); deleted after leaving the screen.
  */
-void JuliusArenaDebris_UpdateState(struct EwramData_EntityData *entity)
+void JuliusArenaDebris_UpdateState(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -1523,7 +1523,7 @@ void JuliusArenaDebris_UpdateState(struct EwramData_EntityData *entity)
 /**
  * @brief 593A8 | Object 0x31 update.
  */
-void JuliusArenaDebrisUpdate(struct EwramData_EntityData *entity)
+void JuliusArenaDebrisUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -1534,7 +1534,7 @@ void JuliusArenaDebrisUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 593C0 | Same as JuliusArenaProp_LoadGraphics.
  */
-u8 JuliusArenaDebris_LoadGraphics(struct EwramData_EntityData *entity)
+u8 JuliusArenaDebris_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sGardenPropGfx, 0);
 
@@ -1550,9 +1550,9 @@ u8 JuliusArenaDebris_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 5940C | Spawn a Effect_UpdateParticle dust effect (animation 5) at
  * offset (offsetX, offsetY), one layer below the entity.
  */
-void JuliusArenaDebris_SpawnDust(struct EwramData_EntityData *entity, s32 offsetX, s32 offsetY)
+void JuliusArenaDebris_SpawnDust(struct Entity *entity, s32 offsetX, s32 offsetY)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     s32 gfx;
 
     if (child == NULL)
@@ -1575,7 +1575,7 @@ void JuliusArenaDebris_SpawnDust(struct EwramData_EntityData *entity, s32 offset
  * that fails), hit box by spawnParam1, remember the world position (BG 1
  * relative) in ext.layerObject.x/Y and the shuttle fields (unused by 0x32).
  */
-void CrumblingPlatformCreate(struct EwramData_EntityData *entity)
+void CrumblingPlatformCreate(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     struct CrumblingPlatformBoxes boxes = sCrumblingPlatformBoxes;
@@ -1629,7 +1629,7 @@ enum {
  * standingPlatform crumble in four timed steps (frames animFrame + 1, sounds
  * 0x152, 0x151, 0x150) and break into debris.
  */
-void CrumblingPlatform_UpdateState(struct EwramData_EntityData *entity)
+void CrumblingPlatform_UpdateState(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
@@ -1690,9 +1690,9 @@ void CrumblingPlatform_UpdateState(struct EwramData_EntityData *entity)
  * x offset (index * 6 - 12) px, flying sideways by its index with random
  * upward speed and flips, gravity 0x1800.
  */
-void CrumblingPlatform_SpawnDebris(struct EwramData_EntityData *entity, s32 frame, s32 index)
+void CrumblingPlatform_SpawnDebris(struct Entity *entity, s32 frame, s32 index)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, CrumblingPlatformDebris_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, CrumblingPlatformDebris_Update);
     s32 gfx;
 
     if (child == NULL)
@@ -1719,9 +1719,9 @@ void CrumblingPlatform_SpawnDebris(struct EwramData_EntityData *entity, s32 fram
  * @brief 597DC | Object 0x32 update: Player_QueueEntity(1) while the player is
  * within 0x20 px.
  */
-void CrumblingPlatformUpdate(struct EwramData_EntityData *entity)
+void CrumblingPlatformUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     s32 dx;
     struct HitResult result;
 
@@ -1746,7 +1746,7 @@ void CrumblingPlatformUpdate(struct EwramData_EntityData *entity)
  * @brief 59840 | Debris piece: fall with gravity 0x40000 max, deleted when
  * outside the screen.
  */
-void CrumblingPlatformDebris_Update(struct EwramData_EntityData *entity)
+void CrumblingPlatformDebris_Update(struct Entity *entity)
 {
     EntityAccelerateAndMove(entity, 0x40000);
     if (EntityIsOutsideScreen(entity, 3))
@@ -1756,7 +1756,7 @@ void CrumblingPlatformDebris_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 59864 | Load the graphics of object 0x32; 0 when no slot is free.
  */
-u8 CrumblingPlatform_LoadGraphics(struct EwramData_EntityData *entity)
+u8 CrumblingPlatform_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sCrumblingPlatformGfx, 0);
 
@@ -1773,7 +1773,7 @@ u8 CrumblingPlatform_LoadGraphics(struct EwramData_EntityData *entity)
  * (delete the object when that fails), animation 1 for variant 1, else 0;
  * variant 0 is hidden.
  */
-void SparkEmitterCreate(struct EwramData_EntityData *entity)
+void SparkEmitterCreate(struct Entity *entity)
 {
     u16 script;
 
@@ -1802,9 +1802,9 @@ void SparkEmitterCreate(struct EwramData_EntityData *entity)
  * (variant 2: random left/right) with random frame and flips, gravity 0x2800,
  * 0x32 frames.
  */
-void SparkEmitter_SpawnFlyingSpark(struct EwramData_EntityData *entity)
+void SparkEmitter_SpawnFlyingSpark(struct Entity *entity)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SparkEmitterFlyingSpark_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SparkEmitterFlyingSpark_Update);
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 gfx;
 
@@ -1841,9 +1841,9 @@ void SparkEmitter_SpawnFlyingSpark(struct EwramData_EntityData *entity)
  * @brief 59A8C | Spawn a spark (SparkEmitterFallingSpark_Update) within +-16 px
  * with random frame 6..10, flips and a small upward speed.
  */
-void SparkEmitter_SpawnFallingSpark(struct EwramData_EntityData *entity)
+void SparkEmitter_SpawnFallingSpark(struct Entity *entity)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SparkEmitterFallingSpark_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SparkEmitterFallingSpark_Update);
     s32 gfx;
 
     if (child == NULL)
@@ -1870,7 +1870,7 @@ void SparkEmitter_SpawnFallingSpark(struct EwramData_EntityData *entity)
 /**
  * @brief 59B9C | Object 0x33 update.
  */
-void SparkEmitterUpdate(struct EwramData_EntityData *entity)
+void SparkEmitterUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -1883,7 +1883,7 @@ void SparkEmitterUpdate(struct EwramData_EntityData *entity)
  * @brief 59BBC | Spark (SparkEmitter_SpawnFallingSpark): fall, blink, end after
  * timer.
  */
-void SparkEmitterFallingSpark_Update(struct EwramData_EntityData *entity)
+void SparkEmitterFallingSpark_Update(struct Entity *entity)
 {
     EntityAccelerateAndMove(entity, 0x60000);
     entity->hidden = Entity_GetVisibilityPattern(entity->timer);
@@ -1894,7 +1894,7 @@ void SparkEmitterFallingSpark_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 59C04 | Load the graphics of object 0x33; 0 when no slot is free.
  */
-u8 SparkEmitter_LoadGraphics(struct EwramData_EntityData *entity)
+u8 SparkEmitter_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sSparkEmitterGfx, 0);
 
@@ -1910,7 +1910,7 @@ u8 SparkEmitter_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 59C50 | Object 0x33, state 0: every 0x10..0x1F frames spawn a spark
  * (and for variants != 0 a second kind).
  */
-void SparkEmitter_UpdateState(struct EwramData_EntityData *entity)
+void SparkEmitter_UpdateState(struct Entity *entity)
 {
     if (entity->subState != 0)
         return;
@@ -1926,7 +1926,7 @@ void SparkEmitter_UpdateState(struct EwramData_EntityData *entity)
  * @brief 59C90 | Spark (SparkEmitter_SpawnFlyingSpark): slow down sideways,
  * fall, blink, end after timer.
  */
-void SparkEmitterFlyingSpark_Update(struct EwramData_EntityData *entity)
+void SparkEmitterFlyingSpark_Update(struct Entity *entity)
 {
     EntityDampVelocityX(entity, 0x40);
     EntityAccelerateAndMove(entity, 0x60000);
@@ -1941,7 +1941,7 @@ void SparkEmitterFlyingSpark_Update(struct EwramData_EntityData *entity)
  * acceleration accel = spawnParam1, start direction by variant, world
  * position in x/y; spawn its three parts.
  */
-void PendulumPlatformCreate(struct EwramData_EntityData *entity)
+void PendulumPlatformCreate(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 roomX;
@@ -1987,7 +1987,7 @@ void PendulumPlatformCreate(struct EwramData_EntityData *entity)
  * ext.pendulumPlatform.accel)->ext.pendulumPlatform.speed between 0x3FFF and
  * 0x4000 turning points; keep the world position on screen.
  */
-void PendulumPlatform_UpdateSwing(struct EwramData_EntityData *entity)
+void PendulumPlatform_UpdateSwing(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     u16 speed;
@@ -2035,9 +2035,9 @@ void PendulumPlatform_UpdateSwing(struct EwramData_EntityData *entity)
  * the parent's angle. ext.pendulumPlatformPart.pivot = parent,
  * ext.pendulumPlatformPart.index = index.
  */
-void PendulumPlatform_SpawnPart(struct EwramData_EntityData *entity, s32 part)
+void PendulumPlatform_SpawnPart(struct Entity *entity, s32 part)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, PendulumPlatformPart_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, PendulumPlatformPart_Update);
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     struct SpriteBox box = { -16, -12, 32, 28 };
     s32 gfx;
@@ -2098,11 +2098,11 @@ void PendulumPlatform_SpawnPart(struct EwramData_EntityData *entity, s32 part)
  * calls Player_QueueEntity(1) near the player and carries the player
  * (Player_SetXFraction / Player_SetYFraction) while being standingPlatform.
  */
-void PendulumPlatformPart_Update(struct EwramData_EntityData *entity)
+void PendulumPlatformPart_Update(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    struct EwramData_EntityData *pivot = entity->ext.pendulumPlatformPart.pivot;
-    struct EwramData_EntityData *player;
+    struct Entity *pivot = entity->ext.pendulumPlatformPart.pivot;
+    struct Entity *player;
     s32 targetX;
     s32 targetY;
     s32 dist;
@@ -2152,7 +2152,7 @@ void PendulumPlatformPart_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 5A108 | Object 0x34 update.
  */
-void PendulumPlatformUpdate(struct EwramData_EntityData *entity)
+void PendulumPlatformUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -2163,7 +2163,7 @@ void PendulumPlatformUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 5A120 | Load the graphics of object 0x34; 0 when no slot is free.
  */
-u8 PendulumPlatform_LoadGraphics(struct EwramData_EntityData *entity)
+u8 PendulumPlatform_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sPendulumPlatformGfx, 0);
 
@@ -2179,7 +2179,7 @@ u8 PendulumPlatform_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 5A16C | Object 0x34 part draw: draw (Sprite_Draw) at the
  * position saved in ext.layerObject.drawX / _Y, then restore posX / posY.
  */
-void PendulumPlatformPart_Draw(struct EwramData_EntityData *entity)
+void PendulumPlatformPart_Draw(struct Entity *entity)
 {
     s32 oldX = entity->posX.whole;
     s32 oldY = entity->posY.whole;

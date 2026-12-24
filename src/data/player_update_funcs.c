@@ -5,8 +5,8 @@
 #include "types.h"
 #include "structs/entity_func.h"
 
-void Soma_Update(struct EwramData_EntityData *entity);
-void Julius_Update(struct EwramData_EntityData *entity);
+void Soma_Update(struct Entity *entity);
+void Julius_Update(struct Entity *entity);
 
 const EntityFunc sPlayerUpdateFuncs[] = {
     Soma_Update, Julius_Update,

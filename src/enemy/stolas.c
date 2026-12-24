@@ -61,7 +61,7 @@ enum {
     STOLAS_ATTACK_LUNGE_END = 14,
 };
 
-static inline s32 GetRoomY(struct BgLayerState *camera, struct EwramData_EntityData *entity)
+static inline s32 GetRoomY(struct BgLayerState *camera, struct Entity *entity)
 {
     s32 y = (u16)camera->yPos.split.pixel;
 
@@ -69,32 +69,32 @@ static inline s32 GetRoomY(struct BgLayerState *camera, struct EwramData_EntityD
     return (s16)y;
 }
 
-void Stolas_UpdateMove(struct EwramData_EntityData *entity);
-void Stolas_UpdateAttack(struct EwramData_EntityData *entity);
-void Stolas_SpawnDebris(struct EwramData_EntityData *entity, s32 x, s32 y, s32 vx, s32 vy);
-void Stolas_UpdatePreview(struct EwramData_EntityData *entity);
+void Stolas_UpdateMove(struct Entity *entity);
+void Stolas_UpdateAttack(struct Entity *entity);
+void Stolas_SpawnDebris(struct Entity *entity, s32 x, s32 y, s32 vx, s32 vy);
+void Stolas_UpdatePreview(struct Entity *entity);
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
-u8 Stolas_LoadGraphics(struct EwramData_EntityData *entity);
-void StolasPart_Update(struct EwramData_EntityData *entity);
-void Stolas_OnContact(struct EwramData_EntityData *entity);
-void StolasPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void Stolas_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Stolas_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void Stolas_AttachJoint(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length);
-void Stolas_AttachJointSetAngle(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length);
-void Stolas_InterpolateJointsInOrder(struct EwramData_EntityData *entity, s8 *order);
-void Stolas_FaceTarget(struct EwramData_EntityData *entity);
-void Stolas_TurnAround(struct EwramData_EntityData *);
-void Stolas_SpawnCastEffect(struct EwramData_EntityData *, s32, s32);
-void Stolas_SpawnBeamSegment(struct EwramData_EntityData *, s32, s32);
-void Stolas_SpawnBeamImpact(struct EwramData_EntityData *, s32, s32);
-void StolasCastEffect_Update(struct EwramData_EntityData *entity);
-void StolasBeamSegment_Update(struct EwramData_EntityData *entity);
-void StolasBeamImpact_Update(struct EwramData_EntityData *entity);
-void StolasDebris_Update(struct EwramData_EntityData *entity);
-void Stolas_Draw(struct EwramData_EntityData *entity);
+u8 Stolas_LoadGraphics(struct Entity *entity);
+void StolasPart_Update(struct Entity *entity);
+void Stolas_OnContact(struct Entity *entity);
+void StolasPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void Stolas_DamagePlayerOnContact(struct Entity *entity);
+void Stolas_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void Stolas_AttachJoint(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length);
+void Stolas_AttachJointSetAngle(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length);
+void Stolas_InterpolateJointsInOrder(struct Entity *entity, s8 *order);
+void Stolas_FaceTarget(struct Entity *entity);
+void Stolas_TurnAround(struct Entity *);
+void Stolas_SpawnCastEffect(struct Entity *, s32, s32);
+void Stolas_SpawnBeamSegment(struct Entity *, s32, s32);
+void Stolas_SpawnBeamImpact(struct Entity *, s32, s32);
+void StolasCastEffect_Update(struct Entity *entity);
+void StolasBeamSegment_Update(struct Entity *entity);
+void StolasBeamImpact_Update(struct Entity *entity);
+void StolasDebris_Update(struct Entity *entity);
+void Stolas_Draw(struct Entity *entity);
 
 /* States of Stolas (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -104,21 +104,21 @@ enum {
     STOLAS_STATE_PREVIEW = 3,
 };
 
-void EnemyStolasUpdate(struct EwramData_EntityData *entity)
+void EnemyStolasUpdate(struct Entity *entity)
 {
     struct HitResult results[3];
     struct HitBoxBits box;
     struct StolasPreviewAnimation anim = sStolasPreviewAnimation;
     s32 *parts;
     s32 *cursor;
-    struct EwramData_EntityData **slot;
-    struct EwramData_EntityData *child;
+    struct Entity **slot;
+    struct Entity *child;
 
     entity->ext.stolas.flags = 0;
     parts = (s32 *)entity->ext.joint.parts;
     entity->ext.stolas.freeSlots = 3;
     cursor = parts;
-    slot = (struct EwramData_EntityData **)(parts + 0x48);
+    slot = (struct Entity **)(parts + 0x48);
     do
     {
         child = *slot;
@@ -191,7 +191,7 @@ void EnemyStolasUpdate(struct EwramData_EntityData *entity)
 /* Stolas create: allocates the 6-joint skeleton and one part entity per
  * joint. */
 
-void EnemyStolasCreate(struct EwramData_EntityData *entity)
+void EnemyStolasCreate(struct Entity *entity)
 {
     u8 frames0[6];
     u8 *frames;
@@ -200,7 +200,7 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
     s8 chain[6];
     s32 i;
     s32 index;
-    struct EwramData_EntityData *part;
+    struct Entity *part;
     struct EntityJointPart *parts;
     const u8 *pose;
     const s32 *angles;
@@ -262,7 +262,7 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
             ObjAffine_Set(0, 0x10000, 0x10000, part->flipX, part->flipY, part->affineIndex);
             if (!gEwramData->gameState.bestiaryPreview)
                 Hit_Enable(part, 8, Stolas_OnContact, StolasPart_OnHit);
-            *(struct EwramData_EntityData **)parts[index].pad_2C = part;
+            *(struct Entity **)parts[index].pad_2C = part;
         }
         else
         {
@@ -324,7 +324,7 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
  * within 160 px or Stolas is damaged, then fly with the joint poses and start
  * the attack (state STOLAS_STATE_ATTACK).
  */
-void Stolas_UpdateMove(struct EwramData_EntityData *entity)
+void Stolas_UpdateMove(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s8 order[6];
@@ -506,7 +506,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
 /* Six 0x30-byte joints, then three child slots and their template IDs. */
 struct StolasParts {
     struct EntityJointPart joints[6];
-    struct EwramData_EntityData *children[3];
+    struct Entity *children[3];
     s32 ids[3];
 };
 #define TYPE_A(e) ((e)->spawnParam0)
@@ -516,10 +516,10 @@ struct StolasParts {
  * a column of five beam segments in front (Stolas_SpawnBeamSegment) and at
  * frame 73 the impact (Stolas_SpawnBeamImpact); then back to state STOLAS_STATE_MOVE.
  */
-void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
+void Stolas_UpdateAttack(struct Entity *entity)
 {
     s8 order[6];
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     memcpy(order, sStolasPartOrder, sizeof(order));
     switch (entity->subState)
     {
@@ -699,7 +699,7 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
  * angle using the entity timer; also interpolate pose rotations of joints 2 and
  * 5.
  */
-void Stolas_InterpolateJoint(struct EwramData_EntityData *entity, s32 index)
+void Stolas_InterpolateJoint(struct Entity *entity, s32 index)
 {
     struct EntityJointPart *parts = entity->ext.joint.parts;
     const u8 *pose = sStolasPartPoses[entity->ext.joint.pose];
@@ -796,7 +796,7 @@ void Stolas_InterpolateJoint(struct EwramData_EntityData *entity, s32 index)
  * @brief When target-facing changes, flip and mirror all six joint X positions
  * and reflect their rotations around 0x20000.
  */
-void Stolas_FaceTarget(struct EwramData_EntityData *entity)
+void Stolas_FaceTarget(struct Entity *entity)
 {
     u32 facing = entity->flipX;
     if (facing != Entity_IsTargetRight(entity))
@@ -818,7 +818,7 @@ void Stolas_FaceTarget(struct EwramData_EntityData *entity)
  * 0xFFFF are absolute, and that branch also replaces the current angle with the
  * mirrored target. Same as CreakingSkull_AttachJointSetAngle.
  */
-void Stolas_AttachJointSetAngle(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
+void Stolas_AttachJointSetAngle(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
     struct EntityJointPart *parts = entity->ext.joint.parts;
     struct EntityJointPart *part = ELEMENT_AT(parts, partIndex);
@@ -880,7 +880,7 @@ void Stolas_AttachJointSetAngle(struct EwramData_EntityData *entity, s32 partInd
  * the target angle by facing, treating absolute values above 0xFFFF in
  * magnitude as absolute angles. Same as CreakingSkull_AttachJoint.
  */
-void Stolas_AttachJoint(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
+void Stolas_AttachJoint(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
     struct EntityJointPart *parts = entity->ext.joint.parts;
     struct EntityJointPart *part = ELEMENT_AT(parts, partIndex);
@@ -935,7 +935,7 @@ void Stolas_AttachJoint(struct EwramData_EntityData *entity, s32 partIndex, s32 
 
 /* Stolas hit callback: on death, emit six projectiles with random
  * velocities. */
-void Stolas_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit, s32 damage)
+void Stolas_OnDamaged(struct Entity *entity, s32 attacker, u16 *hit, s32 damage)
 {
     entity->hitFlashTimer = 8;
     entity->hp -= damage;
@@ -960,12 +960,12 @@ void Stolas_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
 
 /* Stolas part update: follows its joint of the parent's skeleton, aims the
  * sprite along the bone and maintains the hit boxes of joints 0 and 2. */
-void StolasPart_Update(struct EwramData_EntityData *entity)
+void StolasPart_Update(struct Entity *entity)
 {
     struct HitResult result;
     u8 unused[13];
     struct HitBoxBytes box;
-    struct EwramData_EntityData *parent = entity->ext.jointPart.owner;
+    struct Entity *parent = entity->ext.jointPart.owner;
     struct EntityJointPart *parts;
     s32 reach = 8;
     s32 x;
@@ -1080,9 +1080,9 @@ void StolasPart_Update(struct EwramData_EntityData *entity)
  * affine matrix with angle castAngle - ANGLE_180. Deleted when the graphics or
  * the palette cannot be allocated.
  */
-void Stolas_SpawnCastEffect(struct EwramData_EntityData *entity, s32 dx, s32 dy)
+void Stolas_SpawnCastEffect(struct Entity *entity, s32 dx, s32 dy)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, StolasCastEffect_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, StolasCastEffect_Update);
     s32 tiles;
     u16 palette;
 
@@ -1126,10 +1126,10 @@ void Stolas_SpawnCastEffect(struct EwramData_EntityData *entity, s32 dx, s32 dy)
  * on the facing; freed after 60 frames or when the owner dies; affine
  * matrix from the angle.
  */
-void StolasCastEffect_Update(struct EwramData_EntityData *entity)
+void StolasCastEffect_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *owner = entity->ext.stolasEffect.owner;
+    struct Entity *owner = entity->ext.stolasEffect.owner;
 
     if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == ENEMY_ID_STOLAS)
     {
@@ -1170,9 +1170,9 @@ void StolasCastEffect_Update(struct EwramData_EntityData *entity)
  * frame 0x1F, layer 9, entity's palette, type enemyId and facing; the
  * parent is kept in ext.stolasEffect.owner.
  */
-void Stolas_SpawnBeamSegment(struct EwramData_EntityData *entity, s32 offsetX, s32 offsetY)
+void Stolas_SpawnBeamSegment(struct Entity *entity, s32 offsetX, s32 offsetY)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, StolasBeamSegment_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, StolasBeamSegment_Update);
     s32 gfx;
 
     if (child == NULL)
@@ -1206,10 +1206,10 @@ void Stolas_SpawnBeamSegment(struct EwramData_EntityData *entity, s32 offsetX, s
  * longer of type 0x61; in STOLAS_STATE_MOVE switch the frame at 8 / 16 / 82 frames (0x20
  * .. 0x22) and delete after 90 frames or when the parent is in STOLAS_STATE_DEATH.
  */
-void StolasBeamSegment_Update(struct EwramData_EntityData *entity)
+void StolasBeamSegment_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *stolas = entity->ext.stolasEffect.owner;
+    struct Entity *stolas = entity->ext.stolasEffect.owner;
 
     if (stolas != NULL && stolas->updateFunc != NULL && stolas->enemyId == ENEMY_ID_STOLAS)
     {
@@ -1238,9 +1238,9 @@ void StolasBeamSegment_Update(struct EwramData_EntityData *entity)
  * frame 0x23, layer 0xA, entity's palette, type enemyId and facing; the
  * parent is kept in ext.stolasEffect.owner.
  */
-void Stolas_SpawnBeamImpact(struct EwramData_EntityData *entity, s32 offsetX, s32 offsetY)
+void Stolas_SpawnBeamImpact(struct Entity *entity, s32 offsetX, s32 offsetY)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, StolasBeamImpact_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, StolasBeamImpact_Update);
     s32 gfx;
 
     if (child == NULL)
@@ -1274,10 +1274,10 @@ void Stolas_SpawnBeamImpact(struct EwramData_EntityData *entity, s32 offsetX, s3
  * type 0x61; in STOLAS_STATE_MOVE switch the frame at 8 / 16 / 24 / 40 frames (0x24
  * .. 0x27) and delete after 48 frames or when the parent is in STOLAS_STATE_DEATH.
  */
-void StolasBeamImpact_Update(struct EwramData_EntityData *entity)
+void StolasBeamImpact_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *stolas = entity->ext.stolasEffect.owner;
+    struct Entity *stolas = entity->ext.stolasEffect.owner;
 
     if (stolas != NULL && stolas->updateFunc != NULL && stolas->enemyId == ENEMY_ID_STOLAS)
     {
@@ -1308,9 +1308,9 @@ void StolasBeamImpact_Update(struct EwramData_EntityData *entity)
  * when they are not loaded), frame 0x1E, one layer above, entity's palette,
  * type enemyId and facing; the parent is kept in owner.
  */
-void Stolas_SpawnDebris(struct EwramData_EntityData *entity, s32 offsetX, s32 offsetY, s32 velocityX, s32 velocityY)
+void Stolas_SpawnDebris(struct Entity *entity, s32 offsetX, s32 offsetY, s32 velocityX, s32 velocityY)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, StolasDebris_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, StolasDebris_Update);
     s32 gfx;
 
     if (child == NULL)
@@ -1346,7 +1346,7 @@ void Stolas_SpawnDebris(struct EwramData_EntityData *entity, s32 offsetX, s32 of
 /**
  * @brief When timer is nonzero, interpolate joints 0..5 in numerical order.
  */
-void Stolas_InterpolateJoints(struct EwramData_EntityData *entity)
+void Stolas_InterpolateJoints(struct Entity *entity)
 {
     s32 i;
 
@@ -1361,7 +1361,7 @@ void Stolas_InterpolateJoints(struct EwramData_EntityData *entity)
  * @brief When timer is nonzero, interpolate six joints in the supplied signed-
  * byte index order.
  */
-void Stolas_InterpolateJointsInOrder(struct EwramData_EntityData *entity, s8 *order)
+void Stolas_InterpolateJointsInOrder(struct Entity *entity, s8 *order)
 {
     s32 i;
 
@@ -1376,7 +1376,7 @@ void Stolas_InterpolateJointsInOrder(struct EwramData_EntityData *entity, s8 *or
  * @brief Unconditionally flip facing and mirror all six joint X positions and
  * rotations.
  */
-void Stolas_TurnAround(struct EwramData_EntityData *entity)
+void Stolas_TurnAround(struct Entity *entity)
 {
     struct EntityJointPart *parts;
     s32 i;
@@ -1393,7 +1393,7 @@ void Stolas_TurnAround(struct EwramData_EntityData *entity)
 /**
  * @brief Clear the selected joint target and current hanging-angle fields.
  */
-void Stolas_ClearJointAngles(struct EwramData_EntityData *entity, s32 partIndex)
+void Stolas_ClearJointAngles(struct Entity *entity, s32 partIndex)
 {
     struct EntityJointPart *parts = entity->ext.joint.parts;
 
@@ -1404,7 +1404,7 @@ void Stolas_ClearJointAngles(struct EwramData_EntityData *entity, s32 partIndex)
 /**
  * @brief Save X/Y positions of all six joints into their backup fields.
  */
-void Stolas_SaveJointPositions(struct EwramData_EntityData *entity)
+void Stolas_SaveJointPositions(struct Entity *entity)
 {
     struct EntityJointPart *parts = entity->ext.joint.parts;
     s32 i;
@@ -1419,7 +1419,7 @@ void Stolas_SaveJointPositions(struct EwramData_EntityData *entity)
 /**
  * @brief Restore X/Y positions of all six joints from their backup fields.
  */
-void Stolas_RestoreJointPositions(struct EwramData_EntityData *entity)
+void Stolas_RestoreJointPositions(struct Entity *entity)
 {
     struct EntityJointPart *parts = entity->ext.joint.parts;
     s32 i;
@@ -1435,7 +1435,7 @@ void Stolas_RestoreJointPositions(struct EwramData_EntityData *entity)
  * @brief Apply player contact damage at the entity position; effect field is 1
  * for attack index 2 and zero otherwise, with HIT_REACTION_KNOCKBACK.
  */
-void Stolas_OnContact(struct EwramData_EntityData *entity)
+void Stolas_OnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -1455,9 +1455,9 @@ void Stolas_OnContact(struct EwramData_EntityData *entity)
  * @brief 9C41C | Hit on a part: compute the damage at the part's position
  * for the body (owner), show the number and pass it to Stolas_OnDamaged.
  */
-void StolasPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void StolasPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    struct EwramData_EntityData *stolas = entity->ext.jointPart.owner;
+    struct Entity *stolas = entity->ext.jointPart.owner;
     s32 oldX = stolas->posX.whole;
     s32 oldY = stolas->posY.whole;
     s32 damage;
@@ -1465,7 +1465,7 @@ void StolasPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
     stolas->posX.whole = entity->posX.whole;
     stolas->posY.whole = entity->posY.whole;
     damage = Player_CalculateAttackPower(hit[2]);
-    damage = Hit_ResolveDamage(entity->ext.jointPart.owner, (struct EwramData_EntityData *)attacker, hit, damage);
+    damage = Hit_ResolveDamage(entity->ext.jointPart.owner, (struct Entity *)attacker, hit, damage);
     stolas->posX.whole = oldX;
     stolas->posY.whole = oldY;
     Entity_ShowDamage(entity, (s16)damage, 0);
@@ -1475,7 +1475,7 @@ void StolasPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
 /**
  * @brief 9C488 | Debris: slow down, fall, blink and delete after timer.
  */
-void StolasDebris_Update(struct EwramData_EntityData *entity)
+void StolasDebris_Update(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -1494,7 +1494,7 @@ void StolasDebris_Update(struct EwramData_EntityData *entity)
  * @brief 9C4E4 | Load the graphics of Stolas (drawn by Stolas_Draw); 0 when
  * no slot is free.
  */
-u8 Stolas_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Stolas_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sStolasGfx, 0);
 
@@ -1509,7 +1509,7 @@ u8 Stolas_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief Bestiary preview state (STOLAS_STATE_PREVIEW): nothing.
  */
-void Stolas_UpdatePreview(struct EwramData_EntityData *entity)
+void Stolas_UpdatePreview(struct Entity *entity)
 {
 }
 
@@ -1517,7 +1517,7 @@ void Stolas_UpdatePreview(struct EwramData_EntityData *entity)
  * @brief 9C534 | Player_ApplyContactDamage with (attack, 0, 0, 1) at the entity
  * position.
  */
-void Stolas_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Stolas_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -1534,9 +1534,9 @@ void Stolas_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief 9C564 | Hit on the body: damage from hit, damage number, then
  * Stolas_OnDamaged.
  */
-void Stolas_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Stolas_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s16 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s16 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     Entity_ShowDamage(entity, (s16)damage, 0);
     Stolas_OnDamaged(entity, attacker, hit, (s16)damage);
@@ -1546,7 +1546,7 @@ void Stolas_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
  * @brief 9C5AC | Draw at the whole-pixel position offset by (drawOffsetX,
  * drawOffsetY), then restore posX / posY.
  */
-void Stolas_Draw(struct EwramData_EntityData *entity)
+void Stolas_Draw(struct Entity *entity)
 {
     s32 oldX = entity->posX.whole;
     s32 oldY = entity->posY.whole;

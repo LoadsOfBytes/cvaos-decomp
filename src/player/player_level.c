@@ -287,7 +287,7 @@ const u8 sLinkPartnerUnusedPalette[] = {
  */
 void LinkPartner_Create(void)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     child = EntityCreateInRange(ENTITY_SLOT_PLAYER, ENTITY_SLOT_LINK_PARTNER, LinkPartner_Update);
     gEwramData->playerState.blueSoulGfx = (u32)ObjGfx_LoadResource((u8 *)&sLinkPartnerGfx, 0x10000);
@@ -308,7 +308,7 @@ void LinkPartner_Create(void)
  * @brief Show the partner animation frame and facing received over the link
  * (linkReceivedState) and create its weapon attack when the partner starts one.
  */
-void LinkPartner_Update(struct EwramData_EntityData *entity)
+void LinkPartner_Update(struct Entity *entity)
 {
     s32 prevFlags;
     struct LinkReceivedPlayerRecord *receivedState;
@@ -364,7 +364,7 @@ void LinkPartner_Update(struct EwramData_EntityData *entity)
  */
 void Link_ExchangePlayerState(void)
 {
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     struct LinkReceivedPlayerRecord *receivedState;
     struct LinkSendPlayerRecord *sendState;
 
@@ -391,7 +391,7 @@ void Link_ExchangePlayerState(void)
  * @param entity To document
  * @param box To document
  */
-void HitBox_SetHitRect(struct EwramData_EntityData *entity, struct SpriteBox *box)
+void HitBox_SetHitRect(struct Entity *entity, struct SpriteBox *box)
 {
     s32 size;
 
@@ -437,10 +437,10 @@ struct LinkPartnerHitResult {
  */
 void Link_ApplyPartnerHit(void)
 {
-    struct EwramData_EntityData *whipChain;
+    struct Entity *whipChain;
     struct LinkReceivedPlayerRecord *receivedState;
     struct EntityHit *targetHit;
-    void (*hurtFunc)(struct EwramData_EntityData *self, struct EwramData_EntityData *other, void *result);
+    void (*hurtFunc)(struct Entity *self, struct Entity *other, void *result);
     struct SpriteBox *boxes;
     struct LinkPartnerHitResult hitInfo;
 
@@ -478,7 +478,7 @@ void Link_UpdatePlayerSync(void)
     u16 *counter;
     s32 sampleIndex;
     s32 historyIndex;
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     struct LinkSendPlayerRecord *sendState;
     struct LinkReceivedPlayerRecord *receivedState;
     s16 targetX;
@@ -566,7 +566,7 @@ void Link_UpdatePlayerSync(void)
  * @brief Store the supplied entity pointer as the shared selected target,
  * including NULL; preserve the absence of validation.
  */
-void Player_SetSelectedTarget(struct EwramData_EntityData *entity)
+void Player_SetSelectedTarget(struct Entity *entity)
 {
     gEwramData->playerState.selectedTarget = entity;
 }
@@ -594,7 +594,7 @@ void Link_UnusedStub(void)
 /**
  * @brief Keep the partner marker entity alive.
  */
-void LinkPartnerMarker_Update(struct EwramData_EntityData *entity)
+void LinkPartnerMarker_Update(struct Entity *entity)
 {
     entity->roomActive = 1;
 }
@@ -667,7 +667,7 @@ const u8 sLinkPartnerUnusedData[44] = {
  * (equippedRedSoul, cycled 0..3 by the guardian button) with frame and palette
  * from sJuliusSubweaponIcons; hidden by STATE_HUD_HIDDEN.
  */
-void Julius_UpdateSubweaponIcon(struct EwramData_EntityData *entity)
+void Julius_UpdateSubweaponIcon(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -711,9 +711,9 @@ void Julius_UpdateSubweaponIcon(struct EwramData_EntityData *entity)
  * table when MP exceeds its cost and the active limit allows. Enter
  * PLAYER_STATE_SKILL_CAST (animation 0x17), or JULIUS_STATE_GRAND_CROSS_CAST for entries with castAnimKind set.
  */
-void Julius_HandleSubweaponInput(struct EwramData_EntityData *entity)
+void Julius_HandleSubweaponInput(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     s8 slot;
     const struct RedSoulInfo *info;
 
@@ -806,10 +806,10 @@ void Julius_HandleSubweaponInput(struct EwramData_EntityData *entity)
  * particles, delete when it reaches the player or
  * leaves the screen margin (Entity_IsOffscreenOrInactive).
  */
-void JuliusCross_Update(struct EwramData_EntityData *entity)
+void JuliusCross_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *effect;
-    struct EwramData_EntityData *owner;
+    struct Entity *effect;
+    struct Entity *owner;
     u16 affineIndex;
 
     owner = entity->ext.redSoul.owner;
@@ -935,7 +935,7 @@ void JuliusCross_Update(struct EwramData_EntityData *entity)
  * @brief Holy Water flame: walk along the floor with animation 2 and the
  * frame attack box until the animation ends.
  */
-void JuliusHolyWaterFlame_Update(struct EwramData_EntityData *entity)
+void JuliusHolyWaterFlame_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -975,11 +975,11 @@ void JuliusHolyWaterFlame_Update(struct EwramData_EntityData *entity)
  * along the floor walker; on landing hide it and spawn seven flame
  * entities at intervals, then delete.
  */
-void JuliusHolyWater_Update(struct EwramData_EntityData *entity)
+void JuliusHolyWater_Update(struct Entity *entity)
 {
     s32 walkResult;
-    struct EwramData_EntityData *child;
-    struct EwramData_EntityData *owner;
+    struct Entity *child;
+    struct Entity *owner;
     s32 walkSpeed = 0x10000;
 
     owner = entity->ext.redSoul.owner;
@@ -1077,7 +1077,7 @@ enum {
  * in the facing direction; substate 0 has the attack box, 1/2 are
  * semi-transparent trail copies (2 also uses drawSkip).
  */
-void JuliusAxeProjectile_Update(struct EwramData_EntityData *entity)
+void JuliusAxeProjectile_Update(struct Entity *entity)
 {
     u16 affineIndex;
 
@@ -1151,10 +1151,10 @@ void JuliusAxeProjectile_Update(struct EwramData_EntityData *entity)
  * three updates apart (substate 0 hits; 1 and 2 are blended trail
  * copies), then delete.
  */
-void JuliusAxe_Update(struct EwramData_EntityData *entity)
+void JuliusAxe_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
-    struct EwramData_EntityData *owner;
+    struct Entity *child;
+    struct Entity *owner;
 
     owner = entity->ext.redSoul.owner;
 
@@ -1218,11 +1218,11 @@ void JuliusAxe_Update(struct EwramData_EntityData *entity)
  * large attack boxes with particles for 0x60 updates, then shrink
  * and delete with its tracked sounds.
  */
-void JuliusGrandCross_Update(struct EwramData_EntityData *entity)
+void JuliusGrandCross_Update(struct Entity *entity)
 {
     s32 y;
     s32 x;
-    struct EwramData_EntityData *owner;
+    struct Entity *owner;
     u16 affineIndex;
     s32 initialScale = 0x10000;
 
@@ -1371,7 +1371,7 @@ const struct RedSoulInfo *Julius_GetSubweaponInfo(u8 subweapon)
  * @brief Unreferenced: load the Julius overlay graphics (sJuliusGfx) and attach
  * its sprite with palette 2, or 3 when the flag is set.
  */
-void JuliusOverlay_AttachSprite(struct EwramData_EntityData *entity, s32 altPalette)
+void JuliusOverlay_AttachSprite(struct Entity *entity, s32 altPalette)
 {
     s32 palette;
 
@@ -1389,10 +1389,10 @@ void JuliusOverlay_AttachSprite(struct EwramData_EntityData *entity, s32 altPale
  * every eighth update (staggered by node index) while the chain is
  * active move to its node and enable hits; otherwise disable them.
  */
-void Whip_UpdateChainHitSegment(struct EwramData_EntityData *entity)
+void Whip_UpdateChainHitSegment(struct Entity *entity)
 {
     struct WhipChainNode *nodes;
-    struct EwramData_EntityData *chain;
+    struct Entity *chain;
 
     chain = entity->ext.blueSoul.owner;
 
@@ -1468,7 +1468,7 @@ void Whip_ConstrainChainNode(struct WhipChainNode *node, struct WhipChainNode *p
  * counter (advanced while the controller does not move) reaches 120,
  * the nodes hang straight down 4 px apart.
  */
-void Whip_UpdateChain(struct EwramData_EntityData *entity)
+void Whip_UpdateChain(struct Entity *entity)
 {
     s32 i;
     struct WhipChainNode *nodes;
@@ -1517,7 +1517,7 @@ void Whip_UpdateChain(struct EwramData_EntityData *entity)
  * node 0, then frame 3 at nodes 0..6 and at each midpoint between
  * consecutive nodes.
  */
-void Whip_DrawChain(struct EwramData_EntityData *entity)
+void Whip_DrawChain(struct Entity *entity)
 {
     s32 i;
     struct WhipChainNode *nodes;
@@ -1554,10 +1554,10 @@ void Whip_DrawChain(struct EwramData_EntityData *entity)
  * per node, nodes stacked 4 px apart from (x, y). Julius_InitEntity
  * stores it in playerState.whipChain; it starts active.
  */
-struct EwramData_EntityData *Whip_CreateChain(s32 x, s32 y, u8 *resource, struct EwramData_EntityData *owner)
+struct Entity *Whip_CreateChain(s32 x, s32 y, u8 *resource, struct Entity *owner)
 {
-    struct EwramData_EntityData *segment;
-    struct EwramData_EntityData *chain;
+    struct Entity *segment;
+    struct Entity *chain;
     s32 i;
     s32 gfx;
 
@@ -1603,9 +1603,9 @@ struct EwramData_EntityData *Whip_CreateChain(s32 x, s32 y, u8 *resource, struct
  * @brief Create the second Julius sprite entity (slot range 2..0x10, layer 0xD)
  * used by Julius_InitEntity.
  */
-struct EwramData_EntityData *Julius_CreateOverlaySprite(void)
+struct Entity *Julius_CreateOverlaySprite(void)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     s32 gfx;
 
     child = EntityCreateInRange(ENTITY_SLOT_WEAPON_FIRST, ENTITY_SLOT_WEAPON_LAST, JuliusOverlay_Update);
@@ -1619,7 +1619,7 @@ struct EwramData_EntityData *Julius_CreateOverlaySprite(void)
 /**
  * @brief Unreferenced: delete the child entity (ENTITY_OWNER) and the entity.
  */
-void Entity_DeleteWithChild(struct EwramData_EntityData *entity)
+void Entity_DeleteWithChild(struct Entity *entity)
 {
     EntityDelete(ENTITY_OWNER(entity));
     EntityDelete(entity);
@@ -1629,7 +1629,7 @@ void Entity_DeleteWithChild(struct EwramData_EntityData *entity)
  * @brief Set the chain active flag (active), enabling update, drawing
  * and node hits. Called each update of the held-whip substates.
  */
-void Whip_ActivateChain(struct EwramData_EntityData *entity)
+void Whip_ActivateChain(struct Entity *entity)
 {
     entity->ext.whipChain.active = 1;
 }
@@ -1637,7 +1637,7 @@ void Whip_ActivateChain(struct EwramData_EntityData *entity)
 /**
  * @brief Clear the chain active flag (active).
  */
-void Whip_DeactivateChain(struct EwramData_EntityData *entity)
+void Whip_DeactivateChain(struct Entity *entity)
 {
     entity->ext.whipChain.active = 0;
 }
@@ -1647,7 +1647,7 @@ void Whip_DeactivateChain(struct EwramData_EntityData *entity)
  * position, rightward for direction 0 and leftward otherwise, clear
  * their velocities and the stillness counter.
  */
-void Whip_LayChainStraight(struct EwramData_EntityData *entity, s16 flip)
+void Whip_LayChainStraight(struct Entity *entity, s16 flip)
 {
     s32 step;
     s32 x;
@@ -1681,7 +1681,7 @@ void Whip_LayChainStraight(struct EwramData_EntityData *entity, s16 flip)
  * @brief Add rightward node velocity from 0x180000 at node 0, decreasing by
  * 0x18000 per node, and clear the stillness counter (d-pad right).
  */
-void Whip_SwingChainRight(struct EwramData_EntityData *entity)
+void Whip_SwingChainRight(struct Entity *entity)
 {
     struct WhipChainNode *nodes;
     s32 i;
@@ -1704,7 +1704,7 @@ void Whip_SwingChainRight(struct EwramData_EntityData *entity)
 /**
  * @brief Mirror of Whip_SwingChainRight with leftward velocity (d-pad left).
  */
-void Whip_SwingChainLeft(struct EwramData_EntityData *entity)
+void Whip_SwingChainLeft(struct Entity *entity)
 {
     struct WhipChainNode *nodes;
     s32 i;
@@ -1728,7 +1728,7 @@ void Whip_SwingChainLeft(struct EwramData_EntityData *entity)
  * @brief Add downward node velocity from 0x200000 at node 0, decreasing by
  * 0x20000 per node, and clear the stillness counter (d-pad down).
  */
-void Whip_SwingChainDown(struct EwramData_EntityData *entity)
+void Whip_SwingChainDown(struct Entity *entity)
 {
     struct WhipChainNode *nodes;
     s32 i;
@@ -1751,7 +1751,7 @@ void Whip_SwingChainDown(struct EwramData_EntityData *entity)
 /**
  * @brief Mirror of Whip_SwingChainDown with upward velocity (d-pad up).
  */
-void Whip_SwingChainUp(struct EwramData_EntityData *entity)
+void Whip_SwingChainUp(struct Entity *entity)
 {
     struct WhipChainNode *nodes;
     s32 i;
@@ -1774,7 +1774,7 @@ void Whip_SwingChainUp(struct EwramData_EntityData *entity)
 /**
  * @brief Keep the overlay sprite alive with palette 0.
  */
-void JuliusOverlay_Update(struct EwramData_EntityData *entity)
+void JuliusOverlay_Update(struct Entity *entity)
 {
     entity->palette = 0;
     entity->roomActive = 1;
@@ -1803,7 +1803,7 @@ static inline s32 DebugPlatform_ToScreen(s16 val1, u16 val2)
  * @brief Floor correction callback of the debug platform: return the push-up
  * offset when the point is on its top surface, else 0.
  */
-s16 DebugPlatform_FloorCorrection(struct EwramData_EntityData *entity, s32 x, s32 y)
+s16 DebugPlatform_FloorCorrection(struct Entity *entity, s32 x, s32 y)
 {
     s16 correction;
     struct BgLayerState *bgInfo;
@@ -1845,7 +1845,7 @@ s16 DebugPlatform_FloorCorrection(struct EwramData_EntityData *entity, s32 x, s3
  * @brief Debug moving platform (callback table sDebugPlatformCallbacks): register as
  * solid object and circle; free the slot when deactivated.
  */
-void DebugPlatform_Update(struct EwramData_EntityData *entity)
+void DebugPlatform_Update(struct Entity *entity)
 {
     s32 gfx;
     s32 paletteIndex;

@@ -32,50 +32,50 @@
 #include "constants/game_state_flags.h"
 
 /* Headhunter (entity type 0x6A): update. */
-void Headhunter_UpdateMovement(struct EwramData_EntityData *);
-void Headhunter_UpdateAttack(struct EwramData_EntityData *);
-void Headhunter_UpdateDeath(struct EwramData_EntityData *);
-u8 Headhunter_LoadGraphics(struct EwramData_EntityData *);
-void HeadhunterTransformationPart_Update(struct EwramData_EntityData *);
-void Headhunter_DamagePlayerOnContact(struct EwramData_EntityData *);
-void Headhunter_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+void Headhunter_UpdateMovement(struct Entity *);
+void Headhunter_UpdateAttack(struct Entity *);
+void Headhunter_UpdateDeath(struct Entity *);
+u8 Headhunter_LoadGraphics(struct Entity *);
+void HeadhunterTransformationPart_Update(struct Entity *);
+void Headhunter_DamagePlayerOnContact(struct Entity *);
+void Headhunter_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 #define KIND(e) (*(s8 *)&e->ext.headhunterChild.kind)
 
-void Headhunter_SpawnFallingPart(struct EwramData_EntityData *, s32, s32, s32);
-void Headhunter_SpawnWaveBurst(struct EwramData_EntityData *, s32, s32, s32);
-void Headhunter_SpawnLightningBurst(struct EwramData_EntityData *, s32, s32, s32);
-void Headhunter_SpawnAttackFollower(struct EwramData_EntityData *, s32);
-void Headhunter_SpawnBurstShot(struct EwramData_EntityData *, s32, s32, s32, s32);
-void Headhunter_SpawnExtendingAttack(struct EwramData_EntityData *, s32, s32, s32);
-s32 Headhunter_UpdateIntro(struct EwramData_EntityData *entity);
-void HeadhunterTransformationArc_Update(struct EwramData_EntityData *entity);
-void Headhunter_SpawnLightningBurstFlicker(struct EwramData_EntityData *, s32, s32);
-void Headhunter_SpawnWave(struct EwramData_EntityData *, s32, s32, s32);
-void Headhunter_SpawnLightningBolt(struct EwramData_EntityData *, s32, s32);
-void Headhunter_SpawnOrbitingParticle(struct EwramData_EntityData *, struct EwramData_EntityData *, s32, s32, s32);
-void HeadhunterFallingPart_Update(struct EwramData_EntityData *entity);
-void HeadhunterWaveBurst_Update(struct EwramData_EntityData *entity);
-void HeadhunterLightningBurst_Update(struct EwramData_EntityData *entity);
-void HeadhunterLightningBurstFlicker_Update(struct EwramData_EntityData *);
-void HeadhunterWave_DamagePlayerOnContact(struct EwramData_EntityData *);
-void HeadhunterLightningImpact_DamagePlayerOnContact(struct EwramData_EntityData *);
-void HeadhunterLightningImpactFlicker_Update(struct EwramData_EntityData *);
-void HeadhunterWave_Update(struct EwramData_EntityData *entity);
-void HeadhunterLightningBolt_Update(struct EwramData_EntityData *entity);
-void Headhunter_SpawnLightningImpact(struct EwramData_EntityData *owner, struct EwramData_EntityData *source, s32 x, s32 y);
-void HeadhunterLightningImpact_Update(struct EwramData_EntityData *entity);
-void Headhunter_SpawnLightningImpactFlicker(struct EwramData_EntityData *owner, struct EwramData_EntityData *source, s32 x, s32 y);
-void HeadhunterAttackFollower_Update(struct EwramData_EntityData *);
-void HeadhunterBurstShot_DamagePlayerOnContact(struct EwramData_EntityData *);
-void HeadhunterAttackTip_DamagePlayerOnContact(struct EwramData_EntityData *);
-void HeadhunterAttackTip_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void HeadhunterAttackSegment_DamagePlayerOnContact(struct EwramData_EntityData *);
-void HeadhunterAttackSegment_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void HeadhunterBurstShot_Update(struct EwramData_EntityData *entity);
-void HeadhunterAttackTip_Update(struct EwramData_EntityData *head);
-struct EwramData_EntityData *Headhunter_CreateAttackSegment(struct EwramData_EntityData *owner, struct EwramData_EntityData *parent, s32 index);
-void HeadhunterAttackSegment_Update(struct EwramData_EntityData *segment);
+void Headhunter_SpawnFallingPart(struct Entity *, s32, s32, s32);
+void Headhunter_SpawnWaveBurst(struct Entity *, s32, s32, s32);
+void Headhunter_SpawnLightningBurst(struct Entity *, s32, s32, s32);
+void Headhunter_SpawnAttackFollower(struct Entity *, s32);
+void Headhunter_SpawnBurstShot(struct Entity *, s32, s32, s32, s32);
+void Headhunter_SpawnExtendingAttack(struct Entity *, s32, s32, s32);
+s32 Headhunter_UpdateIntro(struct Entity *entity);
+void HeadhunterTransformationArc_Update(struct Entity *entity);
+void Headhunter_SpawnLightningBurstFlicker(struct Entity *, s32, s32);
+void Headhunter_SpawnWave(struct Entity *, s32, s32, s32);
+void Headhunter_SpawnLightningBolt(struct Entity *, s32, s32);
+void Headhunter_SpawnOrbitingParticle(struct Entity *, struct Entity *, s32, s32, s32);
+void HeadhunterFallingPart_Update(struct Entity *entity);
+void HeadhunterWaveBurst_Update(struct Entity *entity);
+void HeadhunterLightningBurst_Update(struct Entity *entity);
+void HeadhunterLightningBurstFlicker_Update(struct Entity *);
+void HeadhunterWave_DamagePlayerOnContact(struct Entity *);
+void HeadhunterLightningImpact_DamagePlayerOnContact(struct Entity *);
+void HeadhunterLightningImpactFlicker_Update(struct Entity *);
+void HeadhunterWave_Update(struct Entity *entity);
+void HeadhunterLightningBolt_Update(struct Entity *entity);
+void Headhunter_SpawnLightningImpact(struct Entity *owner, struct Entity *source, s32 x, s32 y);
+void HeadhunterLightningImpact_Update(struct Entity *entity);
+void Headhunter_SpawnLightningImpactFlicker(struct Entity *owner, struct Entity *source, s32 x, s32 y);
+void HeadhunterAttackFollower_Update(struct Entity *);
+void HeadhunterBurstShot_DamagePlayerOnContact(struct Entity *);
+void HeadhunterAttackTip_DamagePlayerOnContact(struct Entity *);
+void HeadhunterAttackTip_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void HeadhunterAttackSegment_DamagePlayerOnContact(struct Entity *);
+void HeadhunterAttackSegment_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void HeadhunterBurstShot_Update(struct Entity *entity);
+void HeadhunterAttackTip_Update(struct Entity *head);
+struct Entity *Headhunter_CreateAttackSegment(struct Entity *owner, struct Entity *parent, s32 index);
+void HeadhunterAttackSegment_Update(struct Entity *segment);
 
 /* States of Headhunter (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -166,7 +166,7 @@ enum {
  * animation (3). Bit 1 of flags overrides the animation frame;
  * HEADHUNTER_FLAG_NO_CONTACT disables contact checks. Defeat bypasses time-stop gating.
  */
-void EnemyHeadhunterUpdate(struct EwramData_EntityData *entity)
+void EnemyHeadhunterUpdate(struct Entity *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
@@ -221,9 +221,9 @@ void EnemyHeadhunterUpdate(struct EwramData_EntityData *entity)
 
 /* Create the three transformation parts (kinds 2..0) at their fixed room
  * positions; returns 0 when no object slot is free. */
-static inline s32 Headhunter_SpawnTransformationParts(struct EwramData_EntityData *entity, struct BgLayerState *camera)
+static inline s32 Headhunter_SpawnTransformationParts(struct Entity *entity, struct BgLayerState *camera)
 {
-    struct EwramData_EntityData *part;
+    struct Entity *part;
     s32 kind;
 
     for (kind = 2; kind >= 0; kind--)
@@ -272,7 +272,7 @@ static inline s32 Headhunter_SpawnTransformationParts(struct EwramData_EntityDat
 /* Create the Headhunter (unless already defeated) with its three
  * transformation parts (HeadhunterTransformationPart_Update, kinds 2..0) at fixed room positions;
  * after the fight (bestiaryPreview) only the final defeated form is shown. */
-void EnemyHeadhunterCreate(struct EwramData_EntityData *entity)
+void EnemyHeadhunterCreate(struct Entity *entity)
 {
     struct EwramData *ew = gEwramData;
     struct BgLayerState *camera = &ew->bgInfo[1];
@@ -344,7 +344,7 @@ enum {
  * contact damage, HEADHUNTER_FLAG_FORCED_FRAME shows ext.headhunter.forcedFrame,
  * HEADHUNTER_FLAG_SWAY_X / _Y are the hover directions.
  */
-void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
+void Headhunter_UpdateMovement(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s32 r;
@@ -1034,7 +1034,7 @@ enum {
  * (only when spawnParam0 is set), wait a second, play the intro voice and hand
  * back control. Returns 1 when the intro is over.
  */
-s32 Headhunter_UpdateIntro(struct EwramData_EntityData *entity)
+s32 Headhunter_UpdateIntro(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     switch (entity->ext.headhunter.introStep)
@@ -1103,7 +1103,7 @@ s32 Headhunter_UpdateIntro(struct EwramData_EntityData *entity)
  * player in 30s and 40s) or one big shot (Headhunter_SpawnExtendingAttack).
  * Each ends in AI state HEADHUNTER_STATE_MOVEMENT with the next step.
  */
-void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
+void Headhunter_UpdateAttack(struct Entity *entity)
 {
     s32 x, y, vx, vy;
     s32 angle;
@@ -1278,7 +1278,7 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
     case HEADHUNTER_ATTACK_CEILING_BREATH:
         if (entity->timer > 19 && (entity->timer & 3) == 0)
         {
-            struct EwramData_EntityData *player;
+            struct Entity *player;
             s32 px;
             s32 py;
 
@@ -1320,7 +1320,7 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
     case HEADHUNTER_ATTACK_CEILING_HEAD:
         if (entity->animStep > 1)
         {
-            struct EwramData_EntityData *player;
+            struct Entity *player;
             s32 px;
             s32 py;
 
@@ -1365,7 +1365,7 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
     case HEADHUNTER_ATTACK_WALL_BREATH:
         if (entity->timer > 19 && (entity->timer & 3) == 0)
         {
-            struct EwramData_EntityData *player;
+            struct Entity *player;
             s32 px;
             s32 py;
 
@@ -1405,7 +1405,7 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
     case HEADHUNTER_ATTACK_WALL_HEAD:
         if (entity->animStep > 1)
         {
-            struct EwramData_EntityData *player;
+            struct Entity *player;
             s32 px;
             s32 py;
 
@@ -1447,7 +1447,7 @@ enum {
  * @brief Defeat HEADHUNTER_STATE_DEATH: shed the last part, fall to room Y 0xC0, flash BG2,
  * set the boss flag and create the soul/drop event.
  */
-void Headhunter_UpdateDeath(struct EwramData_EntityData *entity)
+void Headhunter_UpdateDeath(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     switch (entity->subState)
@@ -1516,7 +1516,7 @@ void Headhunter_UpdateDeath(struct EwramData_EntityData *entity)
  * initial sprite and set its draw callback. Return 0 on graphics
  * allocation failure or 1 after successful attachment.
  */
-u8 Headhunter_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Headhunter_LoadGraphics(struct Entity *entity)
 {
     s32 graphics = ObjGfx_LoadResource(sHeadhunterGfx, 0);
     if (graphics < 0)
@@ -1537,7 +1537,7 @@ u8 Headhunter_LoadGraphics(struct EwramData_EntityData *entity)
  * 1 and 2 resets the enemy template and starts the next transformation;
  * otherwise drop rewards and enter defeat state HEADHUNTER_STATE_DEATH.
  */
-void Headhunter_ApplyResolvedDamage(struct EwramData_EntityData *entity, s32 unused1, u16 *unused2, s32 damage)
+void Headhunter_ApplyResolvedDamage(struct Entity *entity, s32 unused1, u16 *unused2, s32 damage)
 {
     entity->hitFlashTimer = 8;
     entity->ext.headhunter.hitReact = 1;
@@ -1608,10 +1608,10 @@ void Headhunter_ApplyResolvedDamage(struct EwramData_EntityData *entity, s32 unu
  * with kind-dependent mirroring, frame, swing and supplied timer.
  * Remove it if affine allocation fails; preserve allocation order.
  */
-void Headhunter_SpawnTransformationArc(struct EwramData_EntityData *parent, struct EwramData_EntityData *owner, s32 x, s32 y,
+void Headhunter_SpawnTransformationArc(struct Entity *parent, struct Entity *owner, s32 x, s32 y,
     s32 big, s32 timer, s32 kind, s32 dir)
 {
-    struct EwramData_EntityData *arc = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterTransformationArc_Update);
+    struct Entity *arc = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterTransformationArc_Update);
     s32 graphics;
     u16 slot;
     if (arc == NULL)
@@ -1740,9 +1740,9 @@ void Headhunter_SpawnTransformationArc(struct EwramData_EntityData *parent, stru
  * timer 59 and free the affine slot after timer 89. The supplied
  * initial timer also contributes to the lifetime.
  */
-void HeadhunterTransformationArc_Update(struct EwramData_EntityData *entity)
+void HeadhunterTransformationArc_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.headhunterChild.owner;
+    struct Entity *owner = entity->ext.headhunterChild.owner;
     if (entity->subState != 0)
         return;
     entity->timer++;
@@ -1809,9 +1809,9 @@ enum {
  * transformation or bursts into particles and switches the owner to the next
  * form (palette1 / palette2).
  */
-void HeadhunterTransformationPart_Update(struct EwramData_EntityData *entity)
+void HeadhunterTransformationPart_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s32 i;
     struct HitResult result;
@@ -2071,9 +2071,9 @@ void HeadhunterTransformationPart_Update(struct EwramData_EntityData *entity)
  * @brief Create an affine falling part of kind 0..2 at an owner-relative offset
  * with its form palette and frame.
  */
-void Headhunter_SpawnFallingPart(struct EwramData_EntityData *owner, s32 x, s32 y, s32 kind)
+void Headhunter_SpawnFallingPart(struct Entity *owner, s32 x, s32 y, s32 kind)
 {
-    struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterFallingPart_Update);
+    struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterFallingPart_Update);
     s32 graphics;
     u16 slot;
     if (part == NULL)
@@ -2122,10 +2122,10 @@ void Headhunter_SpawnFallingPart(struct EwramData_EntityData *owner, s32 x, s32 
  * blink within the room bounds. Kind 2 advances the owner on release;
  * other kinds do so on expiry. Free the affine slot on removal.
  */
-void HeadhunterFallingPart_Update(struct EwramData_EntityData *entity)
+void HeadhunterFallingPart_Update(struct Entity *entity)
 {
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
     animation.frame = entity->ext.headhunterEffect.frame;
@@ -2196,9 +2196,9 @@ void HeadhunterFallingPart_Update(struct EwramData_EntityData *entity)
  * with countdown 0x6C, owner graphics and stored contact strength.
  * Remove the entity if affine allocation fails.
  */
-void Headhunter_SpawnWaveBurst(struct EwramData_EntityData *owner, s32 x, s32 y, s32 corner)
+void Headhunter_SpawnWaveBurst(struct Entity *owner, s32 x, s32 y, s32 corner)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterWaveBurst_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterWaveBurst_Update);
     s32 graphics;
     u16 slot;
     if (effect == NULL)
@@ -2255,10 +2255,10 @@ void Headhunter_SpawnWaveBurst(struct EwramData_EntityData *owner, s32 x, s32 y,
  * waves at countdown 58 and eight orbiting particles at 70. Free
  * the affine slot on timeout or owner HEADHUNTER_FLAG_NO_CONTACT.
  */
-void HeadhunterWaveBurst_Update(struct EwramData_EntityData *entity)
+void HeadhunterWaveBurst_Update(struct Entity *entity)
 {
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     s32 i;
     if (entity->timer > 67)
     {
@@ -2305,9 +2305,9 @@ void HeadhunterWaveBurst_Update(struct EwramData_EntityData *entity)
  * burst with initially zero scale and rotation. Preserve the comma
  * expression assigning the common zero and the corner.
  */
-void Headhunter_SpawnLightningBurst(struct EwramData_EntityData *owner, s32 x, s32 y, s32 corner)
+void Headhunter_SpawnLightningBurst(struct Entity *owner, s32 x, s32 y, s32 corner)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterLightningBurst_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterLightningBurst_Update);
     s32 graphics;
     s32 zero;
     u16 slot;
@@ -2366,10 +2366,10 @@ void Headhunter_SpawnLightningBurst(struct EwramData_EntityData *owner, s32 x, s
  * timer 42 and three bolts at 58. Shrink and free the affine slot
  * on signed timer expiry or owner HEADHUNTER_FLAG_NO_CONTACT.
  */
-void HeadhunterLightningBurst_Update(struct EwramData_EntityData *entity)
+void HeadhunterLightningBurst_Update(struct Entity *entity)
 {
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     if (entity->timer++ <= 32)
     {
@@ -2434,9 +2434,9 @@ void HeadhunterLightningBurst_Update(struct EwramData_EntityData *entity)
  * @brief Create the lightning burst flicker at an owner-relative offset using
  * frame base 0x23 and the fourth palette.
  */
-void Headhunter_SpawnLightningBurstFlicker(struct EwramData_EntityData *owner, s32 x, s32 y)
+void Headhunter_SpawnLightningBurstFlicker(struct Entity *owner, s32 x, s32 y)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterLightningBurstFlicker_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterLightningBurstFlicker_Update);
     if (effect != NULL)
     {
         s32 graphics;
@@ -2460,9 +2460,9 @@ void Headhunter_SpawnLightningBurstFlicker(struct EwramData_EntityData *owner, s
  * acceleration and vertical velocity toward room Y 0xB0 over 128
  * updates. Install contact damage at 125 percent of owner strength.
  */
-void Headhunter_SpawnWave(struct EwramData_EntityData *owner, s32 x, s32 y, s32 direction)
+void Headhunter_SpawnWave(struct Entity *owner, s32 x, s32 y, s32 direction)
 {
-    struct EwramData_EntityData *wave = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterWave_Update);
+    struct Entity *wave = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterWave_Update);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct SpriteBox box = { -4, -4, 8, 8 };
     if (wave != NULL)
@@ -2506,9 +2506,9 @@ void Headhunter_SpawnWave(struct EwramData_EntityData *owner, s32 x, s32 y, s32 
  * acceleration at 65 and disable contact after 147. Preserve the
  * double horizontal damping; delete after 171 or owner cancel.
  */
-void HeadhunterWave_Update(struct EwramData_EntityData *entity)
+void HeadhunterWave_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     struct HitResult result;
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
     if ((entity->timer & 3) == 0)
@@ -2558,9 +2558,9 @@ void HeadhunterWave_Update(struct EwramData_EntityData *entity)
  * @brief Create a bolt at the supplied position, clamping room X to
  * 0x68..0x197. Copy owner graphics, damage and palette variant 3.
  */
-void Headhunter_SpawnLightningBolt(struct EwramData_EntityData *owner, s32 x, s32 y)
+void Headhunter_SpawnLightningBolt(struct Entity *owner, s32 x, s32 y)
 {
-    struct EwramData_EntityData *bolt = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterLightningBolt_Update);
+    struct Entity *bolt = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterLightningBolt_Update);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     if (bolt != NULL)
     {
@@ -2590,9 +2590,9 @@ void Headhunter_SpawnLightningBolt(struct EwramData_EntityData *owner, s32 x, s3
  * @brief Alternate bolt frames and create a ground impact at timer 20.
  * Delete on signed timer expiry or owner HEADHUNTER_FLAG_NO_CONTACT.
  */
-void HeadhunterLightningBolt_Update(struct EwramData_EntityData *entity)
+void HeadhunterLightningBolt_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
     if (entity->timer > 8)
@@ -2616,9 +2616,9 @@ void HeadhunterLightningBolt_Update(struct EwramData_EntityData *entity)
  * with a 4-by-64 attack box, contact callback and 125 percent of
  * the bolt strength; retain both bolt and boss links.
  */
-void Headhunter_SpawnLightningImpact(struct EwramData_EntityData *owner, struct EwramData_EntityData *source, s32 x, s32 y)
+void Headhunter_SpawnLightningImpact(struct Entity *owner, struct Entity *source, s32 x, s32 y)
 {
-    struct EwramData_EntityData *impact = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterLightningImpact_Update);
+    struct Entity *impact = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterLightningImpact_Update);
     struct SpriteBox box = { -2, -64, 4, 64 };
     if (impact != NULL)
     {
@@ -2648,9 +2648,9 @@ void Headhunter_SpawnLightningImpact(struct EwramData_EntityData *owner, struct 
  * the short flicker at 9. Check contact until removal after 15
  * or the boss effect-cancel bit; preserve the redundant limit check.
  */
-void HeadhunterLightningImpact_Update(struct EwramData_EntityData *entity)
+void HeadhunterLightningImpact_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.headhunterEffect.source;
+    struct Entity *owner = entity->ext.headhunterEffect.source;
     struct HitResult result;
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
     if (++entity->timer == 5)
@@ -2690,9 +2690,9 @@ void HeadhunterLightningImpact_Update(struct EwramData_EntityData *entity)
  * @brief Create the short impact flicker at the supplied position,
  * copying impact graphics and retaining its boss link for cancel.
  */
-void Headhunter_SpawnLightningImpactFlicker(struct EwramData_EntityData *owner, struct EwramData_EntityData *source, s32 x, s32 y)
+void Headhunter_SpawnLightningImpactFlicker(struct Entity *owner, struct Entity *source, s32 x, s32 y)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterLightningImpactFlicker_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterLightningImpactFlicker_Update);
     if (effect != NULL)
     {
         s32 graphics;
@@ -2718,10 +2718,10 @@ void Headhunter_SpawnLightningImpactFlicker(struct EwramData_EntityData *owner, 
  * the radius after timer 25 and compensate for camera movement.
  * Advance animation every other update; remove on completion/cancel.
  */
-void HeadhunterOrbitingParticle_Update(struct EwramData_EntityData *entity)
+void HeadhunterOrbitingParticle_Update(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
-    struct EwramData_EntityData *source = entity->ext.headhunterEffect.source;
+    struct Entity *source = entity->ext.headhunterEffect.source;
     s32 x, y, radius;
     if (entity->accelY.whole <= 0x3FF)
         entity->accelY.whole += 0x10;
@@ -2765,9 +2765,9 @@ void HeadhunterOrbitingParticle_Update(struct EwramData_EntityData *entity)
  * @brief Create the animation-0x16 effect that follows the owner for
  * the supplied signed countdown, using palette variant 3.
  */
-void Headhunter_SpawnAttackFollower(struct EwramData_EntityData *owner, s32 timer)
+void Headhunter_SpawnAttackFollower(struct Entity *owner, s32 timer)
 {
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterAttackFollower_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterAttackFollower_Update);
     if (effect != NULL)
     {
         s32 graphics;
@@ -2789,9 +2789,9 @@ void Headhunter_SpawnAttackFollower(struct EwramData_EntityData *owner, s32 time
  * @brief Create a burst shot at the owner-relative offset with supplied
  * velocity, an 8-by-8 attack box and its distinct contact callback.
  */
-void Headhunter_SpawnBurstShot(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy)
+void Headhunter_SpawnBurstShot(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy)
 {
-    struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterBurstShot_Update);
+    struct Entity *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterBurstShot_Update);
     struct SpriteBox box = { -4, -4, 8, 8 };
     if (shot != NULL)
     {
@@ -2821,7 +2821,7 @@ void Headhunter_SpawnBurstShot(struct EwramData_EntityData *owner, s32 x, s32 y,
  * @brief Damp and move the shot, grow the frame and attack box at
  * timers 20 and 40 and check contact until removal after timer 59.
  */
-void HeadhunterBurstShot_Update(struct EwramData_EntityData *entity)
+void HeadhunterBurstShot_Update(struct Entity *entity)
 {
     struct HitResult result;
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
@@ -2855,9 +2855,9 @@ void HeadhunterBurstShot_Update(struct EwramData_EntityData *entity)
  * @brief Create the affine attack tip and ten segments at the supplied offset
  * and angle.
  */
-void Headhunter_SpawnExtendingAttack(struct EwramData_EntityData *owner, s32 x, s32 y, s32 angle)
+void Headhunter_SpawnExtendingAttack(struct Entity *owner, s32 x, s32 y, s32 angle)
 {
-    struct EwramData_EntityData *head = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterAttackTip_Update);
+    struct Entity *head = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterAttackTip_Update);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct SpriteBox box = { -1, -1, 3, 3 };
     struct SingleFrameAnimation animation = sHeadhunterAttackTipFrameAnim;
@@ -2915,9 +2915,9 @@ void Headhunter_SpawnExtendingAttack(struct EwramData_EntityData *owner, s32 x, 
  * and retract. Advance the owner substate on return; free the affine
  * slot on finish or owner defeat. Share contact history with the boss.
  */
-void HeadhunterAttackTip_Update(struct EwramData_EntityData *head)
+void HeadhunterAttackTip_Update(struct Entity *head)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(head);
+    struct Entity *owner = ENTITY_OWNER(head);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct HitResult result;
     struct SingleFrameAnimation animation = sHeadhunterAttackTipFrameAnim;
@@ -3008,9 +3008,9 @@ void HeadhunterAttackTip_Update(struct EwramData_EntityData *head)
  * and boss, with both contact and forwarded-damage callbacks.
  * Return NULL on entity or affine allocation failure.
  */
-struct EwramData_EntityData *Headhunter_CreateAttackSegment(struct EwramData_EntityData *owner, struct EwramData_EntityData *parent, s32 index)
+struct Entity *Headhunter_CreateAttackSegment(struct Entity *owner, struct Entity *parent, s32 index)
 {
-    struct EwramData_EntityData *segment = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterAttackSegment_Update);
+    struct Entity *segment = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterAttackSegment_Update);
     struct SpriteBox box = { -1, -1, 3, 3 };
     struct SingleFrameAnimation animation = sHeadhunterAttackSegmentFrameAnim;
     u16 slot;
@@ -3053,10 +3053,10 @@ struct EwramData_EntityData *Headhunter_CreateAttackSegment(struct EwramData_Ent
  * its stored room-space base. Share boss contact history and free
  * the affine slot on boss defeat or tip substate 5.
  */
-void HeadhunterAttackSegment_Update(struct EwramData_EntityData *segment)
+void HeadhunterAttackSegment_Update(struct Entity *segment)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(segment);
-    struct EwramData_EntityData *parent = segment->ext.headhunterWhipSegment.tip;
+    struct Entity *owner = ENTITY_OWNER(segment);
+    struct Entity *parent = segment->ext.headhunterWhipSegment.tip;
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct HitResult result;
     struct SingleFrameAnimation animation = sHeadhunterAttackSegmentFrameAnim;
@@ -3078,9 +3078,9 @@ void HeadhunterAttackSegment_Update(struct EwramData_EntityData *segment)
  * @brief Follow and animate at the owner position until the signed
  * countdown expires or the owner sets HEADHUNTER_FLAG_NO_CONTACT.
  */
-void HeadhunterAttackFollower_Update(struct EwramData_EntityData *entity)
+void HeadhunterAttackFollower_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     entity->posX.whole = owner->posX.whole;
     entity->posY.whole = owner->posY.whole;
     Anim_Update(entity);
@@ -3094,7 +3094,7 @@ void HeadhunterAttackFollower_Update(struct EwramData_EntityData *entity)
  * @brief Apply stored wave damage with effect type 0 and flags 1. Same as
  * PopUpTrapSmall_OnPlayerContact.
  */
-void HeadhunterWave_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void HeadhunterWave_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -3110,9 +3110,9 @@ void HeadhunterWave_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief Randomize among three frames through signed timer 49, then remove.
  */
-void HeadhunterLightningBurstFlicker_Update(struct EwramData_EntityData *entity)
+void HeadhunterLightningBurstFlicker_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
     Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
     animation.frame = entity->ext.headhunterEffect.frame + RandomNumberGenerator() % 3;
@@ -3130,7 +3130,7 @@ void HeadhunterLightningBurstFlicker_Update(struct EwramData_EntityData *entity)
  * @brief Apply stored lightning impact damage with effect type 8
  * and flags 0.
  */
-void HeadhunterLightningImpact_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void HeadhunterLightningImpact_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -3147,10 +3147,10 @@ void HeadhunterLightningImpact_DamagePlayerOnContact(struct EwramData_EntityData
  * @brief Randomize between two frames and remove after signed timer 7
  * or when the retained boss sets HEADHUNTER_FLAG_NO_CONTACT.
  */
-void HeadhunterLightningImpactFlicker_Update(struct EwramData_EntityData *entity)
+void HeadhunterLightningImpactFlicker_Update(struct Entity *entity)
 {
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
-    struct EwramData_EntityData *owner = entity->ext.headhunterEffect.source;
+    struct Entity *owner = entity->ext.headhunterEffect.source;
     Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
     animation.frame = RandomNumberGenerator() % 2 + entity->ext.headhunterEffect.frame;
     Anim_Update(entity);
@@ -3163,10 +3163,10 @@ void HeadhunterLightningImpactFlicker_Update(struct EwramData_EntityData *entity
  * @brief Create an orbiting particle with the supplied initial angle, an owner-
  * relative anchor and stored camera offsets.
  */
-void Headhunter_SpawnOrbitingParticle(struct EwramData_EntityData *owner, struct EwramData_EntityData *source, s32 x, s32 y, s32 speed)
+void Headhunter_SpawnOrbitingParticle(struct Entity *owner, struct Entity *source, s32 x, s32 y, s32 speed)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
-    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterOrbitingParticle_Update);
+    struct Entity *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterOrbitingParticle_Update);
     if (effect != NULL)
     {
         s32 graphics;
@@ -3194,7 +3194,7 @@ void Headhunter_SpawnOrbitingParticle(struct EwramData_EntityData *owner, struct
  * @brief Apply stored burst-shot damage with effect type 0x40
  * and flags 0. Same as PoisonWorm_DamagePlayerOnContact.
  */
-void HeadhunterBurstShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void HeadhunterBurstShot_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -3211,7 +3211,7 @@ void HeadhunterBurstShot_DamagePlayerOnContact(struct EwramData_EntityData *enti
  * @brief Apply stored attack-tip damage with effect type 0
  * and flags 1.
  */
-void HeadhunterAttackTip_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void HeadhunterAttackTip_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -3229,9 +3229,9 @@ void HeadhunterAttackTip_DamagePlayerOnContact(struct EwramData_EntityData *enti
  * boss coordinates, display the number on the tip and forward resolved damage
  * to the boss phase handler. Same as ManticoreTail_OnHit.
  */
-void HeadhunterAttackTip_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void HeadhunterAttackTip_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    struct EwramData_EntityData *headhunter = ENTITY_OWNER(entity);
+    struct Entity *headhunter = ENTITY_OWNER(entity);
     s32 oldX = headhunter->posX.whole;
     s32 oldY = headhunter->posY.whole;
     s16 damage;
@@ -3240,7 +3240,7 @@ void HeadhunterAttackTip_OnHit(struct EwramData_EntityData *entity, s32 attacker
     headhunter->posX.whole = entity->posX.whole;
     headhunter->posY.whole = entity->posY.whole;
     attackPower = Player_CalculateAttackPower(hit[2]);
-    damage = Hit_ResolveDamage(ENTITY_OWNER(entity), (struct EwramData_EntityData *)attacker, hit, attackPower);
+    damage = Hit_ResolveDamage(ENTITY_OWNER(entity), (struct Entity *)attacker, hit, attackPower);
     headhunter->posX.whole = oldX;
     headhunter->posY.whole = oldY;
     Entity_ShowDamage(entity, (s16)damage, 0);
@@ -3251,7 +3251,7 @@ void HeadhunterAttackTip_OnHit(struct EwramData_EntityData *entity, s32 attacker
  * @brief Apply stored attack-segment damage with effect type 0
  * and flags 1. Same as PopUpTrapSmall_OnPlayerContact.
  */
-void HeadhunterAttackSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void HeadhunterAttackSegment_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -3269,9 +3269,9 @@ void HeadhunterAttackSegment_DamagePlayerOnContact(struct EwramData_EntityData *
  * restore boss coordinates, display the number on that segment and forward
  * resolved damage to the boss phase handler. Same as ManticoreTail_OnHit.
  */
-void HeadhunterAttackSegment_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void HeadhunterAttackSegment_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    struct EwramData_EntityData *headhunter = ENTITY_OWNER(entity);
+    struct Entity *headhunter = ENTITY_OWNER(entity);
     s32 oldX = headhunter->posX.whole;
     s32 oldY = headhunter->posY.whole;
     s16 damage;
@@ -3280,7 +3280,7 @@ void HeadhunterAttackSegment_OnHit(struct EwramData_EntityData *entity, s32 atta
     headhunter->posX.whole = entity->posX.whole;
     headhunter->posY.whole = entity->posY.whole;
     attackPower = Player_CalculateAttackPower(hit[2]);
-    damage = Hit_ResolveDamage(ENTITY_OWNER(entity), (struct EwramData_EntityData *)attacker, hit, attackPower);
+    damage = Hit_ResolveDamage(ENTITY_OWNER(entity), (struct Entity *)attacker, hit, attackPower);
     headhunter->posX.whole = oldX;
     headhunter->posY.whole = oldY;
     Entity_ShowDamage(entity, (s16)damage, 0);
@@ -3291,7 +3291,7 @@ void HeadhunterAttackSegment_OnHit(struct EwramData_EntityData *entity, s32 atta
  * @brief Apply stored body contact damage with effect type 0 and
  * flags 1 only for phase 3; other phases use flags 0.
  */
-void Headhunter_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Headhunter_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage effect;
     effect.attack = entity->attack;
@@ -3310,9 +3310,9 @@ void Headhunter_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief Resolve and display root body damage, then forward it to
  * the phase-aware resolved-damage helper. Same as Manticore_OnHit.
  */
-void Headhunter_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Headhunter_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s16 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s16 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     Entity_ShowDamage(entity, (s16)damage, 0);
     Headhunter_ApplyResolvedDamage(entity, attacker, hit, damage);

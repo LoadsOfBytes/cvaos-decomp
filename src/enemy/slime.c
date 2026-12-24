@@ -27,10 +27,10 @@
 
 extern s32 __divsi3(s32, s32);
 
-void SlimeParticle_Update(struct EwramData_EntityData *);
-void Slime_UpdateDetach(struct EwramData_EntityData *);
-void Slime_DamagePlayerOnContact(struct EwramData_EntityData *);
-void Slime_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+void SlimeParticle_Update(struct Entity *);
+void Slime_UpdateDetach(struct Entity *);
+void Slime_DamagePlayerOnContact(struct Entity *);
+void Slime_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* Slime particle creation with bounded entity allocation. */
 
@@ -68,10 +68,10 @@ enum {
  * and facing and velocity biased by vx/vy. Stop on entity or graphics
  * allocation failure; remove a child whose graphics failed to load.
  */
-void Slime_SpawnParticles(struct EwramData_EntityData *entity, s32 count, s32 vx, s32 vy)
+void Slime_SpawnParticles(struct Entity *entity, s32 count, s32 vx, s32 vy)
 {
     s32 index;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     index = 0;
     if (index >= count)
         return;
@@ -139,7 +139,7 @@ s16 Slime_GetFloorCorrection(s32 x, s32 y)
  * signed rounding below: it implements division by 16 with truncation toward
  * zero. */
 
-void Slime_BeginSurfaceTurn(struct EwramData_EntityData *entity, u8 surface, s32 bias, u16 step)
+void Slime_BeginSurfaceTurn(struct Entity *entity, u8 surface, s32 bias, u16 step)
 {
     s16 current = entity->ext.slime.angle & 0x7FFF;
     s16 goal = sSlimeSurfaceTurnTargets[surface] & 0x7FFF;
@@ -176,7 +176,7 @@ enum {
  * position and interpolate the tangent angle. Return nonzero if the center
  * probe loses support.
  */
-s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
+s32 Slime_UpdateSurfaceSupport(struct Entity *entity, u16 step)
 {
     u16 angle = entity->ext.slime.angle;
     u16 roomY;
@@ -359,7 +359,7 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
  * begin floor/wall/ceiling turns at corners. On non-floor surfaces,
  * proximity and randomness may select the detach state.
  */
-void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
+void Slime_UpdateCrawl(struct Entity *entity)
 {
     u16 angle = entity->ext.slime.angle;
     u16 roomX;
@@ -542,7 +542,7 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
  * under gravity, emit particles on surface contact, then align and
  * recover to crawling.
  */
-void Slime_UpdateDetach(struct EwramData_EntityData *entity)
+void Slime_UpdateDetach(struct Entity *entity)
 {
     s32 baseSpeed = 0x8000;
     s32 flags;
@@ -638,7 +638,7 @@ static inline s32 Scale(s32 value, s32 scale)
  * surface normal and emit particles. Return nonzero when the scale
  * is exhausted; the dispatcher owns affine-slot cleanup.
  */
-s32 Slime_UpdateDeath(struct EwramData_EntityData *entity)
+s32 Slime_UpdateDeath(struct Entity *entity)
 {
     s32 angle = entity->ext.slime.angle + ANGLE_90;
     s32 timer;
@@ -699,7 +699,7 @@ s32 Slime_UpdateDeath(struct EwramData_EntityData *entity)
     return 0;
 }
 
-void EnemySlimeCreate(struct EwramData_EntityData *entity)
+void EnemySlimeCreate(struct Entity *entity)
 {
     u16 affine;
     s32 x;
@@ -757,7 +757,7 @@ void EnemySlimeCreate(struct EwramData_EntityData *entity)
     entity->state = SLIME_STATE_CRAWL;
 }
 
-void EnemySlimeUpdate(struct EwramData_EntityData *entity)
+void EnemySlimeUpdate(struct Entity *entity)
 {
     if (Enemy_PreUpdate(entity))
         return;
@@ -790,7 +790,7 @@ void EnemySlimeUpdate(struct EwramData_EntityData *entity)
  * @brief C13DC | Player_ApplyContactDamage with (attack, 0x40, 0, 0) at the
  * entity position.
  */
-void Slime_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Slime_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -807,7 +807,7 @@ void Slime_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief Mark the hit-reaction flag and apply enemy damage; on defeat drop
  * rewards, restore the palette and enter death SLIME_STATE_DEATH.
  */
-void Slime_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Slime_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     entity->ext.slime.flags |= SLIME_FLAG_HIT;
     if (Enemy_TakeDamage(entity, attacker, hit))
@@ -823,7 +823,7 @@ void Slime_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
  * @brief Accelerate and move the particle with speed cap 0x40000; request
  * deletion outside the expanded screen rectangle.
  */
-void SlimeParticle_Update(struct EwramData_EntityData *entity)
+void SlimeParticle_Update(struct Entity *entity)
 {
     EntityAccelerateAndMove(entity, 0x40000);
     if (!Entity_IsInRect(entity, -32, -32, 304, 224))

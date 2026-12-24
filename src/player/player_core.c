@@ -86,7 +86,7 @@ void DebugRoom_FrameHook(void)
  */
 void Player_MarkAttackContact(void)
 {
-    struct EwramData_EntityData *player;
+    struct Entity *player;
 
     player = gEwramData->playerState.player;
     player->ext.player.actionFlags |= PLAYER_ACTION_ATTACK_CONNECTED;
@@ -122,7 +122,7 @@ void Player_SetKnockbackVelocity(s32 vx, s32 vy)
  * @brief Append an entity and byte value to the seven-entry player queue when
  * capacity remains; otherwise do nothing.
  */
-void Player_QueueEntity(struct EwramData_EntityData *entity, u8 collisionFlags)
+void Player_QueueEntity(struct Entity *entity, u8 collisionFlags)
 {
     if (gEwramData->playerState.collisionQueueCount < 7)
     {
@@ -160,7 +160,7 @@ u8 Player_HasAbilityOneBased(s32 abilityIndexOneBased)
  */
 s32 Player_IsBusy(void)
 {
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     s32 speed;
 
     player = gEwramData->playerState.player;
@@ -245,7 +245,7 @@ s32 Player_IsBossTargetLowHp(void)
  * requested animation and reset the associated attack markers; return 1 only
  * when started.
  */
-s32 Player_TryStartAnimation(struct EwramData_EntityData *entity, u8 animationIndex, u8 flags)
+s32 Player_TryStartAnimation(struct Entity *entity, u8 animationIndex, u8 flags)
 {
     if (gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION)
     {
@@ -265,7 +265,7 @@ s32 Player_TryStartAnimation(struct EwramData_EntityData *entity, u8 animationIn
  * @brief Temporarily add signed byte offsets from drawOffsetX to position, draw the
  * entity and restore its full fixed-point coordinates.
  */
-void Player_DrawWithOffset(struct EwramData_EntityData *entity)
+void Player_DrawWithOffset(struct Entity *entity)
 {
     s32 oldX;
     s32 oldY;
@@ -292,7 +292,7 @@ void ButtonConfig_ResetDefaultsWrapper(void)
 /**
  * @brief Toggle horizontal flip for one entity draw, then restore it.
  */
-void Player_DrawMirrored(struct EwramData_EntityData *entity)
+void Player_DrawMirrored(struct Entity *entity)
 {
     entity->flipX ^= 1;
     Sprite_DrawEntity(entity);
@@ -482,7 +482,7 @@ void Player_ApplyContactDamage(struct PlayerContactDamage *contactDamage)
  * @brief Refresh the counter of an existing entity in the four-entry player
  * list or use the first free slot; return 0 only when full and absent.
  */
-s32 Player_TrackEntity(struct EwramData_EntityData *entity)
+s32 Player_TrackEntity(struct Entity *entity)
 {
     s32 i;
     s32 freeSlot;
@@ -519,13 +519,13 @@ s32 Player_TrackEntity(struct EwramData_EntityData *entity)
  * @brief Process status-escape input, status countdowns and stat penalties,
  * then apply equipment-dependent MP regeneration or drain.
  */
-void Player_UpdateStatusAndRegen(struct EwramData_EntityData *entity)
+void Player_UpdateStatusAndRegen(struct Entity *entity)
 {
     s32 playerNewInput;
     s32 amount;
     s32 i;
-    struct EwramData_EntityData *dust;
-    struct EwramData_EntityData *shard;
+    struct Entity *dust;
+    struct Entity *shard;
 
     playerNewInput = gEwramData->inputData.playerNewInput & (KEY_DOWN | KEY_UP | KEY_LEFT | KEY_RIGHT | KEY_B | KEY_A);
     if (gEwramData->playerStatus.petrifyCounter != 0)
@@ -647,7 +647,7 @@ void Player_RecalculateAttackDefense(void)
  * @brief Attach the indexed status icon, converge its horizontal oscillation on
  * the player and delete it when the corresponding status timer clears.
  */
-void PlayerStatusIcon_Update(struct EwramData_EntityData *entity)
+void PlayerStatusIcon_Update(struct Entity *entity)
 {
     s32 shake;
     s32 playerX;
@@ -714,7 +714,7 @@ s32 PlayerState_GetUnusedHalfword(void)
 void Player_PruneTrackedEntities(void)
 {
     s32 i;
-    struct EwramData_EntityData **tracked;
+    struct Entity **tracked;
     u8 *counters;
 
     counters = gEwramData->playerState.trackedEntityRefreshCounters;
@@ -940,7 +940,7 @@ void Player_ConsumeMP(s32 amount)
  * its collision-callback table in callbacks and return 1; otherwise
  * return 0. Player world collision consults this object.
  */
-s32 Player_RegisterSolidObject(struct EwramData_EntityData *entity, const struct SolidObjectCallbackStorage *callbackTable)
+s32 Player_RegisterSolidObject(struct Entity *entity, const struct SolidObjectCallbackStorage *callbackTable)
 {
     if (gEwramData->playerState.solidObject == NULL)
     {
@@ -996,7 +996,7 @@ s32 SolidObject_NoCarry(void)
  */
 void Player_SpawnStatusIcon(s32 statusIndex)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     if (gEwramData->playerStatus.statusEffectTimers[statusIndex] == 0)
     {
@@ -1062,13 +1062,13 @@ void Player_UnusedStub3(void)
  * weapons, fists): load the weapon sprite and sound, follow the owner
  * and take attack boxes from the animation frames until it ends.
  */
-void WeaponMelee_Update(struct EwramData_EntityData *entity)
+void WeaponMelee_Update(struct Entity *entity)
 {
     s32 gfx;
     s32 type;
     s32 index;
-    struct EwramData_EntityData *owner;
-    struct EwramData_EntityData *spawner;
+    struct Entity *owner;
+    struct Entity *spawner;
     const struct WeaponInfo *attackerInfo;
     u32 paletteSlot;
     u8 frame;
@@ -1190,14 +1190,14 @@ void WeaponMelee_Update(struct EwramData_EntityData *entity)
  * (angle step swingSpeed for subState updates) while stepping up to 3 px
  * forward, taking frame attack boxes; free the affine slot on exit.
  */
-void WeaponHeavy_Update(struct EwramData_EntityData *entity)
+void WeaponHeavy_Update(struct Entity *entity)
 {
     const struct WeaponInfo *info;
     s32 gfx;
     s32 type;
     s32 index;
-    struct EwramData_EntityData *owner;
-    struct EwramData_EntityData *spawner;
+    struct Entity *owner;
+    struct Entity *spawner;
     const struct WeaponInfo *attackerInfo;
     u16 affineIndex;
     u16 step;
@@ -1371,7 +1371,7 @@ void WeaponHeavy_Update(struct EwramData_EntityData *entity)
  * gravity, bounce once with sound 0x14F, then drift until it leaves
  * the screen.
  */
-void Effect_UpdateGunCasing(struct EwramData_EntityData *entity)
+void Effect_UpdateGunCasing(struct Entity *entity)
 {
     s32 tile;
     s32 solid;
@@ -1446,7 +1446,7 @@ void Effect_UpdateGunCasing(struct EwramData_EntityData *entity)
     }
 }
 
-static inline void WeaponGun_SetAttackBox(struct EwramData_EntityData *entity, s32 box)
+static inline void WeaponGun_SetAttackBox(struct Entity *entity, s32 box)
 {
     HitBox_SetAttackRaw(entity, box);
 }
@@ -1457,15 +1457,15 @@ static inline void WeaponGun_SetAttackBox(struct EwramData_EntityData *entity, s
  * update, stop at a wall with a spark and sound 0x14E, and end with
  * the animation or when the owner attack flag clears.
  */
-void WeaponGun_Update(struct EwramData_EntityData *entity)
+void WeaponGun_Update(struct Entity *entity)
 {
     s16 push;
     s32 gfx;
     s32 type;
     s32 index;
-    struct EwramData_EntityData *owner;
-    struct EwramData_EntityData *child;
-    struct EwramData_EntityData *spawner;
+    struct Entity *owner;
+    struct Entity *child;
+    struct Entity *spawner;
     const struct WeaponInfo *info;
     const struct WeaponInfo *attackerInfo;
     s16 roomY;
@@ -1634,17 +1634,17 @@ void WeaponGun_Update(struct EwramData_EntityData *entity)
  * (Valmanway): follow the owner without a player attack animation and
  * take frame attack boxes while the weapon stays equipped.
  */
-void WeaponValmanway_Update(struct EwramData_EntityData *entity)
+void WeaponValmanway_Update(struct Entity *entity)
 {
     s32 gfx;
     s32 type;
     s32 index;
-    struct EwramData_EntityData *owner;
+    struct Entity *owner;
     const struct WeaponInfo *attackerInfo;
     s32 paletteSlot;
     u8 frame;
     u8 *ownerSlot;
-    struct EwramData_EntityData *spawner;
+    struct Entity *spawner;
 
     owner = entity->ext.weapon.owner;
 
@@ -1762,7 +1762,7 @@ void WeaponValmanway_Update(struct EwramData_EntityData *entity)
  * sWeaponAttackUpdateFuncs indexed by the weapon type (info attackAnimKind), store it in
  * playerState.weaponEntities[slot] with owner and facing, and return it.
  */
-struct EwramData_EntityData *Weapon_CreateAttackEntity(struct EwramData_EntityData *entity)
+struct Entity *Weapon_CreateAttackEntity(struct Entity *entity)
 {
     const struct WeaponInfo *attackerInfo;
 
@@ -1788,9 +1788,9 @@ struct EwramData_EntityData *Weapon_CreateAttackEntity(struct EwramData_EntityDa
  * use the second attack box of his current frame and play a random
  * voice after 10 updates; delete when his attack flag clears.
  */
-void JuliusWhipAttack_Update(struct EwramData_EntityData *entity)
+void JuliusWhipAttack_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner;
+    struct Entity *owner;
 
     owner = entity->ext.weapon.owner;
 
@@ -1845,7 +1845,7 @@ void JuliusWhipAttack_Update(struct EwramData_EntityData *entity)
  * @brief Create the whip strike hit entity in playerState.weaponEntities[slot]
  * with owner and facing, and return it.
  */
-struct EwramData_EntityData *Julius_CreateWhipAttackEntity(struct EwramData_EntityData *entity)
+struct Entity *Julius_CreateWhipAttackEntity(struct Entity *entity)
 {
     gEwramData->playerState.weaponEntities[entity->ext.player.weaponSlot] = EntityCreateInRange(ENTITY_SLOT_WEAPON_FIRST, ENTITY_SLOT_WEAPON_LAST, JuliusWhipAttack_Update);
 
@@ -1952,7 +1952,7 @@ s32 Weapon_KeepsAttackOnLanding(void)
  * 0x80000 (used by the dive-attack rebound), restricted to the
  * selected target when gameState.linkPlay is set.
  */
-void WeaponAttack_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker)
+void WeaponAttack_OnHit(struct Entity *entity, struct Entity *attacker)
 {
     if (!(gEwramData->gameState.linkPlay) || (attacker == gEwramData->playerState.selectedTarget))
     {
@@ -1964,7 +1964,7 @@ void WeaponAttack_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
  * @brief Gun hit callback: disable further hits, mark the shot as stopped
  * and set the player contact flag as WeaponAttack_OnHit.
  */
-void WeaponGun_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker)
+void WeaponGun_OnHit(struct Entity *entity, struct Entity *attacker)
 {
     entity->hit.flags |= HIT_NO_ATTACK;
     entity->ext.weaponGun.stopped = 1;
@@ -1979,9 +1979,9 @@ void WeaponGun_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entit
  * @brief Draw the gun sprite at the owner position offset by velY,
  * restoring the extended hit position afterwards.
  */
-void WeaponGun_Draw(struct EwramData_EntityData *entity)
+void WeaponGun_Draw(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner;
+    struct Entity *owner;
     s32 oldX;
     s32 oldY;
 
@@ -2016,9 +2016,9 @@ static inline s8 RedSoul_FindFreeSlot()
  * register it in the first free active red soul slot (owner, slot index,
  * count); NULL when no entity or list slot is free.
  */
-struct EwramData_EntityData *RedSoul_CreateEntity(struct EwramData_EntityData *owner, EntityFunc update)
+struct Entity *RedSoul_CreateEntity(struct Entity *owner, EntityFunc update)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     s8 slot;
 
     entity = EntityCreateInRange(ENTITY_SLOT_WEAPON_FIRST, ENTITY_SLOT_WEAPON_LAST, update);
@@ -2052,7 +2052,7 @@ struct EwramData_EntityData *RedSoul_CreateEntity(struct EwramData_EntityData *o
 void RedSoul_CancelAll(void)
 {
     s8 i;
-    struct EwramData_EntityData *soul;
+    struct Entity *soul;
 
     for (i = 0; i < 8; i++)
     {
@@ -2133,10 +2133,10 @@ static inline s32 RedSoul_NoneActive()
  * frame, and show the entry selected by subState. Delete when no red
  * soul is active or the source slot is empty.
  */
-void RedSoulTrail_Update(struct EwramData_EntityData *entity)
+void RedSoulTrail_Update(struct Entity *entity)
 {
     u16 *posHistory;
-    struct EwramData_EntityData *source;
+    struct Entity *source;
     u8 *frameHistory;
     s32 noneActive;
     s32 i;
@@ -2182,11 +2182,11 @@ void RedSoulTrail_Update(struct EwramData_EntityData *entity)
  * position and frame `delay` updates late from an 8-entry history,
  * primed with the current state. Return NULL on failure.
  */
-struct EwramData_EntityData *RedSoul_CreateTrailCopy(struct EwramData_EntityData *entity, u8 delay)
+struct Entity *RedSoul_CreateTrailCopy(struct Entity *entity, u8 delay)
 {
     s32 tileSlot;
     u32 i;
-    struct EwramData_EntityData *trail;
+    struct Entity *trail;
     struct SpriteSheet *sheet;
     u8 *frameHistory;
 
@@ -2229,7 +2229,7 @@ struct EwramData_EntityData *RedSoul_CreateTrailCopy(struct EwramData_EntityData
  * @brief Move the entity down in 8 px steps (up to five probes) onto the
  * first floor. Return 1 when it landed and is not embedded, else 0.
  */
-s32 Entity_DropToFloor(struct EwramData_EntityData *entity)
+s32 Entity_DropToFloor(struct Entity *entity)
 {
     s32 i;
     s32 found;
@@ -2268,10 +2268,10 @@ s32 Entity_DropToFloor(struct EwramData_EntityData *entity)
  * gone or reused; when the target HP is not positive, set
  * targetDead to signal the owner instead.
  */
-void RedSoulAnchor_Update(struct EwramData_EntityData *entity)
+void RedSoulAnchor_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *follower;
-    struct EwramData_EntityData *target;
+    struct Entity *follower;
+    struct Entity *target;
     s32 noneActive;
 
     follower = ENTITY_OWNER(entity);
@@ -2306,16 +2306,16 @@ void RedSoulAnchor_Update(struct EwramData_EntityData *entity)
  * 
  * @param entity To document
  */
-void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
+void Skill_EvilButcher_Ripper_Use(struct Entity *entity)
 {
     s32 push;
-    struct EwramData_EntityData *anchor;
-    struct EwramData_EntityData *owner;
+    struct Entity *anchor;
+    struct Entity *owner;
     const struct BladeSoulVariant *info;
     u16 affineIndex;
     s16 roomY;
     s16 roomX;
-    struct EwramData_EntityData *target;
+    struct Entity *target;
 
     info = &sBladeSoulVariants[entity->ext.redSoul.param];
 
@@ -2486,9 +2486,9 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
  * caster's head, spinning; it decelerates, turns back and accelerates up
  * to 8 px/frame, and is freed off screen.
  */
-void SkillBoomerangProjectileUpdate(struct EwramData_EntityData *entity)
+void SkillBoomerangProjectileUpdate(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner;
+    struct Entity *owner;
     u16 affineIndex;
 
     switch (entity->state)
@@ -2571,10 +2571,10 @@ void SkillBoomerangProjectileUpdate(struct EwramData_EntityData *entity)
  * @brief Affine trail sprite created by SkillAxeArmorUse that copies the owner
  * frame and follows its position history.
  */
-void SkillAxeArmorTrailUpdate(struct EwramData_EntityData *entity)
+void SkillAxeArmorTrailUpdate(struct Entity *entity)
 {
     s32 i;
-    struct EwramData_EntityData *owner;
+    struct Entity *owner;
     u16 *history;
     u16 affineIndex;
 
@@ -2639,11 +2639,11 @@ void SkillAxeArmorTrailUpdate(struct EwramData_EntityData *entity)
  * 
  * @param entity To document
  */
-void SkillAxeArmorUse(struct EwramData_EntityData *entity)
+void SkillAxeArmorUse(struct Entity *entity)
 {
     s32 i;
-    struct EwramData_EntityData *child;
-    struct EwramData_EntityData *owner;
+    struct Entity *child;
+    struct Entity *owner;
     u16 affineIndex;
 
     switch (entity->state)
@@ -2764,7 +2764,7 @@ static inline s16 ProjectileIntegerDelta(s32 targetFixed, s32 originInteger)
     return delta;
 }
 
-static inline s32 Entity_IsNotFlippedX(struct EwramData_EntityData *entity)
+static inline s32 Entity_IsNotFlippedX(struct Entity *entity)
 {
     return entity->flipX == 0;
 }
@@ -2773,7 +2773,7 @@ static inline s32 Entity_IsNotFlippedX(struct EwramData_EntityData *entity)
  * @brief Unreferenced: initialize, steer, move, and release a homing red-soul
  * projectile.
  */
-void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
+void HomingSoulProjectile_Update(struct Entity *entity)
 {
     u32 nearestDistanceSquared;
     s32 initialTargetX;
@@ -2790,11 +2790,11 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
     s32 targetY;
     s32 targetX;
     s32 targetIndex;
-    struct EwramData_EntityData *owner;
-    struct EwramData_EntityData *target;
-    struct EwramData_EntityData *player;
-    struct EwramData_EntityData *selectedTarget;
-    struct EwramData_EntityData *nearestTarget;
+    struct Entity *owner;
+    struct Entity *target;
+    struct Entity *player;
+    struct Entity *selectedTarget;
+    struct Entity *nearestTarget;
     struct SoulGraphicsResources *graphicsEntry;
     struct SoulGraphicsResources *graphicsTable;
     u16 affineSlot;
@@ -2968,9 +2968,9 @@ enum {
  * 
  * @param entity To document
  */
-void SkillChronomageUse(struct EwramData_EntityData *entity)
+void SkillChronomageUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner;
+    struct Entity *owner;
     struct SoulGraphicsResources *info;
     struct SoulGraphicsResources *infos;
     u16 affineIndex;
@@ -3088,7 +3088,7 @@ void SkillChronomageUse(struct EwramData_EntityData *entity)
  * animation frame (mirrored by the flip flags) as 16.16 screen
  * coordinates into x/y and return 1; return 0 without boxes.
  */
-s32 Sprite_GetFirstBoxCenter(struct EwramData_EntityData *entity, u32 *outX, u32 *outY)
+s32 Sprite_GetFirstBoxCenter(struct Entity *entity, u32 *outX, u32 *outY)
 {
     struct SpriteBox *boxes;
     s16 x;
@@ -3123,14 +3123,14 @@ s32 Sprite_GetFirstBoxCenter(struct EwramData_EntityData *entity, u32 *outX, u32
  * 
  * @param entity To document
  */
-void SkillValkyrieUse(struct EwramData_EntityData *entity)
+void SkillValkyrieUse(struct Entity *entity)
 {
     s32 baseY;
     s32 y;
     s32 baseX;
     s32 x;
     s32 offsetX;
-    struct EwramData_EntityData *anchor;
+    struct Entity *anchor;
     struct SoulGraphicsResources *info;
     struct SoulGraphicsResources *infos;
     struct SpriteBox *boxes;
@@ -3233,13 +3233,13 @@ enum {
  * 
  * @param entity To document
  */
-void SkillKillerDollUse(struct EwramData_EntityData *entity)
+void SkillKillerDollUse(struct Entity *entity)
 {
     s16 pushUp;
     s16 pushDown;
     s32 newX;
     s32 friction;
-    struct EwramData_EntityData *anchor;
+    struct Entity *anchor;
     struct SoulGraphicsResources *info;
     struct SoulGraphicsResources *infos;
     s16 roomY;
@@ -3387,9 +3387,9 @@ enum {
  * 
  * @param entity To document
  */
-void SkillNemesisUse(struct EwramData_EntityData *entity)
+void SkillNemesisUse(struct Entity *entity)
 {
-    struct EwramData_EntityData *anchor;
+    struct Entity *anchor;
     struct SoulGraphicsResources *info;
     struct SoulGraphicsResources *infos;
 

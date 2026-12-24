@@ -48,7 +48,7 @@ enum {
  * @brief Move the list cursor or change the quantity; return 0 nothing, 1
  * quantity changed, 2 cursor moved, 3 list scrolled.
  */
-s32 Shop_HandleListInput(struct GameState *owner, struct EwramData_EntityData *menu, void *unused, u8 *list, s32 input)
+s32 Shop_HandleListInput(struct GameState *owner, struct Entity *menu, void *unused, u8 *list, s32 input)
 {
     const struct ShopStockEntry *entry;
     s32 owned;
@@ -265,7 +265,7 @@ static inline u8 ShopItemAt(u8 *items, s32 row)
  * @brief Draw the visible list rows and the selected entry details (owned
  * count, description, icon, stat preview) and the scroll arrows.
  */
-void Shop_DrawList(struct GameState *owner, struct EwramData_EntityData *menu, struct PlayerStatus *stats, struct ShopList *list, s32 mode)
+void Shop_DrawList(struct GameState *owner, struct Entity *menu, struct PlayerStatus *stats, struct ShopList *list, s32 mode)
 {
     s32 i;
     s32 row;
@@ -479,7 +479,7 @@ struct EquippedArmorIds {
  * @brief Sell the selected quantity (unequipping when needed), add the gold
  * and rebuild the sell list.
  */
-void Shop_SellItem(struct GameState *owner, struct EwramData_EntityData *menu, struct PlayerStatus *stats, s32 index)
+void Shop_SellItem(struct GameState *owner, struct Entity *menu, struct PlayerStatus *stats, s32 index)
 {
     const struct ShopStockEntry *entry = &sShopStock[index];
     u8 count = owner->shopRowQuantities[menu->ext.shopPage.cursor];
@@ -545,7 +545,7 @@ void Shop_SellItem(struct GameState *owner, struct EwramData_EntityData *menu, s
  * @brief Buy the selected quantity, pay its price and reset the row quantity to
  * one.
  */
-void Shop_BuyItem(struct GameState *owner, struct EwramData_EntityData *menu, struct PlayerStatus *stats, s32 index)
+void Shop_BuyItem(struct GameState *owner, struct Entity *menu, struct PlayerStatus *stats, s32 index)
 {
     const struct ShopStockEntry *entry = &sShopStock[index];
     s32 count = owner->shopRowQuantities[menu->ext.shopPage.cursor];
@@ -584,7 +584,7 @@ void Shop_BuyItem(struct GameState *owner, struct EwramData_EntityData *menu, st
  * 999999, buying keeps the count at most 9 and the gold covers the price
  * (8/10 with the discount).
  */
-s32 Shop_CanTrade(struct GameState *owner, struct EwramData_EntityData *menu, struct PlayerStatus *stats, s32 index)
+s32 Shop_CanTrade(struct GameState *owner, struct Entity *menu, struct PlayerStatus *stats, s32 index)
 {
     const struct ShopStockEntry *entry = &sShopStock[index];
     s32 owned = Inventory_GetOwnedCount(entry->type, entry->id);
@@ -663,7 +663,7 @@ static inline u8 *ShopFlags(struct GameState *s)
  * @brief Set up the item list page for buying or selling (building the sell
  * list) and draw it.
  */
-void Shop_OpenList(struct GameState *shop, struct EwramData_EntityData *page)
+void Shop_OpenList(struct GameState *shop, struct Entity *page)
 {
     struct PlayerStatus *stats;
     s32 i;
@@ -717,7 +717,7 @@ struct ShopList;
 #undef SELL_LIST
 #define SELL_LIST ((struct ShopList *)&gEwramData->sharedScratchBuffer[0x200])
 
-static inline u8 ShopItem(u8 *items, struct EwramData_EntityData *menu)
+static inline u8 ShopItem(u8 *items, struct Entity *menu)
 {
     return items[menu->ext.shopPage.cursor];
 }
@@ -726,7 +726,7 @@ static inline u8 ShopItem(u8 *items, struct EwramData_EntityData *menu)
  * @brief Handle the item list and the yes/no confirmation; sell or buy the
  * selected item on yes. Return nonzero when the list is closed.
  */
-s32 Shop_UpdateList(struct GameState *owner, struct EwramData_EntityData *menu)
+s32 Shop_UpdateList(struct GameState *owner, struct Entity *menu)
 {
     struct PlayerStatus *stats = &gEwramData->playerStatus;
     s32 input = gEwramData->inputData.repeatedInput;

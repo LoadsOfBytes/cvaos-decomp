@@ -76,20 +76,20 @@ static inline s32 TestBits(s32 value, s32 bits)
     return value & bits;
 }
 
-static inline void Entity_AddY(struct EwramData_EntityData *entity, s16 dy)
+static inline void Entity_AddY(struct Entity *entity, s16 dy)
 {
     entity->posY.split.pixel += dy;
 }
 
-extern void (*const sPlayerInitFuncs[])(struct EwramData_EntityData *);
+extern void (*const sPlayerInitFuncs[])(struct Entity *);
 extern const EntityFunc sPlayerUpdateFuncs[];
 
-s32 Soma_TryAirJump(struct EwramData_EntityData *entity);
-void Soma_TryStartDiveAttack(struct EwramData_EntityData *entity);
-void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity);
-void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity);
-void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity);
-void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity);
+s32 Soma_TryAirJump(struct Entity *entity);
+void Soma_TryStartDiveAttack(struct Entity *entity);
+void Soma_UpdateVerticalMovement(struct Entity *entity);
+void Soma_UpdateVerticalMovement(struct Entity *entity);
+void Soma_UpdateVerticalMovement(struct Entity *entity);
+void Soma_UpdateVerticalMovement(struct Entity *entity);
 
 /**
  * @brief When currentLevel is zero, initialize equipment, inventory,
@@ -131,7 +131,7 @@ void Player_InitNewGameIfNeeded(void)
  * @brief Initialize the character-0 player entity graphics, palette, animation,
  * body box, draw callback and contact setup. Entry 0 of sPlayerInitFuncs.
  */
-void Soma_InitEntity(struct EwramData_EntityData *entity)
+void Soma_InitEntity(struct Entity *entity)
 {
     s32 gfx;
     s32 palette;
@@ -167,7 +167,7 @@ void Soma_InitEntity(struct EwramData_EntityData *entity)
  * @brief Initialize the character-1 player entity, level/equipment, graphics,
  * palettes and linked weapon setup. Entry 1 of sPlayerInitFuncs.
  */
-void Julius_InitEntity(struct EwramData_EntityData *entity)
+void Julius_InitEntity(struct Entity *entity)
 {
     s32 gfx;
     s32 i;
@@ -226,7 +226,7 @@ void Julius_InitEntity(struct EwramData_EntityData *entity)
  */
 void Player_Create(s32 unused)
 {
-    struct EwramData_EntityData *player;
+    struct Entity *player;
 
     gEwramData->playerState.nbrActiveRedSoulEntities = 0;
     gEwramData->playerState.weaponGfx = -1;
@@ -273,7 +273,7 @@ void Player_Create(s32 unused)
 
 /* Player collision with the tile map, the carrying object and moving platforms. */
 
-static inline void PlayerCollision(struct EwramData_EntityData *entity)
+static inline void PlayerCollision(struct Entity *entity)
 {
     s32 flag = 0;
     u16 left = 0;
@@ -290,7 +290,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
     s32 count;
     s32 i;
     u32 flagsA, flagsB, flagsC, flagsD, flagsE;
-    struct EwramData_EntityData *object;
+    struct Entity *object;
     s32 keepAttack;
 
     gIwramData.objectFloorContact = 0;
@@ -314,7 +314,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
 
         if (object != NULL)
         {
-            s32 (*push)(struct EwramData_EntityData *, s16, s16) = FUNCS(object)->push;
+            s32 (*push)(struct Entity *, s16, s16) = FUNCS(object)->push;
 
             if (Player_GetSolidObjectFlags() & 1)
                 useObjects = 0;
@@ -621,7 +621,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
  * @brief Resolve Soma collision against the tile map, carrying-object callbacks
  * and moving platforms through the existing inline reconstruction.
  */
-void Soma_ResolveWorldCollision(struct EwramData_EntityData *entity)
+void Soma_ResolveWorldCollision(struct Entity *entity)
 {
     PlayerCollision(entity);
 }
@@ -632,7 +632,7 @@ void Soma_ResolveWorldCollision(struct EwramData_EntityData *entity)
  * at +-8 px from the sSomaOffsets offsets. A wall bounce reverses and
  * quarters velX unless HURT; sets TOUCHING_WALL.
  */
-void Soma_ResolveBatExitCollision(struct EwramData_EntityData *entity)
+void Soma_ResolveBatExitCollision(struct Entity *entity)
 {
     u16 x = GetEntityRoomXPositionInteger(entity);
     u16 y = GetEntityRoomYPositionInteger(entity);
@@ -774,7 +774,7 @@ static inline s32 HardFloor(void)
  * floor probes at three columns, through the carrying-object hooks.
  * Keeps the airborne flag set and preserves unset-probe behavior.
  */
-void Soma_ResolveBatFormCollision(struct EwramData_EntityData *entity)
+void Soma_ResolveBatFormCollision(struct Entity *entity)
 {
     s32 hits = 0;
     s16 x;
@@ -917,7 +917,7 @@ void Soma_ResolveBatFormCollision(struct EwramData_EntityData *entity)
  * animation 0x25, shake the screen, stop motion, enter PLAYER_STATE_CEILING_IMPACT and
  * return 1; otherwise return 0. It is not a hard-landing handler.
  */
-s32 Soma_TryCeilingImpact(struct EwramData_EntityData *entity)
+s32 Soma_TryCeilingImpact(struct Entity *entity)
 {
     struct PlayerBodyBox box;
     s32 pal;
@@ -953,7 +953,7 @@ s32 Soma_TryCeilingImpact(struct EwramData_EntityData *entity)
 /* Soma_TryStartDiveAttack. */
 
 /* Animation switch as in Soma_UpdateStatusReaction, with the sSomaAirborneBodyBox hitbox and flag 1. */
-static inline void SetSlideAnim(struct EwramData_EntityData *entity, s32 anim)
+static inline void SetSlideAnim(struct Entity *entity, s32 anim)
 {
     struct PlayerBodyBox box = sSomaAirborneBodyBox[0];
     s32 pal;
@@ -980,7 +980,7 @@ static inline void SetSlideAnim(struct EwramData_EntityData *entity, s32 anim)
  * animation 0x26/0x27 and attack box by speed, and sound 0xA9.
  * The old slide description was incorrect.
  */
-void Soma_TryStartDiveAttack(struct EwramData_EntityData *entity)
+void Soma_TryStartDiveAttack(struct Entity *entity)
 {
     struct EwramData *ew;
     u16 key;
@@ -1032,7 +1032,7 @@ void Soma_TryStartDiveAttack(struct EwramData_EntityData *entity)
     PlaySong(0xA9);
 }
 
-static inline void SetBox(struct EwramData_EntityData *entity, s16 n)
+static inline void SetBox(struct Entity *entity, s16 n)
 {
     struct PlayerBodyBox box = sSomaAirborneBodyBox[0];
     entity->ext.player.requestedAnim = n;
@@ -1044,7 +1044,7 @@ static inline void SetBox(struct EwramData_EntityData *entity, s16 n)
  * upward (velY -0x38000), set LAUNCHED_UP, clear AIR_JUMP_USED, play sound 0xB9 and return
  * to PLAYER_STATE_NORMAL; otherwise set ACTION_LOCK_WALK.
  */
-void Soma_UpdateDiveAttack(struct EwramData_EntityData *entity)
+void Soma_UpdateDiveAttack(struct Entity *entity)
 {
     if (entity->ext.player.actionFlags & PLAYER_ACTION_SUBMERGED)
     {
@@ -1076,7 +1076,7 @@ void Soma_UpdateDiveAttack(struct EwramData_EntityData *entity)
 #define BOX(i) ((i) ? sSomaAirborneBodyBox[0] : sSomaStandingBodyBox[0])
 
 /* Animation switch with hitbox and palette, as in Soma_TryCeilingImpact. */
-static inline void SetAnim(struct EwramData_EntityData *entity, u8 anim, s32 mode, s32 boxIndex)
+static inline void SetAnim(struct Entity *entity, u8 anim, s32 mode, s32 boxIndex)
 {
     struct PlayerBodyBox box;
 
@@ -1106,7 +1106,7 @@ static inline void SetAnim(struct EwramData_EntityData *entity, u8 anim, s32 mod
  * ceiling/floor and moving-platform probes, landing behavior,
  * animation, body box and palette under the existing flag guards.
  */
-void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
+void Soma_UpdateVerticalMovement(struct Entity *entity)
 {
     u16 corr = 0;
     s16 cs;
@@ -1370,7 +1370,7 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
  * air state (SWIMMING, or neither AIR_JUMP_USED nor IN_CURRENT) start the extra jump with
  * its hit box, sound 0xB9 and upward velocity. Return 1 when started.
  */
-s32 Soma_TryAirJump(struct EwramData_EntityData *entity)
+s32 Soma_TryAirJump(struct Entity *entity)
 {
     struct PlayerBodyBox box;
     u16 zero;
@@ -1409,7 +1409,7 @@ s32 Soma_TryAirJump(struct EwramData_EntityData *entity)
  * and additional airborne jump input under the existing flags.
  * Retain the helper fallback, timing windows and movement variants.
  */
-void Soma_HandleJumpInput(struct EwramData_EntityData *entity)
+void Soma_HandleJumpInput(struct Entity *entity)
 {
     u32 flags = entity->ext.player.actionFlags;
     u32 zero;
@@ -1497,7 +1497,7 @@ void Soma_HandleJumpInput(struct EwramData_EntityData *entity)
  * flag adjustments, then call Soma vertical movement. Return early
  * under HIGH_JUMP; preserve the asymmetric speed thresholds.
  */
-void Soma_UpdateJumpControl(struct EwramData_EntityData *entity)
+void Soma_UpdateJumpControl(struct Entity *entity)
 {
     struct EwramData *ew = gEwramData;
 
@@ -1538,7 +1538,7 @@ void Soma_UpdateJumpControl(struct EwramData_EntityData *entity)
 
 /* Animation switch of the player states (as SetPlayerAnim in
  * this file) with the hitbox copied from table[0]. */
-static inline void SetPlayerAnimBox2(struct EwramData_EntityData *entity, u8 anim, const struct PlayerBodyBox *table)
+static inline void SetPlayerAnimBox2(struct Entity *entity, u8 anim, const struct PlayerBodyBox *table)
 {
     struct PlayerBodyBox box = table[0];
     s32 pal;
@@ -1563,10 +1563,10 @@ static inline void SetPlayerAnimBox2(struct EwramData_EntityData *entity, u8 ani
  * create and register its entity and deduct MP. Unless noAnim,
  * apply cast animation/motion and enter casting PLAYER_STATE_SKILL_CAST.
  */
-void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
+void Soma_CastEquippedRedSoul(struct Entity *entity, s32 noAnim)
 {
     const struct RedSoulInfo *info = RedSoul_GetInfo(gEwramData->playerStatus.equippedRedSoul);
-    struct EwramData_EntityData *soul;
+    struct Entity *soul;
     s8 slot;
     u8 anim;
 
@@ -1659,7 +1659,7 @@ void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
  * start the weapon helper and choose standing/crouching/air animation
  * and box, then enter weapon attack PLAYER_STATE_WEAPON_ATTACK under existing guards.
  */
-void Soma_HandleWeaponAttackInput(struct EwramData_EntityData *entity)
+void Soma_HandleWeaponAttackInput(struct Entity *entity)
 {
     if (gEwramData->playerState.actionLockFlags & ACTION_LOCK_WEAPON_ATTACK)
         return;
@@ -1695,7 +1695,7 @@ void Soma_HandleWeaponAttackInput(struct EwramData_EntityData *entity)
  * crossing zero, recover on landing or tile/animation completion and
  * allow the existing ability-gated jump cancel. Update vertical motion.
  */
-void Soma_UpdateKnockback(struct EwramData_EntityData *entity)
+void Soma_UpdateKnockback(struct Entity *entity)
 {
     s32 old, new;
     s32 hit;
@@ -1744,7 +1744,7 @@ void Soma_UpdateKnockback(struct EwramData_EntityData *entity)
  * impulse velocities. Select animation 0x11, damp horizontal motion,
  * recover on landing/completion and update vertical motion.
  */
-void Soma_UpdateKnockbackFromImpulse(struct EwramData_EntityData *entity)
+void Soma_UpdateKnockbackFromImpulse(struct Entity *entity)
 {
     struct PlayerBodyBox box;
     s32 pal;
@@ -1798,7 +1798,7 @@ void Soma_UpdateKnockbackFromImpulse(struct EwramData_EntityData *entity)
 
 /* Switch the player animation (with hitbox and palette from the per-animation
  * tables) unless ACTION_LOCK_ANIMATION or it is already active. */
-static inline void SetPlayerAnim(struct EwramData_EntityData *entity, s32 anim)
+static inline void SetPlayerAnim(struct Entity *entity, s32 anim)
 {
     struct PlayerBodyBox box = sSomaStandingBodyBox[0];
     s32 pal;
@@ -1823,7 +1823,7 @@ static inline void SetPlayerAnim(struct EwramData_EntityData *entity, s32 anim)
  * Select animation 0x49/0x4A from the existing status flag, stop
  * grounded horizontal motion and update vertical movement.
  */
-void Soma_UpdateStatusReaction(struct EwramData_EntityData *entity)
+void Soma_UpdateStatusReaction(struct Entity *entity)
 {
     u16 x;
     s16 y;
@@ -1855,7 +1855,7 @@ void Soma_UpdateStatusReaction(struct EwramData_EntityData *entity)
 
 /* Animation switch as in Soma_UpdateStatusReaction, with the sSomaBatFormBodyBoxes hitbox, flag 1 and
  * the saved animStep restored afterwards. */
-static inline void SetFlyAnim(struct EwramData_EntityData *entity, s32 anim, u8 saved)
+static inline void SetFlyAnim(struct Entity *entity, s32 anim, u8 saved)
 {
     struct PlayerBodyBox box = sSomaBatFormBodyBoxes[0];
     s32 pal;
@@ -1881,7 +1881,7 @@ static inline void SetFlyAnim(struct EwramData_EntityData *entity, s32 anim, u8 
  * velocity, otherwise decelerate by 0x4000 without crossing zero.
  * Select animation 0x1B idle or 0x1C moving, restoring animStep.
  */
-void Soma_HandleBatFlightInput(struct EwramData_EntityData *entity)
+void Soma_HandleBatFlightInput(struct Entity *entity)
 {
     u8 saved = entity->animStep;
     u16 key;
@@ -1945,7 +1945,7 @@ void Soma_HandleBatFlightInput(struct EwramData_EntityData *entity)
 
 /* Function table of the object in solidObject (pointer at its ext.solidObject.callbacks). */
 
-static inline void StartAnim(struct EwramData_EntityData *entity, u16 anim)
+static inline void StartAnim(struct Entity *entity, u16 anim)
 {
     struct PlayerBodyBox box2 = sSomaBatFormBodyBoxes[0];
 
@@ -1959,7 +1959,7 @@ static inline void StartAnim(struct EwramData_EntityData *entity, u16 anim)
  * cast and bat-form collision; once cleared, enter substate 2, resolve
  * exit collision with horizontal-only control and return to PLAYER_STATE_NORMAL.
  */
-void Soma_UpdateBatForm(struct EwramData_EntityData *entity)
+void Soma_UpdateBatForm(struct Entity *entity)
 {
     if (entity->subState != BAT_FORM_END && !(gEwramData->playerStatus.soulStateFlags & SOUL_STATE_BAT_FORM))
     {
@@ -2063,7 +2063,7 @@ void Soma_UpdateBatForm(struct EwramData_EntityData *entity)
 
 /* Function table of the object in solidObject (pointer at its actionFlags). */
 
-static inline void SetAnim2(struct EwramData_EntityData *entity, u8 anim, s32 flag)
+static inline void SetAnim2(struct Entity *entity, u8 anim, s32 flag)
 {
     struct PlayerBodyBox box = sSomaStandingBodyBox[0];
     s32 pal;
@@ -2089,7 +2089,7 @@ static inline void SetAnim2(struct EwramData_EntityData *entity, u8 anim, s32 fl
  * per-form animations from sSomaDashFormAnims, accelerating dash to
  * +-0x60000, ceiling checks that stop blue souls, then deceleration.
  */
-void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
+void Soma_UpdateTransformationDash(struct Entity *entity)
 {
     const u8 *anims;
 
@@ -2239,7 +2239,7 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
  * the scene flags, animation 0x33, stop blue souls and apply the existing
  * recoil velocity, hit flags and sound.
  */
-void Soma_StartDeath(struct EwramData_EntityData *entity)
+void Soma_StartDeath(struct Entity *entity)
 {
     gEwramData->gameState.subMode = SUB_MODE_DEATH;
     gEwramData->gameState.subModeStep = 0;
@@ -2265,7 +2265,7 @@ void Soma_StartDeath(struct EwramData_EntityData *entity)
  * crossing zero and, while visible, emit randomized shared particles
  * every fourth update. Preserve visibility-dependent timer advance.
  */
-void Player_UpdateDeath(struct EwramData_EntityData *entity)
+void Player_UpdateDeath(struct Entity *entity)
 {
     s32 old, new, x, accel;
 
@@ -2300,7 +2300,7 @@ void Player_UpdateDeath(struct EwramData_EntityData *entity)
 
 /* Player (Soma) main update: damage reactions, collision, state machine. */
 
-static inline void SetPlayerAnimBoxFlags(struct EwramData_EntityData *entity, u8 anim, const struct PlayerBodyBox *table, s32 flag, u32 *playerFlags)
+static inline void SetPlayerAnimBoxFlags(struct Entity *entity, u8 anim, const struct PlayerBodyBox *table, s32 flag, u32 *playerFlags)
 {
     struct PlayerBodyBox box = table[0];
     s32 pal;
@@ -2320,7 +2320,7 @@ static inline void SetPlayerAnimBoxFlags(struct EwramData_EntityData *entity, u8
     }
 }
 
-static inline s32 TryBackdash(struct EwramData_EntityData *entity)
+static inline s32 TryBackdash(struct Entity *entity)
 {
     if ((NEW & gEwramData->playerStatus.abilityButton) && !(HELD & KEY_UP) && Player_HasAbility(ABILITY_BACKDASH)
         && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_BACKDASHING)))
@@ -2343,7 +2343,7 @@ static inline s32 TryBackdash(struct EwramData_EntityData *entity)
 
 #define DUST_SIDE (!gEwramData->playerState.player->flipX)
 
-static inline u8 Player_IsAirborne(struct EwramData_EntityData *entity)
+static inline u8 Player_IsAirborne(struct Entity *entity)
 {
     return entity->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE;
 }
@@ -2355,7 +2355,7 @@ static inline u16 GetDamageType(struct EwramData *data)
 }
 
 /* The animation may not be changed: it is locked or already playing. */
-static inline s32 Player_IsAnimLocked(struct EwramData_EntityData *entity, u8 anim)
+static inline s32 Player_IsAnimLocked(struct Entity *entity, u8 anim)
 {
     s32 locked;
 
@@ -2367,7 +2367,7 @@ static inline s32 Player_IsAnimLocked(struct EwramData_EntityData *entity, u8 an
 }
 
 /* Switch to another animation but keep the frame and timer of the current one. */
-static inline void SetPlayerAnimAtFrame(struct EwramData_EntityData *entity, u8 anim, const struct PlayerBodyBox *table, s32 frame, s32 timer)
+static inline void SetPlayerAnimAtFrame(struct Entity *entity, u8 anim, const struct PlayerBodyBox *table, s32 frame, s32 timer)
 {
     struct PlayerBodyBox box = table[0];
     s32 pal;
@@ -2389,7 +2389,7 @@ static inline void SetPlayerAnimAtFrame(struct EwramData_EntityData *entity, u8 
     }
 }
 
-static inline void RefreshPlayerAnim(struct EwramData_EntityData *entity)
+static inline void RefreshPlayerAnim(struct Entity *entity)
 {
     u8 frame = entity->animStep;
     u8 timer = entity->animTimer;
@@ -2407,7 +2407,7 @@ static inline s32 GetHitX(struct EwramData *data)
  * crouch release; holding up long enough switches to the look-up pose and
  * skips the rest.
  */
-static inline void Soma_UpdateGroundAnim(struct EwramData_EntityData *entity, s32 speed)
+static inline void Soma_UpdateGroundAnim(struct Entity *entity, s32 speed)
 {
     if (FLAGS(entity) & PLAYER_ACTION_ON_GROUND)
     {
@@ -2483,7 +2483,7 @@ static inline void Soma_UpdateGroundAnim(struct EwramData_EntityData *entity, s3
  * world collision, input/state dispatch, animation and tracked hit
  * state. Entry 0 of sPlayerUpdateFuncs.
  */
-void Soma_Update(struct EwramData_EntityData *entity)
+void Soma_Update(struct Entity *entity)
 {
     struct EwramData *hurtData;
     s32 maxAir;
@@ -2586,7 +2586,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
         else if (gEwramData->playerState.hitReaction == HIT_REACTION_LAUNCH)
         {
             struct EwramData *ewram;
-            struct EwramData_EntityData *player;
+            struct Entity *player;
 
             if (entity->state == PLAYER_STATE_BAT_FORM)
                 Soma_ResolveBatExitCollision(entity);
@@ -3107,7 +3107,7 @@ s32 Player_StartScriptedAnimation(u16 anim, u16 flags, s32 velX, s32 velY)
     if (gEwramData->playerStatus.currentCharacter == 0)
     {
         u8 a = anim;
-        struct EwramData_EntityData *player = gEwramData->playerState.player;
+        struct Entity *player = gEwramData->playerState.player;
         struct PlayerBodyBox box = sSomaStandingBodyBox[0];
         s32 pal;
 

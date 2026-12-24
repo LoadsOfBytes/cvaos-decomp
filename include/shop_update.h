@@ -8,11 +8,11 @@
 #include "structs/main.h"
 
 extern s32 Shop_Update(struct GameState *context);
-extern void EventSceneControllerCreate(struct EwramData_EntityData *entity);
-extern void EventSceneControllerUpdate(struct EwramData_EntityData *entity);
-extern struct EwramData_EntityData *Entity_CreateFromObjectTable(s32 kind);
-extern void Interaction_End(struct EwramData_EntityData *entity, s32 deleteEntity);
-extern s32 Entity_SetupFromObjectTable(struct EwramData_EntityData *entity, s32 kind);
+extern void EventSceneControllerCreate(struct Entity *entity);
+extern void EventSceneControllerUpdate(struct Entity *entity);
+extern struct Entity *Entity_CreateFromObjectTable(s32 kind);
+extern void Interaction_End(struct Entity *entity, s32 deleteEntity);
+extern s32 Entity_SetupFromObjectTable(struct Entity *entity, s32 kind);
 extern void Sound_Play(u16 song);
 extern u32 GameFlag_IsSomaAwakened(void);
 extern s32 Player_GetZoneAroundX(u16 centerX, u16 innerWidth, u16 outerWidth);

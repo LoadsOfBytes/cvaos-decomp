@@ -173,7 +173,7 @@ const struct SaveMenuSpriteResources sSaveMenuSpriteResources[] = {
     },
 };
 
-static inline void SaveMenu_PlaceNameSprites(struct EwramData_EntityData *entity, s32 x, s32 y, u8 *name)
+static inline void SaveMenu_PlaceNameSprites(struct Entity *entity, s32 x, s32 y, u8 *name)
 {
     s32 i;
 
@@ -192,7 +192,7 @@ static inline void SaveMenu_PlaceNameSprites(struct EwramData_EntityData *entity
     }
 }
 
-static inline void SaveMenu_AttachLanguageSprite(struct EwramData_EntityData *entity, s32 sprite)
+static inline void SaveMenu_AttachLanguageSprite(struct Entity *entity, s32 sprite)
 {
     struct SaveMenuSpriteResources table[18];
 
@@ -227,7 +227,7 @@ static inline s32 SaveMenuCursorOffset(u32 frame)
  * @brief Draw the save slot list with the cursor and slot summaries for the
  * game start (MAIN_MENU_STATE_GAME_START) and data delete (MAIN_MENU_STATE_DATA_DELETE) screens.
  */
-void MainMenu_DrawSlotList(struct EwramData_EntityData *entity)
+void MainMenu_DrawSlotList(struct Entity *entity)
 {
     struct SaveHeader *menuData;
     s32 cursorOffset;
@@ -411,7 +411,7 @@ void MainMenu_DrawSlotList(struct EwramData_EntityData *entity)
  * @brief Draw the save slot list of the data copy screen (MAIN_MENU_STATE_DATA_COPY) with the
  * source and destination cursors.
  */
-void MainMenu_DrawCopySlotList(struct EwramData_EntityData *entity)
+void MainMenu_DrawCopySlotList(struct Entity *entity)
 {
     struct SaveHeader savedHeader;
     struct SaveHeader *header;
@@ -524,7 +524,7 @@ void MainMenu_DrawCopySlotList(struct EwramData_EntityData *entity)
  * @brief Draw the name entry screen (MAIN_MENU_STATE_NAME_ENTRY): frame, blinking text cursor,
  * keyboard cursor, the entered name and the 9x4 character grid.
  */
-void MainMenu_DrawNameEntry(struct EwramData_EntityData *entity)
+void MainMenu_DrawNameEntry(struct Entity *entity)
 {
     struct SaveHeader *header;
     s32 i;
@@ -580,7 +580,7 @@ void MainMenu_DrawNameEntry(struct EwramData_EntityData *entity)
  * @brief Draw the save select screen (MAIN_MENU_STATE_SAVE_SELECT): the slot cursor and the slot
  * markers, including linked slots and the soul trade variant.
  */
-void SaveSelect_Draw(struct EwramData_EntityData *entity)
+void SaveSelect_Draw(struct Entity *entity)
 {
     struct SaveHeader *header;
     s32 offset;
@@ -674,7 +674,7 @@ void SaveSelect_Draw(struct EwramData_EntityData *entity)
  * @brief Draw the animated selection marker at (x - 1, y) and again 0x62
  * pixels to the right.
  */
-void MainMenu_DrawSelectionMarkers(struct EwramData_EntityData *entity, s16 x, s16 y)
+void MainMenu_DrawSelectionMarkers(struct Entity *entity, s16 x, s16 y)
 {
     SaveMenu_AttachLanguageSprite(entity, 5);
     entity->animFrame = entity->ext.mainMenu.baseFrame;
@@ -691,7 +691,7 @@ void MainMenu_DrawSelectionMarkers(struct EwramData_EntityData *entity, s16 x, s
  * selected one highlighted and its markers; in later states delegate
  * to the slot and submenu draw helpers.
  */
-void MainMenu_Draw(struct EwramData_EntityData *entity)
+void MainMenu_Draw(struct Entity *entity)
 {
     s32 i;
 
@@ -745,7 +745,7 @@ void MainMenu_Draw(struct EwramData_EntityData *entity)
  * menu sprite with draw callback MainMenu_Draw and record in savedSlots a
  * bit for each of the six save slots that holds data.
  */
-void MainMenu_InitEntity(struct EwramData_EntityData *entity)
+void MainMenu_InitEntity(struct Entity *entity)
 {
     s32 gfx;
     s32 i;
@@ -814,7 +814,7 @@ void MainMenu_InitEntity(struct EwramData_EntityData *entity)
  * @brief Unload the language-specific menu graphics and request deletion
  * of the menu entity.
  */
-void MainMenu_FreeEntity(struct EwramData_EntityData *entity)
+void MainMenu_FreeEntity(struct Entity *entity)
 {
     switch (gEwramData->gameState.language)
     {
@@ -874,7 +874,7 @@ static inline s32 SaveHeader_GetDisplayArea(struct SaveHeader *header)
  * @brief Draw a save-slot summary (header buffer) at the given tile position
  * into the given text buffer.
  */
-void MainMenu_DrawSlotSummary(struct EwramData_EntityData *entity, struct SaveHeader *header, s32 tileX, s32 tileY, s32 panel)
+void MainMenu_DrawSlotSummary(struct Entity *entity, struct SaveHeader *header, s32 tileX, s32 tileY, s32 panel)
 {
     s32 seconds;
     s32 minutes;
@@ -990,7 +990,7 @@ void MainMenu_DrawSlotSummary(struct EwramData_EntityData *entity, struct SaveHe
  * holds data; record whether the slot is empty for the menu logic and
  * update the slot cursor display.
  */
-void MainMenu_ShowSlotInfo(struct EwramData_EntityData *entity, s32 slot)
+void MainMenu_ShowSlotInfo(struct Entity *entity, s32 slot)
 {
     struct SaveHeader *header;
     struct GameState *gameState;
@@ -1095,7 +1095,7 @@ void MainMenu_ShowSlotInfo(struct EwramData_EntityData *entity, s32 slot)
  * being chosen, of the destination slot; mark whether it is empty and
  * fill the highlight scanline buffer accordingly.
  */
-void MainMenu_ShowCopySlots(struct EwramData_EntityData *entity, s32 srcSlot, s32 dstSlot)
+void MainMenu_ShowCopySlots(struct Entity *entity, s32 srcSlot, s32 dstSlot)
 {
     struct SaveHeader *header;
     s16 *dst;
@@ -1147,7 +1147,7 @@ void MainMenu_ShowCopySlots(struct EwramData_EntityData *entity, s32 srcSlot, s3
  * @brief Init entry 0 of sMainMenuSubmenuInitFuncs: read the current slot
  * header and show the slot information for the game-start submenu.
  */
-void MainMenu_InitGameStart(struct EwramData_EntityData *entity)
+void MainMenu_InitGameStart(struct Entity *entity)
 {
     BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap4, 0, 0);
     BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap2, 0, 0);
@@ -1170,7 +1170,7 @@ void MainMenu_InitGameStart(struct EwramData_EntityData *entity)
  * load it or start a new game (Game_ResetProgressForNewGame). Return -1 to go
  * back, 1 or a negative mode code to leave the main menu.
  */
-s32 MainMenu_UpdateGameStart(struct EwramData_EntityData *entity)
+s32 MainMenu_UpdateGameStart(struct Entity *entity)
 {
     s32 result;
     s32 repeatedInput;
@@ -1390,7 +1390,7 @@ s32 MainMenu_UpdateGameStart(struct EwramData_EntityData *entity)
  * @brief Init entry 1 of sMainMenuSubmenuInitFuncs: show the source/destination
  * slot information for the data-copy submenu.
  */
-void MainMenu_InitDataCopy(struct EwramData_EntityData *entity)
+void MainMenu_InitDataCopy(struct Entity *entity)
 {
     s16 *dst;
     s16 scroll;
@@ -1444,7 +1444,7 @@ void MainMenu_InitDataCopy(struct EwramData_EntityData *entity)
  * @brief Update entry 1 of sMainMenuSubmenuUpdateFuncs: choose source and
  * destination slots, confirm with messages and copy with SaveData_CopySlot.
  */
-s32 MainMenu_UpdateDataCopy(struct EwramData_EntityData *entity)
+s32 MainMenu_UpdateDataCopy(struct Entity *entity)
 {
     s16 *dst;
     s16 scroll;
@@ -1604,7 +1604,7 @@ enum {
  * @brief Update entry 2 of sMainMenuSubmenuUpdateFuncs: choose a slot, confirm
  * with messages and delete it with SaveData_DeleteSlot.
  */
-s32 MainMenu_UpdateDataDelete(struct EwramData_EntityData *entity)
+s32 MainMenu_UpdateDataDelete(struct Entity *entity)
 {
     s16 *dst;
     s16 scroll;
@@ -1728,7 +1728,7 @@ s32 MainMenu_UpdateDataDelete(struct EwramData_EntityData *entity)
  * @brief Select save slot n, draw its summary or mark it empty and print the
  * matching prompt (the soul trade menu checks the paired slot).
  */
-void SaveSelect_ShowSlot(struct EwramData_EntityData *entity, s32 slot)
+void SaveSelect_ShowSlot(struct Entity *entity, s32 slot)
 {
     s16 *dst;
     s16 scroll;
@@ -1851,7 +1851,7 @@ void SaveSelect_SetupMessageWindow(s32 choice)
  * @brief Clear the BG maps and display registers, load the menu backgrounds,
  * init the menu entity and show slot 0.
  */
-void SaveSelect_InitScreen(struct EwramData_EntityData *entity)
+void SaveSelect_InitScreen(struct Entity *entity)
 {
     DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x200 * 4);
     DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x200 * 4);
@@ -1909,7 +1909,7 @@ void SaveSelect_InitScreen(struct EwramData_EntityData *entity)
  * suits the caller (soul trade or boss rush), else plays the error
  * sound.
  */
-s32 SaveSelect_Update(struct EwramData_EntityData *entity)
+s32 SaveSelect_Update(struct Entity *entity)
 {
     s32 hasBackup;
     s32 result;
@@ -1994,7 +1994,7 @@ s32 SaveSelect_Update(struct EwramData_EntityData *entity)
  * @brief Init entry 2 of sMainMenuSubmenuInitFuncs: show the slot information
  * for the data-delete submenu.
  */
-void MainMenu_InitDataDelete(struct EwramData_EntityData *entity)
+void MainMenu_InitDataDelete(struct Entity *entity)
 {
     s32 i;
 
@@ -2018,7 +2018,7 @@ void MainMenu_InitDataDelete(struct EwramData_EntityData *entity)
  * @brief Save the display state and open the save select screen (boss rush,
  * soul trade, debug mode 4531).
  */
-void SaveSelect_Open(struct EwramData_EntityData *entity)
+void SaveSelect_Open(struct Entity *entity)
 {
     Display_SaveState();
     SaveSelect_InitScreen(entity);
@@ -2027,7 +2027,7 @@ void SaveSelect_Open(struct EwramData_EntityData *entity)
 /**
  * @brief Free the menu entity and restore the display state.
  */
-void SaveSelect_Close(struct EwramData_EntityData *entity)
+void SaveSelect_Close(struct Entity *entity)
 {
     MainMenu_FreeEntity(entity);
     Display_RestoreState();
@@ -2036,7 +2036,7 @@ void SaveSelect_Close(struct EwramData_EntityData *entity)
 /**
  * @brief Load the name entry backgrounds and windows and enter menu MAIN_MENU_STATE_NAME_ENTRY.
  */
-void MainMenu_OpenNameEntry(struct EwramData_EntityData *entity)
+void MainMenu_OpenNameEntry(struct Entity *entity)
 {
     s16 *hBlankBuf;
     s16 scroll;
@@ -2132,7 +2132,7 @@ static inline s32 MainMenu_GetNameCode(void)
  * eight), L/R move the text cursor, B deletes; return 1 when done, -1 when
  * cancelled.
  */
-s32 MainMenu_UpdateNameEntry(struct EwramData_EntityData *entity)
+s32 MainMenu_UpdateNameEntry(struct Entity *entity)
 {
     s32 row;
     s32 nextColumn;

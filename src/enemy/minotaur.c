@@ -33,8 +33,8 @@
 #include "constants/attack_attributes.h"
 #include "math_inline.h"
 
-void MinotaurAxe_DamagePlayerOnContact(struct EwramData_EntityData *);
-void Minotaur_DamagePlayerOnContact(struct EwramData_EntityData *);
+void MinotaurAxe_DamagePlayerOnContact(struct Entity *);
+void Minotaur_DamagePlayerOnContact(struct Entity *);
 
 /* Probabilistic gate followed by a direction-dependent room obstacle probe. */
 
@@ -91,7 +91,7 @@ enum {
     MINOTAUR_ATTACK_SWING = 5,
 };
 
-s32 Minotaur_CheckAttackChance(struct EwramData_EntityData *entity, s32 mask)
+s32 Minotaur_CheckAttackChance(struct Entity *entity, s32 mask)
 {
     u16 x, y, result;
     if (!entity->ext.minotaur.variant || (RandomNumberGenerator2() & mask) != 0)
@@ -110,7 +110,7 @@ s32 Minotaur_CheckAttackChance(struct EwramData_EntityData *entity, s32 mask)
 }
 
 /* Ballistic fragment: bounce once against room geometry, then fall away. */
-static inline s32 FragmentHitsGround(struct EwramData_EntityData *entity)
+static inline s32 FragmentHitsGround(struct Entity *entity)
 {
     s32 x = (s16)entity->posX.split.pixel;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
@@ -119,7 +119,7 @@ static inline s32 FragmentHitsGround(struct EwramData_EntityData *entity)
     y = entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
     return Collision_GetGroundOffsetWide(x, y + 4);
 }
-void MinotaurAxePiece_Update(struct EwramData_EntityData *entity)
+void MinotaurAxePiece_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -154,7 +154,7 @@ void MinotaurAxePiece_Update(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
 }
 
-void Minotaur_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Minotaur_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
@@ -185,9 +185,9 @@ void Minotaur_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
  * is 4 and its pose (animStep - 4) is 0 or 1, swinging on a rotating arc and
  * growing over 7 frames; freed with its slot when the parent id changes.
  */
-void MinotaurSwingTrail_Update(struct EwramData_EntityData *entity)
+void MinotaurSwingTrail_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     u16 slot;
     s32 angle;
     s32 rot;
@@ -262,10 +262,10 @@ void MinotaurSwingTrail_Update(struct EwramData_EntityData *entity)
 }
 
 /* Collision object attached to a rotating parent, at a radius of 16 pixels. */
-void MinotaurAxeHitBox_Update(struct EwramData_EntityData *entity)
+void MinotaurAxeHitBox_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     if (entity->state != OBJ_STATE_INIT && ENTITY_INDEX(parent) != ENTITY_PARENT_INDEX(entity))
     {
         EntityDelete(entity);
@@ -295,7 +295,7 @@ void MinotaurAxeHitBox_Update(struct EwramData_EntityData *entity)
 }
 
 /* Weapon carried by an enemy: follows the parent's animation, falls and breaks. */
-static inline const struct WeaponFrame *FindFrame(const struct WeaponFrame *frame, struct EwramData_EntityData *parent)
+static inline const struct WeaponFrame *FindFrame(const struct WeaponFrame *frame, struct Entity *parent)
 {
     u8 key;
 
@@ -325,9 +325,9 @@ static inline s32 ScreenX(s32 x)
     return x - bg->xPos.split.pixel;
 }
 
-void MinotaurAxe_Update(struct EwramData_EntityData *entity)
+void MinotaurAxe_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     s16 offset[2];
     s32 angle;
     s16 *ofs;
@@ -363,7 +363,7 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
         }
         if (!gEwramData->gameState.bestiaryPreview)
         {
-            struct EwramData_EntityData *hitbox;
+            struct Entity *hitbox;
             entity->attack += entity->attack >> 2;
             hitbox = Entity_CreateObject(MinotaurAxeHitBox_Update);
             if (hitbox != NULL)
@@ -438,7 +438,7 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
         s16 rx, ry;
         s32 dx, dy, i;
         s16 pushUp;
-        struct EwramData_EntityData *piece;
+        struct Entity *piece;
         s32 graphics;
         entity->ext.minotaurAxe.spin += entity->ext.minotaurAxe.spinSpeed;
         EntityAccelerateY(entity, 0x80000);
@@ -524,7 +524,7 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
 }
 
 /* Minotaur idle: choose approach or attack using two distance windows. */
-void Minotaur_UpdateIdle(struct EwramData_EntityData *entity)
+void Minotaur_UpdateIdle(struct Entity *entity)
 {
     Entity_FaceTarget(entity);
     if (entity->animTimer == 0)
@@ -558,7 +558,7 @@ void Minotaur_UpdateIdle(struct EwramData_EntityData *entity)
 }
 
 /* Minotaur approach animation, movement, then close-range attack. */
-void Minotaur_UpdateApproach(struct EwramData_EntityData *entity)
+void Minotaur_UpdateApproach(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -598,7 +598,7 @@ void Minotaur_UpdateApproach(struct EwramData_EntityData *entity)
 }
 
 /* Minotaur attack: windup, decelerating charge, recovery or follow-up. */
-void Minotaur_UpdateAttack(struct EwramData_EntityData *entity)
+void Minotaur_UpdateAttack(struct Entity *entity)
 {
     s32 remaining;
     switch (entity->subState)
@@ -702,7 +702,7 @@ void Minotaur_UpdateAttack(struct EwramData_EntityData *entity)
 
 /* Two child entities inherit the parent pointer, ENTITY_INDEX, attack
  * and the hp value of the Minotaur. */
-static inline void AttachChild(struct EwramData_EntityData *child, struct EwramData_EntityData *entity)
+static inline void AttachChild(struct Entity *child, struct Entity *entity)
 {
     ENTITY_OWNER(child) = entity;
     ENTITY_PARENT_INDEX(child) = ENTITY_INDEX(entity);
@@ -711,9 +711,9 @@ static inline void AttachChild(struct EwramData_EntityData *child, struct EwramD
     *(s16 *)&child->hp = *(s16 *)&entity->hp;
 }
 
-void Minotaur_Init(struct EwramData_EntityData *entity, s32 variant)
+void Minotaur_Init(struct Entity *entity, s32 variant)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     if (!Entity_LoadGraphics(entity, sMinotaurGfx, sMinotaurPalette, variant, sMinotaurSpriteSheet))
     {
         EntityDelete(entity);
@@ -756,7 +756,7 @@ void Minotaur_Init(struct EwramData_EntityData *entity, s32 variant)
 
 /* Minotaur update: pause handling, state dispatch, contact and animation. */
 
-void Minotaur_Update(struct EwramData_EntityData *entity)
+void Minotaur_Update(struct Entity *entity)
 {
     struct HitResult result;
     Entity_HideAboveY(entity, -16);
@@ -799,7 +799,7 @@ void Minotaur_Update(struct EwramData_EntityData *entity)
  * @brief B0CCC | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position.
  */
-void Minotaur_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Minotaur_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -816,7 +816,7 @@ void Minotaur_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * @brief B0CFC | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
  * position (same as Buer_DamagePlayerOnContact).
  */
-void MinotaurAxe_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void MinotaurAxe_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -832,7 +832,7 @@ void MinotaurAxe_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief B0D2C | Minotaur create: Minotaur_Init variant 0.
  */
-void EnemyMinotaurCreate(struct EwramData_EntityData *entity)
+void EnemyMinotaurCreate(struct Entity *entity)
 {
     Minotaur_Init(entity, 0);
 }
@@ -840,7 +840,7 @@ void EnemyMinotaurCreate(struct EwramData_EntityData *entity)
 /**
  * @brief B0D38 | Minotaur update.
  */
-void EnemyMinotaurUpdate(struct EwramData_EntityData *entity)
+void EnemyMinotaurUpdate(struct Entity *entity)
 {
     Minotaur_Update(entity);
 }
@@ -848,7 +848,7 @@ void EnemyMinotaurUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief B0D44 | Red Minotaur create: variant 1.
  */
-void EnemyRedMinotaurCreate(struct EwramData_EntityData *entity)
+void EnemyRedMinotaurCreate(struct Entity *entity)
 {
     Minotaur_Init(entity, 1);
 }
@@ -856,7 +856,7 @@ void EnemyRedMinotaurCreate(struct EwramData_EntityData *entity)
 /**
  * @brief B0D50 | Red Minotaur update: same as Minotaur.
  */
-void EnemyRedMinotaurUpdate(struct EwramData_EntityData *entity)
+void EnemyRedMinotaurUpdate(struct Entity *entity)
 {
     Minotaur_Update(entity);
 }

@@ -20,13 +20,13 @@
 #include "entity_hit.h"
 #include "math_inline.h"
 
-void ZombieOfficer_UpdateWalk(struct EwramData_EntityData *entity);
-void ZombieOfficer_UpdateAttack(struct EwramData_EntityData *entity);
-void ZombieOfficer_SpawnPiece(struct EwramData_EntityData *entity, s32 x, s32 y, s32 vx, s32 vy, s32 frame);
-u8 ZombieOfficer_LoadGraphics(struct EwramData_EntityData *entity);
-void ZombieOfficer_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void ZombieOfficer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void ZombieOfficerPiece_Update(struct EwramData_EntityData *entity);
+void ZombieOfficer_UpdateWalk(struct Entity *entity);
+void ZombieOfficer_UpdateAttack(struct Entity *entity);
+void ZombieOfficer_SpawnPiece(struct Entity *entity, s32 x, s32 y, s32 vx, s32 vy, s32 frame);
+u8 ZombieOfficer_LoadGraphics(struct Entity *entity);
+void ZombieOfficer_DamagePlayerOnContact(struct Entity *entity);
+void ZombieOfficer_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void ZombieOfficerPiece_Update(struct Entity *entity);
 
 /* States of ZombieOfficer (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -42,7 +42,7 @@ enum {
  * frame 0x28 three body parts ZombieOfficer_SpawnPiece (frames 0x10, 0x11
  * random, 0xF the head 6 px in front and 13 px up), 3 animation only.
  */
-void EnemyZombieOfficerUpdate(struct EwramData_EntityData *entity)
+void EnemyZombieOfficerUpdate(struct Entity *entity)
 {
     struct HitResult result;
     s32 x, y, vx;
@@ -95,7 +95,7 @@ void EnemyZombieOfficerUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 92350 | Same as EnemySkeletonKnightCreate.
  */
-void EnemyZombieOfficerCreate(struct EwramData_EntityData *entity)
+void EnemyZombieOfficerCreate(struct Entity *entity)
 {
     if (!ZombieOfficer_LoadGraphics(entity))
     {
@@ -123,7 +123,7 @@ void EnemyZombieOfficerCreate(struct EwramData_EntityData *entity)
  * @brief Walk state (ZOMBIE_OFFICER_STATE_WALK): on the step frames 3 / 7 face the target and
  * attack (state ZOMBIE_OFFICER_STATE_ATTACK) when it is in the 100 x 70 box; otherwise keep walking.
  */
-void ZombieOfficer_UpdateWalk(struct EwramData_EntityData *entity)
+void ZombieOfficer_UpdateWalk(struct Entity *entity)
 {
     if (entity->subState != 0)
         return;
@@ -156,7 +156,7 @@ void ZombieOfficer_UpdateWalk(struct EwramData_EntityData *entity)
  * go back to state ZOMBIE_OFFICER_STATE_WALK with animation 0 and a hop (velX +-0xA000 by facing,
  * velY 0x10000, accelY 0x2800).
  */
-void ZombieOfficer_UpdateAttack(struct EwramData_EntityData *entity)
+void ZombieOfficer_UpdateAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -189,9 +189,9 @@ void ZombieOfficer_UpdateAttack(struct EwramData_EntityData *entity)
  * set palette, timer 0x28, ZOMBIE_OFFICER_STATE_DEATH). Same template as
  * WingedSkeleton_OnHit.
  */
-void ZombieOfficer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void ZombieOfficer_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
     entity->hp = Hp_Subtract(entity->hp, damage);
@@ -213,9 +213,9 @@ void ZombieOfficer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
  * position + (x, y) with velocity (vx, vy), animFrame frame, gravity 0x1800,
  * entity's facing and palette, one layer below; floorY keeps entity's y.
  */
-void ZombieOfficer_SpawnPiece(struct EwramData_EntityData *entity, s32 x, s32 y, s32 vx, s32 vy, s32 frame)
+void ZombieOfficer_SpawnPiece(struct Entity *entity, s32 x, s32 y, s32 vx, s32 vy, s32 frame)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ZombieOfficerPiece_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ZombieOfficerPiece_Update);
 
     if (child != NULL)
     {
@@ -240,7 +240,7 @@ void ZombieOfficer_SpawnPiece(struct EwramData_EntityData *entity, s32 x, s32 y,
 /**
  * @brief 92660 | Same as ZombieSoldierPiece_Update.
  */
-void ZombieOfficerPiece_Update(struct EwramData_EntityData *entity)
+void ZombieOfficerPiece_Update(struct Entity *entity)
 {
     EntityAccelerateAndMove(entity, 0x80000);
     if (entity->posY.whole > entity->ext.zombiePiece.floorY)
@@ -250,7 +250,7 @@ void ZombieOfficerPiece_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 92680 | Same as LegionWalkingCorpse_LoadGraphics.
  */
-u8 ZombieOfficer_LoadGraphics(struct EwramData_EntityData *entity)
+u8 ZombieOfficer_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sZombieOfficerGfx, 0);
 
@@ -265,7 +265,7 @@ u8 ZombieOfficer_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 926CC | Same as Enemy_DamagePlayerOnContact.
  */
-void ZombieOfficer_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void ZombieOfficer_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

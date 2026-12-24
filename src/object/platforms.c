@@ -23,16 +23,16 @@
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
-u8 InputChallengePlatform_LoadGraphics(struct EwramData_EntityData *entity);
-void InputChallengePlatform_SpawnEffect(struct EwramData_EntityData *, s32, s32, u8);
-void InputChallengePlatform_SpawnFallingPart(struct EwramData_EntityData *);
-void InputChallengePlatformFallingPart_Update(struct EwramData_EntityData *);
-void InputChallengePlatformFallingPart_OnPlayerContact(struct EwramData_EntityData *);
-void InputChallengePlatformEffect_Update(struct EwramData_EntityData *entity);
-u8 VerticalPlatform_LoadGraphics(struct EwramData_EntityData *);
-void VerticalPlatform_Draw(struct EwramData_EntityData *entity);
-u8 HorizontalPlatform_LoadGraphics(struct EwramData_EntityData *);
-void HorizontalPlatform_Draw(struct EwramData_EntityData *entity);
+u8 InputChallengePlatform_LoadGraphics(struct Entity *entity);
+void InputChallengePlatform_SpawnEffect(struct Entity *, s32, s32, u8);
+void InputChallengePlatform_SpawnFallingPart(struct Entity *);
+void InputChallengePlatformFallingPart_Update(struct Entity *);
+void InputChallengePlatformFallingPart_OnPlayerContact(struct Entity *);
+void InputChallengePlatformEffect_Update(struct Entity *entity);
+u8 VerticalPlatform_LoadGraphics(struct Entity *);
+void VerticalPlatform_Draw(struct Entity *entity);
+u8 HorizontalPlatform_LoadGraphics(struct Entity *);
+void HorizontalPlatform_Draw(struct Entity *entity);
 
 /* entity->subState of InputChallengePlatform_UpdateState */
 enum {
@@ -52,7 +52,7 @@ enum {
  * animation 3, layer 0x12, attack = equipmentDefenseBonus / 2 + equipmentDefenseBonus / 4 +
  * maxHP / 16, fixed screen position (0x40, 0x9D) and gravity 0x2800.
  */
-void InputChallengePlatformCreate(struct EwramData_EntityData *entity)
+void InputChallengePlatformCreate(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     struct SpriteBox box = { -16, -1, 32, 12 };
@@ -89,7 +89,7 @@ enum {
 /**
  * @brief Main behaviour of object 0x22, called by InputChallengePlatformUpdate.
  */
-void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
+void InputChallengePlatform_UpdateState(struct Entity *e)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     u8 durations[5];
@@ -303,10 +303,10 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
 }
 
 /* Spawn the object 0x22's attached falling part. */
-void InputChallengePlatform_SpawnFallingPart(struct EwramData_EntityData *owner)
+void InputChallengePlatform_SpawnFallingPart(struct Entity *owner)
 {
     struct SpriteBox box;
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, InputChallengePlatformFallingPart_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, InputChallengePlatformFallingPart_Update);
     s32 graphics;
     if (child != NULL)
     {
@@ -336,7 +336,7 @@ void InputChallengePlatform_SpawnFallingPart(struct EwramData_EntityData *owner)
 }
 
 /* Follow the owner's Y after falling onto it; remove if the owner is lost. */
-static inline void CopyBit(struct EwramData_EntityData *a, u32 b)
+static inline void CopyBit(struct Entity *a, u32 b)
 {
     a->hidden = b;
 }
@@ -346,10 +346,10 @@ enum {
     CHALLENGE_FALLING_PART_STATE_FOLLOW = 1,
 };
 
-void InputChallengePlatformFallingPart_Update(struct EwramData_EntityData *entity)
+void InputChallengePlatformFallingPart_Update(struct Entity *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *owner = entity->ext.inputChallengePlatformPart.owner;
+    struct Entity *owner = entity->ext.inputChallengePlatformPart.owner;
     if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == entity->enemyId)
     {
         if (entity->state == CHALLENGE_FALLING_PART_STATE_FALL)
@@ -378,7 +378,7 @@ void InputChallengePlatformFallingPart_Update(struct EwramData_EntityData *entit
 /**
  * @brief 56F14 | Object 0x22 update.
  */
-void InputChallengePlatformUpdate(struct EwramData_EntityData *entity)
+void InputChallengePlatformUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -394,9 +394,9 @@ void InputChallengePlatformUpdate(struct EwramData_EntityData *entity)
  * @brief 56F50 | Spawn a short-lived effect (animation 2 of
  * sInputChallengePlatformSpriteSheet) at (dx, dy) lasting param_3 frames.
  */
-void InputChallengePlatform_SpawnEffect(struct EwramData_EntityData *entity, s32 dx, s32 dy, u8 duration)
+void InputChallengePlatform_SpawnEffect(struct Entity *entity, s32 dx, s32 dy, u8 duration)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, InputChallengePlatformEffect_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, InputChallengePlatformEffect_Update);
     s32 gfx;
 
     if (child != NULL)
@@ -418,7 +418,7 @@ void InputChallengePlatform_SpawnEffect(struct EwramData_EntityData *entity, s32
 /**
  * @brief 56FE8 | Effect update: delete when the timer runs out.
  */
-void InputChallengePlatformEffect_Update(struct EwramData_EntityData *entity)
+void InputChallengePlatformEffect_Update(struct Entity *entity)
 {
     if ((s8)--entity->timer <= 0)
         EntityDelete(entity);
@@ -427,7 +427,7 @@ void InputChallengePlatformEffect_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 57004 | Like GreatArmorShockwave_DamagePlayerOnContact, but attributes = 1.
  */
-void InputChallengePlatformFallingPart_OnPlayerContact(struct EwramData_EntityData *entity)
+void InputChallengePlatformFallingPart_OnPlayerContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -443,7 +443,7 @@ void InputChallengePlatformFallingPart_OnPlayerContact(struct EwramData_EntityDa
 /**
  * @brief 57034 | Same as PopUpTrap_LoadGraphics.
  */
-u8 InputChallengePlatform_LoadGraphics(struct EwramData_EntityData *entity)
+u8 InputChallengePlatform_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sInputChallengePlatformGfx, 0);
 
@@ -455,7 +455,7 @@ u8 InputChallengePlatform_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-void VerticalPlatformCreate(struct EwramData_EntityData *entity)
+void VerticalPlatformCreate(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct FourBoxes boxes = sVerticalPlatformBoxes;
@@ -496,7 +496,7 @@ enum {
 
 /* Vertical platform: accelerate between two room-space endpoints,
  * slow near each endpoint and wait for the per-variant delay. */
-void VerticalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
+void VerticalPlatform_UpdateMovement(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s32 target, y, dist;
@@ -608,7 +608,7 @@ void VerticalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
  * @brief 57380 | Object 0x29 update: Player_QueueEntity(entity, 1), state 0
  * VerticalPlatform_UpdateMovement, animate and Hit_CheckWithPlayer.
  */
-void VerticalPlatformUpdate(struct EwramData_EntityData *entity)
+void VerticalPlatformUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -624,7 +624,7 @@ void VerticalPlatformUpdate(struct EwramData_EntityData *entity)
  * sVerticalPlatformVariants and draw with VerticalPlatform_Draw; 0 when no slot
  * is free.
  */
-u8 VerticalPlatform_LoadGraphics(struct EwramData_EntityData *entity)
+u8 VerticalPlatform_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sVerticalPlatformVariants[entity->spawnParam1].graphics, 0);
 
@@ -640,7 +640,7 @@ u8 VerticalPlatform_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 57418 | Same as PendulumPlatformPart_Draw.
  */
-void VerticalPlatform_Draw(struct EwramData_EntityData *entity)
+void VerticalPlatform_Draw(struct Entity *entity)
 {
     s32 oldX = entity->posX.whole;
     s32 oldY = entity->posY.whole;
@@ -652,7 +652,7 @@ void VerticalPlatform_Draw(struct EwramData_EntityData *entity)
     entity->posY.whole = oldY;
 }
 
-void HorizontalPlatformCreate(struct EwramData_EntityData *entity)
+void HorizontalPlatformCreate(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct FourBoxes boxes = sHorizontalPlatformBoxes;
@@ -685,7 +685,7 @@ void HorizontalPlatformCreate(struct EwramData_EntityData *entity)
 
 /* HorizontalPlatform_UpdateMovement: horizontal moving platform. */
 
-void HorizontalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
+void HorizontalPlatform_UpdateMovement(struct Entity *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s32 target, x, dist, vel, vel2;
@@ -806,7 +806,7 @@ void HorizontalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
 /**
  * @brief 57744 | Same as VerticalPlatformUpdate.
  */
-void HorizontalPlatformUpdate(struct EwramData_EntityData *entity)
+void HorizontalPlatformUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -822,7 +822,7 @@ void HorizontalPlatformUpdate(struct EwramData_EntityData *entity)
  * sHorizontalPlatformVariants and draw with HorizontalPlatform_Draw; 0 when no
  * slot is free.
  */
-u8 HorizontalPlatform_LoadGraphics(struct EwramData_EntityData *entity)
+u8 HorizontalPlatform_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sHorizontalPlatformVariants[entity->spawnParam1].graphics, 0);
 
@@ -838,7 +838,7 @@ u8 HorizontalPlatform_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 577DC | Same as PendulumPlatformPart_Draw.
  */
-void HorizontalPlatform_Draw(struct EwramData_EntityData *entity)
+void HorizontalPlatform_Draw(struct Entity *entity)
 {
     s32 oldX = entity->posX.whole;
     s32 oldY = entity->posY.whole;

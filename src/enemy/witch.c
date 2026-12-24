@@ -29,10 +29,10 @@
 #include "constants/attack_attributes.h"
 #include "entity_position.h"
 
-void StudentWitch_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void WitchGroundProjectile_OnHit(struct EwramData_EntityData *entity);
-void WitchSpell_DamagePlayerOnContact(struct EwramData_EntityData *);
-void Witch_OnHit(struct EwramData_EntityData *, s32, u16 *);
+void StudentWitch_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+void WitchGroundProjectile_OnHit(struct Entity *entity);
+void WitchSpell_DamagePlayerOnContact(struct Entity *);
+void Witch_OnHit(struct Entity *, s32, u16 *);
 
 /* Witch projectile setup, movement and spawn helper. */
 
@@ -86,7 +86,7 @@ enum {
  * obstacle or cleared HP, and remove offscreen. Substate bits select
  * animation and hit behavior.
  */
-void WitchGroundProjectile_Update(struct EwramData_EntityData *entity)
+void WitchGroundProjectile_Update(struct Entity *entity)
 {
     struct HitResult result;
     s32 flags;
@@ -147,7 +147,7 @@ void WitchGroundProjectile_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-static inline void FollowParent(struct EwramData_EntityData *child, struct EwramData_EntityData *owner, u16 x_, u16 y_)
+static inline void FollowParent(struct Entity *child, struct Entity *owner, u16 x_, u16 y_)
 {
     u16 x = x_;
     s16 y = y_;
@@ -160,15 +160,15 @@ static inline void FollowParent(struct EwramData_EntityData *child, struct Ewram
 
 /* The same function for callers that were compiled without a prototype
  * (implicit int): the arguments are not narrowed. */
-extern void Witch_SpawnGroundProjectileWide(struct EwramData_EntityData *owner, s32 x, s32 y, s32 state) asm("Witch_SpawnGroundProjectile");
+extern void Witch_SpawnGroundProjectileWide(struct Entity *owner, s32 x, s32 y, s32 state) asm("Witch_SpawnGroundProjectile");
 
 /**
  * @brief Spawn the shared ground projectile at a mirrored offset with half
  * the owner damage value; copy the supplied mode into its substate.
  */
-void Witch_SpawnGroundProjectile(struct EwramData_EntityData *owner, u16 x, u16 y, s32 state)
+void Witch_SpawnGroundProjectile(struct Entity *owner, u16 x, u16 y, s32 state)
 {
-    struct EwramData_EntityData *child = Entity_CreateObject(WitchGroundProjectile_Update);
+    struct Entity *child = Entity_CreateObject(WitchGroundProjectile_Update);
     if (child != NULL)
     {
         child->attack = owner->attack >> 1;
@@ -182,7 +182,7 @@ void Witch_SpawnGroundProjectile(struct EwramData_EntityData *owner, u16 x, u16 
  * @brief Walking state (0): vary speed by animation step, turn at obstacles and
  * select the ground or airborne attack based on proximity and randomness.
  */
-void StudentWitch_UpdateWalk(struct EwramData_EntityData *entity)
+void StudentWitch_UpdateWalk(struct Entity *entity)
 {
     s32 flags;
     u8 *frame;
@@ -259,7 +259,7 @@ void StudentWitch_UpdateWalk(struct EwramData_EntityData *entity)
  * @brief Ground attack state (3): approach for up to 120 updates, play the
  * attack animation and return to walking when it finishes.
  */
-void StudentWitch_UpdateGroundAttack(struct EwramData_EntityData *entity)
+void StudentWitch_UpdateGroundAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -333,7 +333,7 @@ void StudentWitch_UpdateGroundAttack(struct EwramData_EntityData *entity)
  * @brief Air attack state (2): jump, optionally create afterimages or cast a
  * ground projectile, and return to walking on landing; cap downward speed.
  */
-void StudentWitch_UpdateAirAttack(struct EwramData_EntityData *entity)
+void StudentWitch_UpdateAirAttack(struct Entity *entity)
 {
     s32 flags;
     s32 timer;
@@ -410,9 +410,9 @@ void StudentWitch_UpdateAirAttack(struct EwramData_EntityData *entity)
  * @brief Death state (4): emit rising particles for the countdown, spawn
  * a ground projectile in mode 2 and return nonzero for removal.
  */
-s32 StudentWitch_UpdateDeath(struct EwramData_EntityData *entity)
+s32 StudentWitch_UpdateDeath(struct Entity *entity)
 {
-    struct EwramData_EntityData *particle;
+    struct Entity *particle;
     s32 y;
     switch (entity->subState)
     {
@@ -447,7 +447,7 @@ s32 StudentWitch_UpdateDeath(struct EwramData_EntityData *entity)
 
 /* Witch and Student Witch initialisation and state dispatchers. */
 
-void EnemyStudentWitchCreate(struct EwramData_EntityData *entity)
+void EnemyStudentWitchCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sWitchGfx, sWitchPalette, 0, sWitchSpriteSheet))
     {
@@ -471,7 +471,7 @@ void EnemyStudentWitchCreate(struct EwramData_EntityData *entity)
     }
 }
 
-void EnemyStudentWitchUpdate(struct EwramData_EntityData *entity)
+void EnemyStudentWitchUpdate(struct Entity *entity)
 {
     struct HitResult result;
     u32 outside = EntityIsOutsideScreen(entity, 4);
@@ -515,7 +515,7 @@ void EnemyStudentWitchUpdate(struct EwramData_EntityData *entity)
 #define ABS_MOTION(v) ((v) < 0 ? -(v) : (v))
 
 /* The same function declared with an s16 phase (the attack part sign-extends it). */
-extern void Witch_SpawnOrbitParticlesSigned(struct EwramData_EntityData *entity, s16 phase) asm("Witch_SpawnOrbitParticles");
+extern void Witch_SpawnOrbitParticlesSigned(struct Entity *entity, s16 phase) asm("Witch_SpawnOrbitParticles");
 
 /* States of Witch (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -580,7 +580,7 @@ enum {
  * @brief Steer toward stored room coordinates with damping and bounded
  * speed. Return nonzero when both pre-move deltas are within 0x7FFFF.
  */
-s32 WitchSpell_MoveTowardStoredPoint(struct EwramData_EntityData *entity)
+s32 WitchSpell_MoveTowardStoredPoint(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 dx = entity->ext.witchSpell.targetX - (entity->posX.whole + bg->xPos.whole);
@@ -609,7 +609,7 @@ s32 WitchSpell_MoveTowardStoredPoint(struct EwramData_EntityData *entity)
  * @brief Animate a particle around a scrolling center with shrinking radius
  * and changing phase; remove after its countdown. Preserve signed truncation.
  */
-void WitchOrbitParticle_Update(struct EwramData_EntityData *entity)
+void WitchOrbitParticle_Update(struct Entity *entity)
 {
     struct BgLayerState *bg;
     s16 radius;
@@ -667,10 +667,10 @@ void WitchOrbitParticle_Update(struct EwramData_EntityData *entity)
  * @brief Spawn up to two orbit particles at phases separated by 0x2000,
  * with the center and rotation direction mirrored by facing.
  */
-void Witch_SpawnOrbitParticles(struct EwramData_EntityData *entity, u16 phase)
+void Witch_SpawnOrbitParticles(struct Entity *entity, u16 phase)
 {
     s32 count = 2;
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     for (;;)
     {
         child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WitchOrbitParticle_Update);
@@ -701,7 +701,7 @@ void Witch_SpawnOrbitParticles(struct EwramData_EntityData *entity, u16 phase)
  * @brief Animate and move a spell trail particle, enable drawSkip after the
  * first countdown, then remove after the second.
  */
-void WitchSpellTrailParticle_Update(struct EwramData_EntityData *entity)
+void WitchSpellTrailParticle_Update(struct Entity *entity)
 {
     s32 timer;
     switch (entity->state)
@@ -748,10 +748,10 @@ void WitchSpellTrailParticle_Update(struct EwramData_EntityData *entity)
  * target point, then continue moving. Emit trail particles and release
  * the affine slot on removal; contact applies the spell damage callback.
  */
-void WitchSpell_Update(struct EwramData_EntityData *entity)
+void WitchSpell_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.witchSpell.ownerIndex];
-    struct EwramData_EntityData *child;
+    struct Entity *parent = &gEwramData->entityData[entity->ext.witchSpell.ownerIndex];
+    struct Entity *child;
     struct BgLayerState *bg;
     struct HitResult result;
     u16 affine;
@@ -861,9 +861,9 @@ void WitchSpell_Update(struct EwramData_EntityData *entity)
  * @brief Follow the owner during its casting flag, with timed drawSkip
  * transitions. Begin removal when that flag clears or the owner dies.
  */
-void WitchCastEffect_Update(struct EwramData_EntityData *entity)
+void WitchCastEffect_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.witchSpell.ownerIndex];
+    struct Entity *parent = &gEwramData->entityData[entity->ext.witchSpell.ownerIndex];
     s32 timer;
     switch (entity->state)
     {
@@ -928,7 +928,7 @@ void WitchCastEffect_Update(struct EwramData_EntityData *entity)
  * @brief Load and move an animation-13 particle; delete on animation
  * completion.
  */
-void WitchMovementParticle_Update(struct EwramData_EntityData *entity)
+void WitchMovementParticle_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -955,9 +955,9 @@ void WitchMovementParticle_Update(struct EwramData_EntityData *entity)
  * @brief Spawn a movement particle at a randomized mirrored offset, with
  * velocity and acceleration derived from the owner velocity.
  */
-void Witch_SpawnMovementParticle(struct EwramData_EntityData *entity)
+void Witch_SpawnMovementParticle(struct Entity *entity)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WitchMovementParticle_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WitchMovementParticle_Update);
     s16 offset;
     s32 random;
     if (child != NULL)
@@ -988,7 +988,7 @@ void Witch_SpawnMovementParticle(struct EwramData_EntityData *entity)
  * Choose charge when facing and height tests plus randomness allow it;
  * otherwise enter the spell approach state.
  */
-void Witch_UpdateWait(struct EwramData_EntityData *entity)
+void Witch_UpdateWait(struct Entity *entity)
 {
     s32 width = 160;
     s32 height = 220;
@@ -1046,7 +1046,7 @@ void Witch_UpdateWait(struct EwramData_EntityData *entity)
     else \
         f = 0;
 
-static inline s32 Home(struct EwramData_EntityData *entity, s32 dx, s32 dy)
+static inline s32 Home(struct Entity *entity, s32 dx, s32 dy)
 {
     STEER(entity->accelX.whole, dx)
     STEER(entity->accelY.whole, dy)
@@ -1058,7 +1058,7 @@ static inline s32 Home(struct EwramData_EntityData *entity, s32 dx, s32 dy)
     return 0;
 }
 
-static inline u8 PlayerIsRight(struct EwramData_EntityData *e)
+static inline u8 PlayerIsRight(struct Entity *e)
 {
     if ((s16)e->posX.split.pixel >= (s16)Target_GetPixelX(e))
         return 0;
@@ -1079,9 +1079,9 @@ static inline u8 PlayerIsRight(struct EwramData_EntityData *e)
  * @brief Cast state (1): approach above the target, turn, pause, then create
  * the attached effect, orbit particles and spell before returning to wait.
  */
-void Witch_UpdateCast(struct EwramData_EntityData *entity)
+void Witch_UpdateCast(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     s32 offsetX, dx, dy, distX;
 
     switch (entity->subState)
@@ -1193,9 +1193,9 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
  * @brief Charge state (2): set guard/cast flags, spawn the attached effect,
  * slide and move diagonally with afterimages, then clear flags and recover.
  */
-void Witch_UpdateCharge(struct EwramData_EntityData *entity)
+void Witch_UpdateCharge(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     switch (entity->subState)
     {
@@ -1284,9 +1284,9 @@ void Witch_UpdateCharge(struct EwramData_EntityData *entity)
  * @brief Death state (3): emit rising particles, spawn the ground projectile
  * in mode 1 and return nonzero for removal.
  */
-s32 Witch_UpdateDeath(struct EwramData_EntityData *entity)
+s32 Witch_UpdateDeath(struct Entity *entity)
 {
-    struct EwramData_EntityData *particle;
+    struct Entity *particle;
     s32 y;
     switch (entity->subState)
     {
@@ -1322,7 +1322,7 @@ s32 Witch_UpdateDeath(struct EwramData_EntityData *entity)
 
 /* Witch and Student Witch initialisation and state dispatchers. */
 
-void EnemyWitchCreate(struct EwramData_EntityData *entity)
+void EnemyWitchCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sWitchGfx, sWitchPalette, 0, sWitchSpriteSheet))
     {
@@ -1344,7 +1344,7 @@ void EnemyWitchCreate(struct EwramData_EntityData *entity)
     }
 }
 
-void EnemyWitchUpdate(struct EwramData_EntityData *entity)
+void EnemyWitchUpdate(struct Entity *entity)
 {
     struct HitResult result;
     u32 outside = EntityIsOutsideScreen(entity, 4);
@@ -1388,7 +1388,7 @@ void EnemyWitchUpdate(struct EwramData_EntityData *entity)
  * @brief Apply enemy damage; on defeat drop rewards, restore the palette
  * and enter death STUDENT_WITCH_STATE_DEATH with substate counters reset.
  */
-void StudentWitch_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void StudentWitch_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -1404,7 +1404,7 @@ void StudentWitch_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
  * @brief While guard flag 1 is set, play the clank and show zero damage.
  * Otherwise apply enemy damage and enter death WITCH_STATE_DEATH on defeat.
  */
-void Witch_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Witch_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     s32 invulnerable = entity->ext.witch.flags & WITCH_FLAG_INVULNERABLE;
 
@@ -1426,7 +1426,7 @@ void Witch_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 /**
  * @brief Clear projectile HP so its update enters the burst state.
  */
-void WitchGroundProjectile_OnHit(struct EwramData_EntityData *entity)
+void WitchGroundProjectile_OnHit(struct Entity *entity)
 {
     entity->hp = 0;
 }
@@ -1435,7 +1435,7 @@ void WitchGroundProjectile_OnHit(struct EwramData_EntityData *entity)
  * @brief Apply contact damage equal to the stored damage plus one quarter,
  * with effect type 2 and zero effect flags at the spell position.
  */
-void WitchSpell_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void WitchSpell_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 

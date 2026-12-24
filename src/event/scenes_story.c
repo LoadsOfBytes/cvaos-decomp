@@ -37,8 +37,8 @@
 #include "constants/text_ids.h"
 
 s32 Player_GetZoneAroundXCopy(u16 centerX, u16 innerWidth, u16 outerWidth);
-s32 EventSceneJuliusBattleStart_LoadGraphics(struct EwramData_EntityData *entity);
-void EventSceneJuliusBattleStart_Finish(struct EwramData_EntityData *);
+s32 EventSceneJuliusBattleStart_LoadGraphics(struct Entity *entity);
+void EventSceneJuliusBattleStart_Finish(struct Entity *);
 
 /* States of JMemories (entity->state). */
 enum {
@@ -100,7 +100,7 @@ enum {
  * animation 0 at room (0xA0, 0xC0) moving right (0xC000), facing right, and set
  * STATE_EVENT_RUNNING.
  */
-void EventSceneMeetGraham_Init(struct EwramData_EntityData *entity)
+void EventSceneMeetGraham_Init(struct Entity *entity)
 {
     struct EwramData *ewram;
     struct BgLayerState *bg;
@@ -141,7 +141,7 @@ enum {
  * Music_SetCurrent(MUS_PREMONITION); again song 0x1010 and wait, then Music_UpdateRoom;
  * returns 1 once finished.
  */
-s32 EventSceneMeetGraham_RunMusicScript(struct EwramData_EntityData *entity)
+s32 EventSceneMeetGraham_RunMusicScript(struct Entity *entity)
 {
     s32 done = 0;
 
@@ -209,12 +209,12 @@ enum {
  * sEventSceneMeetGrahamAnimList, then walks off to the right and sets textWindowState to 5; on the end
  * of the conversation sets event 0x21.
  */
-s32 EventSceneMeetGraham_Update(struct EwramData_EntityData *entity)
+s32 EventSceneMeetGraham_Update(struct Entity *entity)
 {
     s32 ret;
     struct EwramData *ew;
     struct GameState *g;
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     u8 state;
     s32 v;
 
@@ -352,7 +352,7 @@ s32 EventSceneMeetGraham_Update(struct EwramData_EntityData *entity)
  * is set Interaction_End(entity, 1); else animation 0 at room (0xA0, 0xA0)
  * facing right and STATE_EVENT_RUNNING.
  */
-void EventSceneMeetYoko_Init(struct EwramData_EntityData *entity)
+void EventSceneMeetYoko_Init(struct Entity *entity)
 {
     struct EwramData *ewram;
     struct BgLayerState *bg;
@@ -396,12 +396,12 @@ enum {
  * the player at x <= 0x50 (returns KEY_RIGHT meanwhile), then walks off to the right
  * and sets textWindowState to 5; on the end of the conversation sets event 0x22.
  */
-s32 EventSceneMeetYoko_Update(struct EwramData_EntityData *entity)
+s32 EventSceneMeetYoko_Update(struct Entity *entity)
 {
     s32 ret;
     struct EwramData *ew;
     struct GameState *g;
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     u8 state;
     u8 step;
 
@@ -504,7 +504,7 @@ s32 EventSceneMeetYoko_Update(struct EwramData_EntityData *entity)
  * FLAG_MET_J is set; else animation 0 at room (0x50, 0xC0) facing left,
  * STATE_EVENT_RUNNING and hBlankEffect.requestStop.
  */
-void EventSceneMeetJ_Init(struct EwramData_EntityData *entity)
+void EventSceneMeetJ_Init(struct Entity *entity)
 {
     struct EwramData *ewram;
     struct BgLayerState *bg;
@@ -550,7 +550,7 @@ enum {
  * (returns KEY_LEFT meanwhile), then walks off to the left and sets textWindowState to 5;
  * on the end of the conversation sets event 0x23.
  */
-s32 EventSceneMeetJ_Update(struct EwramData_EntityData *entity)
+s32 EventSceneMeetJ_Update(struct Entity *entity)
 {
     u8 step;
     s32 ret = 0;
@@ -656,7 +656,7 @@ s32 EventSceneMeetJ_Update(struct EwramData_EntityData *entity)
 /**
  * @brief Init of EVENT_SCENE_GRAHAM_CLAIMS_DRACULA (sEventSceneCreateFuncs).
  */
-void EventSceneGrahamClaimsDracula_Init(struct EwramData_EntityData *entity)
+void EventSceneGrahamClaimsDracula_Init(struct Entity *entity)
 {
     s32 flag = GameFlag_GetMask(FLAG_GRAHAM_CLAIMS_DRACULA);
     struct BgLayerState *bg;
@@ -696,12 +696,12 @@ enum {
  * player, scrolls the camera, walks off to the left and finally sets textWindowState to
  * 5; on the end of the conversation sets event 0x24.
  */
-s32 EventSceneGrahamClaimsDracula_Update(struct EwramData_EntityData *entity)
+s32 EventSceneGrahamClaimsDracula_Update(struct Entity *entity)
 {
     s32 ret;
     struct EwramData *ew;
     struct GameState *g;
-    struct EwramData_EntityData *player;
+    struct Entity *player;
     u8 step;
 
     ret = 0;
@@ -806,7 +806,7 @@ s32 EventSceneGrahamClaimsDracula_Update(struct EwramData_EntityData *entity)
  * FLAG_YOKO_PLANS_TRAP is set; else animation 0 at room (0x50, 0xA0) facing
  * left and STATE_EVENT_RUNNING.
  */
-void EventSceneYokoPlansTrap_Init(struct EwramData_EntityData *entity)
+void EventSceneYokoPlansTrap_Init(struct Entity *entity)
 {
     struct EwramData *ewram;
     struct BgLayerState *bg;
@@ -845,7 +845,7 @@ enum {
  * meanwhile), plays song 0x1B7, walks off to the left; on the end of the
  * conversation sets event 0x25 (and returns without a value, as the original).
  */
-s32 EventSceneYokoPlansTrap_Update(struct EwramData_EntityData *entity)
+s32 EventSceneYokoPlansTrap_Update(struct Entity *entity)
 {
     s32 ret;
     struct EwramData *ew;
@@ -953,13 +953,13 @@ s32 EventSceneYokoPlansTrap_Update(struct EwramData_EntityData *entity)
 /**
  * @brief Init of EVENT_SCENE_RESCUE_YOKO (sEventSceneCreateFuncs).
  */
-void EventSceneRescueYoko_Init(struct EwramData_EntityData *self)
+void EventSceneRescueYoko_Init(struct Entity *self)
 {
-    struct EwramData_EntityData *entity = self;
-    struct EwramData_EntityData *player;
+    struct Entity *entity = self;
+    struct Entity *player;
     struct BgLayerState *bg;
     s32 slot;
-    struct EwramData_EntityData *c;
+    struct Entity *c;
     struct BgLayerState *b;
     s32 flag = GameFlag_GetMask(FLAG_YOKO_RESCUED);
 
@@ -1028,7 +1028,7 @@ void EventSceneRescueYoko_Init(struct EwramData_EntityData *self)
  * frame 0x12, end helper actor5 (deleteRequested) and put helper actor1 0x60
  * px to the right with animation 1.
  */
-s32 EventSceneRescueYoko_PlaceHelpers(struct EwramData_EntityData *entity)
+s32 EventSceneRescueYoko_PlaceHelpers(struct Entity *entity)
 {
     entity->flipX = 1;
     entity->spriteLayer = gEwramData->playerState.player->spriteLayer + 1;
@@ -1102,7 +1102,7 @@ enum {
  *
  * Several original early-return paths leave r0 unspecified.
  */
-s32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity)
+s32 EventSceneRescueYoko_Update(struct Entity *entity)
 {
     s32 input = 0;
     struct GameState *context = &gEwramData->gameState;
@@ -1138,10 +1138,10 @@ s32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity)
                 entity->stage++;
             case EVENT_SCENE_RESCUE_TURN_TURN:
             {
-                struct EwramData_EntityData *other = entity->ext.event09.actor5;
+                struct Entity *other = entity->ext.event09.actor5;
                 if (other->updateFunc)
                 {
-                    struct EwramData_EntityData *updated;
+                    struct Entity *updated;
 
                     Anim_StartIndexed(other, 6, 0, 0);
                     updated = entity->ext.event09.actor5;
@@ -1152,7 +1152,7 @@ s32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity)
             }
             case EVENT_SCENE_RESCUE_TURN_WAIT_TURN:
             {
-                struct EwramData_EntityData *other2 = entity->ext.event09.actor5;
+                struct Entity *other2 = entity->ext.event09.actor5;
                 if (other2->animDone)
                 {
                     if (other2->animScriptIndex != 7)
@@ -1190,7 +1190,7 @@ s32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity)
                 break;
             case EVENT_SCENE_RESCUE_RUN_RUN:
             {
-                struct EwramData_EntityData *player;
+                struct Entity *player;
                 s32 x;
                 if (entity->timer == 36)
                     PlaySong(0x156);
@@ -1290,7 +1290,7 @@ s32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity)
             break;
         }
         {
-            struct EwramData_EntityData *other = entity->ext.event09.actor1;
+            struct Entity *other = entity->ext.event09.actor1;
             if (other->state)
             {
                 s32 x = entity->posX.whole + 0x600000;
@@ -1336,7 +1336,7 @@ s32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity)
  * player is left of x = 0x80; clears the HBlank buffer and faces the object
  * towards the player.
  */
-void EventSceneJRegainsMemories_Init(struct EwramData_EntityData *entity)
+void EventSceneJRegainsMemories_Init(struct Entity *entity)
 {
     struct BgLayerState *cam;
 
@@ -1404,7 +1404,7 @@ enum {
  * @brief Update of event scene variant 10 (sEventSceneUpdateFuncs[10]); returns
  * the player input mask.
  */
-s32 EventSceneJRegainsMemories_Update(struct EwramData_EntityData *entity)
+s32 EventSceneJRegainsMemories_Update(struct Entity *entity)
 {
     s32 input = 0;
     struct EwramData *ew = gEwramData;
@@ -1458,7 +1458,7 @@ s32 EventSceneJRegainsMemories_Update(struct EwramData_EntityData *entity)
             case EVENT_SCENE_J_REGAINS_APPROACH_WALK_PLAYER:
             {
                 struct EwramData *room = gEwramData;
-                struct EwramData_EntityData **player = &room->playerState.player;
+                struct Entity **player = &room->playerState.player;
                 s32 x = (s16)(*player)->posX.split.pixel;
                 struct BgLayerState *bg = &gEwramData->bgInfo[1];
                 if (x > 224 - (s16)bg->xPos.split.pixel)
@@ -1563,7 +1563,7 @@ s32 EventSceneJRegainsMemories_Update(struct EwramData_EntityData *entity)
  * STATE_ENDING_SEQUENCE is set; else animation 0 facing like the player,
  * STATE_EVENT_RUNNING.
  */
-void EventSceneGrahamBattleStart_Init(struct EwramData_EntityData *entity)
+void EventSceneGrahamBattleStart_Init(struct Entity *entity)
 {
     struct EwramData *ewram;
 
@@ -1600,7 +1600,7 @@ enum {
  * x = 0xB6; when the conversation ends (state 0x80) sets event
  * FLAG_GRAHAM_BATTLE_STARTED.
  */
-s32 EventSceneGrahamBattleStart_Update(struct EwramData_EntityData *entity)
+s32 EventSceneGrahamBattleStart_Update(struct Entity *entity)
 {
     s32 ret;
     struct EwramData *ew;
@@ -1668,7 +1668,7 @@ s32 EventSceneGrahamBattleStart_Update(struct EwramData_EntityData *entity)
  * room y 0xA0, moving right (0x4000), facing left; always sets stateFlags
  * bit 0.
  */
-void EventSceneOpenPortal_Init(struct EwramData_EntityData *entity)
+void EventSceneOpenPortal_Init(struct Entity *entity)
 {
     if (Entity_SetupFromObjectTable(entity, 1) == 0)
     {
@@ -1704,7 +1704,7 @@ enum {
  * until x > 7, turns the player around and toggles textWindowPause; returns
  * 0x40 from step 3 on and after the conversation ends.
  */
-s32 EventSceneOpenPortal_Update(struct EwramData_EntityData *entity)
+s32 EventSceneOpenPortal_Update(struct Entity *entity)
 {
     s32 ret;
     u8 step;
@@ -1780,7 +1780,7 @@ s32 EventSceneOpenPortal_Update(struct EwramData_EntityData *entity)
  * @brief Init of EVENT_SCENE_SOMA_AWAKENS (sEventSceneCreateFuncs). Create step: animation 0 at room (0, 0xA0) with
  * hidden and facing left, STATE_EVENT_RUNNING.
  */
-void EventSceneSomaAwakens_Init(struct EwramData_EntityData *entity)
+void EventSceneSomaAwakens_Init(struct Entity *entity)
 {
     struct EwramData *ewram;
     struct BgLayerState *bg;
@@ -1826,7 +1826,7 @@ enum {
  * @brief Update of event scene variant 15 (sEventSceneUpdateFuncs[15]); returns
  * the player input mask.
  */
-s32 EventSceneSomaAwakens_Update(struct EwramData_EntityData *entity)
+s32 EventSceneSomaAwakens_Update(struct Entity *entity)
 {
     struct Periods periods = *(struct Periods *)sEventSceneSomaAwakensPeriods;
     s32 result = 0;
@@ -1837,7 +1837,7 @@ s32 EventSceneSomaAwakens_Update(struct EwramData_EntityData *entity)
     u32 full = 0xFF;
     u8 i;
     struct EwramData *w;
-    struct EwramData_EntityData *e;
+    struct Entity *e;
     u8 flip;
     struct BgLayerState *bg;
 
@@ -1859,7 +1859,7 @@ s32 EventSceneSomaAwakens_Update(struct EwramData_EntityData *entity)
 
             i = ENTITY_PARENT_INDEX(entity);
             w = gEwramData;
-            e = (struct EwramData_EntityData *)(i * sizeof(struct EwramData_EntityData) + (u32)w + 0x4E4);
+            e = (struct Entity *)(i * sizeof(struct Entity) + (u32)w + 0x4E4);
             flip = 0;
             if (e->posX.whole < w->playerState.player->posX.whole)
                 flip = 1;
@@ -2074,7 +2074,7 @@ s32 EventSceneSomaAwakens_Update(struct EwramData_EntityData *entity)
  * @brief Init of EVENT_SCENE_ARIKADO_CHAOS_PATH (sEventSceneCreateFuncs). Create step: deleted once STATE_ENDING_SEQUENCE is set;
  * else animation 4 at room (0x50, 0xC0) facing left with ENEMY_FLAG_TARGET_PLAYER.
  */
-void EventSceneArikadoChaosPath_Init(struct EwramData_EntityData *entity)
+void EventSceneArikadoChaosPath_Init(struct Entity *entity)
 {
     struct BgLayerState *bg;
 
@@ -2103,11 +2103,11 @@ void EventSceneArikadoChaosPath_Init(struct EwramData_EntityData *entity)
  * up / A while no conversation runs, stops the player and starts conversation
  * 0x1D (0x1E after the fourth time), facing the player.
  */
-s32 EventSceneArikadoChaosPath_Update(struct EwramData_EntityData *entity)
+s32 EventSceneArikadoChaosPath_Update(struct Entity *entity)
 {
     s32 ret;
     u16 new;
-    struct EwramData_EntityData *player;
+    struct Entity *player;
 
     ret = 0;
     new = gEwramData->inputData.newInput;
@@ -2159,7 +2159,7 @@ s32 EventSceneArikadoChaosPath_Update(struct EwramData_EntityData *entity)
  */
 s32 Player_GetZoneAroundXCopy(u16 centerX, u16 innerWidth, u16 outerWidth)
 {
-    struct EwramData_EntityData *player = PLAYER_ENTITY;
+    struct Entity *player = PLAYER_ENTITY;
 
     if ((u16)(player->posX.split.pixel - (centerX - outerWidth / 2)) < outerWidth)
     {
@@ -2183,7 +2183,7 @@ void EventSceneGrahamSeesSomaPower_Init(void)
  * the player input mask. Event step: start the text, then once it finished
  * (TextWindow_Update) call Interaction_End(1).
  */
-s32 EventSceneGrahamSeesSomaPower_Update(struct EwramData_EntityData *entity)
+s32 EventSceneGrahamSeesSomaPower_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -2212,7 +2212,7 @@ void EventSceneGrahamNotDracula_Init(void)
  * the player input mask. Event step: start the text, then once it finished
  * call TextWindow_Close and end (deleteRequested).
  */
-s32 EventSceneGrahamNotDracula_Update(struct EwramData_EntityData *entity)
+s32 EventSceneGrahamNotDracula_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -2243,7 +2243,7 @@ void EventSceneGrahamTransforms_Init(void)
  * the player input mask. Event step: set STATE_EVENT_RUNNING and start script
  * 0x17, then once it finished call Interaction_End(1).
  */
-s32 EventSceneGrahamTransforms_Update(struct EwramData_EntityData *entity)
+s32 EventSceneGrahamTransforms_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -2274,7 +2274,7 @@ void EventSceneGrahamLastWords_Init(void)
  * 0x18; when it finished call TextWindow_Close and end; state 0x80 calls
  * Interaction_End(1).
  */
-s32 EventSceneGrahamLastWords_Update(struct EwramData_EntityData *entity)
+s32 EventSceneGrahamLastWords_Update(struct Entity *entity)
 {
     switch (entity->state)
     {
@@ -2305,7 +2305,7 @@ s32 EventSceneGrahamLastWords_Update(struct EwramData_EntityData *entity)
  * STATE_EVENT_RUNNING. The camera address is added to the loaded gEwramData in
  * place, hence the OFFSET_OF form.
  */
-void EventSceneJuliusBattleStart_Init(struct EwramData_EntityData *entity)
+void EventSceneJuliusBattleStart_Init(struct Entity *entity)
 {
     struct BgLayerState *bg;
     s32 x;
@@ -2361,7 +2361,7 @@ enum {
  * player is left of x = 0xC0 (returns KEY_LEFT meanwhile), then walks in while the
  * camera scrolls; on the end of the conversation sets event 0x29.
  */
-s32 EventSceneJuliusBattleStart_Update(struct EwramData_EntityData *entity)
+s32 EventSceneJuliusBattleStart_Update(struct Entity *entity)
 {
     struct EwramData *ew;
     s32 ret;
@@ -2486,7 +2486,7 @@ s32 EventSceneJuliusBattleStart_Update(struct EwramData_EntityData *entity)
 /* Declared s16 in bg_and_collision.h; the caller here uses the full register. */
 /* Declared with u16 parameters in object/shop_update.c; the caller passes s16 values unconverted. */
 
-static inline s32 IsLeft(struct EwramData_EntityData *e)
+static inline s32 IsLeft(struct Entity *e)
 {
     return e->posX.whole < gEwramData->playerState.player->posX.whole;
 }
@@ -2503,13 +2503,13 @@ static inline s32 IsLeft(struct EwramData_EntityData *e)
  * @brief Update of event scene variant 20 (sEventSceneUpdateFuncs[20]); returns
  * the player input mask.
  */
-s32 EventSceneJuliusBattleEnd_Update(struct EwramData_EntityData *entity)
+s32 EventSceneJuliusBattleEnd_Update(struct Entity *entity)
 {
     struct EwramData *ew;
     s32 ret;
     struct GameState *g;
-    struct EwramData_EntityData *other;
-    struct EwramData_EntityData *player;
+    struct Entity *other;
+    struct Entity *player;
     u16 w;
 
     ew = gEwramData;
@@ -2614,7 +2614,7 @@ s32 EventSceneJuliusBattleEnd_Update(struct EwramData_EntityData *entity)
  * @brief 61FDC | Load the graphics (layer 0x11); delete the entity and
  * return 0 when that fails.
  */
-s32 EventSceneJuliusBattleStart_LoadGraphics(struct EwramData_EntityData *entity)
+s32 EventSceneJuliusBattleStart_LoadGraphics(struct Entity *entity)
 {
     s32 result;
     u8 *palette = sJuliusEntityPalette;
@@ -2637,7 +2637,7 @@ s32 EventSceneJuliusBattleStart_LoadGraphics(struct EwramData_EntityData *entity
  * @brief 62020 | Release the graphics slot of sEventSceneJuliusBattleStartGfx
  * and continue with Interaction_End(1).
  */
-void EventSceneJuliusBattleStart_Finish(struct EwramData_EntityData *entity)
+void EventSceneJuliusBattleStart_Finish(struct Entity *entity)
 {
     ObjGfx_Unload(ObjGfx_Find(sEventSceneJuliusBattleStartGfx));
     Interaction_End(entity, 1);
@@ -2657,7 +2657,7 @@ void EventSceneJuliusBattleEnd_Init(void)
 /**
  * @brief Init of EVENT_SCENE_JULIUS_BATTLE_MUSIC (sEventSceneCreateFuncs). End the entity (deleteRequested).
  */
-void EventSceneJuliusBattleMusic_Init(struct EwramData_EntityData *entity)
+void EventSceneJuliusBattleMusic_Init(struct Entity *entity)
 {
     entity->deleteRequested = 1;
 }
@@ -2667,7 +2667,7 @@ void EventSceneJuliusBattleMusic_Init(struct EwramData_EntityData *entity)
  * the player input mask. Sound_Play(MUSIC_PLAYER_MUTE(0)),
  * Music_StartOverride(0x25), then continue with Interaction_End(1).
  */
-s32 EventSceneJuliusBattleMusic_Update(struct EwramData_EntityData *entity)
+s32 EventSceneJuliusBattleMusic_Update(struct Entity *entity)
 {
     Sound_Play(MUSIC_PLAYER_MUTE(0));
     Music_StartOverride(0x25);
@@ -2686,7 +2686,7 @@ enum {
  * @brief 62098 | Event wait step: first time set textWindowPause and start a
  * duration frame timer; returns 1 while waiting, 0 once done (stage 2).
  */
-s32 EventSceneChaoticRealmMessages_Wait(struct EwramData_EntityData *entity, s32 duration)
+s32 EventSceneChaoticRealmMessages_Wait(struct Entity *entity, s32 duration)
 {
     struct EwramData *ewram = gEwramData;
     s32 waiting = 1;
@@ -2721,12 +2721,12 @@ enum {
  * @brief Update of event scene variant 22 (sEventSceneUpdateFuncs[22]); returns
  * the player input mask.
  */
-s32 EventSceneChaoticRealmMessages_Update(struct EwramData_EntityData *entity)
+s32 EventSceneChaoticRealmMessages_Update(struct Entity *entity)
 {
     s32 ret = 0;
     struct EwramData *ew = gEwramData;
     s16 state = entity->state;
-    struct EwramData_EntityData *player;
+    struct Entity *player;
 
     switch (state)
     {
@@ -2811,7 +2811,7 @@ void EventSceneChaoticRealmMessages_Init(void)
 /**
  * @brief Init of EVENT_SCENE_RETURN_HOME (sEventSceneCreateFuncs).
  */
-void EventSceneReturnHome_Init(struct EwramData_EntityData *entity)
+void EventSceneReturnHome_Init(struct Entity *entity)
 {
     struct EwramData *ram;
     struct BgLayerState *background;
@@ -2859,7 +2859,7 @@ void EventSceneReturnHome_Init(struct EwramData_EntityData *entity)
  * @brief Update of event scene variant 23 (sEventSceneUpdateFuncs[23]); returns
  * the player input mask.
  */
-s32 EventSceneReturnHome_Update(struct EwramData_EntityData *entity)
+s32 EventSceneReturnHome_Update(struct Entity *entity)
 {
     s32 ret = 0;
     gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
@@ -2923,7 +2923,7 @@ s32 EventSceneReturnHome_Update(struct EwramData_EntityData *entity)
  * with the player 24 px to its right, set STATE_EVENT_RUNNING and STATE_HUD_HIDDEN, clear
  * the HUD graphics and map, play song 24.
  */
-void EventSceneEndingWakeUp_Setup(struct EwramData_EntityData *entity)
+void EventSceneEndingWakeUp_Setup(struct Entity *entity)
 {
     struct EwramData *ram;
     struct BgLayerState *background;
@@ -2971,7 +2971,7 @@ enum {
  * @brief Update of event scene variant 24 (sEventSceneUpdateFuncs[24]); returns
  * the player input mask.
  */
-s32 EventSceneEndingWakeUp_Update(struct EwramData_EntityData *entity)
+s32 EventSceneEndingWakeUp_Update(struct Entity *entity)
 {
     s32 ret = 0;
     s32 stage = entity->state;

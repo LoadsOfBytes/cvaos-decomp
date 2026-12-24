@@ -453,7 +453,7 @@ void Matrix_Multiply(s32 *dst, s32 *m1, s32 *m2)
  * @param entity Entity
  * @return s32 1 same step, 2 next step, 3 finished, 4 looped
  */
-s32 Anim_StepList(struct AnimScript *script, struct EwramData_EntityData *entity)
+s32 Anim_StepList(struct AnimScript *script, struct Entity *entity)
 {
     s32 result;
     struct AnimStep *step;
@@ -508,7 +508,7 @@ s32 Anim_StepList(struct AnimScript *script, struct EwramData_EntityData *entity
  * @param entity Entity
  * @return s32 1 same step, 2 next step, 3 finished, 4 looped
  */
-s32 Anim_StepInline(struct AnimScript *script, struct EwramData_EntityData *entity)
+s32 Anim_StepInline(struct AnimScript *script, struct Entity *entity)
 {
     s32 result;
     struct AnimStep **step;
@@ -564,7 +564,7 @@ s32 Anim_StepInline(struct AnimScript *script, struct EwramData_EntityData *enti
  * @param entity Entity
  * @return s32 1 same step, 2 next step, 3 finished, 4 looped
  */
-s32 Anim_StepInlineBox(struct AnimScript *script, struct EwramData_EntityData *entity)
+s32 Anim_StepInlineBox(struct AnimScript *script, struct Entity *entity)
 {
     s32 result;
     struct AnimStep **step;
@@ -621,7 +621,7 @@ s32 Anim_StepInlineBox(struct AnimScript *script, struct EwramData_EntityData *e
  * @param entity Entity
  * @return s32 1 same step, 2 next step, 3 finished, 4 looped
  */
-s32 Anim_StepInlineBoxes(struct AnimScript *script, struct EwramData_EntityData *entity)
+s32 Anim_StepInlineBoxes(struct AnimScript *script, struct Entity *entity)
 {
     s32 result;
     struct AnimStep **step;
@@ -668,7 +668,7 @@ s32 Anim_StepInlineBoxes(struct AnimScript *script, struct EwramData_EntityData 
 
 /* Sprite sheet of the sprite slot *index (entity->spriteSlot). */
 /* Run the current animation script command of the entity; returns its result (0 = none). */
-static inline s32 RunAnimationScript(struct EwramData_EntityData *entity)
+static inline s32 RunAnimationScript(struct Entity *entity)
 {
     struct SpriteSheet *graphics = SpriteSlot_GetSheet(&entity->spriteSlot);
     struct AnimScript *script;
@@ -681,7 +681,7 @@ static inline s32 RunAnimationScript(struct EwramData_EntityData *entity)
         script = graphics->scripts + entity->animScriptIndex;
     if (script == NULL)
         return 0;
-    return ((s32 (*)(struct AnimScript *, struct EwramData_EntityData *))sAnimStepFuncs[script->type])(script, entity);
+    return ((s32 (*)(struct AnimScript *, struct Entity *))sAnimStepFuncs[script->type])(script, entity);
 }
 
 /**
@@ -693,7 +693,7 @@ static inline s32 RunAnimationScript(struct EwramData_EntityData *entity)
  * @param entity Entity
  * @return s32 Script result
  */
-s32 Anim_UpdateGfxFrame0(struct EwramData_EntityData *entity)
+s32 Anim_UpdateGfxFrame0(struct Entity *entity)
 {
     u8 frame = entity->animFrame;
     s32 result = RunAnimationScript(entity);
@@ -726,7 +726,7 @@ s32 Anim_UpdateGfxFrame0(struct EwramData_EntityData *entity)
  * @param entity Entity
  * @return s32 Script result
  */
-s32 Anim_UpdateGfxFrame1(struct EwramData_EntityData *entity)
+s32 Anim_UpdateGfxFrame1(struct Entity *entity)
 {
     u8 frame = entity->animFrame;
     s32 result = RunAnimationScript(entity);
@@ -767,7 +767,7 @@ s32 Anim_UpdateGfxFrame1(struct EwramData_EntityData *entity)
  * @param entity Entity
  * @return s32 Script command result
  */
-s32 Anim_UpdateStreamed(struct EwramData_EntityData *entity)
+s32 Anim_UpdateStreamed(struct Entity *entity)
 {
     u8 *sheet;
     void **tiles;
@@ -804,7 +804,7 @@ s32 Anim_UpdateStreamed(struct EwramData_EntityData *entity)
  * @param flags Script flags
  * @return s32 1 if started, 0 if the entity has no graphics
  */
-s32 Anim_Start(struct EwramData_EntityData *entity, struct AnimScript *script, u8 mode, u8 flags)
+s32 Anim_Start(struct Entity *entity, struct AnimScript *script, u8 mode, u8 flags)
 {
     entity->animMode = mode;
     if (SpriteSlot_GetSheet(&entity->spriteSlot) == NULL)
@@ -830,7 +830,7 @@ s32 Anim_Start(struct EwramData_EntityData *entity, struct AnimScript *script, u
  * @param entity Entity
  * @return s32 Script command result
  */
-s32 Anim_Update(struct EwramData_EntityData *entity)
+s32 Anim_Update(struct Entity *entity)
 {
     s16 result = 0;
 
@@ -862,7 +862,7 @@ s32 Anim_Update(struct EwramData_EntityData *entity)
  * @param entity Entity
  * @return s32 Command value (depends on the script type)
  */
-s32 Anim_GetStepDuration(struct EwramData_EntityData *entity)
+s32 Anim_GetStepDuration(struct Entity *entity)
 {
     struct AnimStep *command;
     struct AnimScript *script;
@@ -906,7 +906,7 @@ s32 Anim_GetStepDuration(struct EwramData_EntityData *entity)
     return value;
 }
 
-s32 Anim_StartIndexed(struct EwramData_EntityData *entity, u16 script, u8 mode, u8 flags)
+s32 Anim_StartIndexed(struct Entity *entity, u16 script, u8 mode, u8 flags)
 {
     struct SpriteSheet *graphics = SpriteSlot_GetSheet(&entity->spriteSlot);
 
@@ -933,7 +933,7 @@ s32 Anim_StartIndexed(struct EwramData_EntityData *entity, u16 script, u8 mode, 
  * @param flags Script flags
  * @return s32 1 if selected, 0 if the index is out of range
  */
-s32 Anim_SelectScript(struct EwramData_EntityData *entity, u8 script, u8 flags)
+s32 Anim_SelectScript(struct Entity *entity, u8 script, u8 flags)
 {
     struct SpriteSheet *graphics = SpriteSlot_GetSheet(&entity->spriteSlot);
 
@@ -956,7 +956,7 @@ s32 Anim_SelectScript(struct EwramData_EntityData *entity, u8 script, u8 flags)
  * @param flags Script flags (1 = loop)
  * @return s32 1 if switched, 0 if the entity has no graphics
  */
-s32 Anim_SwitchScript(struct EwramData_EntityData *entity, struct AnimScript *script, u8 flags)
+s32 Anim_SwitchScript(struct Entity *entity, struct AnimScript *script, u8 flags)
 {
     if (SpriteSlot_GetSheet(&entity->spriteSlot) == NULL)
         return 0;

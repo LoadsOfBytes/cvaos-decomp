@@ -19,7 +19,7 @@
 #include "data/graphics.h"
 #include "constants/songs.h"
 
-void DeadWarrior_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+void DeadWarrior_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* States of DeadWarrior (entity->state). */
 enum {
@@ -51,12 +51,12 @@ enum {
  * @brief Alive state (0): walk using the stored speed, accelerate, then brake
  * with particles and reverse direction when animation 2 finishes.
  */
-void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
+void DeadWarrior_UpdateCharge(struct Entity *entity)
 {
     s32 timer;
     s32 x;
     s32 y;
-    struct EwramData_EntityData *particle;
+    struct Entity *particle;
     Entity_Walk(entity, entity->ext.deadWarrior.speed, sDeadWarriorWalkProfile, 4);
     switch (entity->subState)
     {
@@ -124,7 +124,7 @@ void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
  * particles. Return nonzero when the existing bounds or animation/timer
  * condition allows removal; preserve the timer comparison as written.
  */
-s32 DeadWarrior_UpdateDeath(struct EwramData_EntityData *entity)
+s32 DeadWarrior_UpdateDeath(struct Entity *entity)
 {
     s32 x;
     s32 timer;
@@ -166,7 +166,7 @@ s32 DeadWarrior_UpdateDeath(struct EwramData_EntityData *entity)
     return 0;
 }
 
-void EnemyDeadWarriorCreate(struct EwramData_EntityData *entity)
+void EnemyDeadWarriorCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sDeadWarriorGfx, sDeadWarriorPalette, 0, sDeadWarriorSpriteSheet))
     {
@@ -195,7 +195,7 @@ void EnemyDeadWarriorCreate(struct EwramData_EntityData *entity)
  * @brief Apply enemy damage; on defeat drop rewards, restore the palette
  * and enter death DEAD_WARRIOR_STATE_DEATH with the substate counters reset.
  */
-void DeadWarrior_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void DeadWarrior_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
@@ -209,7 +209,7 @@ void DeadWarrior_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *h
 
 /* Dead Warrior dispatcher and Skull Millione family effect records. */
 
-void EnemyDeadWarriorUpdate(struct EwramData_EntityData *entity)
+void EnemyDeadWarriorUpdate(struct Entity *entity)
 {
     if (Enemy_PreUpdate(entity))
         return;

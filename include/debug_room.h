@@ -6,6 +6,6 @@
 #include "structs/main.h"
 
 s32 GameModeDebugRoomUpdate(void);
-void DebugJitterSprite_Update(struct EwramData_EntityData *entity);
+void DebugJitterSprite_Update(struct Entity *entity);
 
 #endif /* DEBUG_ROOM_H */

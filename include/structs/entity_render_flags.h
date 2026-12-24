@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* In EwramData_EntityData, the bitfields at 0x53C / 0x53D (affineIndex,
+/* In Entity, the bitfields at 0x53C / 0x53D (affineIndex,
  * hidden, flipX, flipY, animDone, scrollWithBg …) occupy the two bytes at entity-relative offsets 0x58 and 0x59. Some
  * rendering/allocation checks intentionally read both bytes as one halfword.
  *

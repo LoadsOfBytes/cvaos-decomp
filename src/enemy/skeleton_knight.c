@@ -20,9 +20,9 @@
 #include "entity_hit.h"
 #include "math_inline.h"
 
-u8 SkeletonKnight_LoadGraphics(struct EwramData_EntityData *entity);
-void SkeletonKnight_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void SkeletonKnight_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+u8 SkeletonKnight_LoadGraphics(struct Entity *entity);
+void SkeletonKnight_DamagePlayerOnContact(struct Entity *entity);
+void SkeletonKnight_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* States of SkeletonKnight (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -45,7 +45,7 @@ enum {
  * (Hit_EnableContact when a box record has a value > 1 at offset 4, else
  * Hit_Enable); state SKELETON_KNIGHT_STATE_ANIM_ONLY instead when bestiaryPreview is set.
  */
-void EnemySkeletonKnightCreate(struct EwramData_EntityData *entity)
+void EnemySkeletonKnightCreate(struct Entity *entity)
 {
     if (!SkeletonKnight_LoadGraphics(entity))
     {
@@ -76,7 +76,7 @@ void EnemySkeletonKnightCreate(struct EwramData_EntityData *entity)
  * frames and on walls (Entity_ClampXToRoom); attacks (state = 1) at random when
  * the player is in the 0x50 box.
  */
-void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
+void SkeletonKnight_UpdateWalk(struct Entity *entity)
 {
     s32 state = entity->subState;
     s32 res;
@@ -187,7 +187,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
  * 20 more frames; then back to state SKELETON_KNIGHT_STATE_WALK (animation 1, velY 0x10000, accelY
  * 0x2800).
  */
-void SkeletonKnight_UpdateAttack(struct EwramData_EntityData *entity)
+void SkeletonKnight_UpdateAttack(struct Entity *entity)
 {
     u8 sub = entity->subState;
 
@@ -236,9 +236,9 @@ void SkeletonKnight_UpdateAttack(struct EwramData_EntityData *entity)
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x72, set palette,
  * timer 0x28, state SKELETON_KNIGHT_STATE_FRAGMENT_DEATH). Same template as WingedSkeleton_OnHit.
  */
-void SkeletonKnight_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void SkeletonKnight_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
     entity->hp = Hp_Subtract(entity->hp, damage);
@@ -257,7 +257,7 @@ void SkeletonKnight_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
 /**
  * @brief 8F120 | Same as LegionWalkingCorpse_LoadGraphics.
  */
-u8 SkeletonKnight_LoadGraphics(struct EwramData_EntityData *entity)
+u8 SkeletonKnight_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sDeadCrusaderSkeletonKnightGfx, 0);
 
@@ -272,7 +272,7 @@ u8 SkeletonKnight_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 8F16C | Same as Enemy_DamagePlayerOnContact.
  */
-void SkeletonKnight_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void SkeletonKnight_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -283,7 +283,7 @@ void SkeletonKnight_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * SkeletonKnight_UpdateAttack, 2 Enemy_UpdateFragmentDeath, 3 only animate) and
  * then Entity_AnimateWithBoxes / Enemy_CheckHitPlayer.
  */
-void EnemySkeletonKnightUpdate(struct EwramData_EntityData *entity)
+void EnemySkeletonKnightUpdate(struct Entity *entity)
 {
     struct HitResult result;
 

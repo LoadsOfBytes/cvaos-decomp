@@ -32,10 +32,10 @@
 #include "sprite_slot.h"
 #include "entity_motion.h"
 
-void Effect_DrawAtOffsetPair(struct EwramData_EntityData *);
-void Effect_DrawPlayerFlash(struct EwramData_EntityData *entity);
-void Effect_UpdateDelayedParticle(struct EwramData_EntityData *);
-s32 Pickup_TrySpawnOnHit(struct EwramData_EntityData *entity, s32 offsetY, u8 kind, s32 amount);
+void Effect_DrawAtOffsetPair(struct Entity *);
+void Effect_DrawPlayerFlash(struct Entity *entity);
+void Effect_UpdateDelayedParticle(struct Entity *);
+s32 Pickup_TrySpawnOnHit(struct Entity *entity, s32 offsetY, u8 kind, s32 amount);
 void PickupSource_LoadIcon(s32);
 
 /* States of Afterimage (entity->state). */
@@ -56,7 +56,7 @@ enum {
  * @brief Initialize a table-selected frame, random secondary draw offset and
  * lifetime, then move with acceleration until the countdown expires.
  */
-void Effect_UpdateTimedDoubleParticle(struct EwramData_EntityData *entity)
+void Effect_UpdateTimedDoubleParticle(struct Entity *entity)
 {
     const struct ParticleAnimEntry *info = &sParticleAnimEntries[entity->ext.particleTable.index];
     switch (entity->state)
@@ -90,7 +90,7 @@ void Effect_UpdateTimedDoubleParticle(struct EwramData_EntityData *entity)
  * @brief Initialize the table-selected animation, move with acceleration in
  * state one and request deletion when Anim_Update returns three.
  */
-void Effect_UpdateTableAnimation(struct EwramData_EntityData *entity)
+void Effect_UpdateTableAnimation(struct Entity *entity)
 {
     const struct ParticleAnimEntry *info = &sParticleAnimEntries[entity->ext.particleTable.index];
     switch (entity->state)
@@ -121,9 +121,9 @@ void Effect_UpdateTableAnimation(struct EwramData_EntityData *entity)
  * sound 0xBF and animation anim until the animation ends; removed at once
  * without a parent.
  */
-void Effect_UpdateAttachedAnimation(struct EwramData_EntityData *entity)
+void Effect_UpdateAttachedAnimation(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.particleAttach.parent;
+    struct Entity *parent = entity->ext.particleAttach.parent;
     if (parent == NULL)
     {
         entity->deleteRequested = 1;
@@ -155,7 +155,7 @@ void Effect_UpdateAttachedAnimation(struct EwramData_EntityData *entity)
  * @brief Move and accelerate, optionally rise or step backward through the
  * frame table, draw and expire after the stored timer limit.
  */
-void Effect_DrawTimedParticle(struct EwramData_EntityData *entity)
+void Effect_DrawTimedParticle(struct Entity *entity)
 {
     u8 timer = entity->timer;
     if (timer > entity->ext.particleTimed.lifetime)
@@ -186,7 +186,7 @@ void Effect_DrawTimedParticle(struct EwramData_EntityData *entity)
 void Effect_SpawnPlayerOutwardParticle(u8 frame, u8 palette)
 {
     struct EwramData *ew = gEwramData;
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EntityUpdateNothing);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EntityUpdateNothing);
     s32 graphics, angle, vy;
     struct PlayerState *player;
 
@@ -218,7 +218,7 @@ void Effect_SpawnPlayerOutwardParticle(u8 frame, u8 palette)
 void Effect_SpawnPlayerInwardParticle(u8 palette)
 {
     struct EwramData *ew = gEwramData;
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EntityUpdateNothing);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EntityUpdateNothing);
     s32 graphics, angle, c, s, vx, vy;
     struct PlayerState *player;
 
@@ -276,9 +276,9 @@ static inline s32 GrowY(s32 t)
  * @brief Grow and draw the player-following flash, emit particles, pause at the
  * existing timer point and release pause/affine state at expiration.
  */
-void Effect_DrawPlayerFlash(struct EwramData_EntityData *entity)
+void Effect_DrawPlayerFlash(struct Entity *entity)
 {
-    struct EwramData_EntityData *player = gEwramData->playerState.player;
+    struct Entity *player = gEwramData->playerState.player;
     s32 scaleX, scaleY;
 
     scaleX = GrowX(entity->timer);
@@ -319,10 +319,10 @@ void Effect_DrawPlayerFlash(struct EwramData_EntityData *entity)
  * @brief Create the table-selected player flash; kind zero allocates an affine
  * slot and plays sound 0xBC.
  */
-struct EwramData_EntityData *Effect_CreatePlayerFlash(s32 kind)
+struct Entity *Effect_CreatePlayerFlash(s32 kind)
 {
     const u8 *info = sPlayerFlashInfo[kind];
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_HUD_FIRST, ENTITY_SLOT_HUD_LAST, EntityUpdateNothing);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_HUD_FIRST, ENTITY_SLOT_HUD_LAST, EntityUpdateNothing);
     s32 gfx;
 
     entity->spriteLayer = 1;
@@ -345,9 +345,9 @@ struct EwramData_EntityData *Effect_CreatePlayerFlash(s32 kind)
 }
 
 /* Spawn an effect (update Effect_UpdateAttachedAnimation) attached to parent at offset (dx, dy). */
-static inline void CreateAttachedEffect(struct EwramData_EntityData *parent, u8 animation, u8 palette, s32 dx, s32 dy)
+static inline void CreateAttachedEffect(struct Entity *parent, u8 animation, u8 palette, s32 dx, s32 dy)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     if (parent == NULL)
         return;
     child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateAttachedAnimation);
@@ -367,7 +367,7 @@ static inline void CreateAttachedEffect(struct EwramData_EntityData *parent, u8 
  * @brief Pause and emit inward particles, then wait for A/B after the
  * configured delay before releasing pause and spawning the attached effect.
  */
-void SoulAcquisition_DrawAndWait(struct EwramData_EntityData *entity)
+void SoulAcquisition_DrawAndWait(struct Entity *entity)
 {
     UpdateInGameTimer();
     if (entity->timer == 0)
@@ -384,7 +384,7 @@ void SoulAcquisition_DrawAndWait(struct EwramData_EntityData *entity)
     {
         if (gEwramData->inputData.newInput & (KEY_A | KEY_B))
         {
-            struct EwramData_EntityData *player;
+            struct Entity *player;
             Game_SetMenusEnabled(1);
             gEwramData->paused = 0;
             entity->deleteRequested = 1;
@@ -411,9 +411,9 @@ struct TrailSample {
  * display the selected entry; free history and delete on expiration or invalid
  * owner.
  */
-void Afterimage_Update(struct EwramData_EntityData *entity)
+void Afterimage_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = entity->ext.afterimage.owner;
+    struct Entity *owner = entity->ext.afterimage.owner;
     struct TrailSample *history = (struct TrailSample *)entity->ext.afterimage.history.ptr;
     s32 i;
     struct BgLayerState *bg;
@@ -498,12 +498,12 @@ struct AfterimageFrame {
  * index and flags; return NULL if entity, sheet or history allocation is
  * unavailable.
  */
-struct EwramData_EntityData *Afterimage_Create(struct EwramData_EntityData *entity, u16 delay, u8 count, s32 flags)
+struct Entity *Afterimage_Create(struct Entity *entity, u16 delay, u8 count, s32 flags)
 {
     s32 gfx;
     void *anim;
     void *anim2;
-    struct EwramData_EntityData *e;
+    struct Entity *e;
     struct AfterimageFrame *p;
     s32 i;
 
@@ -569,7 +569,7 @@ void Effect_SpawnParticleTemplateList(s16 x, s16 y, s32 index)
     for (; info->palette != 0xFF; info++)
     {
         s32 graphics;
-        struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateDelayedParticle);
+        struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateDelayedParticle);
         if (entity == NULL)
             return;
         graphics = ObjGfx_Find(sCommonObjectGfx);
@@ -593,9 +593,9 @@ void Effect_SpawnParticleTemplateList(s16 x, s16 y, s32 index)
  * table, with supplied position, acceleration and palette; return NULL on
  * entity allocation failure.
  */
-struct EwramData_EntityData *Effect_CreateFromTable(s32 x, s32 y, s32 ax, s32 ay, s32 index, u8 palette)
+struct Entity *Effect_CreateFromTable(s32 x, s32 y, s32 ax, s32 ay, s32 index, u8 palette)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     const struct ParticleAnimEntry *info = &sParticleAnimEntries[index];
     if (info->anim == NULL)
         entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTimedDoubleParticle);
@@ -618,9 +618,9 @@ struct EwramData_EntityData *Effect_CreateFromTable(s32 x, s32 y, s32 ax, s32 ay
  * @brief Spawn an animated child at the supplied parent-relative offsets and
  * layer 12; do nothing if parent or entity allocation is NULL.
  */
-void Effect_SpawnAttachedAnimation(struct EwramData_EntityData *parent, u8 anim, u8 palette, s32 offsetX, s32 offsetY)
+void Effect_SpawnAttachedAnimation(struct Entity *parent, u8 anim, u8 palette, s32 offsetX, s32 offsetY)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
 
     if (parent == NULL)
         return;
@@ -646,7 +646,7 @@ void Effect_SpawnAttachedAnimation(struct EwramData_EntityData *parent, u8 anim,
  */
 s32 SoulAcquisition_CreateEffect(s32 kind)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     s32 gfx;
     u8 *anim;
 
@@ -664,7 +664,7 @@ s32 SoulAcquisition_CreateEffect(s32 kind)
  * @brief Install the sprite draw callback in state zero, move with acceleration
  * and request deletion when the animation returns three.
  */
-void Effect_UpdateSharedAnimation(struct EwramData_EntityData *entity)
+void Effect_UpdateSharedAnimation(struct Entity *entity)
 {
     if (entity->state == OBJ_STATE_INIT)
     {
@@ -683,9 +683,9 @@ void Effect_UpdateSharedAnimation(struct EwramData_EntityData *entity)
  * @brief 45CEC | Spawn a Effect_UpdateSharedAnimation particle at (x, y) with
  * the shared graphics 081C15F4/0820ED60, animation script and the given palette.
  */
-struct EwramData_EntityData *Effect_SpawnShared(s32 x, s32 y, s32 script, u32 palette)
+struct Entity *Effect_SpawnShared(s32 x, s32 y, s32 script, u32 palette)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     s32 gfx;
 
     entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateSharedAnimation);
@@ -706,7 +706,7 @@ struct EwramData_EntityData *Effect_SpawnShared(s32 x, s32 y, s32 script, u32 pa
  * @brief Move with acceleration and request deletion outside the existing
  * screen rectangle or when a nonzero countdown expires.
  */
-void Effect_UpdateBoundedParticle(struct EwramData_EntityData *entity)
+void Effect_UpdateBoundedParticle(struct Entity *entity)
 {
     entity->posX.whole += entity->velX.whole;
     entity->velX.whole += entity->accelX.whole;
@@ -722,9 +722,9 @@ void Effect_UpdateBoundedParticle(struct EwramData_EntityData *entity)
  * @brief Create a shared-graphics frame particle at the supplied position and
  * palette; return NULL on entity allocation failure.
  */
-struct EwramData_EntityData *Effect_CreateSharedFrame(s32 x, s32 y, s32 frame, u32 palette)
+struct Entity *Effect_CreateSharedFrame(s32 x, s32 y, s32 frame, u32 palette)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
     s32 gfx;
 
     entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateBoundedParticle);
@@ -745,7 +745,7 @@ struct EwramData_EntityData *Effect_CreateSharedFrame(s32 x, s32 y, s32 frame, u
 /**
  * @brief Put a live entity into AFTERIMAGE_STATE_END.
  */
-void Entity_EndIfActive(struct EwramData_EntityData *entity)
+void Entity_EndIfActive(struct Entity *entity)
 {
     if (entity->updateFunc != NULL)
         entity->state = AFTERIMAGE_STATE_END;
@@ -755,7 +755,7 @@ void Entity_EndIfActive(struct EwramData_EntityData *entity)
  * @brief Draw once at the entity position and once at the stored secondary
  * offset, then restore the position.
  */
-void Effect_DrawAtOffsetPair(struct EwramData_EntityData *entity)
+void Effect_DrawAtOffsetPair(struct Entity *entity)
 {
     Sprite_Draw(entity);
     entity->posX.whole += entity->ext.particlePair.offsetX;
@@ -769,7 +769,7 @@ void Effect_DrawAtOffsetPair(struct EwramData_EntityData *entity)
  * @brief Stay hidden through the initial countdown, then accelerate and move on
  * both axes and request deletion when the animation returns three.
  */
-void Effect_UpdateDelayedParticle(struct EwramData_EntityData *entity)
+void Effect_UpdateDelayedParticle(struct Entity *entity)
 {
     if (entity->state == OBJ_STATE_INIT)
     {
@@ -792,7 +792,7 @@ void Effect_UpdateDelayedParticle(struct EwramData_EntityData *entity)
  * @brief Hide off screen, spawn a reward on a qualifying player hit, then hide,
  * emit the existing particles and expire the timer.
  */
-void PickupSource_Update(struct EwramData_EntityData *entity)
+void PickupSource_Update(struct Entity *entity)
 {
     if (Entity_IsInRect(entity, -16, -16, 272, 192) == 0)
     {
@@ -825,7 +825,7 @@ void PickupSource_Update(struct EwramData_EntityData *entity)
  * with character and full-MP substitutions; return one for the hit even if
  * allocation fails.
  */
-s32 Pickup_TrySpawnOnHit(struct EwramData_EntityData *entity, s32 offsetY, u8 kind, s32 amount)
+s32 Pickup_TrySpawnOnHit(struct Entity *entity, s32 offsetY, u8 kind, s32 amount)
 {
     struct HitResult result;
     s32 x = (s16)entity->posX.split.pixel;
@@ -864,7 +864,7 @@ s32 Pickup_TrySpawnOnHit(struct EwramData_EntityData *entity, s32 offsetY, u8 ki
  * @brief Load the source icon, attach shared graphics and animation, configure
  * its body box and install the source draw callback.
  */
-void PickupSource_Init(struct EwramData_EntityData *entity)
+void PickupSource_Init(struct Entity *entity)
 {
     s32 graphics;
     PickupSource_LoadIcon(entity->spawnParam0);
@@ -884,7 +884,7 @@ void PickupSource_Init(struct EwramData_EntityData *entity)
  * @brief Advance animation and draw the source, optionally draw frame 0x31 six
  * pixels above it under frame-counter bit one, then restore frame and position.
  */
-void PickupSource_Draw(struct EwramData_EntityData *entity)
+void PickupSource_Draw(struct Entity *entity)
 {
     Anim_Update(entity);
     Sprite_Draw(entity);

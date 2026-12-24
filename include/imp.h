@@ -7,9 +7,9 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void Imp_OnContact(struct EwramData_EntityData *entity);
-extern void Imp_ResetFlight(struct EwramData_EntityData *entity);
-extern void Imp_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-extern s32 Imp_CreateGrabIndicator(struct EwramData_EntityData *entity);
+extern void Imp_OnContact(struct Entity *entity);
+extern void Imp_ResetFlight(struct Entity *entity);
+extern void Imp_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
+extern s32 Imp_CreateGrabIndicator(struct Entity *entity);
 
 #endif /* IMP_H */

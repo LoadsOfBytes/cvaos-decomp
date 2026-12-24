@@ -47,7 +47,7 @@ enum {
  * @brief Player contact callback of object 0x19: contact damage of 2/3 of the
  * strength-based value used by CrusherCreate, at the entity position.
  */
-void SpinningBlade_OnPlayerContact(struct EwramData_EntityData *entity)
+void SpinningBlade_OnPlayerContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
     s32 power;
@@ -64,7 +64,7 @@ void SpinningBlade_OnPlayerContact(struct EwramData_EntityData *entity)
     Player_ApplyContactDamage(&contactDamage);
 }
 
-static inline void SpinningBladeNextStep(struct EwramData_EntityData *entity, s32 step)
+static inline void SpinningBladeNextStep(struct Entity *entity, s32 step)
 {
     const struct SpinningBladeStep *next;
 
@@ -81,7 +81,7 @@ static inline void SpinningBladeNextStep(struct EwramData_EntityData *entity, s3
 }
 
 /** Init: graphics, affine slot, hitboxes, spin direction and the first step. */
-void SpinningBladeCreate(struct EwramData_EntityData *entity)
+void SpinningBladeCreate(struct Entity *entity)
 {
     u16 slot;
     const struct SpinningBladeStep *motion;
@@ -123,7 +123,7 @@ void SpinningBladeCreate(struct EwramData_EntityData *entity)
 }
 
 /* Move by the step velocity; count the step time down or start the next step. */
-static inline void SpinningBladeStep(struct EwramData_EntityData *entity, s32 next)
+static inline void SpinningBladeStep(struct Entity *entity, s32 next)
 {
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;
@@ -142,7 +142,7 @@ enum {
     SPINNING_BLADE_STATE_UP = 3,
 };
 
-void SpinningBladeUpdate(struct EwramData_EntityData *entity)
+void SpinningBladeUpdate(struct Entity *entity)
 {
     struct HitResult result;
 
@@ -176,7 +176,7 @@ void SpinningBladeUpdate(struct EwramData_EntityData *entity)
  * @brief Hit callback of object 0x19: sound 0x69 and a hit effect at a random
  * spot (0..15 px) from the entity.
  */
-void SpinningBlade_OnHit(struct EwramData_EntityData *entity)
+void SpinningBlade_OnHit(struct Entity *entity)
 {
     s32 x;
 
@@ -188,7 +188,7 @@ void SpinningBlade_OnHit(struct EwramData_EntityData *entity)
 /**
  * @brief Draw frame 0 without and frame 1 with affine.
  */
-void SpinningBlade_Draw(struct EwramData_EntityData *entity)
+void SpinningBlade_Draw(struct Entity *entity)
 {
     entity->affine = 0;
     entity->animFrame = 0;
@@ -198,7 +198,7 @@ void SpinningBlade_Draw(struct EwramData_EntityData *entity)
     Sprite_Draw(entity);
 }
 
-void ConveyorSwitchCreate(struct EwramData_EntityData *entity)
+void ConveyorSwitchCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphicsWide(entity, sConveyorSwitchGfx, sAreaPropsPalette, 1, sConveyorSwitchSpriteSheet))
     {
@@ -215,7 +215,7 @@ void ConveyorSwitchCreate(struct EwramData_EntityData *entity)
     gEwramData->gameState.conveyorSpeed = -0x14000;
 }
 
-void ConveyorSwitchUpdate(struct EwramData_EntityData *entity)
+void ConveyorSwitchUpdate(struct Entity *entity)
 {
     s32 index;
     u16 color;
@@ -253,10 +253,10 @@ void ConveyorSwitchUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Object 0x1A has no create or update behavior. */
-void EmptyObject1ACreate(struct EwramData_EntityData *entity)
+void EmptyObject1ACreate(struct Entity *entity)
 {
 }
 
-void EmptyObject1AUpdate(struct EwramData_EntityData *entity)
+void EmptyObject1AUpdate(struct Entity *entity)
 {
 }

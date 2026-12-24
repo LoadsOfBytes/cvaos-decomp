@@ -33,32 +33,32 @@
 #include "macros.h"
 
 /* Great Armor update. */
-void GreatArmor_UpdateWalk(struct EwramData_EntityData *);
-void GreatArmor_UpdateAttack(struct EwramData_EntityData *);
+void GreatArmor_UpdateWalk(struct Entity *);
+void GreatArmor_UpdateAttack(struct Entity *);
 
 /* set by the AI when the shield arm (part 4) is up: makes box 2 harmless */
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
-u8 GreatArmor_LoadGraphics(struct EwramData_EntityData *entity);
-void GreatArmorPart_Update(struct EwramData_EntityData *entity);
-void GreatArmorPart_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void GreatArmorPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void GreatArmor_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void GreatArmor_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void GreatArmor_AttachPartSetAngle(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length);
-void GreatArmor_UpdateParts(struct EwramData_EntityData *entity, s8 *order);
-void GreatArmor_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex);
-void GreatArmor_FaceTarget(struct EwramData_EntityData *entity);
-void GreatArmor_SaveParts(struct EwramData_EntityData *);
-void GreatArmor_RestoreParts(struct EwramData_EntityData *);
-void GreatArmor_AttachPart(struct EwramData_EntityData *, s32, s32, s32, s32);
-void GreatArmor_SpawnShockwave(struct EwramData_EntityData *, s32, s32);
-void GreatArmorSlashEffect_Spawn(struct EwramData_EntityData *, s32, s32, s32, s32, s32);
-void GreatArmorShockwave_Update(struct EwramData_EntityData *);
-void GreatArmorShockwave_DamagePlayerOnContact(struct EwramData_EntityData *);
+u8 GreatArmor_LoadGraphics(struct Entity *entity);
+void GreatArmorPart_Update(struct Entity *entity);
+void GreatArmorPart_DamagePlayerOnContact(struct Entity *entity);
+void GreatArmorPart_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void GreatArmor_DamagePlayerOnContact(struct Entity *entity);
+void GreatArmor_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void GreatArmor_AttachPartSetAngle(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length);
+void GreatArmor_UpdateParts(struct Entity *entity, s8 *order);
+void GreatArmor_ResetPartAngles(struct Entity *entity, s32 partIndex);
+void GreatArmor_FaceTarget(struct Entity *entity);
+void GreatArmor_SaveParts(struct Entity *);
+void GreatArmor_RestoreParts(struct Entity *);
+void GreatArmor_AttachPart(struct Entity *, s32, s32, s32, s32);
+void GreatArmor_SpawnShockwave(struct Entity *, s32, s32);
+void GreatArmorSlashEffect_Spawn(struct Entity *, s32, s32, s32, s32, s32);
+void GreatArmorShockwave_Update(struct Entity *);
+void GreatArmorShockwave_DamagePlayerOnContact(struct Entity *);
 void GreatArmor_SpawnParticle(s32, s32, s32, s32, s32);
-void GreatArmorSlashEffect_Update(struct EwramData_EntityData *entity);
+void GreatArmorSlashEffect_Update(struct Entity *entity);
 
 /* States of GreatArmor (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -171,7 +171,7 @@ enum {
 
 /* Great Armor: dispatch AI (0) / attacks (1), crumble when killed (2,
  * dust, free the parts), frozen (3); the second box follows part 4. */
-void EnemyGreatArmorUpdate(struct EwramData_EntityData *entity)
+void EnemyGreatArmorUpdate(struct Entity *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
     struct HitBoxBits box;
@@ -242,7 +242,7 @@ void EnemyGreatArmorUpdate(struct EwramData_EntityData *entity)
 /* Great Armor create: allocates the 14-joint skeleton and one part entity
  * per joint. */
 
-void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
+void EnemyGreatArmorCreate(struct Entity *entity)
 {
     u8 frames3C[14];
     u8 frames67[14];
@@ -253,7 +253,7 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
     struct HitBoxBytes box;
     s32 i;
     s32 index;
-    struct EwramData_EntityData *part;
+    struct Entity *part;
     s32 *parts;
     const u8 *pose;
     const s32 *angles;
@@ -602,7 +602,7 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
  * @brief Walk state machine (GREAT_ARMOR_STATE_WALK): steps with dust and screen shake, turns
  * at ledges and walls and starts the attacks of GREAT_ARMOR_STATE_ATTACK.
  */
-void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
+void GreatArmor_UpdateWalk(struct Entity *entity)
 {
     s32 dx;
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
@@ -989,7 +989,7 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
  * chain (parts 12, 13, 10 on 11), slash effects along part 12 and the ground
  * shockwave; returns to the walk state.
  */
-void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
+void GreatArmor_UpdateAttack(struct Entity *entity)
 {
     s32 dx;
     s32 i;
@@ -1436,7 +1436,7 @@ void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
  * anchorXOrSentinel/anchorYOrPartIndex unless anchorXOrSentinel is 0x80000000). Parts 2, 5, 8, 11, 12 and 13
  * also turn toward their resting angle (clone of the golem
  * Golem_UpdatePart). */
-void GreatArmor_UpdatePart(struct EwramData_EntityData *entity, s32 index)
+void GreatArmor_UpdatePart(struct Entity *entity, s32 index)
 {
     struct GreatArmorPart *parts = entity->ext.greatArmor.parts;
     const u8 *pose = sGreatArmorPartPoses[entity->ext.joint.pose];
@@ -1536,7 +1536,7 @@ void GreatArmor_UpdatePart(struct EwramData_EntityData *entity, s32 index)
  * around mirror the x offsets of all 14 parts and the angle rotationAngle of parts
  * 2, 5, 8, 11, 12 and 13.
  */
-void GreatArmor_FaceTarget(struct EwramData_EntityData *entity)
+void GreatArmor_FaceTarget(struct Entity *entity)
 {
     u32 flipX = entity->flipX;
     struct GreatArmorPart *parts;
@@ -1562,7 +1562,7 @@ void GreatArmor_FaceTarget(struct EwramData_EntityData *entity)
  * right); a angleSpec with |angleSpec| > 0xFFFF is an absolute angle, also
  * copied to swingAngle.
  */
-void GreatArmor_AttachPartSetAngle(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
+void GreatArmor_AttachPartSetAngle(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
     struct GreatArmorPart *parts = entity->ext.greatArmor.parts;
     struct GreatArmorPart *part = ELEMENT_AT(parts, partIndex);
@@ -1619,7 +1619,7 @@ void GreatArmor_AttachPartSetAngle(struct EwramData_EntityData *entity, s32 part
  * (swingAngle) and the swing base targetSwingAngle from angleSpec (mirrored when facing
  * right).
  */
-void GreatArmor_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
+void GreatArmor_AttachPart(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
     struct GreatArmorPart *parts = entity->ext.greatArmor.parts;
     struct GreatArmorPart *part = ELEMENT_AT(parts, partIndex);
@@ -1676,7 +1676,7 @@ void GreatArmor_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s
  * 0820A8F8 chosen by the type byte (0x3C, 0x67, 0x69 -> 0, 1, 2; other
  * types keep basePalette); 0 when the graphics are not loaded. */
 
-u8 GreatArmor_LoadGraphics(struct EwramData_EntityData *entity)
+u8 GreatArmor_LoadGraphics(struct Entity *entity)
 {
     s32 graphics = ObjGfx_LoadResource(sGreatArmorGfx, 0);
     if (graphics < 0)
@@ -1698,7 +1698,7 @@ u8 GreatArmor_LoadGraphics(struct EwramData_EntityData *entity)
  * rewards and crumble (GREAT_ARMOR_STATE_DEATH, timer 0xFF), running the boss-defeat effects
  * BossDefeatEffect_Spawn / BossRecoveryPickup_Spawn when spawnParam0 is set.
  */
-void GreatArmor_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void GreatArmor_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
@@ -1742,13 +1742,13 @@ enum {
  * @brief Part entity update: follow its joint of the parent skeleton, weapon
  * collision and the death motion.
  */
-void GreatArmorPart_Update(struct EwramData_EntityData *entity)
+void GreatArmorPart_Update(struct Entity *entity)
 {
     struct HitResult result;
     u8 timers[14];
     s16 offsets[14];
     struct HitBoxBytes box;
-    struct EwramData_EntityData *parent = entity->ext.jointPart.owner;
+    struct Entity *parent = entity->ext.jointPart.owner;
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct GreatArmorPart *parts;
     s32 x, y, size;
@@ -1902,9 +1902,9 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
  * GreatArmorShockwave_DamagePlayerOnContact, update
  * GreatArmorShockwave_Update.
  */
-void GreatArmor_SpawnShockwave(struct EwramData_EntityData *owner, s32 dx, s32 dy)
+void GreatArmor_SpawnShockwave(struct Entity *owner, s32 dx, s32 dy)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GreatArmorShockwave_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GreatArmorShockwave_Update);
     struct SpriteBox box = { -4, -16, 8, 16 };
     if (entity != NULL)
     {
@@ -1940,7 +1940,7 @@ void GreatArmor_SpawnShockwave(struct EwramData_EntityData *owner, s32 dx, s32 d
  * ground, stops or leaves the screen; contact test, debris pieces with sound
  * 0x80 every 8 frames and particles (GreatArmor_SpawnParticle) every 4.
  */
-void GreatArmorShockwave_Update(struct EwramData_EntityData *entity)
+void GreatArmorShockwave_Update(struct Entity *entity)
 {
     struct HitResult result;
     s32 vx, vy;
@@ -1976,7 +1976,7 @@ void GreatArmorShockwave_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 8E94C | Unless timer is 0, run GreatArmor_UpdatePart on parts 0..13.
  */
-void GreatArmor_UpdateAllParts(struct EwramData_EntityData *entity)
+void GreatArmor_UpdateAllParts(struct Entity *entity)
 {
     s32 i;
 
@@ -1991,7 +1991,7 @@ void GreatArmor_UpdateAllParts(struct EwramData_EntityData *entity)
  * @brief 8E96C | Unless timer is 0, run GreatArmor_UpdatePart on the 14 parts
  * listed in order.
  */
-void GreatArmor_UpdateParts(struct EwramData_EntityData *entity, s8 *order)
+void GreatArmor_UpdateParts(struct Entity *entity, s8 *order)
 {
     s32 i;
 
@@ -2005,7 +2005,7 @@ void GreatArmor_UpdateParts(struct EwramData_EntityData *entity, s8 *order)
 /**
  * @brief 8E994 | Clear targetSwingAngle and swingAngle of part partIndex.
  */
-void GreatArmor_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex)
+void GreatArmor_ResetPartAngles(struct Entity *entity, s32 partIndex)
 {
     struct GreatArmorPart *parts = entity->ext.greatArmor.parts;
 
@@ -2016,7 +2016,7 @@ void GreatArmor_ResetPartAngles(struct EwramData_EntityData *entity, s32 partInd
 /**
  * @brief 8E9A8 | Save the offsets of all parts.
  */
-void GreatArmor_SaveParts(struct EwramData_EntityData *entity)
+void GreatArmor_SaveParts(struct Entity *entity)
 {
     struct GreatArmorPart *parts = entity->ext.greatArmor.parts;
     s32 i;
@@ -2031,7 +2031,7 @@ void GreatArmor_SaveParts(struct EwramData_EntityData *entity)
 /**
  * @brief 8E9C4 | Restore the offsets saved by GreatArmor_SaveParts.
  */
-void GreatArmor_RestoreParts(struct EwramData_EntityData *entity)
+void GreatArmor_RestoreParts(struct Entity *entity)
 {
     struct GreatArmorPart *parts = entity->ext.greatArmor.parts;
     s32 i;
@@ -2047,7 +2047,7 @@ void GreatArmor_RestoreParts(struct EwramData_EntityData *entity)
  * @brief 8E9E0 | Player_ApplyContactDamage with (attack, 2, 0, 0) at the entity
  * position.
  */
-void GreatArmorShockwave_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void GreatArmorShockwave_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -2066,7 +2066,7 @@ void GreatArmorShockwave_DamagePlayerOnContact(struct EwramData_EntityData *enti
  */
 void GreatArmor_SpawnParticle(s32 x, s32 y, s32 velocityX, s32 velocityY, s32 layer)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     s32 gfx;
 
     if (child == NULL)
@@ -2090,9 +2090,9 @@ void GreatArmor_SpawnParticle(s32 x, s32 y, s32 velocityX, s32 velocityY, s32 la
  * @brief 8EA98 | Spawn a GreatArmorSlashEffect_Update effect (animation 0x10)
  * following entity at the offset of its part 12 (saved in accelX/accelY).
  */
-void GreatArmorSlashEffect_Spawn(struct EwramData_EntityData *entity, s32 x, s32 y, s32 velocityX, s32 velocityY, s32 layer)
+void GreatArmorSlashEffect_Spawn(struct Entity *entity, s32 x, s32 y, s32 velocityX, s32 velocityY, s32 layer)
 {
-    struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GreatArmorSlashEffect_Update);
+    struct Entity *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GreatArmorSlashEffect_Update);
     struct GreatArmorPart *parts = entity->ext.greatArmor.parts;
     s32 gfx;
 
@@ -2121,9 +2121,9 @@ void GreatArmorSlashEffect_Spawn(struct EwramData_EntityData *entity, s32 x, s32
  * @brief 8EB3C | Follow the parent (owner) at the offset of its part 12 plus
  * velX/velY; delete when animDone is set or the parent is in GREAT_ARMOR_STATE_DEATH.
  */
-void GreatArmorSlashEffect_Update(struct EwramData_EntityData *entity)
+void GreatArmorSlashEffect_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *armor = entity->ext.greatArmorSlash.owner;
+    struct Entity *armor = entity->ext.greatArmorSlash.owner;
     struct GreatArmorPart *parts = armor->ext.greatArmor.parts;
     s32 offsetX = parts[12].offsetX;
     s32 *offsetY = &parts[12].offsetY;
@@ -2140,7 +2140,7 @@ void GreatArmorSlashEffect_Update(struct EwramData_EntityData *entity)
  * @brief 8EB90 | Player_ApplyContactDamage at the entity position with (attack,
  * 1, 0, 1) for attack 12 (index), else (attack, 0, 0, 0).
  */
-void GreatArmorPart_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void GreatArmorPart_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -2165,7 +2165,7 @@ void GreatArmorPart_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief 8EBD8 | Hit without damage: hit effect, "0" damage and sound 0x69.
  */
-void GreatArmorPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void GreatArmorPart_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
     Hit_ResolveDamage(entity, attacker, hit, 0);
@@ -2177,7 +2177,7 @@ void GreatArmorPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_
  * @brief 8EC08 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
-void GreatArmor_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void GreatArmor_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
@@ -2185,7 +2185,7 @@ void GreatArmor_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief 8EC34 | Final Guard update: same as Great Armor.
  */
-void EnemyFinalGuardUpdate(struct EwramData_EntityData *entity)
+void EnemyFinalGuardUpdate(struct Entity *entity)
 {
     EnemyGreatArmorUpdate(entity);
 }
@@ -2193,7 +2193,7 @@ void EnemyFinalGuardUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 8EC40 | Final Guard create: same as Great Armor.
  */
-void EnemyFinalGuardCreate(struct EwramData_EntityData *entity)
+void EnemyFinalGuardCreate(struct Entity *entity)
 {
     EnemyGreatArmorCreate(entity);
 }
@@ -2201,7 +2201,7 @@ void EnemyFinalGuardCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 8EC4C | Shadow Knight update: same as Great Armor.
  */
-void EnemyShadowKnightUpdate(struct EwramData_EntityData *entity)
+void EnemyShadowKnightUpdate(struct Entity *entity)
 {
     EnemyGreatArmorUpdate(entity);
 }
@@ -2209,7 +2209,7 @@ void EnemyShadowKnightUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 8EC58 | Shadow Knight create: same as Great Armor.
  */
-void EnemyShadowKnightCreate(struct EwramData_EntityData *entity)
+void EnemyShadowKnightCreate(struct Entity *entity)
 {
     EnemyGreatArmorCreate(entity);
 }

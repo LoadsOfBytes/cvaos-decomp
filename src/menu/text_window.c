@@ -266,7 +266,7 @@ s32 TextWindow_Update(void)
     case TEXT_WINDOW_STATE_PRINT:
     {
         s32 cont = 1;
-        struct EwramData_EntityData *obj = event->sceneController;
+        struct Entity *obj = event->sceneController;
         gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(1, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
         do
         {

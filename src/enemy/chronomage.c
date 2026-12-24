@@ -24,11 +24,11 @@
 #include "constants/hit_flags.h"
 #include "constants/soul_ids.h"
 
-void Chronomage_UpdateWait(struct EwramData_EntityData *);
-void Chronomage_UpdateCast(struct EwramData_EntityData *);
-void Chronomage_UpdateEscape(struct EwramData_EntityData *);
-void Chronomage_UpdateBestiaryPreview(struct EwramData_EntityData *);
-void Chronomage_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+void Chronomage_UpdateWait(struct Entity *);
+void Chronomage_UpdateCast(struct Entity *);
+void Chronomage_UpdateEscape(struct Entity *);
+void Chronomage_UpdateBestiaryPreview(struct Entity *);
+void Chronomage_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* Chronomage affine casting effect. */
 
@@ -82,7 +82,7 @@ enum {
  * @brief Allocate an affine sprite, grow its scale, hold for 32 updates, then
  * shrink and release it. Allocation failure removes the effect.
  */
-void ChronomageCastEffect_Update(struct EwramData_EntityData *entity)
+void ChronomageCastEffect_Update(struct Entity *entity)
 {
     u16 affine;
     switch (entity->state)
@@ -144,7 +144,7 @@ void ChronomageCastEffect_Update(struct EwramData_EntityData *entity)
  * @brief Wait state (0): enter escape while the global stop timer is active;
  * otherwise begin casting on player proximity or a player attack or soul.
  */
-void Chronomage_UpdateWait(struct EwramData_EntityData *entity)
+void Chronomage_UpdateWait(struct Entity *entity)
 {
     s32 playerX = (s16)gEwramData->playerState.player->posX.split.pixel;
     s16 distance;
@@ -173,9 +173,9 @@ void Chronomage_UpdateWait(struct EwramData_EntityData *entity)
  * escape. The meaning of the player flags and transition data remains
  * unresolved.
  */
-void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
+void Chronomage_UpdateCast(struct Entity *entity)
 {
-    struct EwramData_EntityData *effect;
+    struct Entity *effect;
     switch (entity->subState)
     {
     case CHRONOMAGE_CAST_START:
@@ -268,7 +268,7 @@ void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
  * @brief Escape state (2): disable hit flag 4, animate and accelerate away
  * from the target, jumping at terrain obstacles. Request deletion offscreen.
  */
-void Chronomage_UpdateEscape(struct EwramData_EntityData *entity)
+void Chronomage_UpdateEscape(struct Entity *entity)
 {
     s32 speed;
     s32 flags;
@@ -315,7 +315,7 @@ void Chronomage_UpdateEscape(struct EwramData_EntityData *entity)
  * @brief Bestiary state (4): wait 128 updates, then sequence animations 1
  * and 2. Updates the animation internally.
  */
-void Chronomage_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void Chronomage_UpdateBestiaryPreview(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -344,7 +344,7 @@ void Chronomage_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-void EnemyChronomageCreate(struct EwramData_EntityData *entity)
+void EnemyChronomageCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sChronomageGfx, sChronomagePalette, 0, sChronomageSpriteSheet))
     {
@@ -371,7 +371,7 @@ void EnemyChronomageCreate(struct EwramData_EntityData *entity)
 }
 
 /* Death: start the fragment animation, then report 1 once it has finished. */
-static inline s32 Chronomage_UpdateDeath(struct EwramData_EntityData *entity)
+static inline s32 Chronomage_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -389,7 +389,7 @@ static inline s32 Chronomage_UpdateDeath(struct EwramData_EntityData *entity)
     return 0;
 }
 
-void EnemyChronomageUpdate(struct EwramData_EntityData *entity)
+void EnemyChronomageUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state != CHRONOMAGE_STATE_DEATH)
@@ -426,7 +426,7 @@ void EnemyChronomageUpdate(struct EwramData_EntityData *entity)
  * enter death CHRONOMAGE_STATE_DEATH with the substate counters reset. Same as
  * SkullMillioneFamily_OnHit.
  */
-void Chronomage_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void Chronomage_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {

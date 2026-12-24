@@ -38,10 +38,10 @@
 #include "palette.h"
 #include "math_inline.h"
 
-extern void (*const sEventSceneCreateFuncs[])(struct EwramData_EntityData *entity);
-extern u32 (*const sEventSceneUpdateFuncs[])(struct EwramData_EntityData *entity);
+extern void (*const sEventSceneCreateFuncs[])(struct Entity *entity);
+extern u32 (*const sEventSceneUpdateFuncs[])(struct Entity *entity);
 
-void ObjectTable_UpdateAnimation(struct EwramData_EntityData *entity);
+void ObjectTable_UpdateAnimation(struct Entity *entity);
 
 /* States of ShopMenu (entity->state). */
 enum {
@@ -127,7 +127,7 @@ enum {
  */
 s32 Shop_Update(struct GameState *context)
 {
-    struct EwramData_EntityData *menu = &gEwramData->entityData[18];
+    struct Entity *menu = &gEwramData->entityData[18];
     s32 repeated = gEwramData->inputData.repeatedInput;
     s32 pressed = gEwramData->inputData.newInput;
     s32 result = 0;
@@ -323,7 +323,7 @@ s32 Shop_Update(struct GameState *context)
  * create of its variant, then (unless deleteRequested is set) sets stateFlags bit
  * 0x200, stores itself in sceneController and releases the player input.
  */
-void EventSceneControllerCreate(struct EwramData_EntityData *entity)
+void EventSceneControllerCreate(struct Entity *entity)
 {
     if (gEwramData->playerStatus.currentHP <= 0 && !(gEwramData->gameState.stateFlags & STATE_CHAOS_FIGHT))
     {
@@ -357,7 +357,7 @@ void EventSceneControllerCreate(struct EwramData_EntityData *entity)
  * @brief 5B510 | Object 0x20 update: run the update of its variant and feed
  * its result to SetPlayerInput while STATE_EVENT_RUNNING is set.
  */
-void EventSceneControllerUpdate(struct EwramData_EntityData *entity)
+void EventSceneControllerUpdate(struct Entity *entity)
 {
     u32 playerInputs;
     struct EwramData *ewram = gEwramData;
@@ -391,10 +391,10 @@ void EventSceneControllerUpdate(struct EwramData_EntityData *entity)
  * from entry kind of sObjectTableGraphics (layer 0x11, scrollWithBg); NULL on
  * failure (the entity is then deleted twice, as in the original).
  */
-struct EwramData_EntityData *Entity_CreateFromObjectTable(s32 kind)
+struct Entity *Entity_CreateFromObjectTable(s32 kind)
 {
     struct ObjectTableGraphics table[12];
-    struct EwramData_EntityData *child = Entity_CreateObject(ObjectTable_UpdateAnimation);
+    struct Entity *child = Entity_CreateObject(ObjectTable_UpdateAnimation);
 
     if (child == NULL)
         return NULL;
@@ -415,7 +415,7 @@ struct EwramData_EntityData *Entity_CreateFromObjectTable(s32 kind)
  * deletion request, close text for a negative signed state and reset
  * rendering/conversation state.
  */
-void Interaction_End(struct EwramData_EntityData *entity, s32 deleteEntity)
+void Interaction_End(struct Entity *entity, s32 deleteEntity)
 {
     struct EwramData *ewram;
 
@@ -465,7 +465,7 @@ s32 Interaction_EndAndMarkRecord(u8 *record)
  * @brief Advance animation only; used as the update callback by
  * Entity_CreateFromObjectTable.
  */
-void ObjectTable_UpdateAnimation(struct EwramData_EntityData *entity)
+void ObjectTable_UpdateAnimation(struct Entity *entity)
 {
     Anim_Update(entity);
 }
@@ -474,7 +474,7 @@ void ObjectTable_UpdateAnimation(struct EwramData_EntityData *entity)
  * @brief 5B754 | Set up entity from entry kind of sObjectTableGraphics
  * (layer 0x11, scrollWithBg); delete it and return 0 on failure.
  */
-s32 Entity_SetupFromObjectTable(struct EwramData_EntityData *entity, s32 kind)
+s32 Entity_SetupFromObjectTable(struct Entity *entity, s32 kind)
 {
     struct ObjectTableGraphics table[12];
 
@@ -493,10 +493,10 @@ s32 Entity_SetupFromObjectTable(struct EwramData_EntityData *entity, s32 kind)
  * @brief 5B7BC | 1 when the player (playerState.player) faces target: the
  * player is left of it and not flipped, or right of/level with it and flipped.
  */
-u8 Player_IsFacingEntity(struct EwramData_EntityData *target)
+u8 Player_IsFacingEntity(struct Entity *target)
 {
     u8 facing = 0;
-    struct EwramData_EntityData *player = gEwramData->playerState.player;
+    struct Entity *player = gEwramData->playerState.player;
 
     if ((s16)player->posX.split.pixel < (s16)target->posX.split.pixel)
     {

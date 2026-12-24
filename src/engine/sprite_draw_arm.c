@@ -41,7 +41,7 @@ static inline void Mirror(s32 *dst, s32 *src, s32 *origin, s32 shape, s32 size, 
  * @param entity Entity with a sprite
  * @return s32 1 if drawn, 0 without a sheet or when out of objects
  */
-s32 Sprite_DrawPartsArm(struct EwramData_EntityData *entity)
+s32 Sprite_DrawPartsArm(struct Entity *entity)
 {
     s32 origin[2];
     s32 position[2];

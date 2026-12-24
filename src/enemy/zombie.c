@@ -21,18 +21,18 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
-void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *);
-void Zombie_UpdateStationaryAnimation(struct EwramData_EntityData *);
-void EnemyZombieCreate(struct EwramData_EntityData *);
-u8 Zombie_LoadGraphics(struct EwramData_EntityData *);
-void Zombie_DamagePlayerOnContact(struct EwramData_EntityData *);
-void Zombie_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void Zombie_SpawnFallingDebris(struct EwramData_EntityData *, s32, s32);
-void Zombie_SpawnTemporarySprite(struct EwramData_EntityData *, s32, s32);
-void Zombie_SpawnPiece(struct EwramData_EntityData *, s32, s32);
-void ZombiePiece_Update(struct EwramData_EntityData *);
-void ZombieDebris_Update(struct EwramData_EntityData *);
-void ZombieTemporarySprite_Update(struct EwramData_EntityData *);
+void Zombie_UpdateEmergingWalkingSinking(struct Entity *);
+void Zombie_UpdateStationaryAnimation(struct Entity *);
+void EnemyZombieCreate(struct Entity *);
+u8 Zombie_LoadGraphics(struct Entity *);
+void Zombie_DamagePlayerOnContact(struct Entity *);
+void Zombie_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void Zombie_SpawnFallingDebris(struct Entity *, s32, s32);
+void Zombie_SpawnTemporarySprite(struct Entity *, s32, s32);
+void Zombie_SpawnPiece(struct Entity *, s32, s32);
+void ZombiePiece_Update(struct Entity *);
+void ZombieDebris_Update(struct Entity *);
+void ZombieTemporarySprite_Update(struct Entity *);
 
 /* States of Zombie (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -57,7 +57,7 @@ enum {
 };
 
 /* Update a Zombie or its controller that maintains a population of children. */
-void EnemyZombieUpdate(struct EwramData_EntityData *entity)
+void EnemyZombieUpdate(struct Entity *entity)
 {
     struct HitResult result;
     u8 previous;
@@ -87,7 +87,7 @@ void EnemyZombieUpdate(struct EwramData_EntityData *entity)
         Enemy_UpdateFragmentDeath(entity);
         if (entity->deleteRequested)
         {
-            struct EwramData_EntityData *controller = entity->ext.zombie.spawner;
+            struct Entity *controller = entity->ext.zombie.spawner;
             if (controller && controller->updateFunc && controller->enemyId == ENEMY_ID_ZOMBIE
                 && controller->ext.zombieSpawner.childCount != 0)
                 controller->ext.zombieSpawner.childCount--;
@@ -101,7 +101,7 @@ void EnemyZombieUpdate(struct EwramData_EntityData *entity)
         if ((RandomNumberGenerator() & 31) == 0
             && (s32)entity->ext.zombieSpawner.childCount < entity->spawnParam0)
         {
-            struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
+            struct Entity *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
             if (child)
             {
                 s32 distance;
@@ -140,7 +140,7 @@ void EnemyZombieUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Initialize a Zombie or its hidden spawn controller. */
-void EnemyZombieCreate(struct EwramData_EntityData *entity)
+void EnemyZombieCreate(struct Entity *entity)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     s32 previousY;
@@ -193,7 +193,7 @@ void EnemyZombieCreate(struct EwramData_EntityData *entity)
 }
 
 /* Zombie's emerging, walking and sinking states. */
-static inline void WalkVelocity(struct EwramData_EntityData *entity)
+static inline void WalkVelocity(struct Entity *entity)
 {
     if (entity->flipX)
         entity->velX.whole = Q16(2);
@@ -202,7 +202,7 @@ static inline void WalkVelocity(struct EwramData_EntityData *entity)
     entity->velY.whole = Q16(1);
     entity->accelY.whole = 0x2800;
 }
-static inline void BeginSinking(struct EwramData_EntityData *entity, s32 x, s32 y, u8 zero)
+static inline void BeginSinking(struct Entity *entity, s32 x, s32 y, u8 zero)
 {
     entity->subState++;
     entity->animFlags |= ANIM_FLAG_PAUSED;
@@ -214,7 +214,7 @@ static inline void BeginSinking(struct EwramData_EntityData *entity, s32 x, s32 
  * @brief Wait for emergence, walk with collision, then pause and sink before
  * entering removal state ZOMBIE_STATE_FRAGMENT_DEATH.
  */
-void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
+void Zombie_UpdateEmergingWalkingSinking(struct Entity *entity)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     switch (entity->subState)
@@ -331,7 +331,7 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
  * @brief Choose animation 1 or 4 after emergence and emit frame-13 debris at
  * the animation event; no movement.
  */
-void Zombie_UpdateStationaryAnimation(struct EwramData_EntityData *entity)
+void Zombie_UpdateStationaryAnimation(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -379,7 +379,7 @@ static inline s32 Offset(s32 value, s32 delta)
  * rewards and die (song 0x70, animation 3, state ZOMBIE_STATE_FRAGMENT_DEATH), throwing two pieces
  * (Zombie_SpawnPiece).
  */
-void Zombie_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Zombie_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     u16 hp;
@@ -420,9 +420,9 @@ void Zombie_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
  * @brief Create frame-13 debris at fixed-point x/y, inheriting facing, layer
  * and palette; lifetime 30 ticks.
  */
-void Zombie_SpawnFallingDebris(struct EwramData_EntityData *parent, s32 x, s32 y)
+void Zombie_SpawnFallingDebris(struct Entity *parent, s32 x, s32 y)
 {
-    struct EwramData_EntityData *part = Entity_CreateObject(ZombieDebris_Update);
+    struct Entity *part = Entity_CreateObject(ZombieDebris_Update);
     if (part)
     {
         s32 graphics;
@@ -444,9 +444,9 @@ void Zombie_SpawnFallingDebris(struct EwramData_EntityData *parent, s32 x, s32 y
  * @brief Spawn a flesh piece (frame 13) at (x, y) with a random upward velocity
  * that falls until it passes the parent's feet (ZombiePiece_Update).
  */
-void Zombie_SpawnPiece(struct EwramData_EntityData *parent, s32 x, s32 y)
+void Zombie_SpawnPiece(struct Entity *parent, s32 x, s32 y)
 {
-    struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ZombiePiece_Update);
+    struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ZombiePiece_Update);
     if (part)
     {
         s32 graphics;
@@ -470,7 +470,7 @@ void Zombie_SpawnPiece(struct EwramData_EntityData *parent, s32 x, s32 y)
  * @brief Apply vertical acceleration and movement; delete when the signed byte
  * timer expires.
  */
-void ZombieDebris_Update(struct EwramData_EntityData *entity)
+void ZombieDebris_Update(struct Entity *entity)
 {
     EntityAccelerateY(entity, 0x80000);
     EntityMoveY(entity);
@@ -482,9 +482,9 @@ void ZombieDebris_Update(struct EwramData_EntityData *entity)
  * @brief Create a frame-0 sprite at fixed-point x/y, one layer above the
  * parent, with a 120-tick counter.
  */
-void Zombie_SpawnTemporarySprite(struct EwramData_EntityData *parent, s32 x, s32 y)
+void Zombie_SpawnTemporarySprite(struct Entity *parent, s32 x, s32 y)
 {
-    struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ZombieTemporarySprite_Update);
+    struct Entity *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ZombieTemporarySprite_Update);
     if (part)
     {
         s32 graphics;
@@ -504,7 +504,7 @@ void Zombie_SpawnTemporarySprite(struct EwramData_EntityData *parent, s32 x, s32
 /**
  * @brief Delete the temporary sprite when its 32-bit lifetime counter expires.
  */
-void ZombieTemporarySprite_Update(struct EwramData_EntityData *entity)
+void ZombieTemporarySprite_Update(struct Entity *entity)
 {
     if (entity->ext.zombieSprite.lifetime-- <= 0)
         EntityDelete(entity);
@@ -513,7 +513,7 @@ void ZombieTemporarySprite_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 7B3E4 | Same as ZombieSoldierPiece_Update.
  */
-void ZombiePiece_Update(struct EwramData_EntityData *entity)
+void ZombiePiece_Update(struct Entity *entity)
 {
     EntityAccelerateAndMove(entity, 0x80000);
     if (entity->posY.whole > entity->ext.zombiePiece.floorY)
@@ -523,7 +523,7 @@ void ZombiePiece_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 7B404 | Same as LegionWalkingCorpse_LoadGraphics.
  */
-u8 Zombie_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Zombie_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sZombieGfx, 0);
 
@@ -538,7 +538,7 @@ u8 Zombie_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief 7B450 | Same as Enemy_DamagePlayerOnContact.
  */
-void Zombie_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Zombie_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

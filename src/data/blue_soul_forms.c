@@ -7,8 +7,8 @@
 #include "data/player_data.h"
 #include "constants/attack_attributes.h"
 
-void SkillBlueSoulForm2Update(struct EwramData_EntityData *);
-void SkillDevilManticoreSparksUpdate(struct EwramData_EntityData *);
+void SkillBlueSoulForm2Update(struct Entity *);
+void SkillDevilManticoreSparksUpdate(struct Entity *);
 
 const struct BlueSoulForm sBlueSoulForms[3] = {
     {

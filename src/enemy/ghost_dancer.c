@@ -19,12 +19,12 @@
 #include "entity_hit.h"
 #include "bg_and_collision.h"
 
-u8 GhostDancer_LoadGraphics(struct EwramData_EntityData *);
-void GhostDancer_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void GhostDancer_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *info);
-void GhostDancer_UpdateBestiaryPreview(struct EwramData_EntityData *);
-void GhostDancer_UpdateMovement(struct EwramData_EntityData *);
-void GhostDancer_UpdateDeath(struct EwramData_EntityData *);
+u8 GhostDancer_LoadGraphics(struct Entity *);
+void GhostDancer_DamagePlayerOnContact(struct Entity *entity);
+void GhostDancer_OnHit(struct Entity *entity, s32 hit, u16 *info);
+void GhostDancer_UpdateBestiaryPreview(struct Entity *);
+void GhostDancer_UpdateMovement(struct Entity *);
+void GhostDancer_UpdateDeath(struct Entity *);
 
 /* States of GhostDancer (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -34,7 +34,7 @@ enum {
     GHOST_DANCER_STATE_PREVIEW = 5,
 };
 
-void EnemyGhostDancerCreate(struct EwramData_EntityData *entity)
+void EnemyGhostDancerCreate(struct Entity *entity)
 {
     if (GhostDancer_LoadGraphics(entity))
     {
@@ -67,7 +67,7 @@ void EnemyGhostDancerCreate(struct EwramData_EntityData *entity)
  * the sprite and start animation 0. Delete and return 0 on failure;
  * return 1 on success.
  */
-u8 GhostDancer_LoadGraphics(struct EwramData_EntityData *entity)
+u8 GhostDancer_LoadGraphics(struct Entity *entity)
 {
     u8 *palette = sGhostDancerPalette;
     u8 *animation = sGhostDancerSpriteSheet;
@@ -104,7 +104,7 @@ u8 GhostDancer_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /* Visibility flashes alternate around movement, damage and death processing. */
-void EnemyGhostDancerUpdate(struct EwramData_EntityData *entity)
+void EnemyGhostDancerUpdate(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->state == GHOST_DANCER_STATE_PREVIEW)
@@ -170,7 +170,7 @@ void EnemyGhostDancerUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Alternate movement helper reacts to the player's distance and random pauses. */
-static inline s32 HorizontalDistance(struct EwramData_EntityData *entity)
+static inline s32 HorizontalDistance(struct Entity *entity)
 {
     s32 value = Entity_GetTargetDistanceX(entity);
     if (value < 0)
@@ -189,7 +189,7 @@ enum {
  * reverse the velocity, then react when the target is above within 160
  * px and horizontally close.
  */
-void GhostDancer_UpdateUnusedState(struct EwramData_EntityData *entity)
+void GhostDancer_UpdateUnusedState(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -245,7 +245,7 @@ void GhostDancer_UpdateUnusedState(struct EwramData_EntityData *entity)
  * swap animations at horizontal turning points and advance visibility
  * modes at half-period boundaries.
  */
-void GhostDancer_UpdateMovement(struct EwramData_EntityData *entity)
+void GhostDancer_UpdateMovement(struct Entity *entity)
 {
     s32 state = entity->subState;
     s32 phase;
@@ -297,7 +297,7 @@ void GhostDancer_UpdateMovement(struct EwramData_EntityData *entity)
  * @brief Death state (3): play animation 2 with the restored palette and
  * request deletion when the animation is done.
  */
-void GhostDancer_UpdateDeath(struct EwramData_EntityData *entity)
+void GhostDancer_UpdateDeath(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -319,9 +319,9 @@ void GhostDancer_UpdateDeath(struct EwramData_EntityData *entity)
  * @brief Resolve and display damage with hit flash; on defeat drop rewards,
  * restore the palette, play the death sound and start death state GHOST_DANCER_STATE_DEATH.
  */
-void GhostDancer_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *info)
+void GhostDancer_OnHit(struct Entity *entity, s32 hit, u16 *info)
 {
-    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)hit, info, Player_CalculateAttackPower(info[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct Entity *)hit, info, Player_CalculateAttackPower(info[2]));
     u16 hp;
     entity->hitFlashTimer = 8;
 
@@ -346,7 +346,7 @@ void GhostDancer_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *info)
  * @brief Bestiary state (5): start animation 0 once, then update it. Same as
  * Imp_UpdateBestiaryPreview.
  */
-void GhostDancer_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
+void GhostDancer_UpdateBestiaryPreview(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -363,7 +363,7 @@ void GhostDancer_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  * @brief Apply stored contact damage with zero effect type and flags at
  * the entity position.
  */
-void GhostDancer_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void GhostDancer_DamagePlayerOnContact(struct Entity *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

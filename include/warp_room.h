@@ -7,9 +7,9 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void WarpRoom_UpdateFadeExit(struct EwramData_EntityData *entity);
-extern void WarpRoomCreate(struct EwramData_EntityData *entity);
-extern void CrusherCreate(struct EwramData_EntityData *entity);
-extern void CrusherUpdate(struct EwramData_EntityData *entity);
+extern void WarpRoom_UpdateFadeExit(struct Entity *entity);
+extern void WarpRoomCreate(struct Entity *entity);
+extern void CrusherCreate(struct Entity *entity);
+extern void CrusherUpdate(struct Entity *entity);
 
 #endif /* WARP_ROOM_H */

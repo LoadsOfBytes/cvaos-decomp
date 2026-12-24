@@ -87,7 +87,7 @@ s32 GameModeDebugRoomUpdate(void)
  * @brief Unreferenced debug entity: show the test sprite at (0x96, 0x50) and
  * move it randomly by one pixel per axis each frame.
  */
-void DebugJitterSprite_Update(struct EwramData_EntityData *entity)
+void DebugJitterSprite_Update(struct Entity *entity)
 {
     s32 gfx;
 

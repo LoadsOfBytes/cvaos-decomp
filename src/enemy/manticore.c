@@ -29,29 +29,29 @@
 #include "constants/attack_attributes.h"
 #include "constants/game_state_flags.h"
 
-void Manticore_UpdateWalk(struct EwramData_EntityData *entity);
-void Manticore_UpdateAttack(struct EwramData_EntityData *entity);
-u8 Manticore_LoadGraphics(struct EwramData_EntityData *entity);
-struct EwramData_EntityData *Manticore_CreateTailTip(struct EwramData_EntityData *entity);
-struct EwramData_EntityData *Manticore_CreateTailSegment(struct EwramData_EntityData *entity, struct EwramData_EntityData *tail, s32 value, s32 index);
-struct EwramData_EntityData *Manticore_CreateOverlay(struct EwramData_EntityData *parent);
-void Manticore_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void Manticore_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void Manticore_SpawnShot(struct EwramData_EntityData *entity);
-void Manticore_SpawnShotFlash(struct EwramData_EntityData *entity);
-void ManticoreOverlay_Update(struct EwramData_EntityData *);
-void ManticoreTailTip_Update(struct EwramData_EntityData *);
-void ManticoreTail_EnableHitBoxes(struct EwramData_EntityData *);
-void ManticoreTail_UpdateSwing(struct EwramData_EntityData *);
-void ManticoreTailSegment_Update(struct EwramData_EntityData *);
-void ManticoreShot_Update(struct EwramData_EntityData *entity);
-s32 ManticoreShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData_EntityData *shot);
-void ManticoreShot_EnableHitBoxes(struct EwramData_EntityData *entity);
-void ManticoreEffect_Update(struct EwramData_EntityData *);
-void ManticoreTail_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void ManticoreTail_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
-void ManticoreShot_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void ManticoreShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+void Manticore_UpdateWalk(struct Entity *entity);
+void Manticore_UpdateAttack(struct Entity *entity);
+u8 Manticore_LoadGraphics(struct Entity *entity);
+struct Entity *Manticore_CreateTailTip(struct Entity *entity);
+struct Entity *Manticore_CreateTailSegment(struct Entity *entity, struct Entity *tail, s32 value, s32 index);
+struct Entity *Manticore_CreateOverlay(struct Entity *parent);
+void Manticore_DamagePlayerOnContact(struct Entity *entity);
+void Manticore_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void Manticore_SpawnShot(struct Entity *entity);
+void Manticore_SpawnShotFlash(struct Entity *entity);
+void ManticoreOverlay_Update(struct Entity *);
+void ManticoreTailTip_Update(struct Entity *);
+void ManticoreTail_EnableHitBoxes(struct Entity *);
+void ManticoreTail_UpdateSwing(struct Entity *);
+void ManticoreTailSegment_Update(struct Entity *);
+void ManticoreShot_Update(struct Entity *entity);
+s32 ManticoreShot_LoadGraphics(struct Entity *entity, struct Entity *shot);
+void ManticoreShot_EnableHitBoxes(struct Entity *entity);
+void ManticoreEffect_Update(struct Entity *);
+void ManticoreTail_DamagePlayerOnContact(struct Entity *entity);
+void ManticoreTail_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void ManticoreShot_DamagePlayerOnContact(struct Entity *entity);
+void ManticoreShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* States of Manticore (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -96,7 +96,7 @@ enum {
  * Manticore_UpdateAttack), _FRAGMENT_DEATH (Enemy_UpdateFragmentDeath), _ANIM_ONLY; contact tests for itself and its tail part (tailTip) except while
  * dying.
  */
-void EnemyManticoreUpdate(struct EwramData_EntityData *entity)
+void EnemyManticoreUpdate(struct Entity *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
     u8 previous;
@@ -153,9 +153,9 @@ void EnemyManticoreUpdate(struct EwramData_EntityData *entity)
  * 3, otherwise any failed allocation deletes it. The boss version starts song
  * 0x10 and the boss HP bar (Player_SetSelectedTarget).
  */
-void EnemyManticoreCreate(struct EwramData_EntityData *entity)
+void EnemyManticoreCreate(struct Entity *entity)
 {
-    struct EwramData_EntityData *seg[6];
+    struct Entity *seg[6];
     s32 i;
 
     if (entity->spawnParam0 != 0 && !gEwramData->gameState.bossRushMode
@@ -227,7 +227,7 @@ void EnemyManticoreCreate(struct EwramData_EntityData *entity)
 /* Enemy walker update (Manticore_UpdateWalk): approach, turn and attack decisions. */
 
 /* Set the walking speed in the facing direction. */
-static inline void Manticore_Step(struct EwramData_EntityData *entity)
+static inline void Manticore_Step(struct Entity *entity)
 {
     entity->velX.whole = 0x18000;
     if (!entity->flipX)
@@ -240,7 +240,7 @@ static inline void Manticore_Step(struct EwramData_EntityData *entity)
  * start the attack (state MANTICORE_STATE_ATTACK) at random when the target is in front within
  * 0x40 / 0x60 / 0x80 px.
  */
-void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
+void Manticore_UpdateWalk(struct Entity *entity)
 {
     struct BgLayerState *bg;
     s32 dx;
@@ -397,9 +397,9 @@ struct FramePairBits32 {
  * (Manticore_SpawnShot + Manticore_SpawnShotFlash, sounds 0x7A / 0x77);
  * back to state MANTICORE_STATE_WALK.
  */
-void Manticore_UpdateAttack(struct EwramData_EntityData *entity)
+void Manticore_UpdateAttack(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = entity->ext.manticore.tailTip; /* tail tip */
+    struct Entity *parent = entity->ext.manticore.tailTip; /* tail tip */
 
     switch (entity->subState)
     {
@@ -487,7 +487,7 @@ void Manticore_UpdateAttack(struct EwramData_EntityData *entity)
  * its x / 0x20, or at room (0x100, 0x350) when bossRushMode is 0, then
  * Player_SetSelectedTarget(NULL).
  */
-void Manticore_OnDamaged(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit, s32 damage)
+void Manticore_OnDamaged(struct Entity *entity, struct Entity *attacker, u16 *hit, s32 damage)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
@@ -516,9 +516,9 @@ void Manticore_OnDamaged(struct EwramData_EntityData *entity, struct EwramData_E
  * @brief Create the overlay sprite drawn three layers above the Manticore that
  * copies its animation frame (ManticoreOverlay_Update); return it or NULL.
  */
-struct EwramData_EntityData *Manticore_CreateOverlay(struct EwramData_EntityData *parent)
+struct Entity *Manticore_CreateOverlay(struct Entity *parent)
 {
-    struct EwramData_EntityData *child = Entity_CreateObject(ManticoreOverlay_Update);
+    struct Entity *child = Entity_CreateObject(ManticoreOverlay_Update);
     s32 slot;
     if (child != NULL)
     {
@@ -541,9 +541,9 @@ struct EwramData_EntityData *Manticore_CreateOverlay(struct EwramData_EntityData
  * @brief Overlay update: copy the position, palette, facing, frame and
  * visibility of the owner (type 0x36); delete when the owner is gone.
  */
-void ManticoreOverlay_Update(struct EwramData_EntityData *entity)
+void ManticoreOverlay_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *parent = ENTITY_CREATOR(entity);
+    struct Entity *parent = ENTITY_CREATOR(entity);
     if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == ENEMY_ID_MANTICORE)
     {
         entity->posX.whole = parent->posX.whole;
@@ -562,9 +562,9 @@ void ManticoreOverlay_Update(struct EwramData_EntityData *entity)
  * ManticoreTail_EnableHitBoxes outside the bestiary preview); return it or
  * NULL when no affine slot is free.
  */
-struct EwramData_EntityData *Manticore_CreateTailTip(struct EwramData_EntityData *owner)
+struct Entity *Manticore_CreateTailTip(struct Entity *owner)
 {
-    struct EwramData_EntityData *entity = Entity_CreateObject(ManticoreTailTip_Update);
+    struct Entity *entity = Entity_CreateObject(ManticoreTailTip_Update);
     struct EwramData *ew = gEwramData;
     if (entity != NULL)
     {
@@ -603,9 +603,9 @@ struct EwramData_EntityData *Manticore_CreateTailTip(struct EwramData_EntityData
  * ManticoreTail_UpdateSwing and update the affine matrix; delete when the
  * owner (type 0x36) is gone.
  */
-void ManticoreTailTip_Update(struct EwramData_EntityData *entity)
+void ManticoreTailTip_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct Entity *owner = ENTITY_OWNER(entity);
     if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == ENEMY_ID_MANTICORE)
     {
         entity->posX.whole = owner->posX.whole;
@@ -632,9 +632,9 @@ void ManticoreTailTip_Update(struct EwramData_EntityData *entity)
     EntityDelete(entity);
 }
 
-struct EwramData_EntityData *Manticore_CreateTailSegment(struct EwramData_EntityData *owner, struct EwramData_EntityData *part, s32 value, s32 kind)
+struct Entity *Manticore_CreateTailSegment(struct Entity *owner, struct Entity *part, s32 value, s32 kind)
 {
-    struct EwramData_EntityData *entity = Entity_CreateObject(ManticoreTailSegment_Update);
+    struct Entity *entity = Entity_CreateObject(ManticoreTailSegment_Update);
     if (entity != NULL)
     {
         s32 graphics;
@@ -673,10 +673,10 @@ static inline s32 ToPixels(s32 x)
 }
 
 /* Update a linked part, once per chain traversal, and face the next part. */
-void ManticoreTailSegment_Update(struct EwramData_EntityData *entity)
+void ManticoreTailSegment_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
-    struct EwramData_EntityData *next;
+    struct Entity *owner = ENTITY_OWNER(entity);
+    struct Entity *next;
     s32 i, x, y, angle;
     if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == ENEMY_ID_MANTICORE)
     {
@@ -733,7 +733,7 @@ void ManticoreTailSegment_Update(struct EwramData_EntityData *entity)
 }
 
 /* Angle of the tail link at rest, mirrored by the facing direction. */
-static inline s32 ManticoreTail_GetRestAngle(struct EwramData_EntityData *e)
+static inline s32 ManticoreTail_GetRestAngle(struct Entity *e)
 {
     if (e->flipX)
         return -ANGLE_45 - e->ext.manticoreTail.link.value;
@@ -742,10 +742,10 @@ static inline s32 ManticoreTail_GetRestAngle(struct EwramData_EntityData *e)
 
 /* Swing a linked part (chain link of ManticoreTailSegment_Update) around its
  * owner depending on the owner's state. */
-void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
+void ManticoreTail_UpdateSwing(struct Entity *e)
 {
-    struct EwramData_EntityData *owner = ENTITY_OWNER(e);
-    struct EwramData_EntityData *part = e->ext.manticoreTail.anchor;
+    struct Entity *owner = ENTITY_OWNER(e);
+    struct Entity *part = e->ext.manticoreTail.anchor;
     s32 angle, x, y, r;
 
     if (Enemy_IsStunnedNoFlash(owner) == 0)
@@ -1063,9 +1063,9 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
  * front and 15 px above it, velX 0x40000 in its facing, hidden,
  * owner's spawnIndex, palette and attack.
  */
-void Manticore_SpawnShot(struct EwramData_EntityData *entity)
+void Manticore_SpawnShot(struct Entity *entity)
 {
-    struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, ManticoreShot_Update);
+    struct Entity *shot = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, ManticoreShot_Update);
 
     if (shot == NULL)
         return;
@@ -1102,7 +1102,7 @@ void Manticore_SpawnShot(struct EwramData_EntityData *entity)
  * (Effect_SpawnFadingParticle / Effect_SpawnEmberParticle) and vanishes after a
  * few frames.
  */
-void ManticoreShot_Update(struct EwramData_EntityData *entity)
+void ManticoreShot_Update(struct Entity *entity)
 {
     struct HitResult result;
     s32 vx, vy;
@@ -1154,9 +1154,9 @@ void ManticoreShot_Update(struct EwramData_EntityData *entity)
  * 081CBF54 / 082145BC in the owner palette, animation 5), one priority level
  * above it; updated by ManticoreEffect_Update.
  */
-void Manticore_SpawnShotFlash(struct EwramData_EntityData *owner)
+void Manticore_SpawnShotFlash(struct Entity *owner)
 {
-    struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ManticoreEffect_Update);
+    struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ManticoreEffect_Update);
     s32 graphics;
 
     if (entity == NULL)
@@ -1179,7 +1179,7 @@ void Manticore_SpawnShotFlash(struct EwramData_EntityData *owner)
 
 /* Box callbacks and hit-effect setup. */
 
-void ManticoreTail_EnableHitBoxes(struct EwramData_EntityData *entity)
+void ManticoreTail_EnableHitBoxes(struct Entity *entity)
 {
     Hit_Enable(entity, 8, ManticoreTail_DamagePlayerOnContact, ManticoreTail_OnHit);
     HitBox_SetBodyRaw(entity, HITBOX(-6, -6, 12, 12)); /* box {-6, -6, 12, 12} */
@@ -1193,10 +1193,10 @@ void ManticoreTail_EnableHitBoxes(struct EwramData_EntityData *entity)
  * the owner's full attack during the sting (MANTICORE_STATE_ATTACK, sub-states <= 4), else
  * half of it.
  */
-void ManticoreTail_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void ManticoreTail_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage effect;
-    struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
+    struct Entity *parent = ENTITY_OWNER(entity);
     if (parent->state == MANTICORE_STATE_ATTACK && parent->subState <= MANTICORE_ATTACK_STING_END)
         effect.attack = parent->attack;
     else
@@ -1214,9 +1214,9 @@ void ManticoreTail_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * (owner) as if it stood at the part's position, show it on the part
  * (Entity_ShowDamage) and pass the hit on to the parent (Manticore_OnDamaged).
  */
-void ManticoreTail_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void ManticoreTail_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
-    struct EwramData_EntityData *manticore = ENTITY_OWNER(entity);
+    struct Entity *manticore = ENTITY_OWNER(entity);
     s32 oldX = manticore->posX.whole;
     s32 oldY = manticore->posY.whole;
     s16 damage;
@@ -1236,7 +1236,7 @@ void ManticoreTail_OnHit(struct EwramData_EntityData *entity, struct EwramData_E
  * @brief 73F54 | Give shot Manticore's graphics (palette row of entity),
  * animation 6; 0 when no graphics slot is free.
  */
-s32 ManticoreShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData_EntityData *shot)
+s32 ManticoreShot_LoadGraphics(struct Entity *entity, struct Entity *shot)
 {
     s32 gfx = ObjGfx_Find(sManticoreGfx);
 
@@ -1254,7 +1254,7 @@ s32 ManticoreShot_LoadGraphics(struct EwramData_EntityData *entity, struct Ewram
  * ManticoreShot_DamagePlayerOnContact, hit ManticoreShot_OnHit) of size
  * 0x1818F4F4.
  */
-void ManticoreShot_EnableHitBoxes(struct EwramData_EntityData *entity)
+void ManticoreShot_EnableHitBoxes(struct Entity *entity)
 {
     Hit_Enable(entity, 10, ManticoreShot_DamagePlayerOnContact, ManticoreShot_OnHit);
     HitBox_SetBodyRaw(entity, HITBOX(-12, -12, 24, 24));
@@ -1267,7 +1267,7 @@ void ManticoreShot_EnableHitBoxes(struct EwramData_EntityData *entity)
  * @brief 73FE4 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1), then go
  * to MANTICORE_SHOT_STATE_BURST with sound 0x76.
  */
-void ManticoreShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void ManticoreShot_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -1287,7 +1287,7 @@ void ManticoreShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief 74028 | Hit: hit effect, then go to MANTICORE_SHOT_STATE_BURST with sound 0x76.
  */
-void ManticoreShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+void ManticoreShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
     entity->state = MANTICORE_SHOT_STATE_BURST;
@@ -1300,7 +1300,7 @@ void ManticoreShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
  * @brief 74048 | Delete the entity when animDone is set, else animate
  * (same as Chaos2Effect_Update).
  */
-void ManticoreEffect_Update(struct EwramData_EntityData *entity)
+void ManticoreEffect_Update(struct Entity *entity)
 {
     if (entity->animDone)
         EntityDelete(entity);
@@ -1311,7 +1311,7 @@ void ManticoreEffect_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 7406C | Load the graphics of Manticore; 0 when no slot is free.
  */
-u8 Manticore_LoadGraphics(struct EwramData_EntityData *entity)
+u8 Manticore_LoadGraphics(struct Entity *entity)
 {
     s32 gfx = ObjGfx_LoadResource(sManticoreGfx, 0);
 
@@ -1327,7 +1327,7 @@ u8 Manticore_LoadGraphics(struct EwramData_EntityData *entity)
  * @brief 740B8 | Player_ApplyContactDamage with (attack / 2, 0, 0, 0) at the
  * entity position.
  */
-void Manticore_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Manticore_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -1343,7 +1343,7 @@ void Manticore_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief 740E8 | Hit: damage from hit, damage number, then Manticore_OnDamaged.
  */
-void Manticore_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Manticore_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s16 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
 

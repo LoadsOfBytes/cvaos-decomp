@@ -208,7 +208,7 @@ const char sDebugHexByteFormat[] = "0x%02x";
  * @brief Move freely with the D-pad, scroll BG1 to follow and print the
  * collision tile, position and push-out values at the cursor.
  */
-void DebugHitTestCursor_Update(struct EwramData_EntityData *entity)
+void DebugHitTestCursor_Update(struct Entity *entity)
 {
     char subroutine_arg0[0x10];
     s32 gfx;
@@ -311,7 +311,7 @@ void DebugHitTestCursor_Update(struct EwramData_EntityData *entity)
  * @brief Scroll BG1 to centre the entity, clamped near the top and bottom
  * map edges.
  */
-void DebugLinkTest_CenterCamera(struct EwramData_EntityData *entity)
+void DebugLinkTest_CenterCamera(struct Entity *entity)
 {
     s32 deltaY;
     s32 deltaX;
@@ -369,7 +369,7 @@ static inline s32 DebugWalker_TestSlopeBits(s32 val)
  * @brief Simple walking/jumping player stand-in for the link test that
  * prints the collision tile and floor values under it.
  */
-void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
+void DebugLinkTestWalker_Update(struct Entity *entity)
 {
     char text[13];
     s16 ground;
@@ -705,7 +705,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
 /**
  * @brief Unreferenced variant of DebugLinkTestWalker_Update.
  */
-void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
+void DebugTestWalkerUnused_Update(struct Entity *entity)
 {
     char text[13];
     s16 groundLeft;
@@ -1072,7 +1072,7 @@ enum {
  */
 void DebugLinkTest_Update(struct DebugDisplayTestState *test)
 {
-    struct EwramData_EntityData *entity;
+    struct Entity *entity;
 
     entity = test->player;
     switch (test->transitionState)

@@ -46,7 +46,7 @@ struct EwramData_unk4F8_16 {
 };
 
 union EwramData_unk4F8 {
-    struct EwramData_EntityData *unk_4F8_entity;
+    struct Entity *unk_4F8_entity;
     s32 whole;
     struct EwramData_unk4F8_16 part16;
     struct EwramData_unk4F8_8 part8;
@@ -66,7 +66,7 @@ struct EwramData_unk4FC_16 {
 };
 
 union EwramData_unk4FC {
-    struct EwramData_EntityData *unk_4FC_entity; // child effect (EventSceneHammerTalk_Init)
+    struct Entity *unk_4FC_entity; // child effect (EventSceneHammerTalk_Init)
     u32 whole; // TODO: Player_Create stores a pointer here
     struct EwramData_unk4FC_16 part16;
     struct EwramData_unk4FC_8 part8;
@@ -177,7 +177,7 @@ union EwramData_unk500 {
     struct GreatArmorPart *greatArmorParts; // 14 parts, see struct GreatArmorPart
     struct EntityJointPart *jointParts; // Stolas (6), Creaking Skull (13)
     struct GolemPart *golemParts; // see struct GolemPart
-    struct EwramData_EntityData *unk_500_entity; // parent of object 0x25 spawns
+    struct Entity *unk_500_entity; // parent of object 0x25 spawns
     struct EwramData_unk500_16 part16;
     struct EwramData_unk500_8 part8;
 };
@@ -217,7 +217,7 @@ struct EwramData_unk504_16 {
 };
 
 union EwramData_unk504 {
-    struct EwramData_EntityData *unk_504_entity;
+    struct Entity *unk_504_entity;
     s32 whole;
     struct EwramData_unk504_16 part16;
     struct EwramData_unk504_8 part8;
@@ -272,7 +272,7 @@ struct EwramData_unk508_16 {
 };
 
 union EwramData_unk508 {
-    struct EwramData_EntityData *unk_508_entity; // EventScenePrologueBattleTargetOrb_OnContact effect target
+    struct Entity *unk_508_entity; // EventScenePrologueBattleTargetOrb_OnContact effect target
     s32 whole;
     struct EwramData_unk508_16 part16;
     struct EwramData_unk508_8 part8;
@@ -298,7 +298,7 @@ struct WhipChainNode {
 };
 
 union EwramData_unk4F4 {
-    struct EwramData_EntityData *unk_4F4_entity;
+    struct Entity *unk_4F4_entity;
     s32 *unk_4F4_p32; // TODO: investigate
     struct WhipChainNode *whipNodes; // TODO: investigate
     s32 whole;
@@ -881,7 +881,7 @@ union EntityStatus {
     s8 sbytes[4];
 };
 
-struct EwramData_EntityData {
+struct Entity {
     /* 0x004E4 */ EntityFunc updateFunc;
     /* 0x004E8 */ EntityFunc drawFunc;
     /* 0x004EC */ u8 drawNext; /* next entity in the draw list */
@@ -968,7 +968,7 @@ union EntityCommonView {
     s32 word;
     s16 half;
     u16 uhalf;
-    struct EwramData_EntityData *ptr;
+    struct Entity *ptr;
     u8 bytes[4];
     s8 sbytes[4];
     struct {
@@ -1202,7 +1202,7 @@ struct GameState {
     /* 0x00418 */ u16 conversationTextOffset; // offset in the main command stream (past its two-byte header)
     /* 0x0041A */ u8 insertedTextOffset; // nested-stream offset; retain its original narrower type
     /* 0x0041B */ u8 textWindowOpening; // stored amount; TextWindow_AdjustOpening clamps only a local copy
-    /* 0x0041C */ struct EwramData_EntityData *sceneController; // set to the object by EventSceneControllerCreate
+    /* 0x0041C */ struct Entity *sceneController; // set to the object by EventSceneControllerCreate
     /* 0x00420 */ u16 hudMessageId; // TEXT_* to show; the soul-acquired path also stores its soul ID
     /* 0x00422 */ u8 hudMessageTimer; // close the HUD message when this countdown reaches zero
     /* 0x00423 */ u8 hudMessageRequest; // 0 none, 1 pickup text, 2 enemy name, 3 close
@@ -1271,20 +1271,20 @@ struct SoulTradePacket {
 /* Player state (gEwramData->playerState): the player entity, its weapon
  * and soul entities, stats and per-character data. */
 struct PlayerState {
-    /* 0x13110 */ struct EwramData_EntityData *player; /* entity slot 0, Player_Create */
-    /* 0x13114 */ struct EwramData_EntityData *linkPartner;
-    /* 0x13118 */ struct EwramData_EntityData *linkTargetProxy;
-    /* 0x1311C */ struct EwramData_EntityData *weaponEntities[1]; /* hit entity of weapon slot 0/1 (whip strike, sub weapon) */
-    /* 0x13120 */ struct EwramData_EntityData *whipChain; /* Whip_CreateChain */
-    /* 0x13124 */ struct EwramData_EntityData *activeRedSoulEntities[0x8];
-    /* 0x13144 */ struct EwramData_EntityData *activeBlueSoulEntities[0x8];
-    /* 0x13164 */ struct EwramData_EntityData *activeYellowSoulEntity; // see YellowSoul_CreateEquippedEntity / YellowSoul_Stop
-    /* 0x13168 */ struct EwramData_EntityData *enemyTarget; /* entity enemies aim at: the player or a decoy (SkillKillerDollUse, SkillNemesisUse) */
-    /* 0x1316C */ struct EwramData_EntityData *solidObject; /* Player_RegisterSolidObject: object whose callbacks add collision */
-    /* 0x13170 */ struct EwramData_EntityData *collisionQueueEntities[1]; /* seven-entry use; original extent/padding retained */
+    /* 0x13110 */ struct Entity *player; /* entity slot 0, Player_Create */
+    /* 0x13114 */ struct Entity *linkPartner;
+    /* 0x13118 */ struct Entity *linkTargetProxy;
+    /* 0x1311C */ struct Entity *weaponEntities[1]; /* hit entity of weapon slot 0/1 (whip strike, sub weapon) */
+    /* 0x13120 */ struct Entity *whipChain; /* Whip_CreateChain */
+    /* 0x13124 */ struct Entity *activeRedSoulEntities[0x8];
+    /* 0x13144 */ struct Entity *activeBlueSoulEntities[0x8];
+    /* 0x13164 */ struct Entity *activeYellowSoulEntity; // see YellowSoul_CreateEquippedEntity / YellowSoul_Stop
+    /* 0x13168 */ struct Entity *enemyTarget; /* entity enemies aim at: the player or a decoy (SkillKillerDollUse, SkillNemesisUse) */
+    /* 0x1316C */ struct Entity *solidObject; /* Player_RegisterSolidObject: object whose callbacks add collision */
+    /* 0x13170 */ struct Entity *collisionQueueEntities[1]; /* seven-entry use; original extent/padding retained */
     /* 0x13174 */ u8 pad_13174[0x13190 - 0x13174];
-    /* 0x13190 */ struct EwramData_EntityData *standingPlatform; /* platform entity the player stands on */
-    /* 0x13194 */ struct EwramData_EntityData *trackedEntities[4];
+    /* 0x13190 */ struct Entity *standingPlatform; /* platform entity the player stands on */
+    /* 0x13194 */ struct Entity *trackedEntities[4];
     /* 0x131A4 */ u8 trackedEntityRefreshCounters[8]; /* pairs: previous sample, current refresh count */
     /* 0x131AC */ u8 collisionQueueFlags[1]; /* seven-entry use; original extent/padding retained */
     /* 0x131AD */ u8 pad_131AD[0x131B4 - 0x131AD];
@@ -1330,7 +1330,7 @@ struct PlayerState {
     /* 0x1321B */ u8 wallProbeY2;
     /* 0x1321C */ u8 wallProbeY3;
     /* 0x1321D */ u8 pad_1321D[0x13220 - 0x1321D];
-    /* 0x13220 */ struct EwramData_EntityData *selectedTarget; /* shared chosen target; Player_SetSelectedTarget */
+    /* 0x13220 */ struct Entity *selectedTarget; /* shared chosen target; Player_SetSelectedTarget */
     /* 0x13224 */ u16 linkFrameCounter;
     /* 0x13226 */ s8 linkDisconnectCounter;
     /* 0x13227 */ u8 pad_13227[0x13228 - 0x13227];
@@ -1677,7 +1677,7 @@ struct EwramData {
 
     /* 0x004D4 */ struct LinkSendPlayerRecord linkSendState;
     /* 0x004DC */ struct LinkReceivedPlayerRecord linkReceivedState; /* separate eight-byte receive view; original declaration retained */
-    /* 0x004E4 */ struct EwramData_EntityData entityData[0xE0];
+    /* 0x004E4 */ struct Entity entityData[0xE0];
 
     /* 0x07864 */ struct HBlankEffect hBlankEffect;
     /* 0x08C6C */ struct HBlankEffect hBlankEffect_backup;

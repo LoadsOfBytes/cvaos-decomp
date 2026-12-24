@@ -25,9 +25,9 @@
 #include "constants/game_state_flags.h"
 #include "math_inline.h"
 
-void Dryad_ThrowSeed(struct EwramData_EntityData *);
-void DryadSeed_OnHit(struct EwramData_EntityData *);
-void Dryad_DamagePlayerOnContact(struct EwramData_EntityData *);
+void Dryad_ThrowSeed(struct Entity *);
+void DryadSeed_OnHit(struct Entity *);
+void Dryad_DamagePlayerOnContact(struct Entity *);
 
 /* States of Dryad (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -59,7 +59,7 @@ enum {
     DRYAD_SEED_STATE_DRAIN = 3,
 };
 
-void Dryad_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void Dryad_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
@@ -85,7 +85,7 @@ void Dryad_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
 
 /* Dryad activation and attack selection. */
 
-void Dryad_UpdateIdle(struct EwramData_EntityData *entity)
+void Dryad_UpdateIdle(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -110,7 +110,7 @@ void Dryad_UpdateIdle(struct EwramData_EntityData *entity)
 
 /* Dryad activation and attack selection. */
 
-void Dryad_UpdateAttack(struct EwramData_EntityData *entity)
+void Dryad_UpdateAttack(struct Entity *entity)
 {
     switch (entity->subState)
     {
@@ -167,7 +167,7 @@ void Dryad_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief Death state (DRYAD_STATE_DEATH): effects with sound 0x6E every 8 frames for 64
  * frames, then free the affine slot and request deletion.
  */
-void Dryad_UpdateDeath(struct EwramData_EntityData *entity)
+void Dryad_UpdateDeath(struct Entity *entity)
 {
     u16 slot;
     switch (entity->subState)
@@ -211,7 +211,7 @@ void Dryad_UpdateDeath(struct EwramData_EntityData *entity)
         ObjAffine_Set(0, entity->timer << 10, 0x10000, entity->flipX, 0, entity->affineIndex);
 }
 
-void DryadSeed_OnContact(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+void DryadSeed_OnContact(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {
     if ((hit[0] & 1) && entity->state <= DRYAD_SEED_STATE_FLY)
     {
@@ -226,7 +226,7 @@ void DryadSeed_OnContact(struct EwramData_EntityData *entity, struct EwramData_E
 
 /* Dryad projectile: ballistic launch, animation sequence, then a timed
  * player-following effect with contact damage every sixteen frames. */
-static inline u8 AdvanceDryadEffect(struct EwramData_EntityData *entity)
+static inline u8 AdvanceDryadEffect(struct Entity *entity)
 {
     if (sDryadEffectAnimList[entity->subState] == 0xFF)
         return 1;
@@ -241,7 +241,7 @@ static inline s16 PlayerEffectX(void)
 {
     return gEwramData->playerState.player->posX.split.pixel;
 }
-void DryadSeed_Update(struct EwramData_EntityData *entity)
+void DryadSeed_Update(struct Entity *entity)
 {
     struct HitResult result;
     struct PlayerContactDamage contact;
@@ -322,9 +322,9 @@ static inline s32 AddDryadY(u16 position, u16 offset)
  * @brief Throw a seed from parent toward the target with a random spread and
  * three quarters of its attack (DryadSeed_Update).
  */
-void Dryad_ThrowSeed(struct EwramData_EntityData *parent)
+void Dryad_ThrowSeed(struct Entity *parent)
 {
-    struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, DryadSeed_Update);
+    struct Entity *shot = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, DryadSeed_Update);
     if (shot != NULL)
     {
         u16 x, y;
@@ -353,7 +353,7 @@ void Dryad_ThrowSeed(struct EwramData_EntityData *parent)
     }
 }
 
-void EnemyDryadCreate(struct EwramData_EntityData *entity)
+void EnemyDryadCreate(struct Entity *entity)
 {
     if (!Entity_LoadGraphics(entity, sDryadGfx, sDryadPalette, 0, sDryadSpriteSheet))
     {
@@ -379,7 +379,7 @@ void EnemyDryadCreate(struct EwramData_EntityData *entity)
 /**
  * @brief AEB50 | Same as Minotaur_DamagePlayerOnContact.
  */
-void Dryad_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+void Dryad_DamagePlayerOnContact(struct Entity *entity)
 {
     struct PlayerContactDamage contactDamage;
 
@@ -395,12 +395,12 @@ void Dryad_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /**
  * @brief AEB80 | Same as EventSceneJuliusBattleMusic_Init.
  */
-void DryadSeed_OnHit(struct EwramData_EntityData *entity)
+void DryadSeed_OnHit(struct Entity *entity)
 {
     entity->deleteRequested = 1;
 }
 
-void EnemyDryadUpdate(struct EwramData_EntityData *entity)
+void EnemyDryadUpdate(struct Entity *entity)
 {
     if (Enemy_PreUpdate(entity))
         return;

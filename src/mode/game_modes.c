@@ -941,7 +941,7 @@ struct TitlePaletteBlendStep sTitlePaletteBlendSteps[12] = {
  */
 void TitleScreen_StepPaletteCycle(void)
 {
-    struct EwramData_EntityData *logo;
+    struct Entity *logo;
     struct TitlePaletteBlendStep *step;
 
     logo = &gEwramData->entityData[0x12];
@@ -1013,7 +1013,7 @@ static inline void TitleScreenSetAffine_inline(s16 scale)
 }
 
 /* Per-frame update of the title logo (palette cycling). */
-static inline void TitleScreenStep(struct EwramData_EntityData *logo)
+static inline void TitleScreenStep(struct Entity *logo)
 {
     TitleScreen_StepPaletteCycle();
 }
@@ -1036,9 +1036,9 @@ s32 GameModeTitleScreenUpdate(void)
 {
     s32 fade;
     s32 alpha;
-    struct EwramData_EntityData *menu;
-    struct EwramData_EntityData *logo;
-    struct EwramData_EntityData *overlay;
+    struct Entity *menu;
+    struct Entity *logo;
+    struct Entity *overlay;
     s32 gameMode;
     u16 fadedOut;
     u16 fadedIn;
@@ -1352,9 +1352,9 @@ s32 GameModeTitleScreenUpdate(void)
  * @brief Drift a title particle with its velocity and a slow acceleration
  * towards the screen.
  */
-void TitleScreenParticle_Update(struct EwramData_EntityData *entity)
+void TitleScreenParticle_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *logo;
+    struct Entity *logo;
     s32 waveY;
     s32 waveX;
     s32 y;
@@ -1396,7 +1396,7 @@ void TitleScreenParticle_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-static inline u8 TitleObject_LoadGraphics(u8 *ptr0, u8 *ptr1, struct EwramData_EntityData *entity, s32 palette)
+static inline u8 TitleObject_LoadGraphics(u8 *ptr0, u8 *ptr1, struct Entity *entity, s32 palette)
 {
     s32 gfx = ObjGfx_LoadResource(ptr0, 0);
 
@@ -1414,7 +1414,7 @@ static inline u8 TitleObject_LoadGraphics(u8 *ptr0, u8 *ptr1, struct EwramData_E
  * and give it an outward start offset, an inward velocity and random
  * motion parameters from its angle to the screen centre.
  */
-void TitleScreenParticle_Init(struct EwramData_EntityData *entity)
+void TitleScreenParticle_Init(struct Entity *entity)
 {
     s16 angle;
     s32 driftX;
@@ -1472,9 +1472,9 @@ void TitleScreenParticle_Init(struct EwramData_EntityData *entity)
  * @brief Once the overlay sets flag 2, show the sprite and spiral it in
  * towards (0x7A, 0x1A) while its affine scale shrinks.
  */
-void TitleScreenSpiralSprite_Update(struct EwramData_EntityData *entity)
+void TitleScreenSpiralSprite_Update(struct Entity *entity)
 {
-    struct EwramData_EntityData *effects;
+    struct Entity *effects;
     s16 angle;
     s32 shrunk;
     s32 radius;
@@ -1528,7 +1528,7 @@ void TitleScreenSpiralSprite_Update(struct EwramData_EntityData *entity)
  * @brief Attach the hidden affine sprite (animation 4, layer 6) with its
  * start angle and radius.
  */
-void TitleScreenSpiralSprite_Init(struct EwramData_EntityData *entity)
+void TitleScreenSpiralSprite_Init(struct Entity *entity)
 {
     u16 affineIndex;
     u8 loaded;
@@ -1558,9 +1558,9 @@ void TitleScreenSpiralSprite_Init(struct EwramData_EntityData *entity)
  * @brief Turn the overlay entity into the effect group: load the title
  * graphics, create the spiral sprite and 34 particles.
  */
-void TitleScreen_CreateEffects(struct EwramData_EntityData *entity)
+void TitleScreen_CreateEffects(struct Entity *entity)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     s32 i;
 
     EntityDelete(entity);
@@ -1587,7 +1587,7 @@ void TitleScreen_CreateEffects(struct EwramData_EntityData *entity)
  * @brief Rotate and scale the flash sprite; the first flash also fades the
  * blend alpha. Delete it when its timer runs out.
  */
-void TitleScreenFlash_Update(struct EwramData_EntityData *entity)
+void TitleScreenFlash_Update(struct Entity *entity)
 {
     s32 alpha;
 
@@ -1627,7 +1627,7 @@ void TitleScreenFlash_Update(struct EwramData_EntityData *entity)
  */
 void TitleScreen_SpawnFlash(s32 skipBlend, s32 scale, u16 spin)
 {
-    struct EwramData_EntityData *child;
+    struct Entity *child;
     u16 affineIndex;
     u8 loaded;
 
@@ -1639,7 +1639,7 @@ void TitleScreen_SpawnFlash(s32 skipBlend, s32 scale, u16 spin)
 
     if (!loaded || ((s32)((affineIndex = ObjAffine_Alloc(1)) << 0x10) < 0))
     {
-        EntityDelete((struct EwramData_EntityData *)child);
+        EntityDelete((struct Entity *)child);
         return;
     }
 
@@ -1662,7 +1662,7 @@ void TitleScreen_SpawnFlash(s32 skipBlend, s32 scale, u16 spin)
  * @brief After the logo start flag, cycle the logo palettes 4..7 through the
  * fade-in ramp, then set flag 2.
  */
-void TitleScreenLogo_Update(struct EwramData_EntityData *entity)
+void TitleScreenLogo_Update(struct Entity *entity)
 {
     u8 tick3;
     u8 tick2;
@@ -1754,7 +1754,7 @@ void TitleScreenLogo_Update(struct EwramData_EntityData *entity)
  * @brief Reset the object heap, load the logo graphics and palettes and set
  * the logo update/draw functions and start scale.
  */
-void TitleScreenLogo_Create(struct EwramData_EntityData *entity)
+void TitleScreenLogo_Create(struct Entity *entity)
 {
     u8 result;
 
@@ -1859,7 +1859,7 @@ u8 sTitleMenuFrames[] = {
  * @brief Draw the visible menu entries, highlighting the selected one and
  * offsetting alternate rows by the slide distance.
  */
-void TitleScreenMenu_Draw(struct EwramData_EntityData *entity)
+void TitleScreenMenu_Draw(struct Entity *entity)
 {
     s32 end;
     s32 oldX;
@@ -1897,7 +1897,7 @@ void TitleScreenMenu_Draw(struct EwramData_EntityData *entity)
  * @brief Slide between the main and the extra entries and move the cursor
  * with Up/Down.
  */
-void TitleScreenMenu_Update(struct EwramData_EntityData *entity)
+void TitleScreenMenu_Update(struct Entity *entity)
 {
     if (!entity->ext.titleMenu.confirmed)
     {
@@ -1955,7 +1955,7 @@ void TitleScreenMenu_Update(struct EwramData_EntityData *entity)
  */
 void TitleScreenMenu_Create(void)
 {
-    struct EwramData_EntityData *menu;
+    struct Entity *menu;
     u8 loaded;
 
     menu = &gEwramData->entityData[0x14];
@@ -2007,7 +2007,7 @@ void TitleScreenMenu_Create(void)
 /**
  * @brief Draw the four frame parts around the centre and the bottom part.
  */
-void TitleScreenFrame_Draw(struct EwramData_EntityData *entity)
+void TitleScreenFrame_Draw(struct Entity *entity)
 {
     s32 oldX;
     s32 oldY;
@@ -2049,7 +2049,7 @@ void TitleScreenFrame_Draw(struct EwramData_EntityData *entity)
 void TitleScreenFrame_Create(void)
 {
     s32 loaded;
-    struct EwramData_EntityData *frame;
+    struct Entity *frame;
 
     frame = &gEwramData->entityData[0x15];
 
@@ -2073,7 +2073,7 @@ void TitleScreenFrame_Create(void)
 /**
  * @brief Start sliding to the other menu page unless a slide or the exit runs.
  */
-void TitleScreenMenu_StartSlide(struct EwramData_EntityData *entity)
+void TitleScreenMenu_StartSlide(struct Entity *entity)
 {
     if ((entity->ext.titleMenu.count != 0) && (entity->ext.titleMenu.confirmed == 0))
     {
@@ -2090,7 +2090,7 @@ void TitleScreenMenu_StartSlide(struct EwramData_EntityData *entity)
  * @brief Unload the title graphics, reset objects and delete the logo, menu
  * and frame entities.
  */
-void TitleScreen_FreeGraphics(struct EwramData_EntityData *entity)
+void TitleScreen_FreeGraphics(struct Entity *entity)
 {
     ObjGfx_Unload(ObjGfx_Find((u8 *)&sTitleScreenGfx));
     ObjGfx_Unload(ObjGfx_Find((u8 *)&sTitleFlashGfx));
@@ -2104,7 +2104,7 @@ void TitleScreen_FreeGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief Empty update of the effect group entity.
  */
-void TitleScreenEffects_Update(struct EwramData_EntityData *entity)
+void TitleScreenEffects_Update(struct Entity *entity)
 {
     return;
 }
@@ -2112,7 +2112,7 @@ void TitleScreenEffects_Update(struct EwramData_EntityData *entity)
 /**
  * @brief Draw the four logo quadrants around the logo position.
  */
-void TitleScreenLogo_Draw(struct EwramData_EntityData *entity)
+void TitleScreenLogo_Draw(struct Entity *entity)
 {
     s32 oldX;
     s32 oldY;
@@ -2226,7 +2226,7 @@ void MainMenu_SetupMessageWindow(s32 choice)
  * choice (subState 0..2, wrapping) with up/down and print the entry
  * description of the choice.
  */
-s32 MainMenu_HandleChoiceInput(struct EwramData_EntityData *entity)
+s32 MainMenu_HandleChoiceInput(struct Entity *entity)
 {
     s32 result;
     u16 repeatedInput;
@@ -2279,7 +2279,7 @@ s32 MainMenu_HandleChoiceInput(struct EwramData_EntityData *entity)
  * @brief Blank the display, clear two screen blocks, free the menu entity,
  * stop the menu music and clear gameState.subMode/subModeStep.
  */
-void MainMenu_Close(struct EwramData_EntityData *entity)
+void MainMenu_Close(struct Entity *entity)
 {
     gIwramData.dispCnt &= ~(DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0 | DCNT_BLANK | DCNT_OBJ_1D | DCNT_OAM_HBL | DCNT_PAGE | DCNT_CGB | 7);
     gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
@@ -2291,7 +2291,7 @@ void MainMenu_Close(struct EwramData_EntityData *entity)
     gEwramData->gameState.subMode = gEwramData->gameState.subModeStep = 0;
 }
 
-typedef void (*MainMenuSubmenuInitFunc)(struct EwramData_EntityData *);
+typedef void (*MainMenuSubmenuInitFunc)(struct Entity *);
 
 MainMenuSubmenuInitFunc sMainMenuSubmenuInitFuncs[3] = {
     MainMenu_InitGameStart,
@@ -2299,7 +2299,7 @@ MainMenuSubmenuInitFunc sMainMenuSubmenuInitFuncs[3] = {
     MainMenu_InitDataDelete,
 };
 
-typedef s32 (*MainMenuSubmenuUpdateFunc)(struct EwramData_EntityData *);
+typedef s32 (*MainMenuSubmenuUpdateFunc)(struct Entity *);
 
 MainMenuSubmenuUpdateFunc sMainMenuSubmenuUpdateFuncs[3] = {
     MainMenu_UpdateGameStart,
@@ -2412,7 +2412,7 @@ s32 GameModeMainMenuUpdate(void)
     s32 submenuResult;
     s32 nextSlot;
     s32 gameMode;
-    struct EwramData_EntityData *menu;
+    struct Entity *menu;
     struct GameState *gameState;
     struct GameState *nameGameState;
     struct MainMenuPaletteCycleStep *paletteCycle;

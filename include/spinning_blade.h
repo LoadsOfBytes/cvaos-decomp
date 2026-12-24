@@ -7,13 +7,13 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void SpinningBladeUpdate(struct EwramData_EntityData *entity);
-extern void SpinningBladeCreate(struct EwramData_EntityData *entity);
-extern void SpinningBlade_OnHit(struct EwramData_EntityData *entity);
-extern void SpinningBlade_Draw(struct EwramData_EntityData *entity);
-extern void ConveyorSwitchCreate(struct EwramData_EntityData *entity);
-extern void ConveyorSwitchUpdate(struct EwramData_EntityData *entity);
-extern void EmptyObject1ACreate(struct EwramData_EntityData *entity);
-extern void EmptyObject1AUpdate(struct EwramData_EntityData *entity);
+extern void SpinningBladeUpdate(struct Entity *entity);
+extern void SpinningBladeCreate(struct Entity *entity);
+extern void SpinningBlade_OnHit(struct Entity *entity);
+extern void SpinningBlade_Draw(struct Entity *entity);
+extern void ConveyorSwitchCreate(struct Entity *entity);
+extern void ConveyorSwitchUpdate(struct Entity *entity);
+extern void EmptyObject1ACreate(struct Entity *entity);
+extern void EmptyObject1AUpdate(struct Entity *entity);
 
 #endif /* SPINNING_BLADE_H */

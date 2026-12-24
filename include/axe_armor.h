@@ -7,6 +7,6 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void AxeArmorAxe_ClearHealth(struct EwramData_EntityData *entity);
+extern void AxeArmorAxe_ClearHealth(struct Entity *entity);
 
 #endif /* AXE_ARMOR_H */

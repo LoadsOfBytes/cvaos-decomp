@@ -28,10 +28,9 @@
 #include "constants/songs.h"
 #include "constants/entity_states.h"
 #include "constants/attack_attributes.h"
+#include "macros.h"
 
 /* KillerMantle_UpdateHover (KILLER_MANTLE_STATE_HOVER of the enemy created at 0x080BB70C). */
-
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 
 // The offsets are passed sign-extended here (u16 in the definition).
 void CockatriceFamilyAttack_Draw(struct Entity *entity);

@@ -85,9 +85,6 @@ static inline void DampVelocityX(struct Entity *entity, s32 factor)
     entity->velX.whole = entity->velX.whole * (factor - 1) / factor;
 }
 
-extern const u8 sEntityVisibilityPattern[];
-extern void Hit_GetContactPoint(s32 a, struct Entity *b, s16 *outX, s16 *outY);
-
 void Effect_UpdateFallingFrameParticle(struct Entity *entity);
 void Effect_UpdateStationaryAnimation(struct Entity *entity);
 void TimedEntity_Update(struct Entity *entity);
@@ -2041,6 +2038,6 @@ void HitEffect_SpawnAtContact(s32 attacker, struct Entity *entity, u16 type)
     s16 x;
     s16 y;
 
-    Hit_GetContactPoint(attacker, entity, &x, &y);
+    Hit_GetContactPoint((struct Entity *)attacker, entity, &x, &y);
     SpawnHitEffect(x, y, type);
 }

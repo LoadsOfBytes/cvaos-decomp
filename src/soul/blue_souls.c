@@ -14,6 +14,7 @@
 #include "syscalls.h"
 #include "damage_numbers.h"
 #include "effects.h"
+#include "enemy_common.h"
 #include "entity_common.h"
 #include "entity_motion.h"
 #include "hitbox.h"
@@ -47,8 +48,6 @@ static inline void Skill_SetAttack(u16 attack, u16 attributes)
     gEwramData->playerState.skillBaseAttack = attack;
     gEwramData->playerState.skillAttackAttributes = attributes;
 }
-
-extern void Hit_GetContactPoint(struct Entity *a, struct Entity *b, s16 *outX, s16 *outY);
 
 void BlueSoulProjectile_IgnoreContact(void);
 void SkillWitchGiantGhostProjectileUpdate(struct Entity *entity);
@@ -657,9 +656,9 @@ void SkillBonePillarUse(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
     {
-        u8 *graphics = (u8 *)sSkillBonePillarGfx;
-        u8 *palette = (u8 *)sSkillBonePillarPalette;
-        u8 *sprite = (u8 *)sSkillBonePillarProjectileSpriteSheet;
+        u8 *graphics = sSkillBonePillarGfx;
+        u8 *palette = sSkillBonePillarPalette;
+        u8 *sprite = sSkillBonePillarProjectileSpriteSheet;
         BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
     }
         entity->hidden = 1;
@@ -748,9 +747,9 @@ void SkillAluraUneUse(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
     {
-        u8 *graphics = (u8 *)sSkillAluraUneGfx;
-        u8 *palette = (u8 *)sSkillAluraUnePalette;
-        u8 *sprite = (u8 *)sSkillAluraUneSpriteSheet;
+        u8 *graphics = sSkillAluraUneGfx;
+        u8 *palette = sSkillAluraUnePalette;
+        u8 *sprite = sSkillAluraUneSpriteSheet;
         BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
     }
         Anim_StartIndexed(entity, 0, 0, 1);
@@ -1092,7 +1091,7 @@ void SkillSkyFishUse(struct Entity *entity)
             EntityDelete(entity);
             return;
         }
-        BlueSoul_AttachGraphics(entity, 0, (u8 *)sSkillSkyFishGfx, (u8 *)sSkillSkyFishPalette, (u8 *)sSkillSkyFishSpriteSheet);
+        BlueSoul_AttachGraphics(entity, 0, sSkillSkyFishGfx, sSkillSkyFishPalette, sSkillSkyFishSpriteSheet);
         Anim_StartIndexed(entity, 1, 0, 1);
         entity->spriteLayer = 0xF;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1185,9 +1184,9 @@ void SkillShadowKnightUse(struct Entity *entity)
     {
     case SHADOW_KNIGHT_SKILL_STATE_INIT:
     {
-        u8 *graphics = (u8 *)sSkillShadowKnightGfx;
-        u8 *palette = (u8 *)sSkillShadowKnightPalette;
-        u8 *sprite = (u8 *)sSkillShadowKnightSpriteSheet;
+        u8 *graphics = sSkillShadowKnightGfx;
+        u8 *palette = sSkillShadowKnightPalette;
+        u8 *sprite = sSkillShadowKnightSpriteSheet;
         BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
     }
         Anim_StartIndexed(entity, 1, 0, 1);
@@ -1340,9 +1339,9 @@ void Skill_Witch_GiantGhost_Use(struct Entity *entity)
         entity->hit.flags |= HIT_NO_DAMAGE;
         if (entity->ext.blueSoul.value == 0)
         {
-            u8 *graphics = (u8 *)sSkillWitchGfx;
-            u8 *palette = (u8 *)sSkillWitchPalette;
-            u8 *sprite = (u8 *)sSkillWitchSpriteSheet;
+            u8 *graphics = sSkillWitchGfx;
+            u8 *palette = sSkillWitchPalette;
+            u8 *sprite = sSkillWitchSpriteSheet;
             BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
             entity->drawFunc = Sprite_DrawEntity;
             entity->spriteLayer = 0xD;
@@ -1352,9 +1351,9 @@ void Skill_Witch_GiantGhost_Use(struct Entity *entity)
         }
         else
         {
-            u8 *graphics = (u8 *)sSkillGiantGhostGfx;
-            u8 *palette = (u8 *)sSkillGiantGhostPalette;
-            u8 *sprite = (u8 *)sSkillGiantGhostSpriteSheet;
+            u8 *graphics = sSkillGiantGhostGfx;
+            u8 *palette = sSkillGiantGhostPalette;
+            u8 *sprite = sSkillGiantGhostSpriteSheet;
             BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
             entity->drawFunc = BlueSoul_DrawAlternatingLayer;
             entity->spriteLayer = 0xE;
@@ -1606,8 +1605,8 @@ void SkillPersephoneUse(struct Entity *entity)
     {
     case PERSEPHONE_SKILL_STATE_INIT:
         entity->scrollWithBg = 1;
-        graphics = (u8 *)sSkillGiantGhostGfx;
-        BlueSoul_AttachGraphics(entity, 0, graphics, (u8 *)sSkillGiantGhostPalette, (u8 *)sSkillGiantGhostSpriteSheet);
+        graphics = sSkillGiantGhostGfx;
+        BlueSoul_AttachGraphics(entity, 0, graphics, sSkillGiantGhostPalette, sSkillGiantGhostSpriteSheet);
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1666,7 +1665,7 @@ void SkillDeathSickleUpdate(struct Entity *entity)
         }
         entity->affineIndex = slot;
         entity->affine = 1;
-        BlueSoul_AttachGraphics(entity, 0, (u8 *)sSkillDeathGfx, (u8 *)sSkillDeathPalette, (u8 *)sSkillDeathSpriteSheet);
+        BlueSoul_AttachGraphics(entity, 0, sSkillDeathGfx, sSkillDeathPalette, sSkillDeathSpriteSheet);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->spriteLayer = 0xF;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1969,9 +1968,9 @@ void SkillCreakingSkullUse(struct Entity *entity)
     {
     case CREAKING_SKULL_SKILL_STATE_INIT:
     {
-        u8 *graphics = (u8 *)sSkillCreakingSkullGfx;
-        u8 *palette = (u8 *)sSkillCreakingSkullPalette;
-        u8 *sprite = (u8 *)sSkillCreakingSkullSpriteSheet;
+        u8 *graphics = sSkillCreakingSkullGfx;
+        u8 *palette = sSkillCreakingSkullPalette;
+        u8 *sprite = sSkillCreakingSkullSpriteSheet;
         BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
     }
         entity->hidden = 1;
@@ -2142,9 +2141,9 @@ void SkillCatoblepasUse(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
     {
-        u8 *graphics = (u8 *)sSkillCatoblepasGfx;
-        u8 *palette = (u8 *)sSkillCatoblepasPalette;
-        u8 *sprite = (u8 *)sSkillCatoblepasProjectileSpriteSheet;
+        u8 *graphics = sSkillCatoblepasGfx;
+        u8 *palette = sSkillCatoblepasPalette;
+        u8 *sprite = sSkillCatoblepasProjectileSpriteSheet;
         BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
     }
         entity->hidden = 1;
@@ -2216,9 +2215,9 @@ void SkillImpUse(struct Entity *entity)
     {
     case IMP_SKILL_STATE_INIT:
     {
-        u8 *graphics = (u8 *)sSkillImpGfx;
-        u8 *palette = (u8 *)sSkillImpPalette;
-        u8 *sprite = (u8 *)sSkillImpSpriteSheet;
+        u8 *graphics = sSkillImpGfx;
+        u8 *palette = sSkillImpPalette;
+        u8 *sprite = sSkillImpSpriteSheet;
         BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
     }
         Anim_StartIndexed(entity, 0, 0, 1);
@@ -2403,7 +2402,7 @@ void SkillAlastorUse(struct Entity *entity)
         }
         entity->affineIndex = slot;
         entity->affine = 1;
-        BlueSoul_AttachGraphics(entity, 0, (u8 *)sSkillAlastorGfx, (u8 *)sSkillAlastorPalette, (u8 *)sSkillAlastorSpriteSheet);
+        BlueSoul_AttachGraphics(entity, 0, sSkillAlastorGfx, sSkillAlastorPalette, sSkillAlastorSpriteSheet);
         entity->spriteLayer = 0xF;
         entity->animFrame = 0;
         entity->drawFunc = Sprite_DrawEntity;
@@ -2593,9 +2592,9 @@ void SkillBigGolemUse(struct Entity *entity)
     {
     case BIG_GOLEM_SKILL_STATE_INIT:
     {
-        u8 *graphics = (u8 *)sSkillBigGolemGfx;
-        u8 *palette = (u8 *)sSkillBigGolemPalette;
-        u8 *sprite = (u8 *)sSkillBigGolemSpriteSheet;
+        u8 *graphics = sSkillBigGolemGfx;
+        u8 *palette = sSkillBigGolemPalette;
+        u8 *sprite = sSkillBigGolemSpriteSheet;
         BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
     }
         Anim_StartIndexed(entity, 0, 0, 1);

@@ -879,51 +879,51 @@ void AreaName_UpdateWave(s32 subModeCounter)
 }
 
 u8 *sAreaNameGfx[13] = {
-    (u8*)sAreaNameGfx0,
-    (u8*)sAreaNameGfx1,
-    (u8*)sAreaNameGfx2,
-    (u8*)sAreaNameGfx3,
-    (u8*)sAreaNameGfx4,
-    (u8*)sAreaNameGfx5,
-    (u8*)sAreaNameGfx6,
-    (u8*)sAreaNameGfx7,
-    (u8*)sAreaNameGfx8,
-    (u8*)sAreaNameGfx9,
-    (u8*)sAreaNameGfx10,
-    (u8*)sAreaNameGfx11,
-    (u8*)sAreaNameGfx12,
+    sAreaNameGfx0,
+    sAreaNameGfx1,
+    sAreaNameGfx2,
+    sAreaNameGfx3,
+    sAreaNameGfx4,
+    sAreaNameGfx5,
+    sAreaNameGfx6,
+    sAreaNameGfx7,
+    sAreaNameGfx8,
+    sAreaNameGfx9,
+    sAreaNameGfx10,
+    sAreaNameGfx11,
+    sAreaNameGfx12,
 };
 
 u8 *sAreaNameGfxLanguage3[13] = {
-    (u8*)sAreaNameGfxLanguage3_0,
-    (u8*)sAreaNameGfxLanguage3_1,
-    (u8*)sAreaNameGfxLanguage3_2,
-    (u8*)sAreaNameGfxLanguage3_3,
-    (u8*)sAreaNameGfxLanguage3_4,
-    (u8*)sAreaNameGfxLanguage3_5,
-    (u8*)sAreaNameGfxLanguage3_6,
-    (u8*)sAreaNameGfxLanguage3_7,
-    (u8*)sAreaNameGfxLanguage3_8,
-    (u8*)sAreaNameGfxLanguage3_9,
-    (u8*)sAreaNameGfxLanguage3_10,
-    (u8*)sAreaNameGfxLanguage3_11,
-    (u8*)sAreaNameGfxLanguage3_12,
+    sAreaNameGfxLanguage3_0,
+    sAreaNameGfxLanguage3_1,
+    sAreaNameGfxLanguage3_2,
+    sAreaNameGfxLanguage3_3,
+    sAreaNameGfxLanguage3_4,
+    sAreaNameGfxLanguage3_5,
+    sAreaNameGfxLanguage3_6,
+    sAreaNameGfxLanguage3_7,
+    sAreaNameGfxLanguage3_8,
+    sAreaNameGfxLanguage3_9,
+    sAreaNameGfxLanguage3_10,
+    sAreaNameGfxLanguage3_11,
+    sAreaNameGfxLanguage3_12,
 };
 
 u8 *sAreaNameGfxLanguage2[13] = {
-    (u8*)sAreaNameGfxLanguage2_0,
-    (u8*)sAreaNameGfxLanguage2_1,
-    (u8*)sAreaNameGfxLanguage2_2,
-    (u8*)sAreaNameGfxLanguage2_3,
-    (u8*)sAreaNameGfxLanguage2_4,
-    (u8*)sAreaNameGfxLanguage2_5,
-    (u8*)sAreaNameGfxLanguage2_6,
-    (u8*)sAreaNameGfxLanguage2_7,
-    (u8*)sAreaNameGfxLanguage2_8,
-    (u8*)sAreaNameGfxLanguage2_9,
-    (u8*)sAreaNameGfxLanguage2_10,
-    (u8*)sAreaNameGfxLanguage2_11,
-    (u8*)sAreaNameGfxLanguage2_12,
+    sAreaNameGfxLanguage2_0,
+    sAreaNameGfxLanguage2_1,
+    sAreaNameGfxLanguage2_2,
+    sAreaNameGfxLanguage2_3,
+    sAreaNameGfxLanguage2_4,
+    sAreaNameGfxLanguage2_5,
+    sAreaNameGfxLanguage2_6,
+    sAreaNameGfxLanguage2_7,
+    sAreaNameGfxLanguage2_8,
+    sAreaNameGfxLanguage2_9,
+    sAreaNameGfxLanguage2_10,
+    sAreaNameGfxLanguage2_11,
+    sAreaNameGfxLanguage2_12,
 };
 
 /**
@@ -959,7 +959,7 @@ void AreaName_Show(struct GameState *gameState, s32 area)
         gameState->areaNameOwnsHBlank = 0;
     }
 
-    BgPalette_LoadRange((u8 *)sAreaNameBgPalette, 0, 1, 0xC);
+    BgPalette_LoadRange(sAreaNameBgPalette, 0, 1, 0xC);
     switch (gEwramData->gameState.language)
     {
     case LANGUAGE_FRENCH:

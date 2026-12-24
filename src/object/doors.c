@@ -1170,29 +1170,29 @@ void BgParticle_Update(struct Entity *entity)
     case OBJ_STATE_INIT:
         if (entity->spawnParam0 == 0)
         {
-            gfx = ObjGfx_LoadResource((u8 *)sRoomEffectParallaxSpriteGfx, 0);
+            gfx = ObjGfx_LoadResource(sRoomEffectParallaxSpriteGfx, 0);
             if (gfx < 0)
             {
                 entity->deleteRequested = 1;
                 return;
             }
-            pal = ObjPalette_FindOrLoad((void *)sRoomEffectParallaxSpritePalette);
+            pal = ObjPalette_FindOrLoad(sRoomEffectParallaxSpritePalette);
             if (pal < 0)
             {
                 entity->deleteRequested = 1;
                 return;
             }
-            Sprite_Attach(entity, (void *)sRoomEffectParallaxSpriteSpriteSheet, gfx, pal);
+            Sprite_Attach(entity, sRoomEffectParallaxSpriteSpriteSheet, gfx, pal);
         }
         else if (entity->spawnParam0 == 2)
         {
-            gfx = ObjGfx_LoadResource((u8 *)sBgParticleGfx, 0);
-            if (gfx < 0 || (pal = ObjPalette_FindOrLoad((void *)sTopFloorPropPalette)) < 0)
+            gfx = ObjGfx_LoadResource(sBgParticleGfx, 0);
+            if (gfx < 0 || (pal = ObjPalette_FindOrLoad(sTopFloorPropPalette)) < 0)
             {
                 entity->deleteRequested = 1;
                 return;
             }
-            Sprite_Attach(entity, (void *)sBgParticleSpriteSheet, gfx, pal);
+            Sprite_Attach(entity, sBgParticleSpriteSheet, gfx, pal);
         }
         Anim_StartIndexed(entity, entity->ext.bgParticle.kind, 0, 1);
         entity->animStep = RandomNumberGenerator() & 1;

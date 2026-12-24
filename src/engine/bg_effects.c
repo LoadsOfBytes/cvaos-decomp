@@ -24,11 +24,10 @@
 #include "palette.h"
 #include "text12.h"
 #include "data/graphics.h"
+#include "data/enemy_data.h"
 #include "constants/game_flags.h"
 #include "constants/soul_types.h"
 #include "constants/text_ids.h"
-
-extern const u16 sEnemyNameTextIds[];
 
 /**
  * @brief BG_SCROLL_SKY_PERSPECTIVE: H-blank BG3 horizontal offsets scaled by the play
@@ -748,12 +747,12 @@ void Hud_Init(void)
     Text8_SetRegion(0, 0, 0x1A, 1);
     Text_SetForegroundColor(0xF);
     Text_SetBackgroundColor(1);
-    Gfx_CopyResource((u8 *)sHudGfx, VRAM_BASE + 0x4000, 0);
+    Gfx_CopyResource(sHudGfx, VRAM_BASE + 0x4000, 0);
 
     DMA_FILL_32(3, 0, VRAM_BASE + 0x5800, 0x1954);
     DMA_FILL_32(3, 0, VRAM_BASE + 0x5000, 0x2000);
 
-    BgPalette_LoadRange((u8 *)sSavePromptBgPalette, 0, 2, 0xD);
+    BgPalette_LoadRange(sSavePromptBgPalette, 0, 2, 0xD);
     Hud_DrawGaugeFrames();
 
     status = &gEwramData->playerStatus;
@@ -1019,8 +1018,8 @@ void Hud_ShowEnemyName(s32 hudMessageId)
 
     if (DmaQueue_DirectCopy(0xC0, (u32 *)gEwramData->sharedScratchBuffer, (u32 *)(BG_SCREEN_ADDR(28) + row * 0x40)) != NULL)
     {
-        BgPalette_LoadRange((u8 *)sSavePromptBgPalette, 5, 1, 0xE);
-        BgPalette_LoadRange((u8 *)sTextBgPalette, 1, 1, 0xF);
+        BgPalette_LoadRange(sSavePromptBgPalette, 5, 1, 0xE);
+        BgPalette_LoadRange(sTextBgPalette, 1, 1, 0xF);
 
         gameState->hudMessageTimer = 0xF0;
         gameState->hudMessageRequest = 0;
@@ -1145,8 +1144,8 @@ void Hud_ShowPickupMessage(s32 hudMessageId)
 
     if (DmaQueue_DirectCopy(0xC0, (u32 *)gEwramData->sharedScratchBuffer, (u32 *)(BG_SCREEN_ADDR(28) + row * 0x40)) != NULL)
     {
-        BgPalette_LoadRange((u8 *)sSavePromptBgPalette, palette, 1, 0xE);
-        BgPalette_LoadRange((u8 *)sTextBgPalette, 1, 1, 0xF);
+        BgPalette_LoadRange(sSavePromptBgPalette, palette, 1, 0xE);
+        BgPalette_LoadRange(sTextBgPalette, 1, 1, 0xF);
 
         gameState->hudMessageTimer = 0xF0;
         gameState->hudMessageRequest = 0;
@@ -1299,7 +1298,7 @@ void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
 
     index = TEXT_CANNOT_SAVE_YET;
     gEwramData->gameState.stateFlags |= STATE_LARGE_WINDOW_OPEN;
-    BgPalette_LoadRange((u8 *)sSavePromptBgPalette, 7, 1, 0xF);
+    BgPalette_LoadRange(sSavePromptBgPalette, 7, 1, 0xF);
 
     if (soulId != 0)
     {
@@ -1516,8 +1515,8 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     *dst++ = 0xE640;
     DmaQueue_DirectCopy((width + 4) << 1, (u32 *)buffer, (u32 *)(BG_SCREEN_ADDR(28) + (bottomX * 2) + ((bottomY) * 0x40)));
 
-    BgPalette_LoadRange((u8 *)sSavePromptBgPalette, first, 1, 0xE);
-    BgPalette_LoadRange((u8 *)sTextBgPalette, 1, 1, 0xF);
+    BgPalette_LoadRange(sSavePromptBgPalette, first, 1, 0xE);
+    BgPalette_LoadRange(sTextBgPalette, 1, 1, 0xF);
     if (arg2 != 0)
     {
         Hud_ShowLargeSoulWindow(arg1, soulIndex + 1);
@@ -1916,7 +1915,7 @@ void Hud_EndEventTextLayer(void)
     gDisplayRegisters.bgOfs[0].hOfs = 0;
     gDisplayRegisters.bgOfs[0].vOfs = 6;
     Text_SetTileBuffer(VRAM_BASE + 0x5000);
-    Gfx_CopyResource((u8 *)sHudGfx, VRAM_BASE + 0x4000, 0);
+    Gfx_CopyResource(sHudGfx, VRAM_BASE + 0x4000, 0);
     gEwramData->gameState.stateFlags &= ~STATE_HUD_MESSAGES_BLOCKED;
 }
 

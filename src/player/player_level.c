@@ -5,6 +5,7 @@
 #include "graphics.h"
 #include "gameplay.h"
 #include "hitbox.h"
+#include "entity_hit.h"
 #include "entity_util.h"
 #include "sound.h"
 #include "gba.h"
@@ -291,8 +292,8 @@ void LinkPartner_Create(void)
 
     child = EntityCreateInRange(ENTITY_SLOT_PLAYER, ENTITY_SLOT_LINK_PARTNER, LinkPartner_Update);
     gEwramData->playerState.blueSoulGfx = (u32)ObjGfx_LoadResource((u8 *)&sLinkPartnerGfx, 0x10000);
-    ObjPalette_LoadRange((u8 *)sSomaPalette, 6U, 1U, 3U);
-    Sprite_Attach(child, (u8 *)sSomaSpriteSheet, (s32)gEwramData->playerState.blueSoulGfx, 3);
+    ObjPalette_LoadRange(sSomaPalette, 6U, 1U, 3U);
+    Sprite_Attach(child, sSomaSpriteSheet, (s32)gEwramData->playerState.blueSoulGfx, 3);
     child->spriteLayer = 0xF;
     child->roomActive = 1;
     child->ext.player.weaponSlot = 1;
@@ -422,15 +423,6 @@ void HitBox_SetHitRect(struct Entity *entity, struct SpriteBox *box)
     }
 }
 
-struct LinkPartnerHitResult {
-    u16 flags;
-    u16 typeA;
-    u16 typeB;
-    u8 resA;
-    u8 resB;
-    u64 rectangle;
-};
-
 /**
  * @brief When the partner reports a hit (flag 8), run the hurt callback of
  * the shared target with a contact hit rectangle.
@@ -440,24 +432,24 @@ void Link_ApplyPartnerHit(void)
     struct Entity *whipChain;
     struct LinkReceivedPlayerRecord *receivedState;
     struct EntityHit *targetHit;
-    void (*hurtFunc)(struct Entity *self, struct Entity *other, void *result);
+    HitCallback hurtFunc;
     struct SpriteBox *boxes;
-    struct LinkPartnerHitResult hitInfo;
+    struct HitResult hitInfo;
 
     receivedState = &gEwramData->linkReceivedState;
     if ((receivedState->flags & 8) && (gEwramData->playerState.selectedTarget != NULL))
     {
         whipChain = gEwramData->playerState.whipChain;
-        boxes = (struct SpriteBox *)Hit_GetEntityBoxes(whipChain);
+        boxes = &Hit_GetEntityBoxes(whipChain)->attack.box;
         targetHit = &gEwramData->playerState.selectedTarget->hit;
         HitBox_SetHitRect(whipChain, boxes);
 
-        hitInfo.rectangle = *(u64 *)&gEwramData->hitRectLeft;
+        hitInfo.box = *(struct Box8 *)&gEwramData->hitRectLeft;
         hitInfo.flags = 8;
         hitInfo.typeA = hitInfo.typeB = 0;
 
         hitInfo.typeB = 5;
-        hitInfo.rectangle = *(u64 *)&gEwramData->hitRectLeft;
+        hitInfo.box = *(struct Box8 *)&gEwramData->hitRectLeft;
         hitInfo.resA = 0;
 
         hurtFunc = targetHit->onHurt;
@@ -674,8 +666,8 @@ void Julius_UpdateSubweaponIcon(struct Entity *entity)
     case OBJ_STATE_INIT:
         entity->posX.split.pixel = 0x78;
         entity->posY.split.pixel = 0xC;
-        gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource((u8 *)sJuliusGfx, 0x10000);
-        Sprite_Attach(entity, (u8 *)sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 3);
+        gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource(sJuliusGfx, 0x10000);
+        Sprite_Attach(entity, sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 3);
         entity->subState = gEwramData->playerStatus.equippedRedSoul;
         entity->animFrame = sJuliusSubweaponIcons[entity->subState].frame;
         entity->palette = sJuliusSubweaponIcons[entity->subState].palette;
@@ -835,8 +827,8 @@ void JuliusCross_Update(struct Entity *entity)
             break;
         }
 
-        gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource((u8 *)sJuliusGfx, 0x10000);
-        Sprite_Attach(entity, (u8 *)sJuliusSpriteSheet2, (s32)gEwramData->playerState.redSoulGfx, 3);
+        gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource(sJuliusGfx, 0x10000);
+        Sprite_Attach(entity, sJuliusSpriteSheet2, (s32)gEwramData->playerState.redSoulGfx, 3);
         entity->animFrame = 1;
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -940,8 +932,8 @@ void JuliusHolyWaterFlame_Update(struct Entity *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-        gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource((u8 *)sJuliusGfx, 0x10000);
-        Sprite_Attach(entity, (u8 *)sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 3);
+        gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource(sJuliusGfx, 0x10000);
+        Sprite_Attach(entity, sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 3);
         Anim_StartIndexed(entity, 2, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -1003,8 +995,8 @@ void JuliusHolyWater_Update(struct Entity *entity)
             entity->timer -= 1;
             break;
         }
-        gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource((u8 *)sJuliusGfx, 0x10000);
-        Sprite_Attach(entity, (u8 *)sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 3);
+        gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource(sJuliusGfx, 0x10000);
+        Sprite_Attach(entity, sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 3);
         entity->animFrame = 2;
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -1084,8 +1076,8 @@ void JuliusAxeProjectile_Update(struct Entity *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-        gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource((u8 *)sJuliusGfx, 0x10000);
-        Sprite_Attach(entity, (u8 *)sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 2);
+        gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource(sJuliusGfx, 0x10000);
+        Sprite_Attach(entity, sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 2);
         entity->animFrame = 0;
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -1250,8 +1242,8 @@ void JuliusGrandCross_Update(struct Entity *entity)
             break;
         }
 
-        gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource((u8 *)sJuliusGfx, 0x10000);
-        Sprite_Attach(entity, (u8 *)sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 3);
+        gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource(sJuliusGfx, 0x10000);
+        Sprite_Attach(entity, sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 3);
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xF;
@@ -1376,12 +1368,12 @@ void JuliusOverlay_AttachSprite(struct Entity *entity, s32 altPalette)
     s32 palette;
 
     palette = 2;
-    gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource((u8 *)sJuliusGfx, 0x10000);
+    gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource(sJuliusGfx, 0x10000);
     if (altPalette != 0)
     {
         palette = 3;
     }
-    Sprite_Attach(entity, (u8 *)sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, palette);
+    Sprite_Attach(entity, sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, palette);
 }
 
 /**
@@ -1588,7 +1580,7 @@ struct Entity *Whip_CreateChain(s32 x, s32 y, u8 *resource, struct Entity *owner
     }
 
     gfx = ObjGfx_Find(resource);
-    Sprite_Attach(chain, (void *)sJuliusSpriteSheet2, gfx, 0U);
+    Sprite_Attach(chain, sJuliusSpriteSheet2, gfx, 0U);
 
     chain->animFrame = 3;
     chain->spriteLayer = 0xE;
@@ -1609,8 +1601,8 @@ struct Entity *Julius_CreateOverlaySprite(void)
     s32 gfx;
 
     child = EntityCreateInRange(ENTITY_SLOT_WEAPON_FIRST, ENTITY_SLOT_WEAPON_LAST, JuliusOverlay_Update);
-    gfx = ObjGfx_Find((u8 *)sJuliusGfx);
-    Sprite_Attach(child, (void *)sJuliusSpriteSheet2, gfx, 0);
+    gfx = ObjGfx_Find(sJuliusGfx);
+    Sprite_Attach(child, sJuliusSpriteSheet2, gfx, 0);
     child->spriteLayer = 0xD;
     child->roomActive = 1;
     return child;
@@ -1853,9 +1845,9 @@ void DebugPlatform_Update(struct Entity *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-        gfx = ObjGfx_LoadResource((u8 *)sPushBlockGroupGfx, 0);
-        paletteIndex = ObjPalette_FindOrLoad((void *)sPushBlockGroupPalette);
-        Sprite_Attach(entity, (void *)sPushBlockGroupSpriteSheet, gfx, paletteIndex);
+        gfx = ObjGfx_LoadResource(sPushBlockGroupGfx, 0);
+        paletteIndex = ObjPalette_FindOrLoad(sPushBlockGroupPalette);
+        Sprite_Attach(entity, sPushBlockGroupSpriteSheet, gfx, paletteIndex);
 
         entity->animFrame = 0;
         entity->scrollWithBg = 1;

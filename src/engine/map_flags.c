@@ -366,7 +366,7 @@ void ItemIconCache_Init(void)
 {
     s32 i;
 
-    gEwramData->itemIconGfxEntry = ObjGfx_Find((u8 *)sCommonObjectGfx);
+    gEwramData->itemIconGfxEntry = ObjGfx_Find(sCommonObjectGfx);
     gEwramData->itemIconCacheFlags = 1;
 
     for (i = 0; i <= 7; i++)
@@ -380,9 +380,9 @@ void ItemIconCache_Init(void)
 }
 
 void *sItemIconSheetData[] = {
-    [0] = (void*)sItemIconSheet0,
-    [1] = (void*)sItemIconSheet1,
-    [2] = (void*)sItemIconSheet2
+    [0] = sItemIconSheet0,
+    [1] = sItemIconSheet1,
+    [2] = sItemIconSheet2
 };
 
 /**

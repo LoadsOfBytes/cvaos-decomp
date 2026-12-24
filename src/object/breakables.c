@@ -26,9 +26,6 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
-extern void (*sTriggerZoneTriggerFuncs[])(struct Entity *, struct TriggerZoneTrigger *);
-extern s32 Pickup_TrySpawnOnHit(struct Entity *, s32, s32, s32);
-
 void BreakableBlockDust_Update(struct Entity *entity);
 void BreakableProp_OnHit(struct Entity *entity, struct Entity *attacker);
 void Candle_Draw(struct Entity *entity);
@@ -131,7 +128,7 @@ void CrumblingWallDebris_Update(struct Entity *entity)
  */
 void Debris_SpawnBurst(struct Entity *owner, s32 dy)
 {
-    s32 graphics = ObjGfx_Find((void *)sCommonObjectGfx);
+    s32 graphics = ObjGfx_Find(sCommonObjectGfx);
     s32 y;
     s32 n;
     struct Entity *piece;
@@ -144,7 +141,7 @@ void Debris_SpawnBurst(struct Entity *owner, s32 dy)
             piece = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, DebrisPiece_Update);
             if (piece == NULL)
                 break;
-            Sprite_Attach(piece, (void *)sCommonObjectSpriteSheet, graphics, palette);
+            Sprite_Attach(piece, sCommonObjectSpriteSheet, graphics, palette);
             piece->animFrame = Mod(RandomNumberGenerator() >> 4, 3) + 0x40;
             piece->posX.split.pixel = owner->posX.split.pixel;
             piece->posY.split.pixel = owner->posY.split.pixel + dy + y;
@@ -169,7 +166,7 @@ void BreakableBlock_SpawnDust(struct Entity *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-        entity->ext.breakableBlockDust.gfx = ObjGfx_Find((u8 *)sCommonObjectGfx);
+        entity->ext.breakableBlockDust.gfx = ObjGfx_Find(sCommonObjectGfx);
         entity->timer = 0x20;
         entity->state++;
     case OBJ_STATE_ACTIVE:
@@ -182,7 +179,7 @@ void BreakableBlock_SpawnDust(struct Entity *entity)
                 s8 *p;
                 s32 t;
 
-                Sprite_Attach(piece, (void *)sCommonObjectSpriteSheet, entity->ext.breakableBlockDust.gfx, 6);
+                Sprite_Attach(piece, sCommonObjectSpriteSheet, entity->ext.breakableBlockDust.gfx, 6);
                 Anim_StartIndexed(piece, 5, 0, 0);
                 Anim_Update(piece);
                 piece->spriteLayer = entity->spriteLayer;
@@ -943,7 +940,7 @@ void BreakablePropUpdate(struct Entity *entity)
     case BREAKABLE_PROP_STATE_INTACT:
         entity->hidden = 0;
         entry = sBreakablePropDrops[entity->spawnParam1];
-        if (Pickup_TrySpawnOnHit(entity, -20, entry[0], entry[1]))
+        if (Pickup_TrySpawnOnHitWide(entity, -20, entry[0], entry[1]))
         {
             BreakableProp_SpawnPieces(entity);
             PlaySong(SE_ITEM_DROP);
@@ -1008,7 +1005,7 @@ void CandleUpdate(struct Entity *entity)
         {
         case BREAKABLE_PROP_STATE_INTACT:
             entity->hidden = 0;
-            if (Pickup_TrySpawnOnHit(entity, 0, entity->spawnParam0, entity->spawnParam1))
+            if (Pickup_TrySpawnOnHitWide(entity, 0, entity->spawnParam0, entity->spawnParam1))
             {
                 PlaySong(SE_ITEM_DROP);
                 entity->hidden = 1;

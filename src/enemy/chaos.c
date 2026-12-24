@@ -36,6 +36,7 @@
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
 #include "constants/attack_attributes.h"
+#include <string.h>
 
 /* Chaos core creation. */
 /* allocation of 10 words in the Chaos core's ext.chaos.data */
@@ -49,8 +50,6 @@ struct ChaosData {
     s32 bgRadius;
     struct Entity *orbs[3];
 };
-
-extern void *memcpy(void *dst, const void *src, unsigned long size);
 
 s32 Chaos_StartSecondForm(struct Entity *);
 u8 Chaos_LoadGraphics(struct Entity *);

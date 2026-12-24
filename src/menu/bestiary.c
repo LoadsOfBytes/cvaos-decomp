@@ -22,6 +22,7 @@
 #include "text12.h"
 #include "sound.h"
 #include "data/engine_data.h"
+#include "data/enemy_data.h"
 #include "data/graphics.h"
 #include "data/menu_data.h"
 #include "constants/songs.h"
@@ -29,9 +30,7 @@
 #include "constants/soul_ids.h"
 #include "constants/soul_types.h"
 #include "constants/text_ids.h"
-
-extern void *memcpy(void *dst, const void *src, unsigned long size);
-extern const u16 sEnemyNameTextIds[];
+#include <string.h>
 
 void BestiaryMenu_DrawEntry(struct Entity *page);
 s32 BestiaryMenu_SpawnEnemyPreview(struct Entity *menu);

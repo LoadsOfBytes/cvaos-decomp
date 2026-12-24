@@ -17,8 +17,7 @@
 #include "constants/songs.h"
 #include "hitbox.h"
 #include "bg_and_collision.h"
-
-extern s32 __divsi3(s32, s32);
+#include "syscalls.h"
 
 void KickerSkeleton_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
 

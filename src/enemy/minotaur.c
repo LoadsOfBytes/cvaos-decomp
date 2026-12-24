@@ -198,7 +198,7 @@ void MinotaurSwingTrail_Update(struct Entity *entity)
     switch (entity->state)
     {
     case MINOTAUR_TRAIL_STATE_INIT:
-        if (!Entity_LoadGraphics(entity, (void *)sMinotaurGfx, (void *)sMinotaurPalette, 0, (void *)sMinotaurSpriteSheet))
+        if (!Entity_LoadGraphics(entity, sMinotaurGfx, sMinotaurPalette, 0, sMinotaurSpriteSheet))
         {
             EntityDelete(entity);
             return;

@@ -89,5 +89,6 @@ extern const struct ParticleAnimEntry sParticleAnimEntries[];
 extern const u8 *const sPlayerFlashInfo[];
 extern const struct ParticleTemplate *const sParticleTemplateLists[];
 extern const struct HitEffectEntry sHitEffects[];
+extern const s8 sEntityVisibilityPattern[40];
 
 #endif /* DATA_ENGINE_DATA_H */

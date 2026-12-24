@@ -20,6 +20,7 @@
 #include "bg_and_collision.h"
 #include "constants/songs.h"
 #include "math_inline.h"
+#include "macros.h"
 
 s32 KillerDoll_LoadGraphics(struct Entity *entity);
 void KillerDoll_OnContact(struct Entity *entity);
@@ -138,7 +139,6 @@ void KillerDoll_ResetActive(struct Entity *entity)
         if ((e)->animScriptIndex != (n)) \
             Anim_StartIndexed((e), (n), 0, (loop)); \
     } while (0)
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /* Steps of KillerDoll_UpdateActive. */
 enum {

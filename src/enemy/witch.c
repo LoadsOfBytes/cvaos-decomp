@@ -28,6 +28,7 @@
 #include "constants/entity_states.h"
 #include "constants/attack_attributes.h"
 #include "entity_position.h"
+#include "witch.h"
 
 void StudentWitch_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 void WitchGroundProjectile_OnHit(struct Entity *entity);
@@ -157,10 +158,6 @@ static inline void FollowParent(struct Entity *child, struct Entity *owner, u16 
     child->posX.split.pixel = Add16(x, owner->posX.split.pixel);
     child->posY.split.pixel = (s32)y + owner->posY.split.pixel;
 }
-
-/* The same function for callers that were compiled without a prototype
- * (implicit int): the arguments are not narrowed. */
-extern void Witch_SpawnGroundProjectileWide(struct Entity *owner, s32 x, s32 y, s32 state) asm("Witch_SpawnGroundProjectile");
 
 /**
  * @brief Spawn the shared ground projectile at a mirrored offset with half
@@ -512,10 +509,6 @@ void EnemyStudentWitchUpdate(struct Entity *entity)
 }
 
 /* Witch homing motion and orbiting particle. */
-#define ABS_MOTION(v) ((v) < 0 ? -(v) : (v))
-
-/* The same function declared with an s16 phase (the attack part sign-extends it). */
-extern void Witch_SpawnOrbitParticlesSigned(struct Entity *entity, s16 phase) asm("Witch_SpawnOrbitParticles");
 
 /* States of Witch (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -600,7 +593,7 @@ s32 WitchSpell_MoveTowardStoredPoint(struct Entity *entity)
     EntityDampVelocityX(entity, 0x20);
     EntityDampVelocityY(entity, 0x20);
     EntityAccelerateAndMove(entity, 0x28000);
-    if (ABS_MOTION(dx) <= 0x7FFFF && ABS_MOTION(dy) <= 0x7FFFF)
+    if (ABS(dx) <= 0x7FFFF && ABS(dy) <= 0x7FFFF)
         return 1;
     return 0;
 }
@@ -981,8 +974,6 @@ void Witch_SpawnMovementParticle(struct Entity *entity)
 
 /* Witch activation and attack selection. */
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 /**
  * @brief Wait state (0): activate near the target on an animation boundary.
  * Choose charge when facing and height tests plus randomness allow it;
@@ -1035,7 +1026,6 @@ void Witch_UpdateWait(struct Entity *entity)
 
 /* Witch_UpdateCast. */
 
-#undef ABS
 #define ABSM(x) ((x) < 0 ? -(x) : (x))
 #define TIMER entity->ext.witchCast.timer
 #define STEER(f, d) \

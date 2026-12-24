@@ -44,8 +44,6 @@
 #include "constants/game_state_flags.h"
 #include "math_inline.h"
 
-extern void *memcpy(void *, const void *, unsigned long);
-
 s32 Graham_CreateSceneObject(struct Entity *, s32);
 struct Entity *Graham_CreateCombatBody(struct Entity *owner);
 struct Entity *GrahamFirstForm_Create(struct Entity *owner);

@@ -197,5 +197,6 @@ extern const struct LegionWalkingCorpsePoint *const sLegionWalkingCorpsePoints[]
 extern const u32 sLegionWalkingCorpsePointCounts[];
 extern const u8 sProximityBurstAnimScript[];
 extern struct BgMapMetadata *const sShopBgMaps[];
+extern void (*sTriggerZoneTriggerFuncs[])(struct Entity *, struct TriggerZoneTrigger *);
 
 #endif /* DATA_OBJECT_DATA_H */

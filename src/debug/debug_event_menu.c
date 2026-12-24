@@ -24,7 +24,7 @@
 #include "constants/equipment.h"
 #include "constants/soul_ids.h"
 #include "constants/soul_types.h"
-extern int sprintf(char *, const char *, ...);
+#include <stdio.h>
 
 const u16 sDebugEventMenuPalette[] = {
     0x7FFF, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,

@@ -138,5 +138,8 @@ extern const u16 *const sSkillCreakingSkullFrames[];
 extern const u16 *const sSkillCreakingSkullBiteFrames[];
 extern const struct SoulKey sKeySouls[];
 extern const s16 sJuliusHolyWaterFlameWalkProfile[];
+extern const EntityFunc sWeaponAttackUpdateFuncs[];
+extern void (*const sPlayerInitFuncs[])(struct Entity *);
+extern const EntityFunc sPlayerUpdateFuncs[];
 
 #endif /* DATA_PLAYER_DATA_H */

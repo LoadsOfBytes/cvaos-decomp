@@ -31,6 +31,7 @@
 #include "constants/player_states.h"
 #include "constants/room_entities.h"
 #include "gba/keys.h"
+#include "macros.h"
 
 /* Move a pixel coordinate by a random -7..+8. */
 static inline void JitterPosition(u16 *pos, u32 random)
@@ -919,7 +920,6 @@ void BelmontWaveProjectile_Update(struct Entity *entity)
 }
 
 /* Belmont projectile wave: nineteen delayed entities around the owner. */
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 /**
  * @brief Create up to nineteen delayed wave projectiles at spaced offsets
  * from the owner, copying its attack damage. Stop on allocation or

@@ -24,6 +24,7 @@
 #include "constants/songs.h"
 #include "bg_and_collision.h"
 #include "math_inline.h"
+#include "macros.h"
 
 s32 Imp_LoadGraphics(struct Entity *entity);
 
@@ -234,8 +235,6 @@ void EnemyImpUpdate(struct Entity *entity)
         return;
     Hit_CheckWithPlayer(&result, entity);
 }
-
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /**
  * @brief Approach and brake near the target, bob vertically and enter attack

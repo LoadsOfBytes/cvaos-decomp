@@ -19,5 +19,9 @@ extern struct Entity *Afterimage_Create(struct Entity *entity, u16 delay, u8 cou
 extern void Effect_SpawnAttachedAnimation(struct Entity *parent, u8 anim, u8 palette, s32 offsetX, s32 offsetY);
 extern void Effect_SpawnParticleTemplateList(s16 x, s16 y, s32 index);
 extern struct Entity *Effect_CreatePlayerFlash(s32 kind);
+extern s32 Pickup_TrySpawnOnHit(struct Entity *entity, s32 offsetY, u8 kind, s32 amount);
+/* The same function for callers that were compiled without a prototype
+ * (implicit int): the arguments are not narrowed. */
+extern s32 Pickup_TrySpawnOnHitWide(struct Entity *entity, s32 offsetY, s32 kind, s32 amount) asm("Pickup_TrySpawnOnHit");
 
 #endif /* EFFECTS_H */

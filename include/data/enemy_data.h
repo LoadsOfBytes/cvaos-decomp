@@ -366,5 +366,6 @@ extern const u16 sBelmontMeleeSounds[];
 extern struct FragmentSpec sFragmentSpecs[];
 extern const struct RoomEntityRecord sGrahamSceneObjects[];
 extern const u8 sRecoveryPickupParticleAnimScript[];
+extern const u16 sEnemyNameTextIds[];
 
 #endif /* DATA_ENEMY_DATA_H */

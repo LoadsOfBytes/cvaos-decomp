@@ -9,12 +9,7 @@
 #include "math_anim.h"
 #include "oam.h"
 #include "math_inline.h"
-
-extern s32 ArcTan2(s32, s32);
-
-/* from syscalls.h (not included: see the module notes) */
-extern s32 Div(s32 num, s32 denom);
-extern u16 Sqrt(u32 num);
+#include "syscalls.h"
 
 /**
  * @brief Return 1 when the player is within the supplied unsigned fixed-point
@@ -254,7 +249,7 @@ u16 Entity_AngleToPointAbovePlayer(struct Entity *entity)
     s32 x = (s16)(GetPixelX(player) - entity->posX.split.pixel);
     s32 y = (s16)(GetPixelY(player) - entity->posY.split.pixel - 16);
 
-    return ArcTan2(x, y);
+    return ArcTan2Wide(x, y);
 }
 
 /**

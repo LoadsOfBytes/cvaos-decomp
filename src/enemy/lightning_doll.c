@@ -22,6 +22,7 @@
 #include "music.h"
 #include "constants/songs.h"
 #include "math_inline.h"
+#include "macros.h"
 
 s32 LightningDoll_LoadGraphics(struct Entity *entity);
 void LightningDoll_ResetActive(struct Entity *entity);
@@ -152,7 +153,6 @@ void EnemyLightningDollUpdate(struct Entity *entity)
         if ((e)->animScriptIndex != (n)) \
             Anim_StartIndexed((e), (n), 0, (loop)); \
     } while (0)
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /* Steps of LightningDoll_UpdateActive. */
 enum {

@@ -24,6 +24,7 @@ struct RedSoulInfo {
 }; /* size = 0x10 */
 
 extern const struct RedSoulInfo sSomaRedSoulInfo[]; /* Soma (currentCharacter == 0) */
+extern const struct RedSoulInfo sJuliusSubweaponInfo[]; /* Julius mode */
 
 extern u8 RedSoul_GetCastAnim(s32 pose);
 extern u8 RedSoul_GetActiveLimit(void);

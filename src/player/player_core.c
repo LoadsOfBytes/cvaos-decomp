@@ -46,8 +46,6 @@
 #include "sprite_slot.h"
 #include "math_inline.h"
 
-extern const EntityFunc sWeaponAttackUpdateFuncs[];
-
 /* States of GunCasing (entity->state). */
 enum {
     GUN_CASING_STATE_INIT = 0,

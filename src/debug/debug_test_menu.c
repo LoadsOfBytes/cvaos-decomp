@@ -32,6 +32,7 @@
 #include "map_screen.h"
 #include "entity_common.h"
 #include "data/debug_data.h"
+#include "data/enemy_data.h"
 #include "data/graphics.h"
 #include "data/rooms.h"
 #include "structs/entity_template.h"
@@ -77,8 +78,6 @@ const struct SolidObjectCallbackStorage sDebugPlatformCallbacks = {
     .wallLeftCorrection = SolidObject_NoCorrection,
     .push = DebugPlatform_GetCarryVelocity,
 };
-
-extern const u16 sEnemyNameTextIds[];
 
 /* States of DebugStartGame (entity->state). */
 enum {
@@ -565,8 +564,8 @@ void DebugTestMenuObjTestViewer_Update(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
         gfx = ObjGfx_LoadResource((u8 *)&sDebugTestMenuGfx, 0);
-        ObjPalette_LoadRange((u8 *)sJuliusEntityPalette, 0, 1, 0xA);
-        Sprite_Attach(entity, (void *)sJuliusSpriteSheet, gfx, 0xA);
+        ObjPalette_LoadRange(sJuliusEntityPalette, 0, 1, 0xA);
+        Sprite_Attach(entity, sJuliusSpriteSheet, gfx, 0xA);
         entity->drawFunc = Sprite_DrawEntity;
         entity->subState = 0;
         Anim_StartIndexed(entity, 0, 1, 1);
@@ -774,9 +773,9 @@ void DebugTestEnemy_Update(struct Entity *entity)
     switch (entity->state)
     {
     case DEBUG_TEST_ENEMY_STATE_INIT:
-        gfx = ObjGfx_LoadResource((u8 *)sValkyrieGfx, 0);
-        entity->basePalette = (u8)ObjPalette_FindOrLoad((void *)sValkyriePalette);
-        Sprite_Attach(entity, (void *)sValkyrieSpriteSheet, gfx, (u32)entity->basePalette);
+        gfx = ObjGfx_LoadResource(sValkyrieGfx, 0);
+        entity->basePalette = (u8)ObjPalette_FindOrLoad(sValkyriePalette);
+        Sprite_Attach(entity, sValkyrieSpriteSheet, gfx, (u32)entity->basePalette);
         Anim_Start(entity, (struct AnimScript *)(*(s32 *)sDebugTestEnemyAnimScripts), 0, 1);
         entity->state = DEBUG_TEST_ENEMY_STATE_CIRCLE;
         entity->scrollWithBg = 1;

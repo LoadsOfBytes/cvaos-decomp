@@ -27,12 +27,11 @@
 #include "constants/songs.h"
 #include "constants/joint_poses.h"
 #include "macros.h"
+#include <string.h>
 
 void Golem_UpdateMovement(struct Entity *entity);
 void Golem_UpdateAttack(struct Entity *entity);
 void Golem_UpdateBestiaryPreview(struct Entity *entity);
-
-extern void *memcpy(void *dst, const void *src, unsigned long size);
 
 u8 Golem_LoadGraphics(struct Entity *entity);
 void GolemSegment_Update(struct Entity *entity);

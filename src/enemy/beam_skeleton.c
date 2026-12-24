@@ -23,6 +23,7 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/room_entities.h"
+#include "macros.h"
 
 void BeamSkeleton_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 void BeamSkeleton_UpdateBestiaryPreview(struct Entity *entity);
@@ -198,7 +199,6 @@ void BeamSkeleton_UpdatePatrol(struct Entity *entity)
 }
 
 /* Beam Skeleton approach and attack selection. */
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /* Steps of BeamSkeleton_UpdateApproach. */
 enum {

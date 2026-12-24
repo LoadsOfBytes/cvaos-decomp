@@ -25,9 +25,9 @@
 #include "constants/languages.h"
 #include "constants/soul_types.h"
 #include "constants/text_ids.h"
+#include <string.h>
 
 extern s32 MenuGrid_MoveCursor(struct Entity *page, s32 repeated);
-extern void *memcpy(void *dst, const void *src, unsigned long size);
 
 void AbilityMenu_PrintSelectedDescription(struct Entity *entity);
 void AbilityMenu_DrawMarkers(struct Entity *entity);
@@ -628,19 +628,19 @@ void BestiaryMenu_Open(struct Entity *page)
     memcpy(BACKUP_VARIANT(1), &gEwramData->gameState.sharedObjPaletteVariants[1], 2);
     memcpy(BACKUP_VARIANT(2), &gEwramData->gameState.sharedObjPaletteVariants[2], 2);
     memcpy(BACKUP_VARIANT(3), &gEwramData->gameState.sharedObjPaletteVariants[3], 2);
-    BgPalette_Load((u8 *)sBestiaryMenuBgPalette);
-    BgPalette_LoadRange((u8 *)sSaveSelectBgPalette, 0xD, 1, 0xD);
-    BgPalette_LoadRange((u8 *)sTextBgPalette, 1, 1, 0xF);
+    BgPalette_Load(sBestiaryMenuBgPalette);
+    BgPalette_LoadRange(sSaveSelectBgPalette, 0xD, 1, 0xD);
+    BgPalette_LoadRange(sTextBgPalette, 1, 1, 0xF);
     switch (gEwramData->gameState.language)
     {
     case LANGUAGE_FRENCH:
-        gfx = (u8 *)sBestiaryMenuGfx3;
+        gfx = sBestiaryMenuGfx3;
         break;
     case LANGUAGE_GERMAN:
-        gfx = (u8 *)sBestiaryMenuGfx2;
+        gfx = sBestiaryMenuGfx2;
         break;
     default:
-        gfx = (u8 *)sBestiaryMenuGfx;
+        gfx = sBestiaryMenuGfx;
         break;
     }
     Gfx_CopyResource(gfx, (void *)VRAM_BASE, 0);
@@ -738,17 +738,17 @@ void BestiaryMenu_Setup(struct Entity *page)
     switch (gEwramData->gameState.language)
     {
     case LANGUAGE_FRENCH:
-        gfx = (void *)sLocalizedWindowGfxLanguage2;
+        gfx = sLocalizedWindowGfxLanguage2;
         break;
     case LANGUAGE_GERMAN:
-        gfx = (void *)sLocalizedWindowGfxLanguage3;
+        gfx = sLocalizedWindowGfxLanguage3;
         break;
     default:
-        gfx = (void *)sLocalizedWindowGfx;
+        gfx = sLocalizedWindowGfx;
         break;
     }
     Gfx_CopyResource(gfx, (void *)(VRAM_BASE + 0xA000), 0);
-    BgMap_Setup(1, (struct BgMapMetadata *)sBestiaryMenuBgMap, 0, 0);
+    BgMap_Setup(1, sBestiaryMenuBgMap, 0, 0);
     HudMap_ClearAll();
     Text8_SetRegion(0, 0xF, 0x29, 1);
     Text8_ClearRegion();

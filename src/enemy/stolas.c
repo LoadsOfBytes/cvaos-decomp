@@ -74,8 +74,6 @@ void Stolas_UpdateAttack(struct Entity *entity);
 void Stolas_SpawnDebris(struct Entity *entity, s32 x, s32 y, s32 vx, s32 vy);
 void Stolas_UpdatePreview(struct Entity *entity);
 
-extern void *memcpy(void *dst, const void *src, unsigned long size);
-
 u8 Stolas_LoadGraphics(struct Entity *entity);
 void StolasPart_Update(struct Entity *entity);
 void Stolas_OnContact(struct Entity *entity);

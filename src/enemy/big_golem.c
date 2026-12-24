@@ -32,9 +32,7 @@
 #include "constants/joint_poses.h"
 #include "constants/game_state_flags.h"
 #include "macros.h"
-
-extern void *memcpy(void *dst, const void *src, unsigned long size);
-extern void *memset(void *dst, int value, unsigned long size);
+#include <string.h>
 
 void BigGolem_UpdateWalk(struct Entity *entity);
 void BigGolem_UpdateAttack(struct Entity *entity);

@@ -298,43 +298,43 @@ static inline u8 GetVal(s32 type)
     }
 }
 
-static inline void AddHit(u8 *dst, u8 *src)
+static inline void AddHit(struct EntityHit *dst, struct EntityHit *src)
 {
-    if (dst[4] == 0)
+    if (dst->hitBy[0] == 0)
     {
-        dst[4] = src[0];
-        dst[8] = GetVal(src[0]) + 1;
+        dst->hitBy[0] = src->type;
+        dst->hitTimer[0] = GetVal(src->type) + 1;
     }
-    else if (dst[5] == 0)
+    else if (dst->hitBy[1] == 0)
     {
-        dst[5] = src[0];
-        dst[9] = GetVal(src[0]) + 1;
+        dst->hitBy[1] = src->type;
+        dst->hitTimer[1] = GetVal(src->type) + 1;
     }
-    else if (dst[6] == 0)
+    else if (dst->hitBy[2] == 0)
     {
-        dst[6] = src[0];
-        dst[10] = GetVal(src[0]) + 1;
+        dst->hitBy[2] = src->type;
+        dst->hitTimer[2] = GetVal(src->type) + 1;
     }
 }
 
-u32 Hit_Check(u8 *a, u8 *b)
+u32 Hit_Check(struct Entity *a, struct Entity *b)
 {
-    u8 *src;
-    u8 *dst;
+    struct EntityHit *src;
+    struct EntityHit *dst;
     struct EntityBoxes *hb;
     struct EntityBoxes *hb2;
 
-    src = a + 0x70;
-    dst = b + 0x70;
-    hb = &gEntityBoxes[a[0x73]];
-    hb2 = &gEntityBoxes[b[0x73]];
-    HitBox_SetHitRect2((struct Entity *)b, (struct SpriteBox *)&hb2->body);
-    if (HitBox_OverlapsHitRect((struct Entity *)a, (struct SpriteBox *)&hb->attack))
+    src = &a->hit;
+    dst = &b->hit;
+    hb = &gEntityBoxes[a->hit.boxSlot];
+    hb2 = &gEntityBoxes[b->hit.boxSlot];
+    HitBox_SetHitRect2(b, &hb2->body.box);
+    if (HitBox_OverlapsHitRect(a, &hb->attack.box))
     {
         AddHit(dst, src);
         return 1;
     }
-    if (src[1] == 0 && HitBox_OverlapsHitRect((struct Entity *)a, (struct SpriteBox *)&hb->body))
+    if (src->noContactDamage == 0 && HitBox_OverlapsHitRect(a, &hb->body.box))
     {
         AddHit(dst, src);
         return 2;
@@ -342,54 +342,40 @@ u32 Hit_Check(u8 *a, u8 *b)
     return 0;
 }
 
-u32 Hit_CheckPlayerAttack(u8 *e)
+u32 Hit_CheckPlayerAttack(struct Entity *entity)
 {
-    u8 *src;
-    u8 *dst;
-    void *hb;
+    struct EntityHit *src;
+    struct EntityHit *dst;
+    struct SpriteBox *hb;
 
-    src = (u8 *)gEwramData->playerState.player + 0x70;
-    dst = e + 0x70;
-    hb = &gEntityBoxes[e[0x73]].body;
-    if (HitBox_OverlapsRect((void *)&gPlayerAttackRect, (struct Entity *)e, hb))
+    src = &gEwramData->playerState.player->hit;
+    dst = &entity->hit;
+    hb = &gEntityBoxes[entity->hit.boxSlot].body.box;
+    if (HitBox_OverlapsRect(&gPlayerAttackRect, entity, hb))
     {
-        if (dst[4] == 0)
-        {
-            dst[4] = src[0];
-            dst[8] = GetVal(src[0]) + 1;
-        }
-        else if (dst[5] == 0)
-        {
-            dst[5] = src[0];
-            dst[9] = GetVal(src[0]) + 1;
-        }
-        else if (dst[6] == 0)
-        {
-            dst[6] = src[0];
-            dst[10] = GetVal(src[0]) + 1;
-        }
+        AddHit(dst, src);
         return 1;
     }
     return 0;
 }
 
-u32 Hit_CheckPlayerHurt(u8 *e)
+u32 Hit_CheckPlayerHurt(struct Entity *entity)
 {
-    u8 *dst;
-    u8 *src;
+    struct EntityHit *dst;
+    struct EntityHit *src;
     struct EntityBoxes *hb;
-    void *rect;
+    struct Rect16 *rect;
 
-    dst = (u8 *)gEwramData->playerState.player + 0x70;
-    src = e + 0x70;
-    hb = &gEntityBoxes[e[0x73]];
-    rect = (void *)&gPlayerHurtRect;
-    if (HitBox_OverlapsRect(rect, (struct Entity *)e, (struct SpriteBox *)&hb->attack))
+    dst = &gEwramData->playerState.player->hit;
+    src = &entity->hit;
+    hb = &gEntityBoxes[entity->hit.boxSlot];
+    rect = &gPlayerHurtRect;
+    if (HitBox_OverlapsRect(rect, entity, &hb->attack.box))
     {
         AddHit(dst, src);
         return 1;
     }
-    if (src[1] == 0 && HitBox_OverlapsRect(rect, (struct Entity *)e, (struct SpriteBox *)&hb->body))
+    if (src->noContactDamage == 0 && HitBox_OverlapsRect(rect, entity, &hb->body.box))
     {
         AddHit(dst, src);
         return 2;
@@ -433,15 +419,15 @@ s32 HitBox_GetBoxes(struct SpriteBox *attack, struct SpriteBox *body, struct Ent
  *
  * @return res->flags (bit 0: a was hit by b, bit 1: b was hit by a)
  */
-u32 Hit_CheckPair(struct HitResult *res, u8 *a, u8 *b)
+u32 Hit_CheckPair(struct HitResult *res, struct Entity *a, struct Entity *b)
 {
-    struct HitInfo *ia;
-    struct HitInfo *ib;
+    struct EntityHit *ia;
+    struct EntityHit *ib;
     u32 r;
     u8 type;
 
-    ia = (struct HitInfo *)(a + 0x70);
-    ib = (struct HitInfo *)(b + 0x70);
+    ia = &a->hit;
+    ib = &b->hit;
     res->flags = 0;
     res->typeB = 0;
     res->typeA = 0;
@@ -488,9 +474,6 @@ u32 Hit_CheckPair(struct HitResult *res, u8 *a, u8 *b)
     return res->flags;
 }
 
-#define PLAYER ((u8 *)gEwramData->playerState.player)
-#define INFO(e) HIT_INFO(e)
-
 /**
  * @brief 421AC | Collision checks of entity b against the player (both
  * directions), the entity in weaponEntities and the active red / blue soul
@@ -498,13 +481,12 @@ u32 Hit_CheckPair(struct HitResult *res, u8 *a, u8 *b)
  *
  * @return res->flags
  */
-u16 Hit_CheckWithPlayer(struct HitResult *res, struct Entity *entity)
+u16 Hit_CheckWithPlayer(struct HitResult *res, struct Entity *b)
 {
-    u8 *b = (u8 *)entity;
-    struct HitInfo *pi;
-    struct HitInfo *ib;
-    struct HitInfo *ie;
-    u8 *e;
+    struct EntityHit *pi;
+    struct EntityHit *ib;
+    struct EntityHit *ie;
+    struct Entity *e;
     struct EntityBoxes *hb;
     struct EntityBoxes *hb0;
     u32 r;
@@ -515,11 +497,11 @@ u16 Hit_CheckWithPlayer(struct HitResult *res, struct Entity *entity)
     u8 type4;
     s32 i;
     struct EntityBoxes *hb2;
-    u8 *e2;
-    struct HitInfo *ie2;
+    struct Entity *e2;
+    struct EntityHit *ie2;
 
-    pi = INFO(PLAYER);
-    ib = INFO(b);
+    pi = &gEwramData->playerState.player->hit;
+    ib = &b->hit;
     res->flags = 0;
     res->typeB = 0;
     res->typeA = 0;
@@ -546,18 +528,18 @@ u16 Hit_CheckWithPlayer(struct HitResult *res, struct Entity *entity)
             res->typeB = pi->type;
             res->box = *(struct Box8 *)&gPlayerAttackRect;
             if (ib->onHurt != NULL)
-                ib->onHurt(b, PLAYER, res);
+                ib->onHurt(b, gEwramData->playerState.player, res);
             if (pi->onHit != NULL)
-                pi->onHit(PLAYER, b, res);
+                pi->onHit(gEwramData->playerState.player, b, res);
         }
     }
     if (!(res->flags & 2))
     {
         if (!(ib->flags & HIT_NO_DAMAGE) && gEwramData->playerState.weaponEntities[0] != NULL)
         {
-            e = (u8 *)gEwramData->playerState.weaponEntities[0];
-            ie = INFO(e);
-            hb0 = &gEntityBoxes[e[0x73]];
+            e = gEwramData->playerState.weaponEntities[0];
+            ie = &e->hit;
+            hb0 = &gEntityBoxes[e->hit.boxSlot];
             if (!(ie->flags & HIT_NO_ATTACK)
                 && (type2 = ie->type, ib->hitBy[0] != type2) && ib->hitBy[1] != type2 && ib->hitBy[2] != type2
                 && (ib->hitBy[0] == 0 || ib->hitBy[1] == 0 || ib->hitBy[2] == 0)
@@ -565,7 +547,7 @@ u16 Hit_CheckWithPlayer(struct HitResult *res, struct Entity *entity)
             {
                 res->flags |= 2;
                 res->typeB = ie->type;
-                HitBox_SetHitRect2((struct Entity *)e, (struct SpriteBox *)hb0);
+                HitBox_SetHitRect2(e, &hb0->attack.box);
                 res->box = *(struct Box8 *)&gEwramData->hitRectLeft;
                 if (ie->onHit != NULL)
                     ie->onHit(e, b, res);
@@ -577,11 +559,11 @@ u16 Hit_CheckWithPlayer(struct HitResult *res, struct Entity *entity)
         {
             for (i = 0; i < 8; i++)
             {
-                e = (u8 *)gEwramData->playerState.activeRedSoulEntities[i];
+                e = gEwramData->playerState.activeRedSoulEntities[i];
                 if (e == NULL)
                     continue;
-                ie = INFO(e);
-                hb = &gEntityBoxes[e[0x73]];
+                ie = &e->hit;
+                hb = &gEntityBoxes[e->hit.boxSlot];
                 if (ie->flags & HIT_NO_ATTACK)
                     continue;
                 type3 = ie->type;
@@ -593,7 +575,7 @@ u16 Hit_CheckWithPlayer(struct HitResult *res, struct Entity *entity)
                     continue;
                 res->flags |= 8;
                 res->typeB = ie->type;
-                HitBox_SetHitRect2((struct Entity *)e, (struct SpriteBox *)hb);
+                HitBox_SetHitRect2(e, &hb->attack.box);
                 res->box = *(struct Box8 *)&gEwramData->hitRectLeft;
                 if (ie->onHit != NULL)
                     ie->onHit(e, b, res);
@@ -607,14 +589,14 @@ u16 Hit_CheckWithPlayer(struct HitResult *res, struct Entity *entity)
     {
         for (i = 0; i < 8; i++)
         {
-            e2 = (u8 *)gEwramData->playerState.activeBlueSoulEntities[i];
+            e2 = gEwramData->playerState.activeBlueSoulEntities[i];
             if (e2 == NULL)
                 continue;
-            ie2 = INFO(e2);
-            hb2 = &gEntityBoxes[e2[0x73]];
+            ie2 = &e2->hit;
+            hb2 = &gEntityBoxes[e2->hit.boxSlot];
             if (ie2->type == 7 && ib->type != 10)
                 continue;
-            if (ie2->flags & 2)
+            if (ie2->flags & HIT_NO_ATTACK)
                 continue;
             type4 = ie2->type;
             if (ib->hitBy[0] == type4 || ib->hitBy[1] == type4 || ib->hitBy[2] == type4)
@@ -625,7 +607,7 @@ u16 Hit_CheckWithPlayer(struct HitResult *res, struct Entity *entity)
                 continue;
             res->flags |= 0x10;
             res->typeB = ie2->type;
-            HitBox_SetHitRect2((struct Entity *)e2, (struct SpriteBox *)hb2);
+            HitBox_SetHitRect2(e2, &hb2->attack.box);
             res->box = *(struct Box8 *)&gEwramData->hitRectLeft;
             if (ie2->onHit != NULL)
                 ie2->onHit(e2, b, res);
@@ -637,9 +619,9 @@ u16 Hit_CheckWithPlayer(struct HitResult *res, struct Entity *entity)
     if (res->flags & 1)
     {
         if (pi->onHurt != NULL)
-            pi->onHurt(PLAYER, b, res);
+            pi->onHurt(gEwramData->playerState.player, b, res);
         if (ib->onHit != NULL)
-            ib->onHit(b, PLAYER, res);
+            ib->onHit(b, gEwramData->playerState.player, res);
     }
     return res->flags;
 }
@@ -1004,8 +986,9 @@ s32 HitBox_GetBothRects(struct RectangleWords *first, struct RectangleWords *sec
     struct EntityHit *state = &entity->hit;
     if (state->flags & 1)
     {
-        struct SpriteBox *boxes = (struct SpriteBox *)&gEntityBoxes[entity->hit.boxSlot];
-        struct SpriteBox *secondBox = boxes + 1;
+        struct EntityBoxes *slot = &gEntityBoxes[entity->hit.boxSlot];
+        struct SpriteBox *boxes = &slot->attack.box;
+        struct SpriteBox *secondBox = &slot->body.box;
         HitBox_SetHitRect2(entity, boxes);
         *first = *(struct RectangleWords *)&gEwramData->hitRectLeft;
         HitBox_SetHitRect2(entity, secondBox);

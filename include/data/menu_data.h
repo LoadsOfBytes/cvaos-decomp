@@ -47,5 +47,8 @@ extern struct ShopList *const sShopLists[];
 extern struct WindowGfx sTextWindowGfx[];
 // Not const: the original code reloads it after stores (agbcc CSEs const reads).
 extern u8 sTextWindowScrollOffsets[];
+typedef s32 (*MenuPageFunc)(struct Entity *ent);
+extern const MenuPageFunc sPauseMenuPageOpenFuncs[];
+extern const MenuPageFunc sPauseMenuPageUpdateFuncs[];
 
 #endif /* DATA_MENU_DATA_H */

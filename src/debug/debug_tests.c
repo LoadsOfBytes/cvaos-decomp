@@ -24,12 +24,11 @@
 #include "data/graphics.h"
 #include "data/rooms.h"
 #include "constants/entity_states.h"
+#include <stdio.h>
 
 /* Called with an argument, which the function ignores (bg_effects.h is not
  * included: it declares the function without parameters). */
 extern void Bg_UpdateScrollModes(s32 unused);
-
-extern int sprintf(char *, const char *, ...);
 
 const u8 sDebugTestsObjHitPath[] = "../graph/dr_objhit.h";
 const u8 sDebugTestsObjPrefix[] = "obj_";
@@ -222,9 +221,9 @@ void DebugHitTestCursor_Update(struct Entity *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-        gfx = ObjGfx_LoadResource((u8 *)sDebugJitterSpriteGfx, 0);
-        ObjPalette_LoadRange((u8 *)sDebugJitterSpritePalette, 0, 1, 1);
-        Sprite_Attach(entity, (void *)sDebugJitterSpriteSheet, gfx, 1);
+        gfx = ObjGfx_LoadResource(sDebugJitterSpriteGfx, 0);
+        ObjPalette_LoadRange(sDebugJitterSpritePalette, 0, 1, 1);
+        Sprite_Attach(entity, sDebugJitterSpriteSheet, gfx, 1);
         Anim_SelectScript(entity, 0, 1);
         entity->posX.split.pixel = 0x64;
         entity->posY.split.pixel = 0x90;
@@ -480,9 +479,9 @@ void DebugLinkTestWalker_Update(struct Entity *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-        gfx = ObjGfx_LoadResource((u8 *)sDebugLinkTestWalkerGfx, 0x10000);
-        ObjPalette_LoadRange((u8 *)sDebugLinkTestWalkerPalette, 0, 1, 1);
-        Sprite_Attach(entity, (void *)sDebugLinkTestWalkerSpriteSheet, gfx, 1);
+        gfx = ObjGfx_LoadResource(sDebugLinkTestWalkerGfx, 0x10000);
+        ObjPalette_LoadRange(sDebugLinkTestWalkerPalette, 0, 1, 1);
+        Sprite_Attach(entity, sDebugLinkTestWalkerSpriteSheet, gfx, 1);
         Anim_StartIndexed(entity, 0, 0, 1);
 
         entity->posX.split.pixel = 0x64;
@@ -815,9 +814,9 @@ void DebugTestWalkerUnused_Update(struct Entity *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-        gfx = ObjGfx_LoadResource((u8 *)sDebugLinkTestWalkerGfx, 0x10000);
-        ObjPalette_LoadRange((u8 *)sDebugLinkTestWalkerPalette, 0, 1, 1);
-        Sprite_Attach(entity, (void *)sDebugLinkTestWalkerSpriteSheet, gfx, 1);
+        gfx = ObjGfx_LoadResource(sDebugLinkTestWalkerGfx, 0x10000);
+        ObjPalette_LoadRange(sDebugLinkTestWalkerPalette, 0, 1, 1);
+        Sprite_Attach(entity, sDebugLinkTestWalkerSpriteSheet, gfx, 1);
         Anim_StartIndexed(entity, 0, 0, 1);
 
         entity->posX.split.pixel = 0x64;
@@ -1042,11 +1041,11 @@ void DebugTestWalkerUnused_Update(struct Entity *entity)
 void DebugBgDispTest_Init(struct DebugDisplayTestState *test)
 {
     test->target.bgIndex = 2;
-    BgPalette_LoadRange((u8 *)sDebugBgDispTestBgPalette, 0x10, 0xA, 0);
-    Gfx_CopyResourceBlocks((void *)sDebugBgDispTestGfx, 0, 0, 4);
-    Gfx_CopyResourceBlocks((void *)sDebugBgDispTestGfx2, 4, 0, 4);
-    Gfx_CopyResourceBlocks((void *)sDebugBgDispTestGfx3, 8, 0, 4);
-    BgMap_Setup(test->target.bgIndex, (struct BgMapMetadata *)sDebugBgDispTestBgMap, 0, 0);
+    BgPalette_LoadRange(sDebugBgDispTestBgPalette, 0x10, 0xA, 0);
+    Gfx_CopyResourceBlocks(sDebugBgDispTestGfx, 0, 0, 4);
+    Gfx_CopyResourceBlocks(sDebugBgDispTestGfx2, 4, 0, 4);
+    Gfx_CopyResourceBlocks(sDebugBgDispTestGfx3, 8, 0, 4);
+    BgMap_Setup(test->target.bgIndex, sDebugBgDispTestBgMap, 0, 0);
 }
 
 /**

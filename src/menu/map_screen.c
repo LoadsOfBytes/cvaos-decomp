@@ -531,7 +531,7 @@ s32 MapScreen_Update(struct GameState *gameState)
         gDisplayRegisters.bgOfs[0].hOfs = 0;
         gDisplayRegisters.bgOfs[0].vOfs = 0;
         Palette_SaveState();
-        BgPalette_Load((u8 *)sMapScreenBgPalette);
+        BgPalette_Load(sMapScreenBgPalette);
         MapScreen_DrawMap(gameState);
         gameState->subModeStep = MAP_SCREEN_STEP_FADE_IN;
         break;
@@ -762,7 +762,7 @@ s32 WarpMenu_Update(struct GameState *gameState)
         {
             input = gEwramData->gameState.roomMapXPos + (GetEntityRoomXPositionInteger(gEwramData->playerState.player) >> 8);
             y = gEwramData->gameState.roomMapYPos + (GetEntityRoomYPositionInteger(gEwramData->playerState.player) >> 8);
-            BgPalette_Load((u8 *)sMapScreenBgPalette);
+            BgPalette_Load(sMapScreenBgPalette);
             MapScreen_DrawMap(gameState);
             gameState->subModeStep += 1;
             gEwramData->gameState.selectedWarpIndex = Warp_FindRoomIndex(input, y);

@@ -24,6 +24,7 @@
 #include "constants/songs.h"
 #include "constants/attack_attributes.h"
 #include "math_inline.h"
+#include "macros.h"
 
 void Worm_SettleOnGround(struct Entity *);
 void WormSegment_Update(struct Entity *);
@@ -271,8 +272,6 @@ void Worm_StepCrawl(struct Entity *entity, s32 direction, s32 distance, s32 bloc
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;
 }
-
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /* Body segment of a worm: crawl after the previous segment along the ground
  * with the root's palette and hit state; when the root turns aggressive,

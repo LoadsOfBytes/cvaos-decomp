@@ -26,6 +26,7 @@
 #include "constants/songs.h"
 #include "constants/entity_states.h"
 #include "constants/attack_attributes.h"
+#include "macros.h"
 
 void Bael_CreateHead(struct Entity *entity);
 void Bael_DamagePlayerOnContact(struct Entity *entity);
@@ -36,9 +37,6 @@ void Bael_MoveAndRotate(struct Entity *entity, s32 mode);
 void Bael_UpdateCharge(struct Entity *entity);
 void Bael_RestoreXAtProbe(struct Entity *entity, s32 work);
 void Bael_SpawnChargeEffect(u16 x, u16 y, u8 kind, u32 flip);
-/* The same function for callers that were compiled without a prototype
- * (implicit int): the arguments are not narrowed. */
-extern void Bael_SpawnChargeEffectWide(s32 x, s32 y, s32 kind, s32 flip) asm("Bael_SpawnChargeEffect");
 s32 Bael_OffsetBySign(s32 value, s32 step);
 void Bael_UpdateBestiaryPreview(struct Entity *entity);
 void Bael_UpdateEntry(struct Entity *entity);
@@ -163,7 +161,6 @@ void Bael_CreateHead(struct Entity *entity)
 }
 
 /* Bael patrol, obstacle jump, turn and charge selection. */
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 static inline s32 AbsI(s32 x)
 {
     if (x < 0)

@@ -36,8 +36,6 @@
 #include "sprite_slot.h"
 #include "macros.h"
 
-extern const s8 sEntityVisibilityPattern[40];
-
 /* Accelerate/move both axes and resolve collision at four box corners, with
  * a tile-type exclusion: a corner whose tile flags satisfy (flags & 3) == 1
  * is skipped. Otherwise the directional correction and the slope query use

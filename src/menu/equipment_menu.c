@@ -51,7 +51,7 @@ void EquipmentMenu_PrintEquippedNames(void)
     text = TEXT_NONE;
     if (equip->equippedWeapon != EQUIP_NONE)
     {
-        const struct WeaponInfo *w = &((const struct WeaponInfo *)sWeaponInfo)[equip->equippedWeapon];
+        const struct WeaponInfo *w = &sWeaponInfo[equip->equippedWeapon];
         text = sItemNameTextIds[w->name];
     }
     Text8_SetRegion(0x15, 8, 0xE, 1);
@@ -66,7 +66,7 @@ void EquipmentMenu_PrintEquippedNames(void)
         j = i - 1;
         if (items[j] != EQUIP_NONE)
         {
-            const struct ArmorInfo *a = &((const struct ArmorInfo *)sArmorInfo)[items[j]];
+            const struct ArmorInfo *a = &sArmorInfo[items[j]];
             text = sItemNameTextIds[a->name];
         }
         odd = (i + 1) & 1;

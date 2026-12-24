@@ -27,6 +27,8 @@
 #include "math_inline.h"
 #include "entity_hit.h"
 #include "entity_inline.h"
+#include "macros.h"
+#include <string.h>
 
 s32 Nemesis_LoadGraphics(struct Entity *entity);
 
@@ -35,9 +37,6 @@ void Nemesis_UpdateAppearance(struct Entity *entity);
 /* Nemesis_UpdatePositioning: twin of Alastor_UpdateApproach (approach a point
  * near the player and rock); deeper vertical target (+48/16), palette call in
  * state 0. */
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
-extern void *memcpy(void *, const void *, unsigned long);
 
 void Nemesis_DeleteAfterimages(struct Entity *);
 void NemesisPartner_Update(struct Entity *);
@@ -423,8 +422,6 @@ void Nemesis_UpdatePositioning(struct Entity *entity)
  * rotate the part through three target angles, then pick the next attack. */
 
 #define ATTACK(e) (sNemesisAttackSets[e->ext.nemesis.attackSet][e->ext.nemesis.attackIndex])
-#undef ABS
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 
 static inline void SetState(struct Entity *entity, u8 state)
 {

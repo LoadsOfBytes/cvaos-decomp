@@ -34,18 +34,14 @@
 #include "constants/soul_types.h"
 #include "constants/languages.h"
 #include "constants/text_ids.h"
+#include "macros.h"
 
 void PauseMenu_DrawPageList(void);
 void PauseMenu_Exit(void);
 void MenuCursor_DrawScrollArrows(struct Entity *entity);
 void Cursor_DrawWithOptionalBob(s32 bob);
 
-typedef s32 (*MenuPageFunc)(struct Entity *ent);
-
 struct SoulTypeIcons;
-
-extern const MenuPageFunc sPauseMenuPageOpenFuncs[];
-extern const MenuPageFunc sPauseMenuPageUpdateFuncs[];
 
 /* States of SoulTypeSelector (entity->state). */
 enum {
@@ -270,30 +266,30 @@ void PauseMenu_LoadGraphics(void)
     void *b;
     void *c;
 
-    a = (void *)sPauseMenuBgGfx;
-    b = (void *)sPauseMenuBgGfxFlag3A;
-    c = (void *)sLocalizedWindowGfx;
+    a = sPauseMenuBgGfx;
+    b = sPauseMenuBgGfxFlag3A;
+    c = sLocalizedWindowGfx;
     switch (gEwramData->gameState.language)
     {
     case LANGUAGE_FRENCH:
-        a = (void *)sPauseMenuBgGfxLanguage2;
-        b = (void *)sPauseMenuBgGfxFlag3ALanguage2;
-        c = (void *)sLocalizedWindowGfxLanguage2;
+        a = sPauseMenuBgGfxLanguage2;
+        b = sPauseMenuBgGfxFlag3ALanguage2;
+        c = sLocalizedWindowGfxLanguage2;
         break;
     case LANGUAGE_GERMAN:
-        a = (void *)sPauseMenuBgGfxLanguage3;
-        b = (void *)sPauseMenuBgGfxFlag3ALanguage3;
-        c = (void *)sLocalizedWindowGfxLanguage3;
+        a = sPauseMenuBgGfxLanguage3;
+        b = sPauseMenuBgGfxFlag3ALanguage3;
+        c = sLocalizedWindowGfxLanguage3;
         break;
     }
     if (GameFlag_IsSomaAwakened())
     {
-        BgPalette_Load((u8 *)sPauseMenuBgPalette);
+        BgPalette_Load(sPauseMenuBgPalette);
         Gfx_CopyResource(b, (void *)VRAM_BASE, 0);
     }
     else
     {
-        BgPalette_Load((u8 *)sSaveSelectBgPalette);
+        BgPalette_Load(sSaveSelectBgPalette);
         Gfx_CopyResource(a, (void *)VRAM_BASE, 0);
     }
     Gfx_CopyResource(c, (void *)(VRAM_BASE + 0xA000), 0);
@@ -1168,7 +1164,6 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
 /* SoulTypeSelector_SetDirection. The
  * caller passes entity slot 21 (gEwramData + 0xFB8). */
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 /* Bytes 0x51C (turned around) and 0x51D (direction) of this entity. */
 #define ENTITY_TURNED(e) ((e)->enemyStatus.sbytes[0])
 #define ENTITY_DIR(e) ((e)->enemyStatus.sbytes[1])

@@ -61,8 +61,8 @@ void SoundTestMenu_DrawScreen(s32 index)
     s32 i;
 
     gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(2, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
-    BgPalette_LoadRange((u8 *)sSaveSelectBgPalette, 4, 2, 0xD);
-    BgPalette_LoadRange((u8 *)sSaveSelectBgPalette, 3, 1, 0xF);
+    BgPalette_LoadRange(sSaveSelectBgPalette, 4, 2, 0xD);
+    BgPalette_LoadRange(sSaveSelectBgPalette, 3, 1, 0xF);
     Text_SetTileBuffer(VRAM_BASE + 0x8000);
     Text_SetForegroundColor(1);
     Text_SetBackgroundColor(0);
@@ -70,15 +70,15 @@ void SoundTestMenu_DrawScreen(s32 index)
     switch (gEwramData->gameState.language)
     {
     case LANGUAGE_FRENCH:
-        Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xC000, 0);
+        Gfx_CopyResource(sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xC000, 0);
         break;
 
     case LANGUAGE_GERMAN:
-        Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xC000, 0);
+        Gfx_CopyResource(sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xC000, 0);
         break;
 
     default:
-        Gfx_CopyResource((u8 *)sLocalizedWindowGfx, VRAM_BASE + 0xC000, 0);
+        Gfx_CopyResource(sLocalizedWindowGfx, VRAM_BASE + 0xC000, 0);
         break;
     }
 
@@ -334,26 +334,26 @@ s32 GameModeSoundTestMenu(void)
         gDisplayRegisters.bgCnt[2] = CREATE_BGCNT(0, 30, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
         gDisplayRegisters.bgCnt[3] = CREATE_BGCNT(0, 31, BGCNT_LOW_PRIORITY, BGCNT_SIZE_256x256);
 
-        Gfx_CopyResource((u8 *)sSaveSelectGfx, VRAM_BASE, 0);
-        Gfx_CopyResource((u8 *)sSaveSelectGfx2, VRAM_BASE + 0x2000, 0);
+        Gfx_CopyResource(sSaveSelectGfx, VRAM_BASE, 0);
+        Gfx_CopyResource(sSaveSelectGfx2, VRAM_BASE + 0x2000, 0);
 
         switch (gEwramData->gameState.language)
         {
         case LANGUAGE_FRENCH:
-            Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx9, VRAM_BASE + 0x4000, 0);
+            Gfx_CopyResource(sSaveMenuSpriteGfx9, VRAM_BASE + 0x4000, 0);
             break;
         case LANGUAGE_GERMAN:
-            Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx15, VRAM_BASE + 0x4000, 0);
+            Gfx_CopyResource(sSaveMenuSpriteGfx15, VRAM_BASE + 0x4000, 0);
             break;
         default:
-            Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx3, VRAM_BASE + 0x4000, 0);
+            Gfx_CopyResource(sSaveMenuSpriteGfx3, VRAM_BASE + 0x4000, 0);
             break;
         }
 
-        BgPalette_Load((u8 *)sMainMenuPalette);
-        BgMap_Setup(3, (struct BgMapMetadata *)sSaveSelectBgMap, 0, 0);
-        BgMap_Setup(2, (struct BgMapMetadata *)sSoundTestMenuBgMap, 0, 0);
-        BgMap_Setup(1, (struct BgMapMetadata *)sSoundTestMenuBgMap2, 0, 0);
+        BgPalette_Load(sMainMenuPalette);
+        BgMap_Setup(3, sSaveSelectBgMap, 0, 0);
+        BgMap_Setup(2, sSoundTestMenuBgMap, 0, 0);
+        BgMap_Setup(1, sSoundTestMenuBgMap2, 0, 0);
         SoundTestMenu_DrawScreen(TEXT_SONG_BLACK_SUN);
         gEwramData->gameModeTimer = BLDALPHA_MAX_VALUE;
         gEwramData->gameModeUpdateStage = IN_GAME_SOUND_TEST_STAGE_SHOW;
@@ -917,20 +917,20 @@ void InGame_InitScene(void)
     {
         if (sCommonObjectPaletteIndices[i] >= 0)
         {
-            ObjPalette_LoadRange((u8 *)sSavePointPalette, sCommonObjectPaletteIndices[i], 1, i);
+            ObjPalette_LoadRange(sSavePointPalette, sCommonObjectPaletteIndices[i], 1, i);
         }
     }
 
     switch (gEwramData->gameState.language)
     {
     default:
-        ObjGfx_LoadResource((u8 *)sCommonObjectGfx, 0x10000);
+        ObjGfx_LoadResource(sCommonObjectGfx, 0x10000);
         break;
     case LANGUAGE_FRENCH:
-        ObjGfx_LoadResource((u8 *)sCommonObjectGfxLanguage2, 0x10000);
+        ObjGfx_LoadResource(sCommonObjectGfxLanguage2, 0x10000);
         break;
     case LANGUAGE_GERMAN:
-        ObjGfx_LoadResource((u8 *)sCommonObjectGfxLanguage3, 0x10000);
+        ObjGfx_LoadResource(sCommonObjectGfxLanguage3, 0x10000);
         break;
     }
     ItemIconCache_Init();
@@ -972,7 +972,7 @@ void InGame_LoadCommonObjectPalettes(void)
     {
         if (sCommonObjectPaletteIndices[i] >= 0)
         {
-            ObjPalette_LoadRange((u8 *)sSavePointPalette, sCommonObjectPaletteIndices[i], 1, i);
+            ObjPalette_LoadRange(sSavePointPalette, sCommonObjectPaletteIndices[i], 1, i);
         }
     }
 }
@@ -987,13 +987,13 @@ void InGame_LoadCommonObjectGraphics(void)
     switch (gEwramData->gameState.language)
     {
     default:
-        ObjGfx_LoadResource((u8 *)sCommonObjectGfx, 0x10000);
+        ObjGfx_LoadResource(sCommonObjectGfx, 0x10000);
         break;
     case LANGUAGE_FRENCH:
-        ObjGfx_LoadResource((u8 *)sCommonObjectGfxLanguage2, 0x10000);
+        ObjGfx_LoadResource(sCommonObjectGfxLanguage2, 0x10000);
         break;
     case LANGUAGE_GERMAN:
-        ObjGfx_LoadResource((u8 *)sCommonObjectGfxLanguage3, 0x10000);
+        ObjGfx_LoadResource(sCommonObjectGfxLanguage3, 0x10000);
         break;
     }
     ItemIconCache_Init();

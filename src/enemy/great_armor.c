@@ -31,14 +31,13 @@
 #include "constants/joint_poses.h"
 #include "constants/attack_attributes.h"
 #include "macros.h"
+#include <string.h>
 
 /* Great Armor update. */
 void GreatArmor_UpdateWalk(struct Entity *);
 void GreatArmor_UpdateAttack(struct Entity *);
 
 /* set by the AI when the shield arm (part 4) is up: makes box 2 harmless */
-
-extern void *memcpy(void *dst, const void *src, unsigned long size);
 
 u8 GreatArmor_LoadGraphics(struct Entity *entity);
 void GreatArmorPart_Update(struct Entity *entity);

@@ -540,9 +540,9 @@ s32 GameModeKonamiLogoUpdate(void)
         break;
 
     case GAME_MODES_KONAMI_STAGE_LOAD:
-        Gfx_CopyResource((u8 *)sKonamiLogoGfx, VRAM_BASE, 0);
-        BgPalette_LoadRange((u8 *)sKonamiLogoBgPalette, 0, 1, 0);
-        BgMap_Setup(0, (struct BgMapMetadata *)sKonamiLogoBgMap, 0, 0);
+        Gfx_CopyResource(sKonamiLogoGfx, VRAM_BASE, 0);
+        BgPalette_LoadRange(sKonamiLogoBgPalette, 0, 1, 0);
+        BgMap_Setup(0, sKonamiLogoBgMap, 0, 0);
         gEwramData->gameModeUpdateStage += 1;
         gEwramData->gameModeSubStage = 0;
         break;
@@ -623,9 +623,9 @@ s32 GameModeLicensedByNintendoUpdate(void)
         break;
 
     case GAME_MODES_LICENSE_STAGE_LOAD:
-        Gfx_CopyResource((u8 *)sLicensedByNintendoGfx, VRAM_BASE, 0);
-        BgPalette_Load((u8 *)sLicensedByNintendoBgPalette);
-        BgMap_Setup(0, (struct BgMapMetadata *)sLicensedByNintendoBgMap, 0, 0);
+        Gfx_CopyResource(sLicensedByNintendoGfx, VRAM_BASE, 0);
+        BgPalette_Load(sLicensedByNintendoBgPalette);
+        BgMap_Setup(0, sLicensedByNintendoBgMap, 0, 0);
         gEwramData->gameModeUpdateStage += 1;
         gEwramData->gameModeSubStage = 0;
         break;
@@ -723,7 +723,7 @@ s32 GameModeResetUpdate(void)
         HudMap_WriteTiles(0xA, 5, 0xF020, 0xA);
         HudMap_WriteTiles(0xA, 7, 0xF040, 0xA);
         HudMap_WriteTiles(0xA, 9, 0xF060, 0xA);
-        BgPalette_LoadRange((u8 *)sTextBgPalette, 0, 1, 0xF);
+        BgPalette_LoadRange(sTextBgPalette, 0, 1, 0xF);
         Text_Initialize();
         Text_SetForegroundColor(8);
         Text_SetBackgroundColor(0);
@@ -866,69 +866,69 @@ void TitleScreen_SetLogoWave(s32 amplitude)
 }
 
 struct TitlePaletteBlendStep {
-    u16 *paletteResource; // Type?
+    void *paletteResource;
     u16 sourcePalette;
     u16 duration;
 };
 
 struct TitlePaletteBlendStep sTitlePaletteBlendSteps[12] = {
     [0] = {
-        .paletteResource = (void*)sTitleLogoBlendPalette,
+        .paletteResource = sTitleLogoBlendPalette,
         .sourcePalette = 0x0,
         .duration = 0x30
     },
     [1] = {
-        .paletteResource = (void*)sTitleLogoBlendPalette,
+        .paletteResource = sTitleLogoBlendPalette,
         .sourcePalette = 0x5,
         .duration = 0x30
     },
     [2] = {
-        .paletteResource = (void*)sTitleLogoBlendPalette,
+        .paletteResource = sTitleLogoBlendPalette,
         .sourcePalette = 0x6,
         .duration = 0x30
     },
     [3] = {
-        .paletteResource = (void*)sTitleLogoBlendPalette,
+        .paletteResource = sTitleLogoBlendPalette,
         .sourcePalette = 0x7,
         .duration = 0x30
     },
     [4] = {
-        .paletteResource = (void*)sTitleLogoBlendPalette,
+        .paletteResource = sTitleLogoBlendPalette,
         .sourcePalette = 0x8,
         .duration = 0x30
     },
     [5] = {
-        .paletteResource = (void*)sTitleLogoBlendPalette,
+        .paletteResource = sTitleLogoBlendPalette,
         .sourcePalette = 0x9,
         .duration = 0x30
     },
     [6] = {
-        .paletteResource = (void*)sTitleLogoBlendPalette,
+        .paletteResource = sTitleLogoBlendPalette,
         .sourcePalette = 0xA,
         .duration = 0x30
     },
     [7] = {
-        .paletteResource = (void*)sTitleLogoBlendPalette,
+        .paletteResource = sTitleLogoBlendPalette,
         .sourcePalette = 0xB,
         .duration = 0x30
     },
     [8] = {
-        .paletteResource = (void*)sTitleLogoBlendPalette,
+        .paletteResource = sTitleLogoBlendPalette,
         .sourcePalette = 0xC,
         .duration = 0x30
     },
     [9] = {
-        .paletteResource = (void*)sTitleLogoBlendPalette,
+        .paletteResource = sTitleLogoBlendPalette,
         .sourcePalette = 0xD,
         .duration = 0x30
     },
     [10] = {
-        .paletteResource = (void*)sTitleLogoBlendPalette,
+        .paletteResource = sTitleLogoBlendPalette,
         .sourcePalette = 0xE,
         .duration = 0x30
     },
     [11] = {
-        .paletteResource = (void*)sTitleLogoBlendPalette,
+        .paletteResource = sTitleLogoBlendPalette,
         .sourcePalette = 0xF,
         .duration = 0x30
     },
@@ -950,7 +950,7 @@ void TitleScreen_StepPaletteCycle(void)
     if (logo->ext.titleLogo.paletteTimer++ > step->duration)
     {
         logo->ext.titleLogo.paletteTimer = 0;
-        BgPalette_LoadRange((void *)step->paletteResource, step->sourcePalette, 1, 0);
+        BgPalette_LoadRange(step->paletteResource, step->sourcePalette, 1, 0);
 
         logo->ext.titleLogo.paletteStep += 1;
         if (logo->ext.titleLogo.paletteStep >= ARRAY_SIZE(sTitlePaletteBlendSteps))
@@ -959,7 +959,7 @@ void TitleScreen_StepPaletteCycle(void)
         }
 
         step = &sTitlePaletteBlendSteps[logo->ext.titleLogo.paletteStep];
-        BgPalette_StartBlend(0, (void *)step->paletteResource, step->sourcePalette, 0x10000, 0, step->duration);
+        BgPalette_StartBlend(0, step->paletteResource, step->sourcePalette, 0x10000, 0, step->duration);
     }
 }
 
@@ -1092,12 +1092,12 @@ s32 GameModeTitleScreenUpdate(void)
         Obj_SetBgLayer(6, 1);
         Obj_SetBgLayer(0x16, 2);
         Bg_SyncPriorities();
-        Gfx_CopyResource((u8 *)sTitleScreenGfx2, VRAM_BASE, 0);
-        Gfx_CopyResource((u8 *)sTitleScreenGfx3, VRAM_BASE + 0x8000, 0);
-        BgPalette_Load((u8 *)sTitleScreenBgPalette);
-        BgMap_Setup(0, (struct BgMapMetadata *)sTitleScreenBgMap2, 0, 0);
-        BgMap_Setup(1, (struct BgMapMetadata *)sTitleScreenBgMap3, 0, 0);
-        BgMap_Setup(2, (struct BgMapMetadata *)sTitleScreenBgMap, 0, 0);
+        Gfx_CopyResource(sTitleScreenGfx2, VRAM_BASE, 0);
+        Gfx_CopyResource(sTitleScreenGfx3, VRAM_BASE + 0x8000, 0);
+        BgPalette_Load(sTitleScreenBgPalette);
+        BgMap_Setup(0, sTitleScreenBgMap2, 0, 0);
+        BgMap_Setup(1, sTitleScreenBgMap3, 0, 0);
+        BgMap_Setup(2, sTitleScreenBgMap, 0, 0);
         TitleScreenLogo_Create(logo);
         TitleScreen_CreateEffects(overlay);
 
@@ -1684,7 +1684,7 @@ void TitleScreenLogo_Update(struct Entity *entity)
     case TITLE_LOGO_STATE_FADE_1:
         if (!entity->timer)
         {
-            ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, entity->subState + 3, 1, 4);
+            ObjPalette_LoadRange(sTitleScreenLogoPalette, entity->subState + 3, 1, 4);
             entity->subState += 1;
             entity->timer = 1;
             if (entity->subState > 0xE)
@@ -1701,8 +1701,8 @@ void TitleScreenLogo_Update(struct Entity *entity)
         tick2 = entity->timer;
         if (tick2 == 0)
         {
-            ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, entity->subState + 0x12, 1, 5);
-            ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, entity->subState + 3, 1, 6);
+            ObjPalette_LoadRange(sTitleScreenLogoPalette, entity->subState + 0x12, 1, 5);
+            ObjPalette_LoadRange(sTitleScreenLogoPalette, entity->subState + 3, 1, 6);
             entity->subState += 1;
             entity->timer = 1;
             if (entity->subState > 0xE)
@@ -1720,7 +1720,7 @@ void TitleScreenLogo_Update(struct Entity *entity)
         tick3 = entity->timer;
         if (tick3 == 0)
         {
-            ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, entity->subState + 0x12, 1, 7);
+            ObjPalette_LoadRange(sTitleScreenLogoPalette, entity->subState + 0x12, 1, 7);
             entity->subState += 1;
             entity->timer = 1;
             if (entity->subState > 0xE)
@@ -1741,10 +1741,10 @@ void TitleScreenLogo_Update(struct Entity *entity)
             entity->timer -= 1;
             break;
         }
-        ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 4);
-        ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 5);
-        ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 6);
-        ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 7);
+        ObjPalette_LoadRange(sTitleScreenLogoPalette, 3, 1, 4);
+        ObjPalette_LoadRange(sTitleScreenLogoPalette, 3, 1, 5);
+        ObjPalette_LoadRange(sTitleScreenLogoPalette, 3, 1, 6);
+        ObjPalette_LoadRange(sTitleScreenLogoPalette, 3, 1, 7);
         entity->state = TITLE_LOGO_STATE_DONE;
         break;
     }
@@ -1762,7 +1762,7 @@ void TitleScreenLogo_Create(struct Entity *entity)
     ObjTiles_Init();
     SharedObjPalette_ResetSlots();
     Heap_Reset();
-    ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, result = 4);
+    ObjPalette_LoadRange(sTitleScreenLogoPalette, 3, 1, result = 4);
     entity->basePalette = result;
 
     result = TitleObject_LoadGraphics((u8 *)&sTitleFlashGfx, (u8 *)&sTitleFlashSpriteSheet, entity, 4);
@@ -1774,12 +1774,12 @@ void TitleScreenLogo_Create(struct Entity *entity)
     }
 
     entity->group = 0;
-    ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 1, 1, 0xC);
-    ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 0, 1, 0xD);
-    ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 2, 1, 0xB);
-    ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 5);
-    ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 6);
-    ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 7);
+    ObjPalette_LoadRange(sTitleScreenLogoPalette, 1, 1, 0xC);
+    ObjPalette_LoadRange(sTitleScreenLogoPalette, 0, 1, 0xD);
+    ObjPalette_LoadRange(sTitleScreenLogoPalette, 2, 1, 0xB);
+    ObjPalette_LoadRange(sTitleScreenLogoPalette, 3, 1, 5);
+    ObjPalette_LoadRange(sTitleScreenLogoPalette, 3, 1, 6);
+    ObjPalette_LoadRange(sTitleScreenLogoPalette, 3, 1, 7);
     entity->updateFunc = TitleScreenLogo_Update;
     entity->drawFunc = TitleScreenLogo_Draw;
     entity->scrollWithBg = 1;
@@ -1960,7 +1960,7 @@ void TitleScreenMenu_Create(void)
 
     menu = &gEwramData->entityData[0x14];
 
-    ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 4);
+    ObjPalette_LoadRange(sTitleScreenLogoPalette, 3, 1, 4);
     menu->ext.titleMenu.first = 0;
     menu->ext.titleMenu.extraCount = 0;
 
@@ -2186,25 +2186,25 @@ void MainMenu_SetupMessageWindow(s32 choice)
     DMA_FILL_32(3, 0, VRAM_BASE + 0x8000, 0x2000);
 
     gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(2, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
-    BgPalette_Load((u8 *)sMainMenuPalette);
-    BgPalette_LoadRange((u8 *)sTextBgPalette, 0, 1, 0xC);
+    BgPalette_Load(sMainMenuPalette);
+    BgPalette_LoadRange(sTextBgPalette, 0, 1, 0xC);
     Text_SetTileBuffer(VRAM_BASE + 0x8000);
     Text_SetForegroundColor(8);
     Text_SetBackgroundColor(0);
-    BgPalette_LoadRange((u8 *)sSaveSelectBgPalette, 3, 1, 0xD);
+    BgPalette_LoadRange(sSaveSelectBgPalette, 3, 1, 0xD);
 
     switch (gEwramData->gameState.language)
     {
     case LANGUAGE_FRENCH:
-        Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xA000, 0);
+        Gfx_CopyResource(sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xA000, 0);
         break;
 
     case LANGUAGE_GERMAN:
-        Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xA000, 0);
+        Gfx_CopyResource(sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xA000, 0);
         break;
 
     default:
-        Gfx_CopyResource((u8 *)sLocalizedWindowGfx, VRAM_BASE + 0xA000, 0);
+        Gfx_CopyResource(sLocalizedWindowGfx, VRAM_BASE + 0xA000, 0);
         break;
     }
 
@@ -2435,26 +2435,26 @@ s32 GameModeMainMenuUpdate(void)
 
     case GAME_MODES_MAIN_MENU_STAGE_LOAD:
         DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
-        Gfx_CopyResource((u8 *)sSaveSelectGfx, VRAM_BASE, 0);
-        Gfx_CopyResource((u8 *)sSaveSelectGfx2, VRAM_BASE + 0x2000, 0);
+        Gfx_CopyResource(sSaveSelectGfx, VRAM_BASE, 0);
+        Gfx_CopyResource(sSaveSelectGfx2, VRAM_BASE + 0x2000, 0);
 
         switch (gEwramData->gameState.language)
         {
         case LANGUAGE_FRENCH:
-            Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx9, VRAM_BASE + 0x4000, 0);
+            Gfx_CopyResource(sSaveMenuSpriteGfx9, VRAM_BASE + 0x4000, 0);
             break;
         case LANGUAGE_GERMAN:
-            Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx15, VRAM_BASE + 0x4000, 0);
+            Gfx_CopyResource(sSaveMenuSpriteGfx15, VRAM_BASE + 0x4000, 0);
             break;
         default:
-            Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx3, VRAM_BASE + 0x4000, 0);
+            Gfx_CopyResource(sSaveMenuSpriteGfx3, VRAM_BASE + 0x4000, 0);
             break;
         }
 
-        BgPalette_Load((u8 *)sMainMenuPalette);
-        BgMap_Setup(3, (struct BgMapMetadata *)sSaveSelectBgMap, 0, 0);
-        BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap6, 0, 0);
-        BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap5, 0, 0);
+        BgPalette_Load(sMainMenuPalette);
+        BgMap_Setup(3, sSaveSelectBgMap, 0, 0);
+        BgMap_Setup(2, sMainMenuBgMap6, 0, 0);
+        BgMap_Setup(1, sMainMenuBgMap5, 0, 0);
         MainMenu_InitEntity(menu);
         MainMenu_SetupMessageWindow(0);
         gEwramData->gameModeTimer = 0;
@@ -2786,8 +2786,8 @@ s32 GameModeMainMenuUpdate(void)
         gIwramData.dispCnt &= ~(DCNT_WINOBJ | DCNT_WIN1 | DCNT_WIN0);
         gIwramData.dispCnt |= DCNT_BG0;
         gEwramData->hBlankEffect.requestStop = 1;
-        BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap5, 0, 0);
-        BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap6, 0, 0);
+        BgMap_Setup(1, sMainMenuBgMap5, 0, 0);
+        BgMap_Setup(2, sMainMenuBgMap6, 0, 0);
         MainMenu_SetupMessageWindow(menu->subState);
         menu->state = MAIN_MENU_STATE_CHOICE;
         menu->stage = 0;
@@ -2835,8 +2835,8 @@ s32 GameModeMainMenuUpdate(void)
             break;
         }
         gEwramData->hBlankEffect.requestStop = 1;
-        BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap5, 0, 0);
-        BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap6, 0, 0);
+        BgMap_Setup(1, sMainMenuBgMap5, 0, 0);
+        BgMap_Setup(2, sMainMenuBgMap6, 0, 0);
         MainMenu_SetupMessageWindow(menu->subState);
         menu->state = MAIN_MENU_STATE_CHOICE;
         menu->stage = 0;
@@ -2902,8 +2902,8 @@ s32 GameModeMainMenuUpdate(void)
         }
         gEwramData->hBlankEffect.requestStop = 1;
         MainMenu_SetupMessageWindow((s32)menu->subState);
-        BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap5, 0, 0);
-        BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap6, 0, 0);
+        BgMap_Setup(1, sMainMenuBgMap5, 0, 0);
+        BgMap_Setup(2, sMainMenuBgMap6, 0, 0);
         if (menu->ext.mainMenu.savedSlots == 0)
         {
             menu->subState = MAIN_MENU_CHOICE_GAME_START;
@@ -2983,7 +2983,7 @@ s32 GameModeMainMenuUpdate(void)
                 menu->ext.mainMenu.paletteStep = 0;
             }
         }
-        BgPalette_LoadRange((u8 *)sMainMenuPalette, paletteCycle[menu->ext.mainMenu.paletteStep].sourcePalette, 1, 0);
+        BgPalette_LoadRange(sMainMenuPalette, paletteCycle[menu->ext.mainMenu.paletteStep].sourcePalette, 1, 0);
     }
     Entity_UpdateAll();
     return gameMode;

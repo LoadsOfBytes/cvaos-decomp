@@ -107,21 +107,19 @@ static inline void Entity_AddY(struct Entity *entity, s16 dy)
 {
     entity->posY.split.pixel += dy;
 }
-/* from player_core.h (not included: see the module notes) */
+/* from player_core.h (not included: see RedSoul_FindFreeEntitySlot note below) */
 extern s32 Player_IsBossTargetLowHp(void);
 extern void Player_StartContactImmunity(u8 frames);
 extern struct Entity *RedSoul_CreateEntity(struct Entity *owner, EntityFunc update);
 extern struct Entity *RedSoul_CreateTrailCopy(struct Entity *entity, u8 delay);
 extern void Entity_PlaceRelativeTo(struct Entity *entity, struct Entity *anchor, s32 offsetX, s32 offsetY);
+extern void RedSoulAnchor_Update(struct Entity *entity);
 
 /* RedSoulHistoryTrail_Update: one recorded position of the trail history. */
 struct RedSoulTrailPoint {
     s16 x;
     s16 y;
 };
-
-extern const struct RedSoulInfo sJuliusSubweaponInfo[]; // Julius mode (defined in player/player_level.c)
-extern void RedSoulAnchor_Update(struct Entity *entity);
 
 void RedSoulHistoryTrail_Draw(struct Entity *entity);
 void RedSoulHistoryTrail_Update(struct Entity *entity);

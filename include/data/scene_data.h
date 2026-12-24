@@ -5,6 +5,8 @@
 
 #include "types.h"
 
+struct Entity;
+
 /* Spawn spots of EventScenePrologueBattle_SpawnPartsA: room x and flags for EventScenePrologueBattle_SpawnRisingPart. */
 struct PrologueBattleSpot {
     s32 x;
@@ -130,5 +132,7 @@ extern const struct ParticleFrames sEventSceneEndingParticleFrames;
 extern const struct TimedFragment sEventSceneEndingTimedFragments[9];
 extern const struct PaletteTransition sEventSceneEndingPaletteTransitions[];
 extern const struct ConversationTextTable sConversationTextTable;
+extern void (*const sEventSceneCreateFuncs[])(struct Entity *entity);
+extern u32 (*const sEventSceneUpdateFuncs[])(struct Entity *entity);
 
 #endif /* DATA_SCENE_DATA_H */

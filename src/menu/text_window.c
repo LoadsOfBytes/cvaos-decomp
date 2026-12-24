@@ -20,8 +20,7 @@
 #include "shop_update.h"
 #include "menu_common.h"
 #include "constants/languages.h"
-
-extern void *memcpy(void *dst, const void *src, unsigned long size);
+#include <string.h>
 
 s32 Text_PrintWithCommands(u8 *text, s32 initialOffset, s32 mode);
 
@@ -77,7 +76,7 @@ void TextWindow_LoadBackground(void *tiles, u8 *palette, struct BgMapMetadata *l
         CopyWindowTiles(sLocalizedWindowGfx);
         break;
     }
-    BgPalette_LoadRange((u8 *)sSaveSelectBgPalette, 4, 1, 0xF);
+    BgPalette_LoadRange(sSaveSelectBgPalette, 4, 1, 0xF);
     Gfx_CopyResource(tiles, (void *)(VRAM_BASE + 0x6000), 1);
     BgPalette_LoadRange(palette, 0, 1, 0xD);
     BgMap_SetupPrimary(0, layer, 0, 0);

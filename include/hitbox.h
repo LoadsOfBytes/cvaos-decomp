@@ -28,11 +28,11 @@ struct HitBoxBits {
 };
 
 extern u32 HitBox_Overlap(struct Entity *e1, struct SpriteBox *hb1, struct Entity *e2, struct SpriteBox *hb2);
-extern u32 Hit_Check(u8 *a, u8 *b);
-extern u32 Hit_CheckPlayerAttack(u8 *e);
-extern u32 Hit_CheckPlayerHurt(u8 *e);
+extern u32 Hit_Check(struct Entity *a, struct Entity *b);
+extern u32 Hit_CheckPlayerAttack(struct Entity *entity);
+extern u32 Hit_CheckPlayerHurt(struct Entity *entity);
 extern s32 HitBox_GetBoxes(struct SpriteBox *attack, struct SpriteBox *body, struct Entity *entity); // param types?
-extern u32 Hit_CheckPair(struct HitResult *res, u8 *a, u8 *b);
+extern u32 Hit_CheckPair(struct HitResult *res, struct Entity *a, struct Entity *b);
 extern void HitBox_UpdatePlayerRects(void);
 extern void Hit_UpdateTimers(struct Entity *entity);
 extern void HitBox_ClearAll(void);

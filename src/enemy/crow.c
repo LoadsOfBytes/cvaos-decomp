@@ -16,6 +16,7 @@
 #include "entity_util.h"
 #include "hitbox.h"
 #include "entity_hit.h"
+#include "macros.h"
 
 void BlueCrow_OnHit(struct Entity *entity, s32 attacker, u16 *hit);
 void BlueCrow_SpawnDeathParts(struct Entity *entity);
@@ -103,7 +104,6 @@ void EnemyBlueCrowCreate(struct Entity *entity)
 
 /* Blue Crow flight and attack states. */
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 #define ANIM(e, n, loop) \
     do \
     { \

@@ -625,8 +625,8 @@ void SoulTrade_SetupMessageWindow(s32 choice)
 
     DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
     gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(2, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
-    BgPalette_LoadRange((u8 *)sSaveSelectBgPalette, 4, 2, 0xD);
-    BgPalette_LoadRange((u8 *)sSaveSelectBgPalette, 3, 1, 0xF);
+    BgPalette_LoadRange(sSaveSelectBgPalette, 4, 2, 0xD);
+    BgPalette_LoadRange(sSaveSelectBgPalette, 3, 1, 0xF);
     Text_SetTileBuffer(VRAM_BASE + 0x8000);
     Text_SetForegroundColor(1);
     Text_SetBackgroundColor(0);
@@ -634,15 +634,15 @@ void SoulTrade_SetupMessageWindow(s32 choice)
     switch (gEwramData->gameState.language)
     {
     case LANGUAGE_FRENCH:
-        Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xC000, 0);
+        Gfx_CopyResource(sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xC000, 0);
         break;
 
     case LANGUAGE_GERMAN:
-        Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xC000, 0);
+        Gfx_CopyResource(sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xC000, 0);
         break;
 
     default:
-        Gfx_CopyResource((u8 *)sLocalizedWindowGfx, VRAM_BASE + 0xC000, 0);
+        Gfx_CopyResource(sLocalizedWindowGfx, VRAM_BASE + 0xC000, 0);
         break;
     }
 
@@ -922,22 +922,22 @@ s32 GameModeSoulTradeMenu(void)
             switch (gEwramData->gameState.language)
             {
             default:
-                gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfx, 0);
+                gfx = ObjGfx_LoadResource(sMenuCursorGfx, 0);
                 break;
             case LANGUAGE_FRENCH:
-                gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfxLanguage2, 0);
+                gfx = ObjGfx_LoadResource(sMenuCursorGfxLanguage2, 0);
                 break;
             case LANGUAGE_GERMAN:
-                gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfxLanguage3, 0);
+                gfx = ObjGfx_LoadResource(sMenuCursorGfxLanguage3, 0);
                 break;
             }
-            ObjPalette_LoadRange((u8 *)sMainMenuPalette, 6U, 1U, 0xDU);
-            Sprite_Attach(trade, (u8 *)sSaveMenuSpriteSheet0, gfx, 0xD);
+            ObjPalette_LoadRange(sMainMenuPalette, 6U, 1U, 0xDU);
+            Sprite_Attach(trade, sSaveMenuSpriteSheet0, gfx, 0xD);
             trade->updateFunc = SoulTrade_DrawOfferIcons;
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             CursorSprite_Create(&gEwramData->entityData[3], 0xEU);
-            BgMap_Setup(1U, (struct BgMapMetadata *)sSoulTradeMenuBgMap2, 0U, 0U);
-            BgMap_Setup(2U, (struct BgMapMetadata *)sSoulTradeMenuBgMap, 0U, 0U);
+            BgMap_Setup(1U, sSoulTradeMenuBgMap2, 0U, 0U);
+            BgMap_Setup(2U, sSoulTradeMenuBgMap, 0U, 0U);
             gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(0, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256);
             gDisplayRegisters.bgCnt[2] = CREATE_BGCNT(0, 30, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
             gDisplayRegisters.bgCnt[3] = CREATE_BGCNT(0, 31, BGCNT_LOW_PRIORITY, BGCNT_SIZE_256x256);

@@ -25,8 +25,6 @@
 #include "entity_position.h"
 #include "math_inline.h"
 
-extern s32 __divsi3(s32, s32);
-
 void SlimeParticle_Update(struct Entity *);
 void Slime_UpdateDetach(struct Entity *);
 void Slime_DamagePlayerOnContact(struct Entity *);

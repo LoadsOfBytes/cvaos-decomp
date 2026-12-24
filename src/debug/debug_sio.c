@@ -19,8 +19,7 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 #include "constants/songs.h"
-
-extern int sprintf(char *, const char *, ...);
+#include <stdio.h>
 
 static struct DebugSioTestState sDebugSioTestState;
 

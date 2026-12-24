@@ -1196,7 +1196,7 @@ void DeathBlade_Update(struct Entity *entity)
     switch (entity->state)
     {
     case DEATH_BLADE_STATE_INIT:
-        if (!Entity_LoadGraphics(entity, (void *)sDeathGfx, (void *)sDeathPalette, 0, (void *)sDeathSpriteSheet))
+        if (!Entity_LoadGraphics(entity, sDeathGfx, sDeathPalette, 0, sDeathSpriteSheet))
         {
             EntityDelete(entity);
             return;
@@ -1278,7 +1278,7 @@ void DeathPillar_Update(struct Entity *entity)
     switch (entity->state)
     {
     case DEATH_PILLAR_STATE_INIT:
-        if (!Entity_LoadGraphics(entity, (void *)sDeathGfx, (void *)sDeathPalette, 2, (void *)sDeathSpriteSheet))
+        if (!Entity_LoadGraphics(entity, sDeathGfx, sDeathPalette, 2, sDeathSpriteSheet))
         {
             EntityDelete(entity);
             return;
@@ -1357,8 +1357,8 @@ static inline s32 DeathRewardEffect_UpdateState(struct Entity *entity)
     switch (entity->state)
     {
     case DEATH_REWARD_STATE_INIT:
-        SharedObjPalette_Release((void *)sDeathPalette, 2);
-        if (!Entity_LoadGraphics(entity, (void *)sDeathGfx, (void *)sDeathPalette, 3, (void *)sDeathSpriteSheet))
+        SharedObjPalette_Release(sDeathPalette, 2);
+        if (!Entity_LoadGraphics(entity, sDeathGfx, sDeathPalette, 3, sDeathSpriteSheet))
         {
             EntityDelete(entity);
             return 0;
@@ -1483,7 +1483,7 @@ void DeathDebris_Update(struct Entity *entity)
     switch (entity->state)
     {
     case DEATH_DEBRIS_STATE_INIT:
-        if (!Entity_LoadGraphics(entity, (void *)sDeathGfx, (void *)sDeathPalette, 0, (void *)sDeathSpriteSheet))
+        if (!Entity_LoadGraphics(entity, sDeathGfx, sDeathPalette, 0, sDeathSpriteSheet))
         {
             EntityDelete(entity);
             return;

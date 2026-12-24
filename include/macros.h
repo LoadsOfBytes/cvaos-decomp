@@ -1,4 +1,12 @@
 
+#ifndef MACROS_H
+#define MACROS_H
+
+/**
+ * @brief Absolute value of @p x
+ */
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+
 /**
  * @brief Fetches the low byte from an @c u16
  * 
@@ -739,3 +747,5 @@ enum name ##_
         if (0)
 #define END_NONMATCH }
 #endif
+
+#endif /* MACROS_H */

@@ -83,11 +83,11 @@ void DebugObjDispTestSprite_Update(struct Entity *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-        gfx = ObjGfx_LoadResource((u8 *)sDebugJitterSpriteGfx, 0);
+        gfx = ObjGfx_LoadResource(sDebugJitterSpriteGfx, 0);
         if (gfx >= 0)
         {
-            ObjPalette_LoadRange((u8 *)sDebugJitterSpritePalette, 0, 1, 2);
-            Sprite_Attach(entity, (void *)sDebugJitterSpriteSheet, gfx, 2);
+            ObjPalette_LoadRange(sDebugJitterSpritePalette, 0, 1, 2);
+            Sprite_Attach(entity, sDebugJitterSpriteSheet, gfx, 2);
             Anim_SelectScript(entity, 0, 1);
             entity->drawFunc = Sprite_DrawEntity;
             entity->posX.split.pixel = 0x96;

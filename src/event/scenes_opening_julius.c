@@ -172,7 +172,7 @@ s32 EventSceneEnding_Update(struct Entity *entity)
             entity->state++;
             entity->stage = 0;
             entity->subState = 0;
-            ObjPalette_LoadRange((void *)sSavePointPalette, 5, 1, 14);
+            ObjPalette_LoadRange(sSavePointPalette, 5, 1, 14);
         }
         break;
     case EVENT_ENDING_STATE_RESTORE_SCREEN:

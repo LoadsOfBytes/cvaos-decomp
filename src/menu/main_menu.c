@@ -74,101 +74,100 @@ void MainMenu_PrintMessage(s32 entry)
 }
 
 struct SaveMenuSpriteResources {
-    u32 *spriteSheet; // type?
-    u32 *graphics; // type?
-    u32 paletteIndex; // type?
+    u8 *spriteSheet;
+    u8 *graphics;
+    u32 paletteIndex;
 };
-// extern struct SaveMenuSpriteResources sSaveMenuSpriteResources[18];
 
 const struct SaveMenuSpriteResources sSaveMenuSpriteResources[] = {
     [0] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet0,
-        .graphics = (u32*)sMenuCursorGfx,
+        .spriteSheet = sSaveMenuSpriteSheet0,
+        .graphics = sMenuCursorGfx,
         .paletteIndex = 1
     },
     [1] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet0,
-        .graphics = (u32*)sMenuCursorGfx,
+        .spriteSheet = sSaveMenuSpriteSheet0,
+        .graphics = sMenuCursorGfx,
         .paletteIndex = 2
     },
     [2] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet2,
-        .graphics = (u32*)sSaveMenuSpriteGfx2,
+        .spriteSheet = sSaveMenuSpriteSheet2,
+        .graphics = sSaveMenuSpriteGfx2,
         .paletteIndex = 7
     },
     [3] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet3,
-        .graphics = (u32*)sSaveMenuSpriteGfx3,
+        .spriteSheet = sSaveMenuSpriteSheet3,
+        .graphics = sSaveMenuSpriteGfx3,
         .paletteIndex = 5
     },
     [4] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet3,
-        .graphics = (u32*)sSaveMenuSpriteGfx3,
+        .spriteSheet = sSaveMenuSpriteSheet3,
+        .graphics = sSaveMenuSpriteGfx3,
         .paletteIndex = 15
     },
     [5] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet0,
-        .graphics = (u32*)sMenuCursorGfx,
+        .spriteSheet = sSaveMenuSpriteSheet0,
+        .graphics = sMenuCursorGfx,
         .paletteIndex = 14
     },
     [6] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet0,
-        .graphics = (u32*)sMenuCursorGfxLanguage2,
+        .spriteSheet = sSaveMenuSpriteSheet0,
+        .graphics = sMenuCursorGfxLanguage2,
         .paletteIndex = 1
     },
     [7] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet0,
-        .graphics = (u32*)sMenuCursorGfxLanguage2,
+        .spriteSheet = sSaveMenuSpriteSheet0,
+        .graphics = sMenuCursorGfxLanguage2,
         .paletteIndex = 2
     },
     [8] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet2,
-        .graphics = (u32*)sSaveMenuSpriteGfx8,
+        .spriteSheet = sSaveMenuSpriteSheet2,
+        .graphics = sSaveMenuSpriteGfx8,
         .paletteIndex = 7
     },
     [9] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet3,
-        .graphics = (u32*)sSaveMenuSpriteGfx9,
+        .spriteSheet = sSaveMenuSpriteSheet3,
+        .graphics = sSaveMenuSpriteGfx9,
         .paletteIndex = 5
     },
     [10] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet3,
-        .graphics = (u32*)sSaveMenuSpriteGfx9,
+        .spriteSheet = sSaveMenuSpriteSheet3,
+        .graphics = sSaveMenuSpriteGfx9,
         .paletteIndex = 15
     },
     [11] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet0,
-        .graphics = (u32*)sMenuCursorGfxLanguage2,
+        .spriteSheet = sSaveMenuSpriteSheet0,
+        .graphics = sMenuCursorGfxLanguage2,
         .paletteIndex = 14
     },
     [12] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet0,
-        .graphics = (u32*)sMenuCursorGfxLanguage3,
+        .spriteSheet = sSaveMenuSpriteSheet0,
+        .graphics = sMenuCursorGfxLanguage3,
         .paletteIndex = 1
     },
     [13] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet0,
-        .graphics = (u32*)sMenuCursorGfxLanguage3,
+        .spriteSheet = sSaveMenuSpriteSheet0,
+        .graphics = sMenuCursorGfxLanguage3,
         .paletteIndex = 2
     },
     [14] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet2,
-        .graphics = (u32*)sSaveMenuSpriteGfx14,
+        .spriteSheet = sSaveMenuSpriteSheet2,
+        .graphics = sSaveMenuSpriteGfx14,
         .paletteIndex = 7
     },
     [15] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet3,
-        .graphics = (u32*)sSaveMenuSpriteGfx15,
+        .spriteSheet = sSaveMenuSpriteSheet3,
+        .graphics = sSaveMenuSpriteGfx15,
         .paletteIndex = 5
     },
     [16] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet3,
-        .graphics = (u32*)sSaveMenuSpriteGfx15,
+        .spriteSheet = sSaveMenuSpriteSheet3,
+        .graphics = sSaveMenuSpriteGfx15,
         .paletteIndex = 15
     },
     [17] = {
-        .spriteSheet = (u32*)sSaveMenuSpriteSheet0,
-        .graphics = (u32*)sMenuCursorGfxLanguage3,
+        .spriteSheet = sSaveMenuSpriteSheet0,
+        .graphics = sMenuCursorGfxLanguage3,
         .paletteIndex = 14
     },
 };
@@ -207,7 +206,7 @@ static inline void SaveMenu_AttachLanguageSprite(struct Entity *entity, s32 spri
         break;
     }
     Sprite_Free(entity, 0);
-    Sprite_Attach(entity, (u8 *)table[sprite].spriteSheet, ObjGfx_Find((u8 *)table[sprite].graphics), table[sprite].paletteIndex);
+    Sprite_Attach(entity, table[sprite].spriteSheet, ObjGfx_Find(table[sprite].graphics), table[sprite].paletteIndex);
 }
 
 /* Cursor bob offset from the frame counter: -3 up to 4, then 3 down to -4,
@@ -755,42 +754,42 @@ void MainMenu_InitEntity(struct Entity *entity)
     switch (gEwramData->gameState.language)
     {
     default:
-        ObjGfx_LoadResource((u8 *)sSaveMenuSpriteGfx3, 0);
+        ObjGfx_LoadResource(sSaveMenuSpriteGfx3, 0);
         break;
     case LANGUAGE_FRENCH:
-        ObjGfx_LoadResource((u8 *)sSaveMenuSpriteGfx9, 0);
+        ObjGfx_LoadResource(sSaveMenuSpriteGfx9, 0);
         break;
     case LANGUAGE_GERMAN:
-        ObjGfx_LoadResource((u8 *)sSaveMenuSpriteGfx15, 0);
+        ObjGfx_LoadResource(sSaveMenuSpriteGfx15, 0);
         break;
     }
     switch (gEwramData->gameState.language)
     {
     default:
-        ObjGfx_LoadResource((u8 *)sSaveMenuSpriteGfx2, 0);
+        ObjGfx_LoadResource(sSaveMenuSpriteGfx2, 0);
         break;
     case LANGUAGE_FRENCH:
-        ObjGfx_LoadResource((u8 *)sSaveMenuSpriteGfx8, 0);
+        ObjGfx_LoadResource(sSaveMenuSpriteGfx8, 0);
         break;
     case LANGUAGE_GERMAN:
-        ObjGfx_LoadResource((u8 *)sSaveMenuSpriteGfx14, 0);
+        ObjGfx_LoadResource(sSaveMenuSpriteGfx14, 0);
         break;
     }
     switch (gEwramData->gameState.language)
     {
     default:
-        gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfx, 0);
+        gfx = ObjGfx_LoadResource(sMenuCursorGfx, 0);
         break;
     case LANGUAGE_FRENCH:
-        gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfxLanguage2, 0);
+        gfx = ObjGfx_LoadResource(sMenuCursorGfxLanguage2, 0);
         break;
     case LANGUAGE_GERMAN:
-        gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfxLanguage3, 0);
+        gfx = ObjGfx_LoadResource(sMenuCursorGfxLanguage3, 0);
         break;
     }
     entity->paletteMask = 0xFF;
-    ObjPalette_Load((u8 *)sMainMenuPalette);
-    Sprite_Attach(entity, (u8 *)sSaveMenuSpriteSheet0, gfx, 0);
+    ObjPalette_Load(sMainMenuPalette);
+    Sprite_Attach(entity, sSaveMenuSpriteSheet0, gfx, 0);
     entity->animFrame = 0;
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
@@ -819,19 +818,19 @@ void MainMenu_FreeEntity(struct Entity *entity)
     switch (gEwramData->gameState.language)
     {
     case LANGUAGE_FRENCH:
-        ObjGfx_Unload(ObjGfx_Find((u8 *)sMenuCursorGfxLanguage2));
-        ObjGfx_Unload(ObjGfx_Find((u8 *)sSaveMenuSpriteGfx9));
-        ObjGfx_Unload(ObjGfx_Find((u8 *)sSaveMenuSpriteGfx8));
+        ObjGfx_Unload(ObjGfx_Find(sMenuCursorGfxLanguage2));
+        ObjGfx_Unload(ObjGfx_Find(sSaveMenuSpriteGfx9));
+        ObjGfx_Unload(ObjGfx_Find(sSaveMenuSpriteGfx8));
         break;
     case LANGUAGE_GERMAN:
-        ObjGfx_Unload(ObjGfx_Find((u8 *)sMenuCursorGfxLanguage3));
-        ObjGfx_Unload(ObjGfx_Find((u8 *)sSaveMenuSpriteGfx15));
-        ObjGfx_Unload(ObjGfx_Find((u8 *)sSaveMenuSpriteGfx14));
+        ObjGfx_Unload(ObjGfx_Find(sMenuCursorGfxLanguage3));
+        ObjGfx_Unload(ObjGfx_Find(sSaveMenuSpriteGfx15));
+        ObjGfx_Unload(ObjGfx_Find(sSaveMenuSpriteGfx14));
         break;
     default:
-        ObjGfx_Unload(ObjGfx_Find((u8 *)sMenuCursorGfx));
-        ObjGfx_Unload(ObjGfx_Find((u8 *)sSaveMenuSpriteGfx3));
-        ObjGfx_Unload(ObjGfx_Find((u8 *)sSaveMenuSpriteGfx2));
+        ObjGfx_Unload(ObjGfx_Find(sMenuCursorGfx));
+        ObjGfx_Unload(ObjGfx_Find(sSaveMenuSpriteGfx3));
+        ObjGfx_Unload(ObjGfx_Find(sSaveMenuSpriteGfx2));
         break;
     }
     entity->deleteRequested = 1;
@@ -1149,8 +1148,8 @@ void MainMenu_ShowCopySlots(struct Entity *entity, s32 srcSlot, s32 dstSlot)
  */
 void MainMenu_InitGameStart(struct Entity *entity)
 {
-    BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap4, 0, 0);
-    BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap2, 0, 0);
+    BgMap_Setup(1, sMainMenuBgMap4, 0, 0);
+    BgMap_Setup(2, sMainMenuBgMap2, 0, 0);
     HBlankEffectSetup(160, (s32)(SCREEN_SIZE_Y * 0.65f), 2, REG_BG1VOFS);
 
     entity->ext.mainMenu.cursor = 0;
@@ -1819,21 +1818,21 @@ void SaveSelect_SetupMessageWindow(s32 choice)
     DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
     DMA_FILL_32(3, 0, VRAM_BASE + 0x8000, 0x2000);
     gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(2, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
-    BgPalette_LoadRange((u8 *)sTextBgPalette, 0, 1, 0xC);
+    BgPalette_LoadRange(sTextBgPalette, 0, 1, 0xC);
     Text_SetTileBuffer(VRAM_BASE + 0x8000);
     Text_SetForegroundColor(8);
     Text_SetBackgroundColor(0);
-    BgPalette_LoadRange((u8 *)sSaveSelectBgPalette, 3, 1, 0xD);
+    BgPalette_LoadRange(sSaveSelectBgPalette, 3, 1, 0xD);
     switch (gEwramData->gameState.language)
     {
     case LANGUAGE_FRENCH:
-        Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xA000, 0);
+        Gfx_CopyResource(sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xA000, 0);
         break;
     case LANGUAGE_GERMAN:
-        Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xA000, 0);
+        Gfx_CopyResource(sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xA000, 0);
         break;
     default:
-        Gfx_CopyResource((u8 *)sLocalizedWindowGfx, VRAM_BASE + 0xA000, 0);
+        Gfx_CopyResource(sLocalizedWindowGfx, VRAM_BASE + 0xA000, 0);
         break;
     }
     Text12_SetRegion(0, 0, 0x29, 3);
@@ -1876,26 +1875,26 @@ void SaveSelect_InitScreen(struct Entity *entity)
     gDisplayRegisters.bldY = 0;
     gEwramData->gameState.bossRushMode = 0;
 
-    Gfx_CopyResource((u8 *)sSaveSelectGfx, VRAM_BASE, 0);
-    Gfx_CopyResource((u8 *)sSaveSelectGfx2, VRAM_BASE + 0x2000, 0);
+    Gfx_CopyResource(sSaveSelectGfx, VRAM_BASE, 0);
+    Gfx_CopyResource(sSaveSelectGfx2, VRAM_BASE + 0x2000, 0);
 
     switch (gEwramData->gameState.language)
     {
     case LANGUAGE_FRENCH:
-        Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx9, VRAM_BASE + 0x4000, 0);
+        Gfx_CopyResource(sSaveMenuSpriteGfx9, VRAM_BASE + 0x4000, 0);
         break;
     case LANGUAGE_GERMAN:
-        Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx15, VRAM_BASE + 0x4000, 0);
+        Gfx_CopyResource(sSaveMenuSpriteGfx15, VRAM_BASE + 0x4000, 0);
         break;
     default:
-        Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx3, VRAM_BASE + 0x4000, 0);
+        Gfx_CopyResource(sSaveMenuSpriteGfx3, VRAM_BASE + 0x4000, 0);
         break;
     }
 
-    BgPalette_Load((u8 *)sMainMenuPalette);
-    BgMap_Setup(3, (struct BgMapMetadata *)sSaveSelectBgMap, 0, 0);
-    BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap2, 0, 0);
-    BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap4, 0, 0);
+    BgPalette_Load(sMainMenuPalette);
+    BgMap_Setup(3, sSaveSelectBgMap, 0, 0);
+    BgMap_Setup(2, sMainMenuBgMap2, 0, 0);
+    BgMap_Setup(1, sMainMenuBgMap4, 0, 0);
     MainMenu_InitEntity(entity);
     SaveSelect_SetupMessageWindow(0);
     HBlankEffectSetup(160, (s32)(SCREEN_SIZE_Y * 0.65f), 2, REG_BG1VOFS);
@@ -2042,8 +2041,8 @@ void MainMenu_OpenNameEntry(struct Entity *entity)
     s16 scroll;
     s32 scanline;
 
-    BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap3, 0, 0);
-    BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap, 0, 0);
+    BgMap_Setup(1, sMainMenuBgMap3, 0, 0);
+    BgMap_Setup(2, sMainMenuBgMap, 0, 0);
     HBlankEffectSetup(160, (s32)(SCREEN_SIZE_Y * 0.1f), 2, REG_BG1VOFS);
     hBlankBuf = gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
     if (entity->subState != 0)

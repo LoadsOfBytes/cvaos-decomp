@@ -25,6 +25,7 @@
 #include "constants/attack_attributes.h"
 #include "obj_palette.h"
 #include "bg_and_collision.h"
+#include "macros.h"
 
 void BuerHead_Update(struct Entity *entity);
 void Buer_AllocateAffine(struct Entity *entity);
@@ -119,8 +120,6 @@ void Buer_CreateHead(struct Entity *entity)
 }
 
 /* Bael/Alastor part behaviour 0x080CBAEC. */
-
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /* Steps of Buer_UpdateActive. */
 enum {

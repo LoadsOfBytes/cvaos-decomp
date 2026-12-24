@@ -101,7 +101,7 @@ void BomberArmorBomb_Update(struct Entity *entity)
     switch (entity->state)
     {
     case BOMBER_ARMOR_BOMB_STATE_INIT:
-        if (!Entity_LoadGraphics(entity, (void *)sBomberArmorRockArmorGfx, (void *)sBomberArmorRockArmorPalette, 0, (void *)sBomberArmorSpriteSheet))
+        if (!Entity_LoadGraphics(entity, sBomberArmorRockArmorGfx, sBomberArmorRockArmorPalette, 0, sBomberArmorSpriteSheet))
         {
             EntityDelete(entity);
             return;
@@ -245,7 +245,7 @@ void RockArmorRock_Update(struct Entity *entity)
     switch (entity->state)
     {
     case ROCK_ARMOR_ROCK_STATE_INIT:
-        if (!Entity_LoadGraphics(entity, (void *)sBomberArmorRockArmorGfx, (void *)sBomberArmorRockArmorPalette, 1, (void *)sRockArmorSpriteSheet))
+        if (!Entity_LoadGraphics(entity, sBomberArmorRockArmorGfx, sBomberArmorRockArmorPalette, 1, sRockArmorSpriteSheet))
         {
             EntityDelete(entity);
             return;

@@ -39,8 +39,6 @@ void CreakingSkull_UpdateMovement(struct Entity *entity);
 void CreakingSkull_UpdateAttack(struct Entity *entity);
 void CreakingSkull_UpdateBestiaryPreview(struct Entity *entity);
 
-extern void *memcpy(void *dst, const void *src, unsigned long size);
-
 u8 CreakingSkull_LoadGraphics(struct Entity *entity);
 void CreakingSkullPart_Update(struct Entity *entity);
 void CreakingSkull_OnContact(struct Entity *entity);

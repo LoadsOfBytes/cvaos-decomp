@@ -25,6 +25,7 @@
 #include "constants/songs.h"
 #include "constants/entity_states.h"
 #include "sprite_slot.h"
+#include "macros.h"
 
 s32 Alastor_CreateLinkedPart(struct Entity *);
 void Alastor_OnHit(struct Entity *entity, s32 kind, u16 *hit);
@@ -291,7 +292,6 @@ void Alastor_UpdateAppear(struct Entity *entity)
 }
 
 /* Alastor approaches a point near the player and rocks its blade. */
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 /**
  * @brief Approach state (1): move beside and above the target while rocking the
  * angle; enter attack selection state ALASTOR_STATE_ATTACK_SELECTION on reaching both axes.

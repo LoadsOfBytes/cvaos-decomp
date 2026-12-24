@@ -20,8 +20,7 @@
 #include "constants/hit_flags.h"
 #include "constants/game_flags.h"
 #include "constants/attack_attributes.h"
-
-extern void *memcpy(void *dst, const void *src, unsigned long size);
+#include <string.h>
 
 u8 InputChallengePlatform_LoadGraphics(struct Entity *entity);
 void InputChallengePlatform_SpawnEffect(struct Entity *, s32, s32, u8);

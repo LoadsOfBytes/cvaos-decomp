@@ -108,7 +108,7 @@ void EvilButcherProjectile_Update(struct Entity *entity)
     switch (entity->state)
     {
     case EVIL_BUTCHER_PROJECTILE_STATE_INIT:
-        if (!Entity_LoadGraphics(entity, (void *)sEvilButcherGfx, (void *)sEvilButcherPalette, entity->spawnParam1, (void *)sEvilButcherSpriteSheet))
+        if (!Entity_LoadGraphics(entity, sEvilButcherGfx, sEvilButcherPalette, entity->spawnParam1, sEvilButcherSpriteSheet))
         {
             EntityDelete(entity);
             return;

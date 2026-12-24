@@ -26,6 +26,7 @@
 #include "shop.h"
 #include "data/graphics.h"
 #include "data/object_data.h"
+#include "data/scene_data.h"
 #include "syscalls.h"
 #include "menu_common.h"
 #include "constants/game_flags.h"
@@ -37,9 +38,6 @@
 #include "hitbox.h"
 #include "palette.h"
 #include "math_inline.h"
-
-extern void (*const sEventSceneCreateFuncs[])(struct Entity *entity);
-extern u32 (*const sEventSceneUpdateFuncs[])(struct Entity *entity);
 
 void ObjectTable_UpdateAnimation(struct Entity *entity);
 
@@ -156,13 +154,13 @@ s32 Shop_Update(struct GameState *context)
             switch (gEwramData->gameState.language)
             {
             case LANGUAGE_FRENCH:
-                bg = (void *)sShopBgMap3;
+                bg = sShopBgMap3;
                 break;
             case LANGUAGE_GERMAN:
-                bg = (void *)sShopBgMap2;
+                bg = sShopBgMap2;
                 break;
             default:
-                bg = (void *)sShopBgMap;
+                bg = sShopBgMap;
                 break;
             }
             BgMap_Setup(1, bg, 0, 0);
@@ -212,13 +210,13 @@ s32 Shop_Update(struct GameState *context)
             switch (gEwramData->gameState.language)
             {
             case LANGUAGE_FRENCH:
-                gfx = (void *)sMenuCursorGfxLanguage2;
+                gfx = sMenuCursorGfxLanguage2;
                 break;
             case LANGUAGE_GERMAN:
-                gfx = (void *)sMenuCursorGfxLanguage3;
+                gfx = sMenuCursorGfxLanguage3;
                 break;
             default:
-                gfx = (void *)sMenuCursorGfx;
+                gfx = sMenuCursorGfx;
                 break;
             }
             ObjGfx_Unload(ObjGfx_Find(gfx));
@@ -297,13 +295,13 @@ s32 Shop_Update(struct GameState *context)
             switch (gEwramData->gameState.language)
             {
             case LANGUAGE_FRENCH:
-                bg = (void *)sShopBgMap3;
+                bg = sShopBgMap3;
                 break;
             case LANGUAGE_GERMAN:
-                bg = (void *)sShopBgMap2;
+                bg = sShopBgMap2;
                 break;
             default:
-                bg = (void *)sShopBgMap;
+                bg = sShopBgMap;
                 break;
             }
             BgMap_Setup(1, bg, 0, 0);

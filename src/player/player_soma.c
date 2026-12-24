@@ -81,14 +81,8 @@ static inline void Entity_AddY(struct Entity *entity, s16 dy)
     entity->posY.split.pixel += dy;
 }
 
-extern void (*const sPlayerInitFuncs[])(struct Entity *);
-extern const EntityFunc sPlayerUpdateFuncs[];
-
 s32 Soma_TryAirJump(struct Entity *entity);
 void Soma_TryStartDiveAttack(struct Entity *entity);
-void Soma_UpdateVerticalMovement(struct Entity *entity);
-void Soma_UpdateVerticalMovement(struct Entity *entity);
-void Soma_UpdateVerticalMovement(struct Entity *entity);
 void Soma_UpdateVerticalMovement(struct Entity *entity);
 
 /**

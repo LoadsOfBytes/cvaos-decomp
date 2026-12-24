@@ -886,8 +886,6 @@ void SkillUneUse(struct Entity *entity)
     Anim_Update(entity);
 }
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 /**
  * @brief Child of SkillRedMinotaurUse: orbiting hit box (slot 5, box
  * 0x4040E0E0, timer override 60) placed 80 units along the owner angle

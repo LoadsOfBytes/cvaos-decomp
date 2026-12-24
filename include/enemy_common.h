@@ -17,6 +17,7 @@ extern void Enemy_ResetFromTemplate(struct Entity *entity);
 extern s32 Entity_IsOutsideRoomMap(struct Entity *entity);
 extern void Entity_UpdateBoxes(struct Entity *entity);
 extern void HitEffect_Update(struct Entity *entity);
+extern void Hit_GetContactPoint(struct Entity *a, struct Entity *b, s16 *outX, s16 *outY);
 extern s32 Entity_IsFacingTarget(struct Entity *entity);
 extern s16 Entity_GetTargetDistanceY(struct Entity *entity);
 /* The same function for callers that were compiled without a prototype

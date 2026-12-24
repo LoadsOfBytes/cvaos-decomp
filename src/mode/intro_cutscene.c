@@ -229,12 +229,12 @@ s32 GameModeIntroCutsceneUpdate(void)
         HitBox_ClearAll();
         DMA_COPY_32(3, &gDisplayRegisters.bgCnt[1], saved->bgControlBytes, sizeof(saved->bgControlBytes));
         gIwramData.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
-        BgPalette_Load((u8 *)sIntroCutsceneBgPalette);
-        Gfx_CopyResource((u8 *)sIntroCutsceneGfx, VRAM_BASE + 0x8000, 0);
-        Gfx_CopyResource((u8 *)sIntroCutsceneGfx2, VRAM_BASE + 0xA000, 0);
-        BgMap_Setup(1, (struct BgMapMetadata *)sIntroCutsceneBgMap3, 0, 0x160);
-        BgMap_Setup(2, (struct BgMapMetadata *)sIntroCutsceneBgMap, 0, 0x260);
-        BgMap_Setup(3, (struct BgMapMetadata *)sIntroCutsceneBgMap2, 0, 0xC9);
+        BgPalette_Load(sIntroCutsceneBgPalette);
+        Gfx_CopyResource(sIntroCutsceneGfx, VRAM_BASE + 0x8000, 0);
+        Gfx_CopyResource(sIntroCutsceneGfx2, VRAM_BASE + 0xA000, 0);
+        BgMap_Setup(1, sIntroCutsceneBgMap3, 0, 0x160);
+        BgMap_Setup(2, sIntroCutsceneBgMap, 0, 0x260);
+        BgMap_Setup(3, sIntroCutsceneBgMap2, 0, 0xC9);
         gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
         gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(2, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256);
         gDisplayRegisters.bgCnt[2] = CREATE_BGCNT(2, 30, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
@@ -250,7 +250,7 @@ s32 GameModeIntroCutsceneUpdate(void)
         Text_SetTileBuffer(VRAM_BASE);
         Text12_SetRegion(0, 0, 0x29, 0x15);
         DMA_FILL_32(3, 0, VRAM_BASE, 0x8000);
-        BgPalette_LoadRange((u8 *)sTextBgPalette, 0, 1, 0xF);
+        BgPalette_LoadRange(sTextBgPalette, 0, 1, 0xF);
         Text_SetForegroundColor(8);
         Text_SetBackgroundColor(0);
         Obj_SetBgLayers(0, 0x18, 0x14, 0x1F);
@@ -776,9 +776,9 @@ void IntroCutscene_CreateEntities(struct Entity *entity)
     s32 spriteGfx;
 
     EntityDelete(entity);
-    gfx = ObjGfx_LoadResource((u8 *)sIntroCutsceneGfx3, 0);
-    ObjPalette_LoadRange((u8 *)sIntroCutscenePalette, 0, 4, 0);
-    Sprite_Attach(entity, (u8 *)sIntroCutsceneSpriteSheet, gfx, 0);
+    gfx = ObjGfx_LoadResource(sIntroCutsceneGfx3, 0);
+    ObjPalette_LoadRange(sIntroCutscenePalette, 0, 4, 0);
+    Sprite_Attach(entity, sIntroCutsceneSpriteSheet, gfx, 0);
     entity->animFrame = 0;
     entity->drawFunc = Sprite_DrawEntity;
     entity->posX.split.pixel = 0x78;
@@ -791,24 +791,24 @@ void IntroCutscene_CreateEntities(struct Entity *entity)
     gDisplayRegisters.bgOfs[0].vOfs = entity->ext.introText.startScroll = -0xA4;
 
     rising = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, IntroCutscene_UpdateRisingSprite);
-    spriteGfx = ObjGfx_LoadResource((u8 *)sIntroCutsceneGfx4, 0);
-    Sprite_Attach(rising, (u8 *)sIntroCutsceneSpriteSheet2, spriteGfx, 2);
+    spriteGfx = ObjGfx_LoadResource(sIntroCutsceneGfx4, 0);
+    Sprite_Attach(rising, sIntroCutsceneSpriteSheet2, spriteGfx, 2);
 
     shrinking = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, IntroCutscene_UpdateShrinkingSprite);
-    spriteGfx = ObjGfx_LoadResource((u8 *)sIntroCutsceneGfx4, 0);
-    Sprite_Attach(shrinking, (u8 *)sIntroCutsceneSpriteSheet2, spriteGfx, 3);
+    spriteGfx = ObjGfx_LoadResource(sIntroCutsceneGfx4, 0);
+    Sprite_Attach(shrinking, sIntroCutsceneSpriteSheet2, spriteGfx, 3);
 
     floating = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, IntroCutscene_UpdateFloatingSprite);
-    spriteGfx = ObjGfx_LoadResource((u8 *)sIntroCutsceneGfx4, 0);
-    Sprite_Attach(floating, (u8 *)sIntroCutsceneSpriteSheet2, spriteGfx, 3);
+    spriteGfx = ObjGfx_LoadResource(sIntroCutsceneGfx4, 0);
+    Sprite_Attach(floating, sIntroCutsceneSpriteSheet2, spriteGfx, 3);
 
     drifting = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, IntroCutscene_UpdateDriftingSprite);
-    spriteGfx = ObjGfx_LoadResource((u8 *)sIntroCutsceneGfx4, 0);
-    Sprite_Attach(drifting, (u8 *)sIntroCutsceneSpriteSheet2, spriteGfx, 1);
+    spriteGfx = ObjGfx_LoadResource(sIntroCutsceneGfx4, 0);
+    Sprite_Attach(drifting, sIntroCutsceneSpriteSheet2, spriteGfx, 1);
 
     drifting2 = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, IntroCutscene_UpdateDriftingSprite);
-    spriteGfx = ObjGfx_LoadResource((u8 *)sIntroCutsceneGfx4, 0);
-    Sprite_Attach(drifting2, (u8 *)sIntroCutsceneSpriteSheet2, spriteGfx, 1);
+    spriteGfx = ObjGfx_LoadResource(sIntroCutsceneGfx4, 0);
+    Sprite_Attach(drifting2, sIntroCutsceneSpriteSheet2, spriteGfx, 1);
     drifting2->subState = 1;
 }
 
@@ -822,8 +822,8 @@ struct Entity *IntroCutscene_CreateSprite(EntityFunc updateFunc, u8 palette)
     s32 gfx;
 
     child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, updateFunc);
-    gfx = ObjGfx_LoadResource((u8 *)sIntroCutsceneGfx4, 0);
-    Sprite_Attach(child, (u8 *)sIntroCutsceneSpriteSheet2, gfx, palette);
+    gfx = ObjGfx_LoadResource(sIntroCutsceneGfx4, 0);
+    Sprite_Attach(child, sIntroCutsceneSpriteSheet2, gfx, palette);
     return child;
 }
 
@@ -848,7 +848,7 @@ void IntroCutsceneText_Update(struct Entity *entity)
     }
     if (gEwramData->gameModeUpdateStage > INTRO_CUTSCENE_STAGE_FADE_OUT)
     {
-        ObjGfx_Unload(ObjGfx_Find((u8 *)sIntroCutsceneGfx3));
+        ObjGfx_Unload(ObjGfx_Find(sIntroCutsceneGfx3));
         entity->deleteRequested = 1;
     }
 }

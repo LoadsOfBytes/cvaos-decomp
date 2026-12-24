@@ -44,8 +44,8 @@ void PlayerEffectSetPart_Update(struct Entity *entity)
     switch (entity->state)
     {
     case EFFECT_PART_STATE_INIT:
-        gfx = ObjGfx_Find((u8 *)sCommonObjectGfx);
-        Sprite_Attach(entity, (u8 *)sCommonObjectSpriteSheet, gfx, 6);
+        gfx = ObjGfx_Find(sCommonObjectGfx);
+        Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 6);
         entity->drawFunc = NULL;
         entity->spriteLayer = 0xD;
         Anim_StartIndexed(entity, (u8)entity->ext.playerEffectSet.anim, 0, 0);
@@ -325,8 +325,8 @@ void Effect_UpdatePlayerSurfaceEffect(struct Entity *entity)
             return;
         }
 
-        gfx = ObjGfx_Find((u8 *)sCommonObjectGfx);
-        Sprite_Attach(entity, (u8 *)sCommonObjectSpriteSheet, gfx, 6);
+        gfx = ObjGfx_Find(sCommonObjectGfx);
+        Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 6);
         Anim_StartIndexed(entity, entity->ext.surfaceEffect.anim, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xF;
@@ -351,8 +351,8 @@ void Effect_UpdateFallingDebris(struct Entity *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-        gfx = ObjGfx_Find((u8 *)sCommonObjectGfx);
-        Sprite_Attach(entity, (u8 *)sCommonObjectSpriteSheet, gfx, 6);
+        gfx = ObjGfx_Find(sCommonObjectGfx);
+        Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 6);
         entity->drawFunc = Sprite_DrawEntity;
         Entity_SetAnimFrame(entity, 0x40);
         entity->flipX = RandomNumberGenerator() & 1;
@@ -507,12 +507,12 @@ void PushBlockGroup_Create(struct Entity *entity)
     {
         layout = sPushBlockGroupLayouts.layouts[group];
         count = layout->blockCount;
-        tileSlot = ObjGfx_LoadResource((u8 *)sPushBlockGroupGfx, 0);
-        paletteIndex = ObjPalette_FindOrLoad((void *)sPushBlockGroupPalette);
+        tileSlot = ObjGfx_LoadResource(sPushBlockGroupGfx, 0);
+        paletteIndex = ObjPalette_FindOrLoad(sPushBlockGroupPalette);
         for (i = 0; i < count; i++)
         {
             child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, PushBlock_Update);
-            Sprite_Attach(child, (u8 *)sPushBlockGroupSpriteSheet, tileSlot, (s32)paletteIndex);
+            Sprite_Attach(child, sPushBlockGroupSpriteSheet, tileSlot, (s32)paletteIndex);
             child->animFrame = 0;
             child->drawFunc = Sprite_DrawEntity;
             child->scrollWithBg = 1;

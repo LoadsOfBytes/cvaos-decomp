@@ -395,7 +395,7 @@ union EntityAccelY {
 };
 
 /*
- * Hit system (Hit_*, HitBox_*, engine/hitbox.c .. engine/hitbox.c).
+ * Hit system (Hit_*, HitBox_*, engine/hitbox.c).
  *
  * Every entity that takes part in collisions has an attack box and a body
  * box in gEntityBoxes[hit.boxSlot] (set per animation step, see AnimScript
@@ -406,8 +406,12 @@ union EntityAccelY {
  * invulnerability frames. The overlap rectangle of the last check is
  * gEwramData->hitRect*. Callbacks: onHit(self, other, result) on the
  * attacker, onHurt(self, other, result) on the entity that was hit.
- * entity_hit.h has the same block as struct HitInfo with typed callbacks.
+ * struct HitResult is defined in entity_hit.h.
  */
+struct Entity;
+struct HitResult;
+typedef void (*HitCallback)(struct Entity *self, struct Entity *other, struct HitResult *res);
+
 struct EntityHit {
     /* 0x00554 */ u8 type; /* attack type, indexes sHitTimers */
     /* 0x00555 */ u8 noContactDamage; /* nonzero: only the attack box hurts */
@@ -417,8 +421,8 @@ struct EntityHit {
     /* 0x0055B */ u8 pad_55B;
     /* 0x0055C */ u8 hitTimer[3]; /* frames until hitBy[i] is cleared */
     /* 0x0055F */ u8 pad_55F;
-    /* 0x00560 */ void *onHit; /* HitCallback, see entity_hit.h */
-    /* 0x00564 */ void *onHurt; /* HitCallback */
+    /* 0x00560 */ HitCallback onHit; /* called on the attacker */
+    /* 0x00564 */ HitCallback onHurt; /* called on the entity that was hit */
 };
 
 /*

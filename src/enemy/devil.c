@@ -27,6 +27,7 @@
 #include "constants/joint_poses.h"
 #include "constants/attack_attributes.h"
 #include "macros.h"
+#include <string.h>
 
 /* States of DevilPart (entity->state). */
 enum {
@@ -80,8 +81,6 @@ static inline void Devil_SetTargetX(struct Entity *entity, struct BgLayerState *
 {
     entity->ext.devil.targetX = Target_GetX(entity) + (bg->xPos.whole + offset);
 }
-
-extern void *memcpy(void *dst, const void *src, unsigned long size);
 
 void Devil_UpdateApproach(struct Entity *entity);
 void Devil_UpdateAttack(struct Entity *entity);

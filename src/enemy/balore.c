@@ -1266,7 +1266,7 @@ void BaloreSpark_Update(struct Entity *entity)
     switch (entity->state)
     {
     case BALORE_SPARK_STATE_INIT:
-        entity->basePalette = ObjPalette_FindOrLoadVariant((void *)sBalorePalette, 0x10);
+        entity->basePalette = ObjPalette_FindOrLoadVariant(sBalorePalette, 0x10);
         Sprite_Attach(entity, (void *)&sBaloreSpriteSheet, parent->ext.balore.gfx, entity->basePalette);
         entity->drawFunc = Sprite_DrawEntity;
         Anim_StartIndexed(entity, 0x33, 2, 0);
@@ -1375,7 +1375,7 @@ void BaloreEmitter_Update(struct Entity *entity)
         entity->affineIndex = slot;
         entity->affine = 1;
         entity->spriteLayer = 0x14;
-        entity->basePalette = ObjPalette_FindOrLoadVariant((void *)sBalorePalette, 0x10);
+        entity->basePalette = ObjPalette_FindOrLoadVariant(sBalorePalette, 0x10);
         Sprite_Attach(entity, (void *)&sBaloreSpriteSheet, parent->ext.balore.gfx, entity->basePalette);
         entity->drawFunc = BaloreEmitter_Draw;
         Anim_StartIndexed(entity, 0x32, 2, 0);
@@ -1887,7 +1887,7 @@ void BaloreIntroPiece_Update(struct Entity *entity)
     switch (entity->state)
     {
     case BALORE_INTRO_PIECE_STATE_INIT:
-        Sprite_Attach(entity, (void *)sBaloreSpriteSheet2, parent->ext.balore.gfx, parent->basePalette);
+        Sprite_Attach(entity, sBaloreSpriteSheet2, parent->ext.balore.gfx, parent->basePalette);
         Anim_StartIndexed(entity, 1, 2, 1);
         entity->animTimer = RandomNumberGenerator() & 7;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1990,7 +1990,7 @@ void BaloreIntroPart_Update(struct Entity *entity)
     switch (entity->state)
     {
     case BALORE_INTRO_PART_STATE_INIT:
-        Sprite_Attach(entity, (void *)sBaloreSpriteSheet2, parent->ext.balore.gfx, parent->basePalette);
+        Sprite_Attach(entity, sBaloreSpriteSheet2, parent->ext.balore.gfx, parent->basePalette);
         Anim_StartIndexed(entity, 3, 2, 0);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0x1A;

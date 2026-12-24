@@ -25,18 +25,9 @@
 #include "constants/equipment.h"
 #include "constants/soul_ids.h"
 #include "constants/text_ids.h"
+#include <string.h>
 
 void PlaySong(u32 song);
-extern const struct ArmorInfo sArmorInfo[];
-extern const struct ConsumableInfo sConsumableInfo[];
-extern const struct WeaponInfo sWeaponInfo[];
-extern void *memset(void *dst, int value, unsigned long size);
-void PlaySong(u32 song);
-
-u32 Inventory_GetOwnedCount(s32 category, s32 index);
-u32 Inventory_GetOwnedCount(s32 category, s32 index);
-u32 Inventory_GetOwnedCount(s32 category, s32 index);
-u32 Inventory_GetOwnedCount(s32 category, s32 index);
 u32 Inventory_GetOwnedCount(s32 category, s32 index);
 
 /* States of ShopMenu (entity->state). */

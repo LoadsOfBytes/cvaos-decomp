@@ -126,7 +126,7 @@ void HeadStackEffect_UpdateEmitter(struct Entity *entity)
             return;
         }
         entity->palette = 6;
-        Anim_StartIndexed(entity, 6, 0, 0);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 9;
         entity->state++;
     }
@@ -220,7 +220,7 @@ void HeadStackEffect_UpdateAttack(struct Entity *entity)
             return;
         }
     }
-        Anim_StartIndexed(entity, 4, 0, 0);
+        Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 9;
         entity->objMode = 1;
         if (owner->ext.headStack.type != 0)
@@ -273,7 +273,7 @@ void HeadStackProjectile_Update(struct Entity *entity)
             return;
         }
     }
-        Anim_StartIndexed(entity, 5, 0, 1);
+        Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 9;
         Entity_PlaceRelativeToCopy(entity, owner, -8, -12);
         entity->velX.whole = -Q16(2);
@@ -333,13 +333,13 @@ void HeadStackSegment_UpdateAttack(struct Entity *entity)
     switch (entity->subState)
     {
     case HEAD_STACK_ATTACK_START:
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = HEAD_STACK_ATTACK_OPEN;
         return;
     case HEAD_STACK_ATTACK_OPEN:
         if (!(entity->animFlags & ANIM_FLAG_FINISHED))
             break;
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         if (!(entity->ext.headStack.level & 1))
         {
             entity->subState = HEAD_STACK_ATTACK_BITE;
@@ -427,12 +427,12 @@ void HeadStackSegment_UpdateAttack(struct Entity *entity)
 
         if (entity->flipX != dx)
         {
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = HEAD_STACK_ATTACK_TURN;
         }
         else
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = HEAD_STACK_ATTACK_COOLDOWN;
             entity->timer = 0x80;
         }
@@ -444,7 +444,7 @@ void HeadStackSegment_UpdateAttack(struct Entity *entity)
             entity->state = HEAD_STACK_SEGMENT_STATE_WAIT;
             entity->stage = 0;
             entity->subState = 0;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case HEAD_STACK_ATTACK_COOLDOWN:
@@ -671,7 +671,7 @@ void HeadStack_Create(struct Entity *entity, s32 type)
         }
         child->enemyId = entity->enemyId;
         Enemy_ResetFromTemplate(child);
-        Anim_StartIndexed(child, 0, 0, 1);
+        Anim_StartIndexed(child, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(child);
         child->flipX = entity->flipX;
         entity->flipX ^= 1;
@@ -761,7 +761,7 @@ void HeadStackSegment_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief B3EB0 | Player_ApplyContactDamage with (attack, 2, 0, 1) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 2, 0, 1) at the entity
  * position.
  */
 void HeadStackProjectile_DamagePlayerOnContact(struct Entity *entity)
@@ -798,7 +798,7 @@ void HeadStackDebris_Update(struct Entity *entity)
 }
 
 /**
- * @brief B3F1C | Bone Pillar create: HeadStack_Create variant 0.
+ * @brief Bone Pillar create: HeadStack_Create variant 0.
  */
 void EnemyBonePillarCreate(struct Entity *entity)
 {
@@ -806,7 +806,7 @@ void EnemyBonePillarCreate(struct Entity *entity)
 }
 
 /**
- * @brief B3F28 | Bone Pillar update.
+ * @brief Bone Pillar update.
  */
 void EnemyBonePillarUpdate(struct Entity *entity)
 {
@@ -814,7 +814,7 @@ void EnemyBonePillarUpdate(struct Entity *entity)
 }
 
 /**
- * @brief B3F34 | Fish Head create: HeadStack_Create variant 1.
+ * @brief Fish Head create: HeadStack_Create variant 1.
  */
 void EnemyFishHeadCreate(struct Entity *entity)
 {
@@ -822,7 +822,7 @@ void EnemyFishHeadCreate(struct Entity *entity)
 }
 
 /**
- * @brief B3F40 | Fish Head update: same as Bone Pillar.
+ * @brief Fish Head update: same as Bone Pillar.
  */
 void EnemyFishHeadUpdate(struct Entity *entity)
 {

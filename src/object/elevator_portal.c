@@ -223,7 +223,7 @@ void ChaoticRealmVortexEffect_Update(struct Entity *entity)
         anim = (struct AnimScript *)sChaoticRealmVortexEffectAnimScript;
         if (variant == 0)
             anim = (struct AnimScript *)sChaoticRealmVortexEffectAnimScriptVariant0;
-        Anim_Start(entity, anim, 0, 0);
+        Anim_Start(entity, anim, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0x11 - entity->subState;
         entity->scrollWithBg = 1;
         entity->state++;
@@ -359,7 +359,7 @@ void ChaoticRealmVortexUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 52F6C | Object 0x16 create: load the graphics, palette
+ * @brief Object 0x16 create: load the graphics, palette
  * sChaoticRealmVortexPaletteAnim, layer 0x12, scale = 0xF00, angle = 0,
  * spin = 0x40, timer = 0x100.
  */
@@ -395,14 +395,14 @@ void ElevatorOverlay_Update(struct Entity *entity)
         if (owner->state == ELEVATOR_STATE_START)
         {
             entity->hidden = 0;
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->state = ELEVATOR_STATE_START;
         }
         break;
     case ELEVATOR_STATE_START:
         if (owner->state == ELEVATOR_STATE_ARRIVED)
         {
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->state = ELEVATOR_STATE_MOVE;
         }
         break;
@@ -438,7 +438,7 @@ void ElevatorCreate(struct Entity *entity)
         return;
     }
     entity->spriteLayer = 0x11;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     y = GetEntityRoomYPositionInteger(gEwramData->playerState.player);
     for (i = 0; i <= 2; i++)
@@ -462,7 +462,7 @@ void ElevatorCreate(struct Entity *entity)
             EntityDelete(e);
             return;
         }
-        Anim_StartIndexed(e, 1, 0, 1);
+        Anim_StartIndexed(e, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(e);
         ENTITY_OWNER(e) = entity;
         e->scrollWithBg = 1;
@@ -480,7 +480,7 @@ void ElevatorCreate(struct Entity *entity)
             EntityDelete(e);
             return;
         }
-        Anim_StartIndexed(e, 3, 0, 0);
+        Anim_StartIndexed(e, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(e);
         ENTITY_OWNER(e) = entity;
         e->scrollWithBg = 1;
@@ -630,12 +630,12 @@ void ElevatorUpdate(struct Entity *entity)
         break;
     }
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
 }
 
 /**
- * @brief 53540 | Whether the point (x, y) lies on top of entity (within
+ * @brief Whether the point (x, y) lies on top of entity (within
  * -0x40..0x40 horizontally of its screen position and up to 0x10 below
  * its top edge y - 0x18, using the integer part of velY): the depth below
  * the edge, else 0.
@@ -661,7 +661,7 @@ s32 Elevator_CeilingCorrection(struct Entity *entity, s16 x, s16 y)
 }
 
 /**
- * @brief 535A0 | As Elevator_CeilingCorrection with the next 16.16 y position
+ * @brief As Elevator_CeilingCorrection with the next 16.16 y position
  * (posY + velY + camera) and the edge 0x1F above it; returns minus the offset.
  */
 s32 Elevator_FloorCorrection(struct Entity *entity, s16 x, s16 y)
@@ -720,7 +720,7 @@ void ElevatorEffect_Update(struct Entity *entity)
             return;
         }
         entity->spriteLayer = 0x11;
-        Anim_StartIndexed(entity, entity->subState, 0, 1);
+        Anim_StartIndexed(entity, entity->subState, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state++;
     }
     Anim_Update(entity);
@@ -828,7 +828,7 @@ void BreakableCoinContainerCreate(struct Entity *entity)
         return;
     }
     entity->spriteLayer = 0x14;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Hit_Enable(entity, 0, NULL, BreakableCoinContainer_OnHit);
     entity->hit.flags |= HIT_NO_ATTACK;
@@ -838,7 +838,7 @@ void BreakableCoinContainerCreate(struct Entity *entity)
 }
 
 /**
- * @brief 53968 | Breakable object (object 0x18): hidden off screen; when hit
+ * @brief Breakable object (object 0x18): hidden off screen; when hit
  * (Hit_CheckWithPlayer flags 0x1E) it breaks
  * (BreakableCoinContainer_SpawnDebris, sound 0xA2) and drops up to eight coins
  * (Pickup_CreateGold, Soma only; Julius gets Pickup_CreateMana), then smokes

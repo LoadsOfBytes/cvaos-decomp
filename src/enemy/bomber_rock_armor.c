@@ -75,7 +75,7 @@ enum {
 };
 
 /**
- * @brief B243C | Bouncing boss projectile (like RockArmorRock_Update): arcs
+ * @brief Bouncing boss projectile (like RockArmorRock_Update): arcs
  * towards the player leaving BomberArmorBombTrail_Update trails every fourth
  * frame, halves and reverses its arc on wall hits, explodes
  * (Effect_SpawnParticleTemplateList) 16 frames after landing or when its HP
@@ -106,7 +106,7 @@ void BomberArmorBomb_Update(struct Entity *entity)
             EntityDelete(entity);
             return;
         }
-        Anim_StartIndexed(entity, 3, 0, 1);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 0x13;
         Hit_Enable(entity, 8, BomberArmorBomb_DamagePlayerOnContact, ArmorProjectile_OnHit);
         HitBox_SetAttackRaw(entity, HITBOX(-24, -24, 48, 48));
@@ -165,7 +165,7 @@ void BomberArmorBomb_Update(struct Entity *entity)
 }
 
 /**
- * @brief B264C | Debris piece (file 0x080B243C): graphics
+ * @brief Debris piece (file 0x080B243C): graphics
  * sBomberArmorRockArmorGfx / sBomberArmorRockArmorPalette /
  * sRockArmorSpriteSheet (palette 1, deleted when they cannot be loaded), random
  * animation 4..6, random velX -0x4000..0xC000 mirrored by the facing and velY
@@ -189,7 +189,7 @@ void RockArmorRockPiece_Update(struct Entity *entity)
         r = RandomNumberGenerator() & 3;
         if (r > 2)
             r = 2;
-        Anim_StartIndexed(entity, r + 4, 0, 1);
+        Anim_StartIndexed(entity, r + 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         vx = RandomSigned(0x10000) - 0x4000;
         entity->velX.whole = vx;
@@ -223,7 +223,7 @@ void RockArmorRockPiece_Update(struct Entity *entity)
 }
 
 /**
- * @brief B2798 | Thrown boss projectile: load its graphics (deleted when
+ * @brief Thrown boss projectile: load its graphics (deleted when
  * that fails), hit box HITBOX(-16, -16, 32, 32), arc towards the player via Entity_Walk;
  * on landing or when its HP runs out burst into eight RockArmorRockPiece_Update pieces.
  * Frozen while timeStopTimer is set; deleted when far outside the screen.
@@ -250,7 +250,7 @@ void RockArmorRock_Update(struct Entity *entity)
             EntityDelete(entity);
             return;
         }
-        Anim_StartIndexed(entity, 3, 0, 1);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->spriteLayer = 0x13;
         Hit_Enable(entity, 10, RockArmorRock_DamagePlayerOnContact, ArmorProjectile_OnHit);
@@ -348,7 +348,7 @@ void BomberArmor_UpdateAttack(struct Entity *entity)
     switch (entity->subState)
     {
     case BOMBER_ARMOR_ATTACK_START:
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = BOMBER_ARMOR_ATTACK_THROW;
         break;
     case BOMBER_ARMOR_ATTACK_THROW:
@@ -372,7 +372,7 @@ void BomberArmor_UpdateAttack(struct Entity *entity)
         {
             if (CanAttack(entity, 99))
             {
-                Anim_StartIndexed(entity, 0, 0, 0);
+                Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->subState = BOMBER_ARMOR_ATTACK_RETREAT;
             }
             else
@@ -394,7 +394,7 @@ void BomberArmor_UpdateAttack(struct Entity *entity)
         entity->state = BOMBER_ROCK_ARMOR_STATE_WALK;
         entity->stage = 0;
         entity->subState = 0;
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         break;
     }
 }
@@ -404,7 +404,7 @@ void RockArmor_UpdateAttack(struct Entity *entity)
     switch (entity->subState)
     {
     case ROCK_ARMOR_ATTACK_START:
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = ROCK_ARMOR_ATTACK_THROW;
         break;
     case ROCK_ARMOR_ATTACK_THROW:
@@ -436,7 +436,7 @@ void RockArmor_UpdateAttack(struct Entity *entity)
         entity->state = BOMBER_ROCK_ARMOR_STATE_WALK;
         entity->stage = 0;
         entity->subState = 0;
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         break;
     }
 }
@@ -447,7 +447,7 @@ s32 BomberRockArmor_UpdateDeath(struct Entity *entity)
     switch (state)
     {
     case STEP_START:
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = STEP_RUN;
         entity->velY.whole = -Q16(40);
         entity->velX.whole = state;
@@ -499,7 +499,7 @@ void EnemyBomberArmorCreate(struct Entity *entity)
     }
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 0x13;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -523,7 +523,7 @@ void EnemyRockArmorCreate(struct Entity *entity)
     }
     entity->spriteLayer = 0x13;
     Enemy_ResetFromTemplate(entity);
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -538,7 +538,7 @@ void EnemyRockArmorCreate(struct Entity *entity)
 }
 
 /**
- * @brief B2F10 | Same as AxeArmor_OnHit.
+ * @brief Same as AxeArmor_OnHit.
  */
 void BomberRockArmor_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
@@ -554,7 +554,7 @@ void BomberRockArmor_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief B2F5C | Clear the HP.
+ * @brief Clear the HP.
  */
 void ArmorProjectile_OnHit(struct Entity *entity)
 {
@@ -562,7 +562,7 @@ void ArmorProjectile_OnHit(struct Entity *entity)
 }
 
 /**
- * @brief B2F64 | Same as HeadStackProjectile_DamagePlayerOnContact.
+ * @brief Same as HeadStackProjectile_DamagePlayerOnContact.
  */
 void BomberArmorBomb_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -578,7 +578,7 @@ void BomberArmorBomb_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief B2F94 | Same as DeathPillar_DamagePlayerOnContact.
+ * @brief Same as DeathPillar_DamagePlayerOnContact.
  */
 void RockArmorRock_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -594,7 +594,7 @@ void RockArmorRock_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief B2FC4 | One-shot effect: OBJ_STATE_INIT loads graphics (deleting the entity
+ * @brief One-shot effect: OBJ_STATE_INIT loads graphics (deleting the entity
  * on failure), starts animation 4 and sets spriteLayer = 0x12 and scrollWithBg.
  * Every frame deleteRequested is set once the animation returns 3.
  */
@@ -607,7 +607,7 @@ void BomberArmorBombTrail_Update(struct Entity *entity)
             EntityDelete(entity);
             return;
         }
-        Anim_StartIndexed(entity, 4, 0, 0);
+        Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0x12;
         entity->scrollWithBg = 1;
         entity->state++;
@@ -617,7 +617,7 @@ void BomberArmorBombTrail_Update(struct Entity *entity)
 }
 
 /**
- * @brief B3040 | Same as EnemyAxeArmorUpdate.
+ * @brief Same as EnemyAxeArmorUpdate.
  */
 void EnemyBomberArmorUpdate(struct Entity *entity)
 {

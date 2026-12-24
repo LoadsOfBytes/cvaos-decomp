@@ -90,7 +90,7 @@ enum {
 };
 
 /**
- * @brief 72768 | Manticore update (pattern of EnemyKillerFishUpdate): wake when
+ * @brief Manticore update (pattern of EnemyKillerFishUpdate): wake when
  * on screen (Player_TrackEntity), hidden more than 0x20 px above or
  * 0xF0 px below the screen, MANTICORE_STATE_WALK / _ATTACK (Manticore_UpdateWalk /
  * Manticore_UpdateAttack), _FRAGMENT_DEATH (Enemy_UpdateFragmentDeath), _ANIM_ONLY; contact tests for itself and its tail part (tailTip) except while
@@ -145,7 +145,7 @@ void EnemyManticoreUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 72854 | Manticore create: the boss version (spawnParam0) is deleted
+ * @brief Manticore create: the boss version (spawnParam0) is deleted
  * once beaten (BOSS_DEFEATED_MANTICORE) unless in the boss rush mode
  * bossRushMode, where it gets +1000 HP and +20 to attack; palette 0x11; the
  * tail head Manticore_CreateTailTip (tailTip) and six segments
@@ -169,7 +169,7 @@ void EnemyManticoreCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 0x11;
@@ -254,7 +254,7 @@ void Manticore_UpdateWalk(struct Entity *entity)
         if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x78), (s16)(entity->posY.split.pixel - 0x28), 0xF0, 0x50) || Enemy_IsDamaged(entity))
         {
             entity->subState++;
-            Anim_Start(entity, (struct AnimScript *)sManticoreWalkAnimScript, 0, 1);
+            Anim_Start(entity, (struct AnimScript *)sManticoreWalkAnimScript, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->animStep = 9;
             entity->timer = 0x64;
             entity->velY.whole = Q16(2);
@@ -271,7 +271,7 @@ void Manticore_UpdateWalk(struct Entity *entity)
         if (Tile_Classify((s16)(bg->xPos.split.pixel + entity->posX.split.pixel + dx), (s16)(bg->yPos.split.pixel + entity->posY.split.pixel)))
         {
             entity->subState = MANTICORE_WALK_TURN_AND_WALK;
-            Anim_StartIndexed(entity, 8, 0, 0);
+            Anim_StartIndexed(entity, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->animDone = 0;
             entity->timer = 0;
             break;
@@ -294,7 +294,7 @@ void Manticore_UpdateWalk(struct Entity *entity)
             if (entity->flipX != Entity_IsTargetRight(entity))
             {
                 entity->subState = MANTICORE_WALK_TURN;
-                Anim_StartIndexed(entity, 8, 0, 0);
+                Anim_StartIndexed(entity, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->animDone = 0;
                 entity->timer = 0;
                 break;
@@ -339,20 +339,20 @@ void Manticore_UpdateWalk(struct Entity *entity)
         if (EntityIsOutsideScreen(entity, 4))
         {
             entity->subState = MANTICORE_WALK_STAND;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case MANTICORE_WALK_STAND:
         if (entity->flipX != Entity_IsTargetRight(entity))
         {
             entity->subState = MANTICORE_WALK_TURN;
-            Anim_StartIndexed(entity, 8, 0, 0);
+            Anim_StartIndexed(entity, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->animDone = 0;
             entity->timer = 0;
             break;
         }
         entity->subState = MANTICORE_WALK_WALK;
-        Anim_Start(entity, (struct AnimScript *)sManticoreWalkAnimScript, 0, 1);
+        Anim_Start(entity, (struct AnimScript *)sManticoreWalkAnimScript, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->animStep = 9;
         entity->timer = 0x64;
         dx = 0x20000;
@@ -366,7 +366,7 @@ void Manticore_UpdateWalk(struct Entity *entity)
         {
             entity->flipX ^= 1;
             entity->subState = MANTICORE_WALK_STAND;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case MANTICORE_WALK_TURN_AND_WALK:
@@ -375,7 +375,7 @@ void Manticore_UpdateWalk(struct Entity *entity)
         {
             entity->flipX ^= 1;
             entity->subState = MANTICORE_WALK_WALK;
-            Anim_Start(entity, (struct AnimScript *)sManticoreWalkAnimScript, 0, 1);
+            Anim_Start(entity, (struct AnimScript *)sManticoreWalkAnimScript, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->velY.whole = Q16(2);
             entity->velX.whole = 0;
         }
@@ -404,7 +404,7 @@ void Manticore_UpdateAttack(struct Entity *entity)
     switch (entity->subState)
     {
     case MANTICORE_ATTACK_STING:
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         parent->ext.manticoreTail.step = 0;
         break;
@@ -423,7 +423,7 @@ void Manticore_UpdateAttack(struct Entity *entity)
     case MANTICORE_ATTACK_STING_STRIKE:
         if (parent->ext.manticoreTail.step <= 4)
             break;
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         entity->animDone = 0;
         entity->timer = 0;
@@ -433,10 +433,10 @@ void Manticore_UpdateAttack(struct Entity *entity)
             break;
         entity->state = MANTICORE_STATE_WALK;
         entity->subState = MANTICORE_WALK_STAND;
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         break;
     case MANTICORE_ATTACK_BREATH:
-        Anim_StartIndexed(entity, 4, 0, 0);
+        Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         parent->ext.manticoreTail.step = 0;
         entity->timer = 0;
@@ -458,7 +458,7 @@ void Manticore_UpdateAttack(struct Entity *entity)
         {
             if ((s8)++entity->ext.manticore.shotCount < (s8)entity->ext.manticore.shotTotal)
             {
-                Anim_StartIndexed(entity, 4, 0, 0);
+                Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->animTimer = 0;
                 entity->animStep = 2;
             }
@@ -474,13 +474,13 @@ void Manticore_UpdateAttack(struct Entity *entity)
             break;
         entity->state = MANTICORE_STATE_WALK;
         entity->subState = MANTICORE_WALK_STAND;
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         break;
     }
 }
 
 /**
- * @brief 72F40 | Enemy damage callback: subtract the damage from HP, flash
+ * @brief Enemy damage callback: subtract the damage from HP, flash
  * (hitFlashTimer = 8); at 0 HP: Enemy_DropRewards, song 0x72, death animation 7
  * with palette basePalette, state MANTICORE_STATE_FRAGMENT_DEATH for 40 frames; with a drop id (spawnParam0)
  * spawn BossDefeatEffect_Spawn and the item BossRecoveryPickup_Spawn (id 10) at
@@ -497,7 +497,7 @@ void Manticore_OnDamaged(struct Entity *entity, struct Entity *attacker, u16 *hi
         return;
     Enemy_DropRewards(entity);
     PlaySong(0x72);
-    Anim_StartIndexed(entity, 7, 0, 0);
+    Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     entity->palette = entity->basePalette;
     entity->timer = 0x28;
     entity->state = MANTICORE_STATE_FRAGMENT_DEATH;
@@ -1056,7 +1056,7 @@ void ManticoreTail_UpdateSwing(struct Entity *e)
 }
 
 /**
- * @brief 73B54 | Create a shot ManticoreShot_Update of the Manticore code
+ * @brief Create a shot ManticoreShot_Update of the Manticore code
  * (0x08073xxx): set up by ManticoreShot_LoadGraphics (deleted when that fails,
  * but still initialised afterwards as in the original) and
  * ManticoreShot_EnableHitBoxes, layer one below the owner (ENTITY_CREATOR), 44 px in
@@ -1113,7 +1113,7 @@ void ManticoreShot_Update(struct Entity *entity)
         if (entity->timer++ > 15)
         {
             entity->state++;
-            Anim_StartIndexed(entity, 6, 0, 1);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->hit.flags &= ~HIT_NO_DAMAGE;
             entity->hit.flags &= ~HIT_NO_ATTACK;
             entity->hidden = 0;
@@ -1170,7 +1170,7 @@ void Manticore_SpawnShotFlash(struct Entity *owner)
     entity->posY.split.pixel = owner->posY.split.pixel - 0xF;
     graphics = ObjGfx_Find(sManticoreGfx);
     Sprite_Attach(entity, sManticoreSpriteSheet, graphics, owner->basePalette);
-    Anim_StartIndexed(entity, 5, 0, 0);
+    Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(entity);
     entity->scrollWithBg = 1;
     entity->drawFunc = Sprite_DrawEntity;
@@ -1210,7 +1210,7 @@ void ManticoreTail_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 73EE8 | A part was hit: compute the damage for the parent
+ * @brief A part was hit: compute the damage for the parent
  * (owner) as if it stood at the part's position, show it on the part
  * (Entity_ShowDamage) and pass the hit on to the parent (Manticore_OnDamaged).
  */
@@ -1233,7 +1233,7 @@ void ManticoreTail_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hi
 }
 
 /**
- * @brief 73F54 | Give shot Manticore's graphics (palette row of entity),
+ * @brief Give shot Manticore's graphics (palette row of entity),
  * animation 6; 0 when no graphics slot is free.
  */
 s32 ManticoreShot_LoadGraphics(struct Entity *entity, struct Entity *shot)
@@ -1243,14 +1243,14 @@ s32 ManticoreShot_LoadGraphics(struct Entity *entity, struct Entity *shot)
     if (gfx < 0)
         return 0;
     Sprite_Attach(shot, sManticoreSpriteSheet, gfx, entity->basePalette);
-    Anim_StartIndexed(shot, 6, 0, 0);
+    Anim_StartIndexed(shot, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(shot);
     shot->drawFunc = Sprite_DrawEntity;
     return 1;
 }
 
 /**
- * @brief 73FA4 | Register the hit box (contact
+ * @brief Register the hit box (contact
  * ManticoreShot_DamagePlayerOnContact, hit ManticoreShot_OnHit) of size
  * 0x1818F4F4.
  */
@@ -1264,7 +1264,7 @@ void ManticoreShot_EnableHitBoxes(struct Entity *entity)
 }
 
 /**
- * @brief 73FE4 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1), then go
+ * @brief Contact: Player_ApplyContactDamage(attack, 2, 0, 1), then go
  * to MANTICORE_SHOT_STATE_BURST with sound 0x76.
  */
 void ManticoreShot_DamagePlayerOnContact(struct Entity *entity)
@@ -1285,7 +1285,7 @@ void ManticoreShot_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 74028 | Hit: hit effect, then go to MANTICORE_SHOT_STATE_BURST with sound 0x76.
+ * @brief Hit: hit effect, then go to MANTICORE_SHOT_STATE_BURST with sound 0x76.
  */
 void ManticoreShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
@@ -1297,7 +1297,7 @@ void ManticoreShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 74048 | Delete the entity when animDone is set, else animate
+ * @brief Delete the entity when animDone is set, else animate
  * (same as Chaos2Effect_Update).
  */
 void ManticoreEffect_Update(struct Entity *entity)
@@ -1309,7 +1309,7 @@ void ManticoreEffect_Update(struct Entity *entity)
 }
 
 /**
- * @brief 7406C | Load the graphics of Manticore; 0 when no slot is free.
+ * @brief Load the graphics of Manticore; 0 when no slot is free.
  */
 u8 Manticore_LoadGraphics(struct Entity *entity)
 {
@@ -1324,7 +1324,7 @@ u8 Manticore_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 740B8 | Player_ApplyContactDamage with (attack / 2, 0, 0, 0) at the
+ * @brief Player_ApplyContactDamage with (attack / 2, 0, 0, 0) at the
  * entity position.
  */
 void Manticore_DamagePlayerOnContact(struct Entity *entity)
@@ -1341,7 +1341,7 @@ void Manticore_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 740E8 | Hit: damage from hit, damage number, then Manticore_OnDamaged.
+ * @brief Hit: damage from hit, damage number, then Manticore_OnDamaged.
  */
 void Manticore_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 {

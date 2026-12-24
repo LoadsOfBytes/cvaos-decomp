@@ -156,7 +156,7 @@ void EnemyBelmontCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 1, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->spriteLayer = 17;
     entity->enemyFlags |= ENEMY_FLAG_TARGET_PLAYER;
@@ -310,7 +310,7 @@ void Belmont_UpdateSceneBoundary(struct Entity *entity)
             return;
         }
         if (entity->animScriptIndex != 4)
-            Anim_StartIndexed(entity, 4, 1, 0);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->spriteLayer = 17;
         entity->subState++;
@@ -434,7 +434,7 @@ void Belmont_UpdateCombat(struct Entity *entity)
         if (entity->ext.belmont.cooldown != 0)
             entity->ext.belmont.cooldown--;
         if (entity->animScriptIndex != 1)
-            Anim_StartIndexed(entity, 1, 1, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
         if (!(Entity_TryWalk(entity, 0x20000, 0x200000, 0x40000, 0) & 4))
             entity->posY.whole += entity->velY.whole;
         if ((s16)entity->hp < (u16)((u32)sEnemyData[entity->enemyId].hp / 3))
@@ -597,12 +597,12 @@ void Belmont_UpdateMeleeAttack(struct Entity *entity)
         if (Player_GetFocusedActionFlags() & PLAYER_ACTION_CROUCHING)
         {
             if (entity->animScriptIndex != 6)
-                Anim_StartIndexed(entity, 6, 1, 0);
+                Anim_StartIndexed(entity, 6, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
         }
         else
         {
             if (entity->animScriptIndex != 5)
-                Anim_StartIndexed(entity, 5, 1, 0);
+                Anim_StartIndexed(entity, 5, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
         }
         entity->subState++;
         entity->stage = 0;
@@ -668,7 +668,7 @@ void Belmont_UpdateJumpAttack(struct Entity *entity)
         entity->subState++;
         entity->stage = 0;
         if (entity->animScriptIndex != 3)
-            Anim_StartIndexed(entity, 3, 1, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
         break;
     }
     case BELMONT_JUMP_RISE:
@@ -687,7 +687,7 @@ void Belmont_UpdateJumpAttack(struct Entity *entity)
         if (entity->stage == 0)
         {
             if (entity->animScriptIndex != 16)
-                Anim_StartIndexed(entity, 16, 1, 0);
+                Anim_StartIndexed(entity, 16, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
             Anim_Update(entity);
             entity->timer = 4;
             entity->stage++;
@@ -711,7 +711,7 @@ void Belmont_UpdateJumpAttack(struct Entity *entity)
                     }
                     entity->attack = 80;
                     if (entity->animScriptIndex != 9)
-                        Anim_StartIndexed(entity, 9, 1, 0);
+                        Anim_StartIndexed(entity, 9, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
                     PlaySong(0x1EC);
                     Anim_Update(entity);
                     Afterimage_Create(entity, 28, 5, 2);
@@ -720,7 +720,7 @@ void Belmont_UpdateJumpAttack(struct Entity *entity)
                 else
                 {
                     if (entity->animScriptIndex != 17)
-                        Anim_StartIndexed(entity, 17, 1, 0);
+                        Anim_StartIndexed(entity, 17, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
                     Anim_Update(entity);
                 }
                 entity->subState++;
@@ -755,7 +755,7 @@ void Belmont_UpdateJumpAttack(struct Entity *entity)
             entity->stage++;
         case BELMONT_JUMP_ATTACK_RISE_START:
             if (entity->animScriptIndex != 4)
-                Anim_StartIndexed(entity, 4, 1, 0);
+                Anim_StartIndexed(entity, 4, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
             entity->stage++;
             entity->timer = 16;
         case BELMONT_JUMP_ATTACK_RISE_RUN:
@@ -789,7 +789,7 @@ void Belmont_UpdateJumpAttack(struct Entity *entity)
             entity->accelY.whole = 0x1800;
             entity->velY.whole = entity->accelY.whole * -35;
             if (entity->animScriptIndex != 3)
-                Anim_StartIndexed(entity, 3, 1, 0);
+                Anim_StartIndexed(entity, 3, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
             entity->stage++;
         }
         collision = Entity_MoveWithCollisionProfile(entity, sBelmontMoveProfile, 4, 0);
@@ -832,7 +832,7 @@ void Belmont_UpdateJumpAttack(struct Entity *entity)
             {
             case STEP_START:
                 if (entity->animScriptIndex != 5)
-                    Anim_StartIndexed(entity, 5, 1, 0);
+                    Anim_StartIndexed(entity, 5, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
                 entity->stage++;
                 break;
             case STEP_RUN:
@@ -852,7 +852,7 @@ void Belmont_UpdateJumpAttack(struct Entity *entity)
                     else
                     {
                         if (entity->animScriptIndex != 17)
-                            Anim_StartIndexed(entity, 17, 1, 0);
+                            Anim_StartIndexed(entity, 17, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
                         entity->subState = BELMONT_JUMP_DIVE;
                         entity->stage = 0;
                     }
@@ -984,7 +984,7 @@ void Belmont_UpdateWaveAttack(struct Entity *entity)
     case BELMONT_WAVE_CAST:
         if (entity->stage == 0)
         {
-            Anim_StartIndexed(entity, 7, 1, 0);
+            Anim_StartIndexed(entity, 7, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
             entity->stage++;
         }
         if (entity->animFrame == 30)
@@ -1009,7 +1009,7 @@ void Belmont_UpdateWaveAttack(struct Entity *entity)
     case BELMONT_WAVE_THROW:
         if (entity->stage == 0)
         {
-            Anim_StartIndexed(entity, 4, 1, 0);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
             entity->stage++;
         }
         if (entity->animDone)
@@ -1060,7 +1060,7 @@ void Belmont_UpdateSubweaponAttack(struct Entity *entity)
     switch (state)
     {
     case BELMONT_SUBWEAPON_CHOOSE:
-        Anim_StartIndexed(entity, 7, 1, 0);
+        Anim_StartIndexed(entity, 7, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
         if (Entity_GetTargetDistanceY(entity) > 16)
             entity->stage = state;
         else if (Entity_IsTargetInCenteredBox(entity, 160, 32))
@@ -1232,7 +1232,7 @@ void Belmont_UpdatePoweredPhase(struct Entity *entity)
         {
             Sound_PlayTracked(250);
             if (entity->animScriptIndex != 10)
-                Anim_StartIndexed(entity, 10, 1, 1);
+                Anim_StartIndexed(entity, 10, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
             entity->stage++;
             entity->timer = 255;
         }
@@ -1255,14 +1255,14 @@ void Belmont_UpdatePoweredPhase(struct Entity *entity)
         if (inner == 0)
         {
             if (weapon->animScriptIndex != 0)
-                Anim_StartIndexed(weapon, 0, 0, 0);
+                Anim_StartIndexed(weapon, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             weapon->state++;
             weapon->stage = inner;
             weapon->subState = inner;
             Sound_StopTracked(250);
             Sound_PlayTracked(251);
             if (entity->animScriptIndex != 11)
-                Anim_StartIndexed(entity, 11, 1, 1);
+                Anim_StartIndexed(entity, 11, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
             entity->timer = 255;
             entity->stage++;
         }
@@ -1275,7 +1275,7 @@ void Belmont_UpdatePoweredPhase(struct Entity *entity)
                     effect->ext.belmontParticle.step = state;
             }
             if (weapon->animDone && weapon->animScriptIndex != 1)
-                Anim_StartIndexed(weapon, 1, 0, 1);
+                Anim_StartIndexed(weapon, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             if (--entity->timer == 255)
             {
                 entity->subState++;
@@ -1301,7 +1301,7 @@ void Belmont_UpdatePoweredPhase(struct Entity *entity)
             {
                 Sound_StopTracked(251);
                 if (entity->animScriptIndex != 0)
-                    Anim_StartIndexed(entity, 0, 1, 1);
+                    Anim_StartIndexed(entity, 0, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
                 entity->state = BELMONT_STATE_COMBAT;
                 entity->stage = 0;
                 entity->subState = 0;
@@ -1342,7 +1342,7 @@ void Belmont_UpdateDodge(struct Entity *entity)
         entity->ext.belmont.flash = state;
         entity->ext.belmont.hits = state;
         if (entity->animScriptIndex != 3)
-            Anim_StartIndexed(entity, 3, 1, 1);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->subState++;
         entity->stage = state;
@@ -1445,7 +1445,7 @@ void Belmont_UpdateJumpSlide(struct Entity *entity)
             entity->stage++;
             PlaySong(0x125);
             if (entity->animScriptIndex != 3)
-                Anim_StartIndexed(entity, 3, 1, 0);
+                Anim_StartIndexed(entity, 3, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
             break;
         case BELMONT_SLIDE_JUMP_RISE:
             collision = Entity_MoveWithCollisionProfile(entity, sBelmontMoveProfile, 4, 0);
@@ -1504,7 +1504,7 @@ void Belmont_UpdateJumpSlide(struct Entity *entity)
         PlaySong(0x127);
         PlaySong(0x1E0);
         if (entity->animScriptIndex != 4)
-            Anim_StartIndexed(entity, 4, 1, 0);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
         entity->subState++;
         entity->stage = BELMONT_SLIDE_JUMP_START;
     }
@@ -1513,7 +1513,7 @@ void Belmont_UpdateJumpSlide(struct Entity *entity)
         if (entity->animDone)
         {
             if (entity->animScriptIndex != 8)
-                Anim_StartIndexed(entity, 8, 1, 0);
+                Anim_StartIndexed(entity, 8, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
             entity->timer = 48;
             entity->subState++;
             entity->stage = BELMONT_SLIDE_JUMP_START;
@@ -1584,7 +1584,7 @@ struct Entity *Belmont_CreateMovementEffect(struct Entity *entity)
     {
         s32 graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(effect, sCommonObjectSpriteSheet, graphics, 6);
-        Anim_StartIndexed(effect, 4, 0, 0);
+        Anim_StartIndexed(effect, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         effect->posX.whole = entity->posX.whole;
         effect->posY.whole = entity->posY.whole - 0x30000;
         effect->spriteLayer = entity->spriteLayer - 1;
@@ -1634,7 +1634,7 @@ void Belmont_UpdateHitReaction(struct Entity *entity)
             entity->stage = 0;
         }
         if (entity->animScriptIndex != 12)
-            Anim_StartIndexed(entity, 12, 1, 0);
+            Anim_StartIndexed(entity, 12, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
         break;
     }
     case BELMONT_HIT_REACTION_KNOCKBACK:
@@ -1656,7 +1656,7 @@ void Belmont_UpdateHitReaction(struct Entity *entity)
         if (collision & 8)
         {
             if (entity->animScriptIndex != 18)
-                Anim_StartIndexed(entity, 18, 1, 0);
+                Anim_StartIndexed(entity, 18, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
             entity->velX.whole = -Q16(1.5);
             entity->accelX.whole = 0x800;
             if (gEwramData->playerState.player->posX.whole < entity->posX.whole)
@@ -1707,7 +1707,7 @@ void Belmont_UpdateHitReaction(struct Entity *entity)
                 else
                 {
                     if (entity->animScriptIndex != 14)
-                        Anim_StartIndexed(entity, 14, 1, 0);
+                        Anim_StartIndexed(entity, 14, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
                     entity->stage++;
                 }
             }
@@ -1717,7 +1717,7 @@ void Belmont_UpdateHitReaction(struct Entity *entity)
             if (inner)
             {
                 if (entity->animScriptIndex != 4)
-                    Anim_StartIndexed(entity, 4, 1, 0);
+                    Anim_StartIndexed(entity, 4, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
                 entity->timer = 8;
                 entity->accelX.whole = 0;
                 entity->velX.whole = 0;
@@ -1779,7 +1779,7 @@ void Belmont_UpdateDefeat(struct Entity *entity)
         if (entity->stage == 0)
         {
             if (entity->animScriptIndex != 13)
-                Anim_StartIndexed(entity, 13, 1, 0);
+                Anim_StartIndexed(entity, 13, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
             entity->palette = entity->basePalette;
             entity->stage++;
         }
@@ -1803,7 +1803,7 @@ void Belmont_UpdateDefeat(struct Entity *entity)
         if (--entity->timer == 255)
         {
             if (entity->animScriptIndex != 12)
-                Anim_StartIndexed(entity, 12, 1, 0);
+                Anim_StartIndexed(entity, 12, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
             entity->timer = 24;
             entity->subState++;
             entity->stage = 0;
@@ -1910,7 +1910,7 @@ s32 Belmont_CreateAttachedWeapon(struct Entity *entity)
         return 0;
     }
 
-    Anim_StartIndexed(weapon, 0, 0, 1);
+    Anim_StartIndexed(weapon, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(weapon);
     ENTITY_PARENT_INDEX(weapon) = ENTITY_INDEX(entity);
     entity->ext.belmontWeapon.index = ENTITY_INDEX(weapon);
@@ -2184,7 +2184,7 @@ void BelmontSubweapon3_Update(struct Entity *entity)
 {
     if (entity->state == BELMONT_SUBWEAPON_STATE_INIT)
     {
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         BELMONT_SUBWEAPON_SPEED(entity) = (void *)0x12000;
         entity->hidden = 0;
         entity->state++;
@@ -2282,7 +2282,7 @@ void Belmont_UpdateBestiaryPreview(struct Entity *entity)
     if (entity->subState == 0)
     {
         if (entity->animScriptIndex != 5)
-            Anim_StartIndexed(entity, 5, 1, 1);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
         entity->subState++;
     }
     Anim_Update(entity);

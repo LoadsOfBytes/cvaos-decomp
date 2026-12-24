@@ -12,7 +12,7 @@
 extern void Obj_BuildOamArm(void);
 
 /**
- * @brief 3DB6C | Clear the object buffer, the shadow OAM and all layers
+ * @brief Clear the object buffer, the shadow OAM and all layers
  *
  * Shadow OAM entries are parked at x = 0x1E0 (off screen).
  */
@@ -41,7 +41,7 @@ void Obj_ResetBuffers(void)
 }
 
 /**
- * @brief 3DC18 | Set the layer positions of BG0-BG3 and derive the priorities
+ * @brief Set the layer positions of BG0-BG3 and derive the priorities
  *
  * Each BG's priority is its rank among the four layer values (ties count as
  * in front). Object layer N then gets the priority of the first BG whose layer
@@ -161,7 +161,7 @@ void Obj_SetBgLayers(s32 bg0, s32 bg1, s32 bg2, s32 bg3)
 }
 
 /**
- * @brief 3DD14 | Set the layer position of one BG (see Obj_SetBgLayers)
+ * @brief Set the layer position of one BG (see Obj_SetBgLayers)
  *
  * @param layer Layer value (0-31)
  * @param bg BG number (0-3)
@@ -273,7 +273,7 @@ void Obj_SetBgLayer(s32 layer, s16 bg_)
 
 #define OBJS ((struct ObjNode *)gObjEntries)
 /**
- * @brief 3DE10 | Copy the render lists (32 priorities) into the OAM buffer,
+ * @brief Copy the render lists (32 priorities) into the OAM buffer,
  * applying the list priority and the camera offset (lists 1..31), and reset
  * the lists; store the number of objects.
  */
@@ -327,7 +327,7 @@ void Obj_BuildOam(void)
 }
 
 /**
- * @brief 3DF70 | Build the shadow OAM (ARM routine) and insert the affine parameters
+ * @brief Build the shadow OAM (ARM routine) and insert the affine parameters
  *
  * The affine parameters go to the window that Obj_TransferToOam will upload
  * (shifted by layeredCount - 128 in the flicker phase).
@@ -365,7 +365,7 @@ void Obj_BuildOamFast(void)
 }
 
 /**
- * @brief 3DFE8 | Set the OAM parameters of an affine set directly (identity transform)
+ * @brief Set the OAM parameters of an affine set directly (identity transform)
  *
  * @param pa OAM parameter A (8.8)
  * @param pb OAM parameter B
@@ -391,7 +391,7 @@ void ObjAffine_SetParams(u16 pa, u16 pb, u16 pc, u16 pd, u16 index)
 }
 
 /**
- * @brief 3E058 | Set an affine set from rotation, scale and flips
+ * @brief Set an affine set from rotation, scale and flips
  *
  * Stores the request and the forward matrix, then writes the inverse
  * rotation/scale as OAM parameters (scales up to 0x400 count as huge).
@@ -463,7 +463,7 @@ void ObjAffine_Set(s32 angle, s32 scaleX, s32 scaleY, u16 flipX, u16 flipY, u16 
 }
 
 /**
- * @brief 3E238 | Like ObjAffine_Set, with the inverse scales reduced by 0x800 (1/32)
+ * @brief Like ObjAffine_Set, with the inverse scales reduced by 0x800 (1/32)
  *
  * @param angle Angle (0x10000 = full turn)
  * @param scaleX Horizontal scale (16.16)
@@ -532,7 +532,7 @@ void ObjAffine_SetBiased(s32 angle, s32 scaleX, s32 scaleY, u16 flipX, u16 flipY
 }
 
 /**
- * @brief 3E438 | Initialise the object manager
+ * @brief Initialise the object manager
  *
  * Resets buffers and affine sets, enables the OAM transfer, puts all BGs on
  * layer 31, splits the affine sets 8/24 and copies Obj_BuildOamArm to IWRAM.
@@ -549,7 +549,7 @@ void Obj_Init(void)
 }
 
 /**
- * @brief 3E480 | Clear all 32 affine sets (identity matrices)
+ * @brief Clear all 32 affine sets (identity matrices)
  */
 void ObjAffine_ResetAll(void)
 {
@@ -564,7 +564,7 @@ void ObjAffine_ResetAll(void)
 }
 
 /**
- * @brief 3E4C0 | Allocate one object for this frame
+ * @brief Allocate one object for this frame
  *
  * @return struct ObjEntry* Object, or NULL if all 256 are used
  */
@@ -578,7 +578,7 @@ struct ObjEntry *Obj_Alloc(void)
 }
 
 /**
- * @brief 3E4F0 | Allocate consecutive objects for this frame
+ * @brief Allocate consecutive objects for this frame
  *
  * @param count Number of objects
  * @return struct ObjEntry* First object, or NULL if not enough are left
@@ -597,7 +597,7 @@ struct ObjEntry *Obj_AllocMany(u32 count)
 }
 
 /**
- * @brief 3E528 | Append an object to a layer's list
+ * @brief Append an object to a layer's list
  *
  * @param obj Object from Obj_Alloc/Obj_AllocMany
  * @param layer Layer (0-31); other values are ignored
@@ -624,7 +624,7 @@ void Obj_AddToLayer(struct ObjEntry *obj, u32 layer)
 }
 
 /**
- * @brief 3E57C | Get the priority derived for a BG by Obj_SetBgLayers
+ * @brief Get the priority derived for a BG by Obj_SetBgLayers
  *
  * @param bg BG number (0-3)
  * @return s32 Priority (0-3)
@@ -635,7 +635,7 @@ s32 Obj_GetBgPriority(s16 bg)
 }
 
 /**
- * @brief 3E594 | Copy the shadow OAM to OAM (VBlank)
+ * @brief Copy the shadow OAM to OAM (VBlank)
  *
  * With more than 128 linked objects every other frame uploads the window
  * starting at layeredCount - 128, so all objects are shown alternately.
@@ -661,7 +661,7 @@ void Obj_TransferToOam(void)
 }
 
 /**
- * @brief 3E5F4 | Enable Obj_TransferToOam
+ * @brief Enable Obj_TransferToOam
  */
 void Obj_EnableTransfer(void)
 {
@@ -669,7 +669,7 @@ void Obj_EnableTransfer(void)
 }
 
 /**
- * @brief 3E604 | Disable Obj_TransferToOam
+ * @brief Disable Obj_TransferToOam
  */
 void Obj_DisableTransfer(void)
 {
@@ -677,7 +677,7 @@ void Obj_DisableTransfer(void)
 }
 
 /**
- * @brief 3E618 | Define the affine allocation groups and free all sets
+ * @brief Define the affine allocation groups and free all sets
  *
  * Group 0 = [0, split0), group 1 = [split0, split0 + split1), group 2 =
  * [split1, 32) (see ObjAffine_Alloc). Also clears the affine backup.
@@ -694,7 +694,7 @@ void ObjAffine_InitGroups(s32 split0, s32 split1)
 }
 
 /**
- * @brief 3E654 | Allocate the first free affine set of a group (bit in gObjState.affineUsedMask)
+ * @brief Allocate the first free affine set of a group (bit in gObjState.affineUsedMask)
  * 
  * @param group Group (0: [0, affineSplit0), 1: [affineSplit0, affineSplit0 + affineSplit1), 2: [affineSplit1, 32))
  * @return s32 Affine set index, -1 if the group is full
@@ -737,7 +737,7 @@ s32 ObjAffine_Alloc(u32 group)
 }
 
 /**
- * @brief 3E6BC | Free an affine set
+ * @brief Free an affine set
  *
  * @param index Affine set (0-31)
  */
@@ -747,7 +747,7 @@ void ObjAffine_Free(s32 index)
 }
 
 /**
- * @brief 3E6D0 | Get the angle of an affine set
+ * @brief Get the angle of an affine set
  *
  * @param index Affine set (0-31)
  * @return s32 Angle
@@ -758,7 +758,7 @@ s32 ObjAffine_GetAngle(s32 index)
 }
 
 /**
- * @brief 3E6E4 | Get the horizontal scale of an affine set
+ * @brief Get the horizontal scale of an affine set
  *
  * @param index Affine set (0-31)
  * @return s32 Scale (16.16)
@@ -769,7 +769,7 @@ s32 ObjAffine_GetScaleX(s32 index)
 }
 
 /**
- * @brief 3E6F8 | Get the vertical scale of an affine set
+ * @brief Get the vertical scale of an affine set
  *
  * @param index Affine set (0-31)
  * @return s32 Scale (16.16)
@@ -780,7 +780,7 @@ s32 ObjAffine_GetScaleY(s32 index)
 }
 
 /**
- * @brief 3E70C | Get the horizontal flip of an affine set
+ * @brief Get the horizontal flip of an affine set
  *
  * @param index Affine set (0-31)
  * @return s32 Flip flag
@@ -791,7 +791,7 @@ s32 ObjAffine_GetFlipX(s32 index)
 }
 
 /**
- * @brief 3E720 | Get the vertical flip of an affine set
+ * @brief Get the vertical flip of an affine set
  *
  * @param index Affine set (0-31)
  * @return s32 Flip flag
@@ -802,7 +802,7 @@ s32 ObjAffine_GetFlipY(s32 index)
 }
 
 /**
- * @brief 3E734 | Copy the forward matrix of an affine set
+ * @brief Copy the forward matrix of an affine set
  *
  * @param dst Destination matrix
  * @param index Affine set (0-31)
@@ -813,7 +813,7 @@ void ObjAffine_GetMatrix(struct Matrix2 *dst, s32 index)
 }
 
 /**
- * @brief 3E750 | Number of entries written by the last OAM build
+ * @brief Number of entries written by the last OAM build
  *
  * @return s32 Entry count
  */
@@ -823,7 +823,7 @@ s32 Obj_GetOamCount(void)
 }
 
 /**
- * @brief 3E75C | Back up the affine sets and their allocation mask, then free all
+ * @brief Back up the affine sets and their allocation mask, then free all
  *
  * @return 1 when saved, 0 when a backup was already held.
  */
@@ -842,7 +842,7 @@ s32 ObjAffine_SaveState(void)
 }
 
 /**
- * @brief 3E7C0 | Restore the affine sets backed up by ObjAffine_SaveState
+ * @brief Restore the affine sets backed up by ObjAffine_SaveState
  *
  * @return 1 when restored, 0 when no backup was held.
  */

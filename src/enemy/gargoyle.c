@@ -43,7 +43,7 @@ enum {
 };
 
 /**
- * @brief 864A0 | Gargoyle create: like EnemyValkyrieCreate, but GARGOYLE_STATE_PREVIEW when
+ * @brief Gargoyle create: like EnemyValkyrieCreate, but GARGOYLE_STATE_PREVIEW when
  * bestiaryPreview is set.
  */
 void EnemyGargoyleCreate(struct Entity *entity)
@@ -53,7 +53,7 @@ void EnemyGargoyleCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -130,7 +130,7 @@ void Gargoyle_UpdateFly(struct Entity *entity)
             if (y > -0x80000 && y < 0x80000 && (x < 0 ? -x : x) < 0x600000)
             {
                 entity->subState++;
-                Anim_StartIndexed(entity, 3, 0, 0);
+                Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             }
         }
         break;
@@ -143,7 +143,7 @@ void Gargoyle_UpdateFly(struct Entity *entity)
         {
             entity->subState++;
             entity->timer = 0;
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             ACCEL(entity) = entity->flipX ? 0xC00 : -0xC00;
             MAX_SPEED(entity) = 0x1800;
             PlaySong(SE_DASH);
@@ -151,7 +151,7 @@ void Gargoyle_UpdateFly(struct Entity *entity)
         break;
     case GARGOYLE_FLY_RISE:
         if (RandomNumberGenerator() % 256 == 0)
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         EntityAccelerateAndMove(entity, 0x20000);
         if (entity->timer++ > 23)
         {
@@ -162,7 +162,7 @@ void Gargoyle_UpdateFly(struct Entity *entity)
         break;
     case GARGOYLE_FLY_LEVEL_OFF:
         if (RandomNumberGenerator() % 256 == 0)
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         EntityAccelerateAndMoveX(entity, 0x20000);
         EntityDampVelocityY(entity, 0x10);
         EntityMoveY(entity);
@@ -172,7 +172,7 @@ void Gargoyle_UpdateFly(struct Entity *entity)
             entity->timer = 0;
             ACCEL(entity) = 0x1000;
             MAX_SPEED(entity) = 0x18000;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case GARGOYLE_FLY_RETURN:
@@ -253,7 +253,7 @@ u8 Gargoyle_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 86964 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void Gargoyle_DamagePlayerOnContact(struct Entity *entity)
 {

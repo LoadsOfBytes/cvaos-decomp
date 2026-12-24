@@ -330,7 +330,7 @@ s32 SavePoint_StepPromptFade(struct Entity *entity)
 }
 
 /**
- * @brief 5464C | Object 0x1C init: Hud_CloseMessageWindow,
+ * @brief Object 0x1C init: Hud_CloseMessageWindow,
  * Text_SetTileBuffer(VRAM 0x06005000), graphics sSaveWarpRoomGfx (ObjGfx_Find
  * or newly loaded, deleted when neither works) in graphics, palette
  * sSaveWarpRoomPalette to slot 10 (frameBase), affine slot in affine with scale
@@ -685,7 +685,7 @@ s32 SavePoint_SpawnAnimParts(struct Entity *parent)
         entity->scrollWithBg = 1;
         entity->drawFunc = Sprite_DrawEntity;
         Sprite_Attach(entity, sSaveWarpRoomSpriteSheet, parent->ext.savePoint.graphics, parts[i].palette);
-        Anim_StartIndexed(entity, parts[i].anim, 0, 1);
+        Anim_StartIndexed(entity, parts[i].anim, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->spriteLayer = parts[i].layer;
         entity->updateFunc = parts[i].update;
@@ -726,7 +726,7 @@ s32 SavePoint_SpawnOrbitLights(struct Entity *parent)
         entity->scrollWithBg = 1;
         entity->drawFunc = Sprite_DrawEntity;
         Sprite_Attach(entity, sSaveWarpRoomSpriteSheet, parent->ext.savePoint.graphics, parts[j].palette);
-        Anim_StartIndexed(entity, parts[j].anim, 0, 1);
+        Anim_StartIndexed(entity, parts[j].anim, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = parts[j].layer;
         entity->updateFunc = parts[j].update;
         entity->ext.savePointPart.owner = parent;
@@ -767,10 +767,10 @@ void SavePoint_UpdateAnimPart(struct Entity *entity)
         switch (entity->animScriptIndex)
         {
         case 0:
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             break;
         case 4:
-            Anim_StartIndexed(entity, 5, 0, 1);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             break;
         }
         entity->state++;
@@ -890,7 +890,7 @@ void SaveSparkle_Update(struct Entity *entity)
         gfx = ObjGfx_Find(sSaveWarpRoomGfx);
         Sprite_Attach(entity, sSaveWarpRoomSpriteSheet, gfx, entity->palette);
         entity->drawFunc = SaveSparkle_Draw;
-        Anim_StartIndexed(entity, 3, 0, 1);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->timer = 0xC;
         entity->scrollWithBg = 1;
         entity->velY.whole = -Q16(1);

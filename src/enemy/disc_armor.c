@@ -90,7 +90,7 @@ void DiscArmorSpark_Update(struct Entity *entity)
             EntityDelete(entity);
             return;
         }
-        Anim_StartIndexed(entity, entity->ext.discArmorSpark.anim, 0, 0);
+        Anim_StartIndexed(entity, entity->ext.discArmorSpark.anim, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0x12;
         entity->scrollWithBg = 1;
         entity->state++;
@@ -102,7 +102,7 @@ void DiscArmorSpark_Update(struct Entity *entity)
 }
 
 /**
- * @brief B14B4 | Disc Armor disc ring effect.  State 0 loads the disc graphics,
+ * @brief Disc Armor disc ring effect.  State 0 loads the disc graphics,
  * allocates an affine matrix (affineIndex, flag affine), sets the draw
  * callback DiscArmorRing_Draw, animation 7, spriteLayer = 0x14 and scrollWithBg; failure
  * deletes the entity.  State 2 frees the matrix and deletes the entity.
@@ -127,7 +127,7 @@ void DiscArmorRing_Update(struct Entity *entity)
                 entity->affineIndex = matrix;
                 entity->affine = 1;
                 entity->spriteLayer = 0x14;
-                Anim_StartIndexed(entity, 7, 0, 0);
+                Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 Anim_Update(entity);
                 entity->scrollWithBg = 1;
                 entity->state++;
@@ -168,7 +168,7 @@ static inline s32 PixelDelta(s16 pos, s32 centre)
 }
 
 /**
- * @brief B15EC | Disc Armor disc aiming: point `disc` from `owner`'s stored
+ * @brief Disc Armor disc aiming: point `disc` from `owner`'s stored
  * centre (x/y, 16.16) towards `entity`.  angle gets the angle,
  * length the distance (16.16 pixels) and the disc is moved onto the centre.
  * Returns that distance, or 0 without a disc.
@@ -290,7 +290,7 @@ void DiscArmorDisc_Update(struct Entity *entity)
             EntityDelete(entity);
             return;
         }
-        Anim_StartIndexed(entity, 6, 0, 0);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->affineIndex = matrix;
         entity->affine = 1;
@@ -576,12 +576,12 @@ void DiscArmor_UpdateWalk(struct Entity *entity)
         if (entity->spawnParam0 == 0)
         {
             entity->subState = DISC_ARMOR_WALK_CHOOSE;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         else
         {
             entity->subState = DISC_ARMOR_WALK_WALK;
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         entity->timer = 0;
     }
@@ -618,7 +618,7 @@ void DiscArmor_UpdateWalk(struct Entity *entity)
 }
 
 /**
- * @brief B205C | Disc Armor throw (attack state).  State 0 faces the player,
+ * @brief Disc Armor throw (attack state).  State 0 faces the player,
  * starts animation 2 and sets flags = 1 and the hitbox-like pair
  * offsetX/offsetY = -20/-36.  State 1 spawns the disc DiscArmorDisc_Update at
  * animation frame 0x10C (owner set, same facing, attack * 1.25) and
@@ -634,7 +634,7 @@ void DiscArmor_UpdateThrow(struct Entity *entity)
     {
     case DISC_ARMOR_THROW_START:
         Entity_FaceTarget(entity);
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = DISC_ARMOR_THROW_THROW;
         entity->ext.discArmor.flags = DISC_ARMOR_FLAG_DISC_OUT;
         entity->ext.discArmorHand.offsetX = -20;
@@ -653,7 +653,7 @@ void DiscArmor_UpdateThrow(struct Entity *entity)
         }
         if (entity->ext.discArmor.flags & DISC_ARMOR_FLAG_DISC_BACK)
         {
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = DISC_ARMOR_THROW_RECOVER;
         }
         break;
@@ -675,7 +675,7 @@ void DiscArmor_UpdateThrow(struct Entity *entity)
 }
 
 /**
- * @brief B2148 | Disc Armor death, a variant of the Axe Armor death
+ * @brief Disc Armor death, a variant of the Axe Armor death
  * AxeArmor_UpdateDeath: state 0 starts animation 8 and an upward velocity; state 1
  * emits rising debris (type 1/7) on even frames and a sound plus effect 16/7
  * every eighth frame, without a frame limit.  Returns 1 once the animation
@@ -687,7 +687,7 @@ s32 DiscArmor_UpdateDeath(struct Entity *entity)
     switch (state)
     {
     case STEP_START:
-        Anim_StartIndexed(entity, 8, 0, 0);
+        Anim_StartIndexed(entity, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = STEP_RUN;
         entity->velY.whole = -Q16(40);
         entity->velX.whole = state;
@@ -739,7 +739,7 @@ void EnemyDiscArmorCreate(struct Entity *entity)
     }
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 0x12;
-    Anim_StartIndexed(entity, 1, 0, 1);
+    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -790,7 +790,7 @@ void EnemyDiscArmorUpdate(struct Entity *entity)
 }
 
 /**
- * @brief B2370 | Hit: Entity_FaceTarget in state DISC_ARMOR_STATE_WALK; when killed
+ * @brief Hit: Entity_FaceTarget in state DISC_ARMOR_STATE_WALK; when killed
  * (Enemy_TakeDamage), Enemy_DropRewards, set palette and state
  * 2.
  */
@@ -810,7 +810,7 @@ void DiscArmor_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief B23C4 | Like Entity_DrawWithVelocityCopies, but 3 copies with the step
+ * @brief Like Entity_DrawWithVelocityCopies, but 3 copies with the step
  * stepX / stepY.
  */
 void DiscArmorRing_Draw(struct Entity *entity)
@@ -832,7 +832,7 @@ void DiscArmorRing_Draw(struct Entity *entity)
 }
 
 /**
- * @brief B240C | Same as MinotaurAxe_DamagePlayerOnContact.
+ * @brief Same as MinotaurAxe_DamagePlayerOnContact.
  */
 void DiscArmorDisc_DamagePlayerOnContact(struct Entity *entity)
 {

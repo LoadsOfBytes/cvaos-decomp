@@ -191,7 +191,7 @@ void SkillStudentWitchUse(struct Entity *entity)
         if ((RandomNumberGenerator() & 7) == 0)
             animation = 1;
         animation = (u32)animation << 16;
-        Anim_StartIndexed(entity, animation >> 16, 0, 1);
+        Anim_StartIndexed(entity, animation >> 16, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 13;
         entity->drawFunc = Sprite_DrawEntity;
         Entity_PlaceRelativeToWide(entity, parent, 8, -26);
@@ -328,7 +328,7 @@ void BoneSoul_SpawnFlyingEffect(struct Entity *owner)
         entity->flipX = owner->flipX;
         entity->posX.split.pixel = owner->posX.split.pixel + point.x / 2;
         entity->posY.split.pixel = owner->posY.split.pixel + point.y - 4;
-        Anim_StartIndexed(entity, 5, 0, 1);
+        Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->timer = 10;
     }
@@ -390,7 +390,7 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
                 SKILL_THROW_SPIN(entity) = -spin;
         }
         if (info->flags & 1)
-            Anim_StartIndexed(entity, info->animation, 0, 1);
+            Anim_StartIndexed(entity, info->animation, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         else
             entity->animFrame = info->frame;
         entity->drawFunc = Sprite_DrawEntity;
@@ -513,7 +513,7 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
                 if (fx != NULL)
                 {
                     Skill_LoadGraphicsSet(fx, 0, 17);
-                    Anim_StartIndexed(fx, 2, 0, 0);
+                    Anim_StartIndexed(fx, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                     fx->spriteLayer = 0xD;
                     fx->posX.whole = x;
                     fx->posY.whole = y;
@@ -617,7 +617,7 @@ void SkillWingedSkeletonHitBoxUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 26008 | Winged Skeleton red soul: graphics set 0 in an affine slot,
+ * @brief Winged Skeleton red soul: graphics set 0 in an affine slot,
  * the SkillWingedSkeletonHitBoxUpdate child, placed at the caster (8 / -0x1A), song 0xE4. It
  * flies off at 0x40000 / -0x12000 (gravity 0x2000) with the sprite angle
  * ENTITY_HALF_510 turning by mp = 0x100 from -0x800 towards 0x4000 (mirrored);
@@ -736,7 +736,7 @@ void SkillWingedSkeletonUse(struct Entity *entity)
 }
 
 /**
- * @brief 26368 | Siren red soul: a note (graphics set 0, frame 2/3; with
+ * @brief Siren red soul: a note (graphics set 0, frame 2/3; with
  * param set graphics set 7, frame 4/5 and accelX 0x800) chosen at random
  * together with its song (sSkillSirenNotes), placed at the caster (8 / -0x1A),
  * flying at 1 px per frame with a sine wave in velY (phase phase random, +=
@@ -814,7 +814,7 @@ void SkillSirenUse(struct Entity *entity)
 }
 
 /**
- * @brief 265C0 | Une red soul: a seed (graphics set 0, animation 3) thrown
+ * @brief Une red soul: a seed (graphics set 0, animation 3) thrown
  * from the caster (8 / -0x1A) with velY -0x18000, gravity 0x2000 and
  * horizontal speed = 0xA000, box slot 5 (SoulAttack_MarkHit on hit,
  * disabled), Hit_SetTimerOverride(1, 20). It moves with Entity_Walk (probe
@@ -831,7 +831,7 @@ void SkillUneUse(struct Entity *entity)
     {
     case UNE_SKILL_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 0);
-        Anim_StartIndexed(entity, 3, 0, 1);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->drawFunc = Sprite_DrawEntity;
         Entity_PlaceRelativeToWide(entity, parent, 8, -0x1A);
         entity->ext.skillWalker.speed = 0xA000;
@@ -860,7 +860,7 @@ void SkillUneUse(struct Entity *entity)
         entity->timer--;
         if (entity->ext.redSoul.hit != 0 || entity->timer == 0)
         {
-            Anim_StartIndexed(entity, 4, 0, 0);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->state = UNE_SKILL_STATE_BLOOM;
             PlaySong(0xE8);
         }
@@ -945,7 +945,7 @@ void SkillRedMinotaurHitBoxUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 269BC | Red Minotaur red soul: an affine axe (graphics set 5, frame 0)
+ * @brief Red Minotaur red soul: an affine axe (graphics set 5, frame 0)
  * at the caster (0 / -0x1A) with the orbiting hit box
  * SkillRedMinotaurHitBoxUpdate; songs 0x1A0 and 0xCF. Angle ENTITY_HALF_510
  * starts at 0x4000 with turn speed mp = -0x800 and acceleration swingAccel = 0x40
@@ -1038,7 +1038,7 @@ void SkillRedMinotaurUse(struct Entity *entity)
 }
 
 /**
- * @brief 26C54 | Bat red soul: graphics set 3, animation 0, layer 0xD,
+ * @brief Bat red soul: graphics set 3, animation 0, layer 0xD,
  * placed at the caster (0 / -0x1A), Hit_SetTimerOverride(1, 15), box slot 5 (no
  * callback), song 0xE2; then animate with the current frame's hit box until
  * the animation ends, then free the red soul slot.
@@ -1050,7 +1050,7 @@ void SkillBatUse(struct Entity *entity)
     if (entity->state == OBJ_STATE_INIT)
     {
         Skill_LoadGraphicsSet(entity, 0, 3);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         Entity_PlaceRelativeToWide(entity, parent, 0, -0x1A);
@@ -1088,7 +1088,7 @@ void SkillMermanProjectileUpdate(struct Entity *entity)
     {
     case MERMAN_PROJECTILE_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 0);
-        Anim_StartIndexed(entity, 6, 0, 1);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         Hit_Enable(entity, 5, 0, 0);
@@ -1144,7 +1144,7 @@ static inline void FreeRedSoul(struct Entity *entity)
 }
 
 /**
- * @brief 26F74 | Merman red soul: graphics set 0, animation 0, layer 0xD,
+ * @brief Merman red soul: graphics set 0, animation 0, layer 0xD,
  * Hit_SetTimerOverride(1, 30), placed at the caster (6 / -0x1A), song 0xED;
  * spawns five SkillMermanProjectileUpdate projectiles with speeds 1..5 px
  * (mirrored with the caster), accelX = -velX / 128, gravity 0x2000 and spark
@@ -1161,7 +1161,7 @@ void SkillMermanUse(struct Entity *entity)
     {
     case SKILL_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 0);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
@@ -1257,7 +1257,7 @@ void SkillDiscArmorScaledSpriteUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 27340 | Disc Armor red soul: affine disc (graphics set 7, frame 1,
+ * @brief Disc Armor red soul: affine disc (graphics set 7, frame 1,
  * layer 0xD, box 0x2020F0F0 in slot 5, Hit_SetTimerOverride(1, 10), song 0xD4)
  * with the SkillDiscArmorScaledSpriteUpdate trail. For 27 frames it circles a
  * point 0x18 px above the caster: angle ENTITY_HALF_510 from 0x2000 (0x6000
@@ -1337,7 +1337,7 @@ void SkillDiscArmorUse(struct Entity *entity)
 }
 
 /**
- * @brief 27608 | Werejaguar / Weretiger red soul: graphics set 8 with the
+ * @brief Werejaguar / Weretiger red soul: graphics set 8 with the
  * animation in param, layer 0xE, Hit_SetTimerOverride(1, 15), box slot 5 (no
  * callback), song 0xEB; follows the caster with the current frame's hit box
  * while the caster has RED_SOUL without HURT, until the animation ends.
@@ -1351,7 +1351,7 @@ void Skill_Werejaguar_Weretiger_Use(struct Entity *entity)
     {
     case SKILL_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 8);
-        Anim_StartIndexed(entity, entity->ext.redSoul.param, 0, 0);
+        Anim_StartIndexed(entity, entity->ext.redSoul.param, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0xE;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -1382,7 +1382,7 @@ void Skill_Werejaguar_Weretiger_Use(struct Entity *entity)
 }
 
 /**
- * @brief 277B0 | Lightning Doll red soul: graphics set 9, animation 0,
+ * @brief Lightning Doll red soul: graphics set 9, animation 0,
  * layer 0xE, Hit_SetTimerOverride(1, 10), box slot 5, random vertical flip, placed
  * at the caster (0x10 / -0x1C) with the caster's facing kept in stage;
  * song 0x1A2 or 0x1A9 (Player_IsBossTargetLowHp) and 0xE9. Follows the caster while
@@ -1399,7 +1399,7 @@ void SkillLightningDollUse(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 9);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0xE;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -1447,7 +1447,7 @@ void SkillLightningDollUse(struct Entity *entity)
 }
 
 /**
- * @brief 27A04 | Altair red soul: graphics set 10, animation 1, layer 0xD,
+ * @brief Altair red soul: graphics set 10, animation 1, layer 0xD,
  * Hit_SetTimerOverride(1, 30), placed at the caster (0x14 / -0x1A) facing the
  * other way, velX -0x28000 (mirrored), box 0x1020F8F0 in slot 5 disabled, song
  * 0xD6. When the animation ends (ANIM_FLAG_FINISHED) it switches to animation 2
@@ -1466,7 +1466,7 @@ void SkillAltairUse(struct Entity *entity)
     {
     case ALTAIR_SKILL_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 10);
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
         Hit_SetTimerOverride(1, 30);
@@ -1487,7 +1487,7 @@ void SkillAltairUse(struct Entity *entity)
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->palette = 4;
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->state = ALTAIR_SKILL_STATE_FLASH;
         }
         break;
@@ -1501,7 +1501,7 @@ void SkillAltairUse(struct Entity *entity)
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->palette = 2;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = ALTAIR_SKILL_STATE_FLY;
             entity->hit.flags &= ~HIT_NO_ATTACK;
         }
@@ -1561,7 +1561,7 @@ void SkillKillerFishUse(struct Entity *entity)
     {
     case KILLER_FISH_SKILL_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 11);
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
         Hit_SetTimerOverride(1, 30);
@@ -1619,7 +1619,7 @@ void SkillKillerFishUse(struct Entity *entity)
             PlaySong(0xDB);
         }
 
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         break;
     case KILLER_FISH_SKILL_STATE_FLY:
         EntityAccelerateAndMove(entity, 0x80000);
@@ -1708,7 +1708,7 @@ void SkillNeedlesDraw(struct Entity *entity)
 }
 
 /**
- * @brief 280B0 | Needles red soul: graphics set 12, animation 0, layer 0xD,
+ * @brief Needles red soul: graphics set 12, animation 0, layer 0xD,
  * drawn by SkillNeedlesDraw, at the caster (0x14 / -0x1A), box 0x1010F8F8 in
  * slot 5 with SoulAttack_MarkHit on hit, Hit_SetTimerOverride(1, 15), song
  * 0xE0. On a hit or after 128 frames it bursts (song 0xD7, Effect_SpawnShared
@@ -1728,7 +1728,7 @@ void SkillNeedlesUse(struct Entity *entity)
     {
     case NEEDLES_SKILL_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 12);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 0xD;
         entity->drawFunc = SkillNeedlesDraw;
         Hit_SetTimerOverride(1, 15);
@@ -1785,7 +1785,7 @@ void SkillNeedlesUse(struct Entity *entity)
 }
 
 /**
- * @brief 282DC | Dryad red soul: a seed (graphics set 13, frame 0, layer 0xD)
+ * @brief Dryad red soul: a seed (graphics set 13, frame 0, layer 0xD)
  * thrown from the caster (0x14 / -0x1A) with velX 0x10000 (mirrored), velY
  * -0x20000 and gravity 0x2000, box 0x0202FFFF in slot 5 with
  * RedSoul_AnchorToHitTargetTimed on hit (linked entity in anchor),
@@ -1828,7 +1828,7 @@ void SkillDryadUse(struct Entity *entity)
         if (entity->ext.redSoul.anchor == NULL)
             break;
         entity->state = DRYAD_SKILL_STATE_DRAIN;
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     case DRYAD_SKILL_STATE_DRAIN:
         link = entity->ext.redSoul.anchor;
         if (link != NULL)
@@ -1886,7 +1886,7 @@ void SkillDryadUse(struct Entity *entity)
 }
 
 /**
- * @brief 284FC | Werewolf red soul: graphics set 14, animation 0, layer 0xD at
+ * @brief Werewolf red soul: graphics set 14, animation 0, layer 0xD at
  * the caster (0x14 / -0xA), needs Entity_DropToFloor; Hit_SetTimerOverride(1,
  * 12), box slot 5 (no callback), song 0xD9. Dashes with Entity_Walk (speed
  * 0x4000, probe sRedSoulWalkProbe) with the current frame's hit box until the
@@ -1901,7 +1901,7 @@ void SkillWerewolfUse(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 14);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -1945,7 +1945,7 @@ void SkillBiphronAttackUpdate(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 15);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0xF;
         entity->drawFunc = Sprite_DrawEntity;
         Hit_Enable(entity, 5, 0, 0);
@@ -1965,7 +1965,7 @@ void SkillBiphronAttackUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 28800 | Biphron red soul: graphics set 15 at the caster (0x14 / -0xA),
+ * @brief Biphron red soul: graphics set 15 at the caster (0x14 / -0xA),
  * needs Entity_DropToFloor; Hit_SetTimerOverride(1, 12), song 0x1A4. For 65
  * frames it moves with Entity_Walk (probe sRedSoulWalkProbe) at a speed
  * growing from 0x8000 by 0x1000 up to 0x20000, turning around on walls, and
@@ -2024,7 +2024,7 @@ void SkillBiphronUse(struct Entity *entity)
 }
 
 /**
- * @brief 289B4 | Beam Skeleton red soul: graphics set 19, animation 0,
+ * @brief Beam Skeleton red soul: graphics set 19, animation 0,
  * layer 0xD, Hit_SetTimerOverride(1, 16), song 0x1A9, box slot 5 (no callback,
  * disabled) with the current frame's hit box; facing like the caster and
  * kept at pixel offset (0x14 mirrored, -0x10) from it, stored in the
@@ -2039,7 +2039,7 @@ void SkillBeamSkeletonUse(struct Entity *entity)
     {
     case SKILL_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 19);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
@@ -2137,7 +2137,7 @@ void SkillSkullArcherArrowUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 28D68 | Skull Archer red soul: graphics set 18, animation 0, layer
+ * @brief Skull Archer red soul: graphics set 18, animation 0, layer
  * 0xD, placed at the caster (Entity_PlaceRelativeTo, -0xC / -0x18), Hit_SetTimerOverride(1, 10);
  * when the animation reaches frame 14 (animStep read as a halfword) spawn the
  * arrow SkillSkullArcherArrowUpdate at its position; ends when the animation ends or the
@@ -2151,7 +2151,7 @@ void SkillSkullArcherUse(struct Entity *entity)
     {
     case SKILL_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 18);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
@@ -2206,7 +2206,7 @@ void SkillArachneUse(struct Entity *entity)
     {
         Skill_LoadGraphicsSet(entity, 0, info->graphicsIndex);
     }
-        Anim_StartIndexed(entity, info->animation, 0, info->param);
+        Anim_StartIndexed(entity, info->animation, ANIM_MODE_SCRIPT, info->param);
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
         Entity_PlaceRelativeToWide(entity, parent, 8, -0x1A);
@@ -2259,7 +2259,7 @@ void SkillArachneUse(struct Entity *entity)
             bone->posX.whole = entity->posX.whole;
             bone->posY.whole = entity->posY.whole;
         }
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->state = ARACHNE_SKILL_STATE_ANIMATE;
         break;
     case ARACHNE_SKILL_STATE_STUCK:
@@ -2309,7 +2309,7 @@ void SkillFlameDemonProjectileUpdate(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 17);
-        Anim_StartIndexed(entity, 3, 0, 1);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         Hit_Enable(entity, 5, SoulAttack_MarkHit, 0);
@@ -2330,7 +2330,7 @@ void SkillFlameDemonProjectileUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 293C4 | Flame Demon red soul: graphics set 17 at the caster (8 /
+ * @brief Flame Demon red soul: graphics set 17 at the caster (8 /
  * -0x10), Hit_SetTimerOverride(1, 4), song 0xD8 and a Effect_SpawnShared flame;
  * fans out 3 (1 in 8: 5) SkillFlameDemonProjectileUpdate fireballs at speed 2
  * px, starting angle velX = -(0x1000 / n) * (n / 2) and step velY = 0x1000 / n
@@ -2398,7 +2398,7 @@ void SkillCockatriceEffectUpdate(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 27);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->state++;
@@ -2422,7 +2422,7 @@ void SkillCockatriceEffectUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 2968C | Cockatrice red soul: an affine breath (graphics set 27, frame
+ * @brief Cockatrice red soul: an affine breath (graphics set 27, frame
  * 1, layer 0xD, drawn by SkillCockatriceDraw) at pixel offset (8 mirrored,
  * -0x1A) from the caster, with the SkillCockatriceEffectUpdate child,
  * Hit_SetTimerOverride(1, 60), box slot 5, sound 0xCD while active. For 33
@@ -2508,7 +2508,7 @@ void SkillCockatriceUse(struct Entity *entity)
 }
 
 /**
- * @brief 299A0 | Fleaman red soul: a hopping flea (graphics set 20, layer
+ * @brief Fleaman red soul: a hopping flea (graphics set 20, layer
  * 0xD) from the caster (8 / -0x1A) facing the other way, gravity 0x2000,
  * box slot 5 (no callback) with the current frame's hit box,
  * Hit_SetTimerOverride(1, 20), song 0x19C. For 160 frames it moves with
@@ -2561,7 +2561,7 @@ void SkillFleamanUse(struct Entity *entity)
             entity->timer--;
             break;
         }
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawSkip = 1;
         entity->state = FLEAMAN_SKILL_STATE_VANISH;
         entity->timer = 0x10;
@@ -2629,7 +2629,7 @@ void SkillTinyDevilUpdate(struct Entity *entity)
     {
         Skill_LoadGraphicsSet(entity, 0, 21);
     }
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->state = TINY_DEVIL_PROJECTILE_STATE_APPEAR;
@@ -2719,7 +2719,7 @@ void SkillTinyDevilUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 29FB0 | Tiny Devil red soul: graphics set 21, position at the caster
+ * @brief Tiny Devil red soul: graphics set 21, position at the caster
  * (Entity_PlaceRelativeTo, 8 / -0x1A), Hit_SetTimerOverride(1, 20), song 0x1A3;
  * spawn up to three SkillTinyDevilUpdate children at the caster's position with
  * angles -0x1800, 0, 0x1800 in ENTITY_HALF_510 (mirrored as -0x8000 - angle
@@ -2764,7 +2764,7 @@ void SkillTinyDevilUse(struct Entity *entity)
 }
 
 /**
- * @brief 2A0DC | Ukoback red soul: affine fireball (graphics set 22, animation
+ * @brief Ukoback red soul: affine fireball (graphics set 22, animation
  * 1, layer 0xD) at the caster (8 / -0x1A), box 0x1010F8F8 in slot 5 with
  * SoulAttack_MarkHit on hit, Hit_SetTimerOverride(1, 20), song 0xDC. Grows
  * (scale += 0x1000 up to 0x10000) and stays 240 frames or until hit,
@@ -2788,7 +2788,7 @@ void SkillUkobackUse(struct Entity *entity)
         entity->affineIndex = slot;
         entity->affine = 1;
         Skill_LoadGraphicsSet(entity, 0, 22);
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;

@@ -322,11 +322,11 @@ s32 Entity_MoveWithCollisionProfile(struct Entity *entity, const s16 *profile, u
         {
             s32 tile = gIwramData.collisionProbeFlags;
             s32 allowed = 0;
-            if ((tile & filterMask) || (tile & 0xC0))
+            if ((tile & filterMask) || (tile & COLLISION_TILE_SLOPE_MASK))
             {
                 s32 kind;
-                if (tile & 8)
-                    kind = (tile & 1) ? 2 : 1;
+                if (tile & COLLISION_TILE_PLATFORM)
+                    kind = (tile & COLLISION_TILE_FLOOR) ? 2 : 1;
                 else
                     kind = 0;
                 if (kind != 1)
@@ -342,17 +342,17 @@ s32 Entity_MoveWithCollisionProfile(struct Entity *entity, const s16 *profile, u
         result |= 8;
         entity->velY.whole = 0;
         entity->floorFlags = gIwramData.collisionProbeFlags;
-        if (gIwramData.collisionProbeFlags & 0xC0)
+        if (gIwramData.collisionProbeFlags & COLLISION_TILE_SLOPE_MASK)
         {
             result |= 0x10;
-            if ((entity->velX.whole > 0 && (gIwramData.collisionProbeFlags & 4))
-                || (entity->velX.whole < 0 && !(gIwramData.collisionProbeFlags & 4)))
+            if ((entity->velX.whole > 0 && (gIwramData.collisionProbeFlags & COLLISION_TILE_SLOPE_FLIP))
+                || (entity->velX.whole < 0 && !(gIwramData.collisionProbeFlags & COLLISION_TILE_SLOPE_FLIP)))
                 result |= 0x40;
             else
                 result |= 0x20;
         }
         if ((flags & 1) && Collision_GetPushUp((s16)x, (s16)y + profile[2]) != 0
-            && (gIwramData.collisionProbeFlags & 0xC0))
+            && (gIwramData.collisionProbeFlags & COLLISION_TILE_SLOPE_MASK))
             result |= 0x10;
     }
     return result;
@@ -374,11 +374,11 @@ s32 Entity_Walk(struct Entity *entity, s32 speed, const void *profile, s32 flags
         entity->velX.whole = -speed;
     else
         entity->velX.whole = speed;
-    if ((flags & 8) && (entity->floorFlags & 0xC0))
+    if ((flags & 8) && (entity->floorFlags & COLLISION_TILE_SLOPE_MASK))
     {
-        s32 slope = ((entity->floorFlags & 0xC0) >> 6) & 3;
-        if ((entity->velX.whole > 0 && (entity->floorFlags & 4))
-            || (entity->velX.whole < 0 && !(entity->floorFlags & 4)))
+        s32 slope = ((entity->floorFlags & COLLISION_TILE_SLOPE_MASK) >> 6) & 3;
+        if ((entity->velX.whole > 0 && (entity->floorFlags & COLLISION_TILE_SLOPE_FLIP))
+            || (entity->velX.whole < 0 && !(entity->floorFlags & COLLISION_TILE_SLOPE_FLIP)))
         {
             switch (slope)
             {
@@ -453,12 +453,12 @@ u32 RandomModuloAtLeast(u32 modulus, u32 minimum)
 }
 
 /**
- * @brief 6CCD0 | Clear byte 0x504 and start sequence 0 via Anim_StartIndexed.
+ * @brief Clear byte 0x504 and start sequence 0 via Anim_StartIndexed.
  */
 void GiantGhost_ResetAnimation(struct Entity *entity)
 {
     entity->ext.giantGhost.unusedFlag = 0;
-    Anim_StartIndexed(entity, 0, 0, 0);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
 }
 
 /**
@@ -488,7 +488,7 @@ void Entity_DrawWithOffsetCopy(struct Entity *entity)
 }
 
 /**
- * @brief 6CD38 | Target x position (16.16).
+ * @brief Target x position (16.16).
  */
 s32 Target_GetX(struct Entity *entity)
 {
@@ -500,7 +500,7 @@ s32 Target_GetX(struct Entity *entity)
 }
 
 /**
- * @brief 6CD78 | Target y position (16.16).
+ * @brief Target y position (16.16).
  */
 s32 Target_GetY(struct Entity *entity)
 {
@@ -512,7 +512,7 @@ s32 Target_GetY(struct Entity *entity)
 }
 
 /**
- * @brief 6CDB8 | Target x position, integer part.
+ * @brief Target x position, integer part.
  */
 s32 Target_GetPixelX(struct Entity *entity)
 {
@@ -533,7 +533,7 @@ s32 Target_GetPixelX(struct Entity *entity)
 }
 
 /**
- * @brief 6CDFC | Target y position, integer part.
+ * @brief Target y position, integer part.
  */
 s32 Target_GetPixelY(struct Entity *entity)
 {
@@ -644,7 +644,7 @@ s32 Entity_IsTargetBelow(struct Entity *entity)
 }
 
 /**
- * @brief 6CFFC | Whether enemyTarget exists and lies in the given rectangle
+ * @brief Whether enemyTarget exists and lies in the given rectangle
  * (see Entity_IsInRect).
  */
 s32 Target_IsInRect(s32 left_, s32 top_, s32 width_, s32 height_)
@@ -688,7 +688,7 @@ struct FlipRect32 {
 };
 
 /**
- * @brief 6D0B8 | Classify the tile at (x, y) via Collision_GetTile.
+ * @brief Classify the tile at (x, y) via Collision_GetTile.
  *
  * @return 0 or 1 for an empty tile (depending on the tile below), 2 or 3 for
  * a non-empty one (bit 3 clear / set)
@@ -698,15 +698,15 @@ s32 Tile_Classify(s16 x, s16 y)
     s32 tile;
 
     tile = Collision_GetTile(x, y);
-    if (tile == 0)
+    if (tile == COLLISION_TILE_EMPTY)
     {
         tile = Collision_GetTile(x, y + 1);
-        if (tile & 3)
+        if (tile & COLLISION_TILE_SOLID_MASK)
             return 0;
         return 1;
     }
 
-    if (tile & 8)
+    if (tile & COLLISION_TILE_PLATFORM)
         return 3;
     return 2;
 }
@@ -718,13 +718,13 @@ s32 Tile_Classify(s16 x, s16 y)
 s32 Collision_IsSlopeTile(s16 x, s16 y)
 {
     s32 tile = Collision_GetTile(x, y);
-    if (tile & 0xC0)
+    if (tile & COLLISION_TILE_SLOPE_MASK)
         return 1;
     return 0;
 }
 
 /**
- * @brief 6D128 | Whether the entity is outside the 240x160 screen extended by
+ * @brief Whether the entity is outside the 240x160 screen extended by
  * margin pair margin of sOffscreenMargins.
  *
  * @return 1 when outside, 0 when inside
@@ -804,7 +804,7 @@ void Entity_ApplyFlipToSpriteBox(struct Entity *entity, struct SpriteBox *box)
 }
 
 /**
- * @brief 6D244 | Activate the entity box slot with type 8, then call
+ * @brief Activate the entity box slot with type 8, then call
  * Entity_UpdateBoxes.
  */
 void Entity_EnableBoxes(struct Entity *entity, void *onHit, void *onHurt)
@@ -834,7 +834,7 @@ s32 Anim_GetMaxBoxCount(struct Entity *entity)
 }
 
 /**
- * @brief 6D288 | Entity_MoveWithCollisionAlt with a fixed last argument of
+ * @brief Entity_MoveWithCollisionAlt with a fixed last argument of
  * 0x80000.
  */
 s32 Entity_MoveWithCollisionDefault(struct Entity *entity, s32 landingVelocity, s32 ceilingOffset)
@@ -868,7 +868,7 @@ s32 Entity_GetRoomPointDistance(struct Entity *entity, s32 x, s32 y)
  * bytes: the original calls memcpy instead of an inline copy. */
 
 /**
- * @brief 6D2F8 | Set the velocity from an angle (0x10000 = full turn) and a
+ * @brief Set the velocity from an angle (0x10000 = full turn) and a
  * 16.16 speed, using Sin (sine) and FixedMultiply (fixed multiply).
  */
 void EntitySetVelocityFromAngle(struct Entity *entity, s32 angle, s32 speed)
@@ -886,7 +886,7 @@ void EntitySetVelocityFromAngle(struct Entity *entity, s32 angle, s32 speed)
 }
 
 /**
- * @brief 6D344 | Accelerate in both axes, clamping the speed to maxSpeed
+ * @brief Accelerate in both axes, clamping the speed to maxSpeed
  * (0 = no limit).
  */
 void EntityAccelerate(struct Entity *entity, s32 maxSpeed)
@@ -896,7 +896,7 @@ void EntityAccelerate(struct Entity *entity, s32 maxSpeed)
 }
 
 /**
- * @brief 6D35C | Accelerate horizontally, clamping to maxSpeed (0 = no limit).
+ * @brief Accelerate horizontally, clamping to maxSpeed (0 = no limit).
  */
 void EntityAccelerateX(struct Entity *entity, s32 maxSpeed)
 {
@@ -904,7 +904,7 @@ void EntityAccelerateX(struct Entity *entity, s32 maxSpeed)
 }
 
 /**
- * @brief 6D384 | Accelerate vertically, clamping to maxSpeed (0 = no limit).
+ * @brief Accelerate vertically, clamping to maxSpeed (0 = no limit).
  */
 void EntityAccelerateY(struct Entity *entity, s32 maxSpeed)
 {
@@ -912,7 +912,7 @@ void EntityAccelerateY(struct Entity *entity, s32 maxSpeed)
 }
 
 /**
- * @brief 6D3AC | Move by the velocity in both axes.
+ * @brief Move by the velocity in both axes.
  */
 void EntityMove(struct Entity *entity)
 {
@@ -921,7 +921,7 @@ void EntityMove(struct Entity *entity)
 }
 
 /**
- * @brief 6D3C0 | Move horizontally by the velocity.
+ * @brief Move horizontally by the velocity.
  */
 void EntityMoveX(struct Entity *entity)
 {
@@ -929,7 +929,7 @@ void EntityMoveX(struct Entity *entity)
 }
 
 /**
- * @brief 6D3CC | Move vertically by the velocity.
+ * @brief Move vertically by the velocity.
  */
 void EntityMoveY(struct Entity *entity)
 {
@@ -937,7 +937,7 @@ void EntityMoveY(struct Entity *entity)
 }
 
 /**
- * @brief 6D3D8 | Accelerate (clamped) and move in both axes.
+ * @brief Accelerate (clamped) and move in both axes.
  */
 void EntityAccelerateAndMove(struct Entity *entity, s32 maxSpeed)
 {
@@ -948,7 +948,7 @@ void EntityAccelerateAndMove(struct Entity *entity, s32 maxSpeed)
 }
 
 /**
- * @brief 6D430 | Accelerate (clamped) and move horizontally.
+ * @brief Accelerate (clamped) and move horizontally.
  */
 void EntityAccelerateAndMoveX(struct Entity *entity, s32 maxSpeed)
 {
@@ -957,7 +957,7 @@ void EntityAccelerateAndMoveX(struct Entity *entity, s32 maxSpeed)
 }
 
 /**
- * @brief 6D460 | Accelerate (clamped) and move vertically.
+ * @brief Accelerate (clamped) and move vertically.
  */
 void EntityAccelerateAndMoveY(struct Entity *entity, s32 maxSpeed)
 {
@@ -966,7 +966,7 @@ void EntityAccelerateAndMoveY(struct Entity *entity, s32 maxSpeed)
 }
 
 /**
- * @brief 6D490 | Damp the horizontal velocity: v = v * (factor - 1) / factor.
+ * @brief Damp the horizontal velocity: v = v * (factor - 1) / factor.
  */
 void EntityDampVelocityX(struct Entity *entity, s32 factor)
 {
@@ -974,7 +974,7 @@ void EntityDampVelocityX(struct Entity *entity, s32 factor)
 }
 
 /**
- * @brief 6D4A8 | Damp the vertical velocity: v = v * (factor - 1) / factor.
+ * @brief Damp the vertical velocity: v = v * (factor - 1) / factor.
  */
 void EntityDampVelocityY(struct Entity *entity, s32 factor)
 {
@@ -982,7 +982,7 @@ void EntityDampVelocityY(struct Entity *entity, s32 factor)
 }
 
 /**
- * @brief 6D4C0 | 1 when gameState.bestiaryPreview is clear, timeStopTimer is non-zero
+ * @brief 1 when gameState.bestiaryPreview is clear, timeStopTimer is non-zero
  * and the entity type's info does not resist ATTACK_ATTR_TIME_STOP; otherwise 0.
  */
 s32 Entity_IsTimeStopped(struct Entity *entity)
@@ -1011,7 +1011,7 @@ s32 Entity_GetVisibilityPattern(s32 step)
 }
 
 /**
- * @brief 6D54C | 1 when the entity's 0x518 value is below the hp of its type
+ * @brief 1 when the entity's 0x518 value is below the hp of its type
  * info, else 0.
  */
 s32 Enemy_IsDamaged(struct Entity *entity)
@@ -1022,7 +1022,7 @@ s32 Enemy_IsDamaged(struct Entity *entity)
 }
 
 /**
- * @brief 6D578 | Spawn an RisingEffect_Update entity in slots 0x49..0xCF at
+ * @brief Spawn an RisingEffect_Update entity in slots 0x49..0xCF at
  * (x, y) with a random horizontal flip and spriteLayer = layer.
  */
 void Effect_SpawnAt(s32 x, s32 y, s32 layer)
@@ -1040,7 +1040,7 @@ void Effect_SpawnAt(s32 x, s32 y, s32 layer)
 }
 
 /**
- * @brief 6D5C0 | Spawn a RisingEffect_Update particle at a random offset within
+ * @brief Spawn a RisingEffect_Update particle at a random offset within
  * width x height around (x, y) (16.16), random facing, layer.
  */
 void Effect_SpawnRandom(s32 x, s32 y, s32 width, s32 height, s32 layer)
@@ -1081,7 +1081,7 @@ void Effect_SpawnEmberParticle(s32 x, s32 y, s32 vx, s32 vy, s32 layer)
         entity->ext.particle.flags = PARTICLE_FLAG_DAMP_X | PARTICLE_FLAG_DAMP_Y;
         gfx = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->scrollWithBg = 1;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1109,7 +1109,7 @@ void Effect_SpawnShortEmberParticle(s32 x, s32 y, s32 vx, s32 vy, s32 layer)
         entity->flipX = RandomNumberGenerator() % 2;
         gfx = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-        Anim_StartIndexed(entity, 0x11, 0, 0);
+        Anim_StartIndexed(entity, 0x11, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->scrollWithBg = 1;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1146,7 +1146,7 @@ void Effect_SpawnTimedFrameParticle(s32 x, s32 y, s32 vx, s32 vy, s32 layer, s32
 }
 
 /**
- * @brief 6D7F0 | Spawn a rising (velY -0x4000) Effect_UpdateParticle particle,
+ * @brief Spawn a rising (velY -0x4000) Effect_UpdateParticle particle,
  * kind 4, palette slot 6, animation 4 (mode 0) or 5 with animStep = 2.
  */
 void Effect_SpawnRisingParticle(s32 x, s32 y, s32 layer, s32 mode)
@@ -1166,11 +1166,11 @@ void Effect_SpawnRisingParticle(s32 x, s32 y, s32 layer, s32 mode)
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 6);
         if (mode == 0)
         {
-            Anim_StartIndexed(entity, 4, 0, 0);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         else
         {
-            Anim_StartIndexed(entity, 5, 0, 0);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->animStep = 2;
         }
         Anim_Update(entity);
@@ -1201,9 +1201,9 @@ void Effect_SpawnFadingParticle(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32
     gfx = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(child, sCommonObjectSpriteSheet, gfx, 6);
     if (variant == 0)
-        Anim_StartIndexed(child, 4, 0, 0);
+        Anim_StartIndexed(child, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     else
-        Anim_StartIndexed(child, 5, 0, 0);
+        Anim_StartIndexed(child, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(child);
     child->scrollWithBg = 1;
     child->drawFunc = Sprite_DrawEntity;
@@ -1230,9 +1230,9 @@ void Effect_SpawnConfiguredParticle(s32 x, s32 y, s32 velX, s32 velY, s32 sprite
     gfx = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(child, sCommonObjectSpriteSheet, gfx, palette);
     if (variant == 0)
-        Anim_StartIndexed(child, 4, 0, 0);
+        Anim_StartIndexed(child, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     else
-        Anim_StartIndexed(child, 5, 0, 0);
+        Anim_StartIndexed(child, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(child);
     child->scrollWithBg = 1;
     child->drawFunc = Sprite_DrawEntity;
@@ -1261,16 +1261,16 @@ void Effect_SpawnParticleWithDamping(s32 x, s32 y, s32 velX, s32 velY, s32 layer
     gfx = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(child, sCommonObjectSpriteSheet, gfx, palette);
     if (variant == 0)
-        Anim_StartIndexed(child, 4, 0, 0);
+        Anim_StartIndexed(child, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     else
-        Anim_StartIndexed(child, 5, 0, 0);
+        Anim_StartIndexed(child, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(child);
     child->scrollWithBg = 1;
     child->drawFunc = Sprite_DrawEntity;
 }
 
 /**
- * @brief 6DA6C | Effect_SpawnRisingParticle at (x, y) moved randomly within a
+ * @brief Effect_SpawnRisingParticle at (x, y) moved randomly within a
  * width x height box centred on it.
  */
 void Effect_SpawnRisingParticleInBox(s32 x, s32 y, s32 width, s32 height, s32 layer, s32 mode)
@@ -1300,9 +1300,9 @@ void Effect_SpawnFadingParticleCopy(s32 x, s32 y, s32 velX, s32 velY, s32 layer,
     gfx = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(child, sCommonObjectSpriteSheet, gfx, 6);
     if (variant == 0)
-        Anim_StartIndexed(child, 4, 0, 0);
+        Anim_StartIndexed(child, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     else
-        Anim_StartIndexed(child, 5, 0, 0);
+        Anim_StartIndexed(child, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(child);
     child->scrollWithBg = 1;
     child->drawFunc = Sprite_DrawEntity;
@@ -1329,7 +1329,7 @@ void Effect_SpawnRingParticle(s32 x, s32 y, s32 velX, s32 velY, s32 spriteLayer,
     child->ext.particle.flags = flags;
     gfx = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(child, sCommonObjectSpriteSheet, gfx, palette);
-    Anim_StartIndexed(child, 0xC, 0, 0);
+    Anim_StartIndexed(child, 0xC, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(child);
     child->scrollWithBg = 1;
     child->drawFunc = Sprite_DrawEntity;
@@ -1378,13 +1378,13 @@ void Effect_SpawnStationaryAnimation(s32 x, s32 y, s32 layer)
     child->spriteLayer = layer;
     gfx = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(child, sCommonObjectSpriteSheet, gfx, 6);
-    Anim_StartIndexed(child, 0xA, 0, 0);
+    Anim_StartIndexed(child, 0xA, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     child->scrollWithBg = 1;
     child->drawFunc = Sprite_DrawEntity;
 }
 
 /**
- * @brief 6DCC4 | Spawn a falling piece (Effect_UpdateTimedParticle) at (x, y)
+ * @brief Spawn a falling piece (Effect_UpdateTimedParticle) at (x, y)
  * with velocity (velX, velY), gravity 0x2000, on the given layer,
  * timer 200, palette 6; animFrame 0x40 / 0x41 / 0x42 for piece 0 / 1 / other.
  */
@@ -1436,14 +1436,14 @@ void Effect_SpawnSpatterParticle(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s3
     child->ext.particle.flags = PARTICLE_FLAG_DAMP_X | PARTICLE_FLAG_DAMP_Y;
     gfx = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(child, sCommonObjectSpriteSheet, gfx, paletteOffset + 6);
-    Anim_StartIndexed(child, 0xD, 0, 0);
+    Anim_StartIndexed(child, 0xD, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(child);
     child->scrollWithBg = 1;
     child->drawFunc = Sprite_DrawEntity;
 }
 
 /**
- * @brief 6DE04 | Spawn a TimedEntity_Update entity at (x, y) on
+ * @brief Spawn a TimedEntity_Update entity at (x, y) on
  * the given layer with flags bits 2 and 1 and scrollWithBg set (param_2 ..
  * param_4 are not used).
  */
@@ -1523,7 +1523,7 @@ s32 Entity_GetTargetOffsetY(struct Entity *entity)
 }
 
 /**
- * @brief 6DF20 | Animate; refresh the boxes (Entity_UpdateBoxes) when the frame
+ * @brief Animate; refresh the boxes (Entity_UpdateBoxes) when the frame
  * id animFrame changed.
  */
 void Entity_AnimateWithBoxes(struct Entity *entity)
@@ -1536,7 +1536,7 @@ void Entity_AnimateWithBoxes(struct Entity *entity)
 }
 
 /**
- * @brief 6DF40 | 1 when the point (offsetX, offsetY) relative to the
+ * @brief 1 when the point (offsetX, offsetY) relative to the
  * entity lies outside the room of background 1, in 8 px tiles (rooms of one
  * screen are 30 x 26 tiles, larger ones 32 tiles per screen).
  */
@@ -1585,7 +1585,7 @@ void Entity_OnPlayerContactDamage(struct Entity *entity)
 }
 
 /**
- * @brief 6DFF8 | Create an entity with update function updateFunc in slots
+ * @brief Create an entity with update function updateFunc in slots
  * 0x1B..0x48, or 0xD0..0xDF when gameState.bestiaryPreview is set.
  */
 struct Entity *Entity_CreateObject(EntityFunc updateFunc)
@@ -1635,7 +1635,7 @@ void Heap_Restore(void)
 }
 
 /**
- * @brief 6E0D0 | Load graphics resource, the given palette (row variant) and
+ * @brief Load graphics resource, the given palette (row variant) and
  * animation set sheet for the entity; 0 when a slot is missing.
  */
 u8 Entity_LoadGraphics(struct Entity *entity, u8 *resource, void *palette, u8 variant, void *sheet)
@@ -1734,7 +1734,7 @@ void Enemy_OnContactMask1(struct Entity *entity)
 }
 
 /**
- * @brief 6E218 | Common hit: flash (hitFlashTimer = 8), subtract the damage
+ * @brief Common hit: flash (hitFlashTimer = 8), subtract the damage
  * from the HP and show it; 1 when the HP dropped to 0 or below.
  */
 s32 Enemy_TakeDamage(struct Entity *entity, s32 attacker, u16 *hit)
@@ -1750,7 +1750,7 @@ s32 Enemy_TakeDamage(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 6E268 | Index (6..1) of the highest set bit among bits 5..0 of
+ * @brief Index (6..1) of the highest set bit among bits 5..0 of
  * attributes, 0 when none is set.
  */
 u16 Attribute_GetHighestIndex(u16 attributes)
@@ -1772,7 +1772,7 @@ u16 Attribute_GetHighestIndex(u16 attributes)
 }
 
 /**
- * @brief 6E29C | Entity_IsInRect of the target (enemyTarget, or linkTargetProxy
+ * @brief Entity_IsInRect of the target (enemyTarget, or linkTargetProxy
  * when linkPlay is set) with a width x height box centred on entity; 0 without
  * a target.
  */
@@ -1790,7 +1790,7 @@ s32 Target_IsNearEntity(struct Entity *entity, u16 width, u16 height)
 }
 
 /**
- * @brief 6E314 | Unless ENEMY_FLAG_DEFEATED is set: Hit_CheckWithPlayer when the
+ * @brief Unless ENEMY_FLAG_DEFEATED is set: Hit_CheckWithPlayer when the
  * box (-16, 0, 0x110, 0xB0) test of Entity_IsInRect succeeds.
  */
 void Enemy_CheckHitPlayer(struct Entity *entity)
@@ -1871,7 +1871,7 @@ static inline u16 AngleToPoint(struct Entity *entity, s32 x, s32 y)
 }
 
 /**
- * @brief 6E43C | Step the entity toward the 16.16 point (x, y): speed is
+ * @brief Step the entity toward the 16.16 point (x, y): speed is
  * the pixel distance in 16.16 shifted right by shift, moved along the angle
  * to the point with Entity_AccelerateAlongAngle; velX/velY get the actual displacement.
  *
@@ -1892,7 +1892,7 @@ u32 Entity_StepTowardPoint(struct Entity *entity, s32 x, s32 y, u8 shift)
 }
 
 /**
- * @brief 6E4F8 | Hide (hidden) while above the y minY, show
+ * @brief Hide (hidden) while above the y minY, show
  * otherwise.
  */
 void Entity_HideAboveY(struct Entity *entity, s32 minY)
@@ -1904,7 +1904,7 @@ void Entity_HideAboveY(struct Entity *entity, s32 minY)
 }
 
 /**
- * @brief 6E524 | Rising effect: OBJ_STATE_INIT takes the loaded graphics
+ * @brief Rising effect: OBJ_STATE_INIT takes the loaded graphics
  * sCommonObjectGfx (palette 7, animation 0); then rise 0.5 px per frame;
  * deleted when the animation ends.
  */
@@ -1917,7 +1917,7 @@ void RisingEffect_Update(struct Entity *entity)
         s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->scrollWithBg = 1;
         entity->drawFunc = Sprite_DrawEntity;
         entity->state++;
@@ -1955,7 +1955,7 @@ void Effect_UpdateStationaryAnimation(struct Entity *entity)
 }
 
 /**
- * @brief 6E5DC | Deleted when the timer runs out.
+ * @brief Deleted when the timer runs out.
  */
 void TimedEntity_Update(struct Entity *entity)
 {
@@ -2030,7 +2030,7 @@ static inline void SpawnHitEffect(s16 x, s16 y, u16 type)
 }
 
 /**
- * @brief 6E6B4 | Spawn the hit effect of the given type at the contact point
+ * @brief Spawn the hit effect of the given type at the contact point
  * of attacker and entity (Hit_GetContactPoint).
  */
 void HitEffect_SpawnAtContact(s32 attacker, struct Entity *entity, u16 type)

@@ -129,7 +129,7 @@ static inline s32 Dist(struct Entity *entity)
 }
 
 /**
- * @brief 78880 | Hopping enemy AI: waits on the ground until the player is in
+ * @brief Hopping enemy AI: waits on the ground until the player is in
  * the 0xA0 box (or Enemy_IsDamaged), then (WEREJAGUAR_STATE_ATTACK) jumps at the player in
  * animation frame 3 – straight when Player_GetFocusedActionFlags reports a
  * matching input, otherwise a short hop (1/4) or a back jump, faster when far –
@@ -156,13 +156,13 @@ void Werejaguar_UpdateWalk(struct Entity *entity)
         if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x50), (s16)(entity->posY.split.pixel - 0x50), 0xA0, 0xA0) || Enemy_IsDamaged(entity))
         {
             entity->subState = WEREJAGUAR_WALK_WALK;
-            Anim_StartIndexed(entity, 6, 0, 1);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case WEREJAGUAR_WALK_WALK:
         if (EntityIsOutsideScreen(entity, 4))
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = WEREJAGUAR_WALK_WAIT_FOR_TARGET;
             break;
         }
@@ -179,7 +179,7 @@ void Werejaguar_UpdateWalk(struct Entity *entity)
         h = entity->enemyId == ENEMY_ID_WEREJAGUAR ? 0x28 : 0x78;
         if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x3C), (s16)(entity->posY.split.pixel - h), 0x78, (s16)(h * 2)))
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = state;
             entity->subState = 0;
             entity->timer = 0;
@@ -215,7 +215,7 @@ void Werejaguar_UpdateWalk(struct Entity *entity)
                 }
                 else
                 {
-                    Anim_StartIndexed(entity, 3, 0, 0);
+                    Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                     entity->subState = WEREJAGUAR_WALK_TURN;
                     break;
                 }
@@ -248,7 +248,7 @@ void Werejaguar_UpdateWalk(struct Entity *entity)
             entity->velY.whole = Q16(2);
             entity->accelY.whole = 0x2800;
             entity->subState = WEREJAGUAR_WALK_WALK;
-            Anim_StartIndexed(entity, 6, 0, 1);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case WEREJAGUAR_WALK_TURN:
@@ -256,7 +256,7 @@ void Werejaguar_UpdateWalk(struct Entity *entity)
             PlaySong(SE_SWING);
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 6, 0, 1);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = WEREJAGUAR_WALK_WALK;
         }
         break;
@@ -301,7 +301,7 @@ void Werejaguar_UpdateAttack(struct Entity *entity)
             break;
         if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x3C), (s16)(entity->posY.split.pixel - 0x78), 0x78, 0x6E))
         {
-            Anim_StartIndexed(entity, 4, 0, 0);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = WEREJAGUAR_ATTACK_DASH_START;
         }
         break;
@@ -312,7 +312,7 @@ void Werejaguar_UpdateAttack(struct Entity *entity)
         {
             entity->state = r;
             entity->subState = r;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->ext.werejaguar.manualAnim = r;
             break;
         }
@@ -355,19 +355,19 @@ void Werejaguar_UpdateAttack(struct Entity *entity)
             if (entity->enemyId == ENEMY_ID_WEREJAGUAR)
             {
                 if (RandomNumberGenerator() % 3)
-                    Anim_StartIndexed(entity, 3, 0, 0);
+                    Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 else if (!(RandomNumberGenerator() & 1))
-                    Anim_StartIndexed(entity, 1, 0, 0);
+                    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 else
-                    Anim_StartIndexed(entity, 2, 0, 0);
+                    Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             }
             else
-                Anim_StartIndexed(entity, 3, 0, 0);
+                Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->ext.werejaguar.manualAnim = 0;
             break;
         }
         entity->ext.werejaguar.manualAnim = r;
-        Anim_StartIndexed(entity, 6, 0, 1);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state = r;
         entity->subState = WEREJAGUAR_WALK_WALK;
         break;
@@ -397,7 +397,7 @@ void Werejaguar_UpdateAttack(struct Entity *entity)
                 {
                     entity->subState = WEREJAGUAR_ATTACK_STRIKE;
                     entity->timer = 0;
-                    Anim_StartIndexed(entity, 0, 0, 0);
+                    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                     break;
                 }
                 entity->timer = 0;
@@ -415,7 +415,7 @@ void Werejaguar_UpdateAttack(struct Entity *entity)
                     entity->velX.whole = Q16(2);
                 break;
             }
-            Anim_StartIndexed(entity, 6, 0, 1);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = hop;
             entity->subState = WEREJAGUAR_WALK_WALK;
             entity->ext.werejaguar.manualAnim = hop;
@@ -428,7 +428,7 @@ void Werejaguar_UpdateAttack(struct Entity *entity)
     case WEREJAGUAR_ATTACK_COMBO:
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 6, 0, 1);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = WEREJAGUAR_STATE_WALK;
             entity->subState = WEREJAGUAR_WALK_WALK;
             break;
@@ -449,22 +449,22 @@ void Werejaguar_UpdateAttack(struct Entity *entity)
                 {
                     ROLL = 1;
                     if (RandomNumberGenerator() % 3)
-                        Anim_StartIndexed(entity, 3, 0, 0);
+                        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                     else if (!(RandomNumberGenerator() & 1))
-                        Anim_StartIndexed(entity, 1, 0, 0);
+                        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                     else
-                        Anim_StartIndexed(entity, 2, 0, 0);
+                        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                     entity->subState = WEREJAGUAR_ATTACK_CLOSE_IN;
                     break;
                 }
                 if (RandomNumberGenerator() & 1)
-                    Anim_StartIndexed(entity, 1, 0, 1);
+                    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 else
-                    Anim_StartIndexed(entity, 2, 0, 1);
+                    Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->subState = WEREJAGUAR_ATTACK_COMBO;
                 break;
             }
-            Anim_StartIndexed(entity, 4, 0, 0);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = WEREJAGUAR_ATTACK_DASH_START;
             break;
         }
@@ -477,7 +477,7 @@ void Werejaguar_UpdateAttack(struct Entity *entity)
         {
             entity->state = r;
             entity->subState = r;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->ext.werejaguar.manualAnim = r;
             break;
         }
@@ -536,7 +536,7 @@ void Werejaguar_UpdateAttack(struct Entity *entity)
     case WEREJAGUAR_ATTACK_DASH_END:
         if (entity->timer++ <= 0x1D)
             break;
-        Anim_StartIndexed(entity, 6, 0, 1);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state = WEREJAGUAR_STATE_WALK;
         entity->subState = WEREJAGUAR_WALK_WALK;
         break;
@@ -549,13 +549,13 @@ void Werejaguar_UpdateAttack(struct Entity *entity)
                 break;
             entity->subState = WEREJAGUAR_ATTACK_STRIKE;
             entity->timer = 0;
-            Anim_StartIndexed(entity, 0, 0, 0);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->ext.werejaguar.manualAnim = 0;
             break;
         }
         entity->state = r;
         entity->subState = r;
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->ext.werejaguar.manualAnim = r;
         break;
     }
@@ -584,7 +584,7 @@ void Werejaguar_UpdateRecoil(struct Entity *entity)
         {
             entity->state = WEREJAGUAR_STATE_WALK;
             entity->subState = WEREJAGUAR_WALK_WALK;
-            Anim_StartIndexed(entity, 6, 0, 1);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
             entity->velY.whole = Q16(2);
@@ -694,7 +694,7 @@ void Werejaguar_OnHit(struct Entity *entity, struct Entity *attacker, u16 *info)
     {
         Enemy_DropRewards(entity);
         PlaySong(SE_ENEMY_DEATH);
-        Anim_StartIndexed(entity, 5, 0, 0);
+        Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 40;
         entity->state = WEREJAGUAR_STATE_DEATH;
@@ -702,7 +702,7 @@ void Werejaguar_OnHit(struct Entity *entity, struct Entity *attacker, u16 *info)
     }
     else if (entity->state == WEREJAGUAR_STATE_ATTACK && entity->subState != 0 && (attack->type == 3 || attack->type == 4))
     {
-        Anim_StartIndexed(entity, 5, 0, 1);
+        Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state = WEREJAGUAR_STATE_RECOIL;
         entity->subState = 0;
     }
@@ -743,7 +743,7 @@ void WerejaguarDeathEffect_Update(struct Entity *entity)
     {
         s32 graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, 7);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->scrollWithBg = 0;
         entity->drawFunc = Sprite_DrawEntity;
         entity->state++;
@@ -785,7 +785,7 @@ u8 Werejaguar_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 796F0 | Werejaguar create: load the graphics (delete the enemy
+ * @brief Werejaguar create: load the graphics (delete the enemy
  * when that fails), start the animation and set up the hit boxes; state WEREJAGUAR_STATE_ANIM_ONLY
  * instead when bestiaryPreview is set.
  */
@@ -796,7 +796,7 @@ void EnemyWerejaguarCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -865,7 +865,7 @@ void EnemyWeretigerUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 79874 | Same as EnemyWerejaguarCreate.
+ * @brief Same as EnemyWerejaguarCreate.
  */
 void EnemyWeretigerCreate(struct Entity *entity)
 {
@@ -874,7 +874,7 @@ void EnemyWeretigerCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)

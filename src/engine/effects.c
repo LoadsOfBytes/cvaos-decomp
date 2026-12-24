@@ -99,7 +99,7 @@ void Effect_UpdateTableAnimation(struct Entity *entity)
     {
         s32 graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, entity->palette);
-        Anim_Start(entity, info->anim, 0, 0);
+        Anim_Start(entity, info->anim, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->state = OBJ_STATE_ACTIVE;
         entity->scrollWithBg = 1;
@@ -137,7 +137,7 @@ void Effect_UpdateAttachedAnimation(struct Entity *entity)
         PlaySong(0xBF);
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, entity->palette);
-        Anim_StartIndexed(entity, entity->ext.particleAttach.anim, 0, 0);
+        Anim_StartIndexed(entity, entity->ext.particleAttach.anim, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
         entity->state++;
@@ -574,7 +574,7 @@ void Effect_SpawnParticleTemplateList(s16 x, s16 y, s32 index)
             return;
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, info->palette);
-        Anim_StartIndexed(entity, info->animation, 0, 0);
+        Anim_StartIndexed(entity, info->animation, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = info->layer;
         entity->posX.split.pixel = (s16)x + info->x;
@@ -680,7 +680,7 @@ void Effect_UpdateSharedAnimation(struct Entity *entity)
 }
 
 /**
- * @brief 45CEC | Spawn a Effect_UpdateSharedAnimation particle at (x, y) with
+ * @brief Spawn a Effect_UpdateSharedAnimation particle at (x, y) with
  * the shared graphics 081C15F4/0820ED60, animation script and the given palette.
  */
 struct Entity *Effect_SpawnShared(s32 x, s32 y, s32 script, u32 palette)
@@ -693,7 +693,7 @@ struct Entity *Effect_SpawnShared(s32 x, s32 y, s32 script, u32 palette)
     {
         gfx = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, palette);
-        Anim_StartIndexed(entity, script, 0, 0);
+        Anim_StartIndexed(entity, script, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->posX.whole = x;
         entity->posY.whole = y;
         entity->spriteLayer = 0xD;
@@ -872,7 +872,7 @@ void PickupSource_Init(struct Entity *entity)
     entity->flipX = 0;
     graphics = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, 7);
-    Anim_StartIndexed(entity, 3, 0, 1);
+    Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Hit_Enable(entity, 0, NULL, 0);
     entity->hit.flags |= HIT_NO_ATTACK;

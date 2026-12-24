@@ -210,7 +210,7 @@ void EnemyWhiteDragonCreate(struct Entity *entity)
         ENTITY_OWNER(part) = entity;
         part->ext.whiteDragonSegment.prev = previous;
         part->ext.whiteDragonSegment.index = index;
-        Anim_StartIndexed(part, 1, 0, 1);
+        Anim_StartIndexed(part, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(part);
         previous = part;
         index--;
@@ -387,7 +387,7 @@ void WhiteDragon_UpdateIdle(struct Entity *entity)
 #define SHOT_ANGLE(e) ((e)->accelX.part16.integer)
 
 /**
- * @brief 76B34 | Head attack state machine (subState).
+ * @brief Head attack state machine (subState).
  */
 void WhiteDragon_UpdateAttack(struct Entity *entity)
 {
@@ -913,7 +913,7 @@ void WhiteDragonBreath_Update(struct Entity *entity)
 }
 
 /**
- * @brief 777B0 | Activate box slot 8 with WhiteDragonBreath_DamagePlayerOnContact and set both boxes to
+ * @brief Activate box slot 8 with WhiteDragonBreath_DamagePlayerOnContact and set both boxes to
  * HITBOX(-4, -4, 8, 8);
  * clear HIT_NO_ATTACK, set HIT_NO_DAMAGE.
  */
@@ -1030,7 +1030,7 @@ void WhiteDragon_SpawnDeathPiece(struct Entity *owner, s32 x, s32 y, s32 frame)
 }
 
 /**
- * @brief 77B3C | Give projectile the White Dragon / Quezlcoatl graphics
+ * @brief Give projectile the White Dragon / Quezlcoatl graphics
  * (palette row of entity), frame 5; 0 when no graphics slot is free.
  */
 u8 WhiteDragonBreath_LoadGraphics(struct Entity *entity, struct Entity *projectile)
@@ -1046,7 +1046,7 @@ u8 WhiteDragonBreath_LoadGraphics(struct Entity *entity, struct Entity *projecti
 }
 
 /**
- * @brief 77B80 | Player_ApplyContactDamage with (attack, 2, 0, 1) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 2, 0, 1) at the entity
  * position.
  */
 void WhiteDragonBreath_DamagePlayerOnContact(struct Entity *entity)
@@ -1063,7 +1063,7 @@ void WhiteDragonBreath_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 77BB0 | Random flips each frame; delete after 9 frames.
+ * @brief Random flips each frame; delete after 9 frames.
  */
 void WhiteDragonSpark_Update(struct Entity *entity)
 {
@@ -1074,7 +1074,7 @@ void WhiteDragonSpark_Update(struct Entity *entity)
 }
 
 /**
- * @brief 77BFC | Fall (max 0x70000), blink, delete after timer.
+ * @brief Fall (max 0x70000), blink, delete after timer.
  */
 void WhiteDragonPiece_Update(struct Entity *entity)
 {
@@ -1085,7 +1085,7 @@ void WhiteDragonPiece_Update(struct Entity *entity)
 }
 
 /**
- * @brief 77C40 | Load the White Dragon graphics (palette 0 of the set shared with Quezlcoatl) (drawn by WhiteDragon_Draw);
+ * @brief Load the White Dragon graphics (palette 0 of the set shared with Quezlcoatl) (drawn by WhiteDragon_Draw);
  * 0 when no slot is free.
  */
 u8 WhiteDragon_LoadGraphics(struct Entity *entity)
@@ -1101,7 +1101,7 @@ u8 WhiteDragon_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 77C8C | Player_ApplyContactDamage with (attack, 0, 0, 1) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 0, 0, 1) at the entity
  * position.
  */
 void WhiteDragon_DamagePlayerOnContact(struct Entity *entity)

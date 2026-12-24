@@ -149,7 +149,7 @@ enum {
 };
 
 /**
- * @brief 95320 | Creaking Skull update (as EnemyGreatArmorUpdate): clears
+ * @brief Creaking Skull update (as EnemyGreatArmorUpdate): clears
  * unusedFlag, skipped off screen unless dying; CREAKING_SKULL_STATE_MOVEMENT / _ATTACK
  * (CreakingSkull_UpdateMovement / CreakingSkull_UpdateAttack), 2 dying frees
  * the parts (Heap_Free) when done, 3 CreakingSkull_UpdateBestiaryPreview; the
@@ -374,9 +374,6 @@ void EnemyCreakingSkullCreate(struct Entity *entity)
         entity->velX.whole = -0x190000 / (TIMER * 2 - 4);
 #define UPDATE() CreakingSkull_InterpolateJointsInOrder(entity, chain);
 #define FALL() Entity_MoveWithCollisionDefault(entity, 0x10000, -0x300000);
-#define COUNTDOWN() \
-    if ((s8)--TIMER > 0) \
-        break;
 #define DISTANCE() \
     distance = (s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel; \
     if (distance < 0) \
@@ -507,7 +504,8 @@ void CreakingSkull_UpdateMovement(struct Entity *entity)
         if (--entity->ext.creakingSkull.poseDelay <= 0)
             FRAME = CREAKING_SKULL_POSE_STRIDE_MID;
         DEBRIS(0)
-        COUNTDOWN()
+        if ((s8)--TIMER > 0)
+            break;
         TIMER = times0[entity->ext.creakingSkull.variant];
         PHASE++;
         FRAME = CREAKING_SKULL_POSE_STRIDE_END_A;
@@ -529,7 +527,8 @@ void CreakingSkull_UpdateMovement(struct Entity *entity)
         break;
     case CREAKING_SKULL_MOVE_WALK_RIGHT_STAND:
         UPDATE()
-        COUNTDOWN()
+        if ((s8)--TIMER > 0)
+            break;
         if (SUBPHASE == 0)
         {
             SUBPHASE++;
@@ -581,7 +580,8 @@ void CreakingSkull_UpdateMovement(struct Entity *entity)
     case CREAKING_SKULL_MOVE_WALK_LEFT_STEP:
         UPDATE()
         FALL()
-        COUNTDOWN()
+        if ((s8)--TIMER > 0)
+            break;
         TIMER = times1[entity->ext.creakingSkull.variant];
         PHASE++;
         FRAME = CREAKING_SKULL_POSE_STAND_B;
@@ -600,7 +600,8 @@ void CreakingSkull_UpdateMovement(struct Entity *entity)
         break;
     case CREAKING_SKULL_MOVE_WALK_LEFT_STAND:
         UPDATE()
-        COUNTDOWN()
+        if ((s8)--TIMER > 0)
+            break;
         if (SUBPHASE == 0)
         {
             SUBPHASE++;
@@ -648,7 +649,8 @@ void CreakingSkull_UpdateMovement(struct Entity *entity)
     case CREAKING_SKULL_MOVE_BACK_LEFT_STEP:
         UPDATE()
         FALL()
-        COUNTDOWN()
+        if ((s8)--TIMER > 0)
+            break;
         TIMER = times0[entity->ext.creakingSkull.variant];
         PHASE++;
         FRAME = CREAKING_SKULL_POSE_STAND_A;
@@ -666,7 +668,8 @@ void CreakingSkull_UpdateMovement(struct Entity *entity)
         break;
     case CREAKING_SKULL_MOVE_BACK_LEFT_STAND:
         UPDATE()
-        COUNTDOWN()
+        if ((s8)--TIMER > 0)
+            break;
         if (SUBPHASE == 0)
         {
             SUBPHASE++;
@@ -704,7 +707,8 @@ void CreakingSkull_UpdateMovement(struct Entity *entity)
         if (--entity->ext.creakingSkull.poseDelay <= 0)
             FRAME = CREAKING_SKULL_POSE_STRIDE_MID;
         DEBRIS(1)
-        COUNTDOWN()
+        if ((s8)--TIMER > 0)
+            break;
         TIMER = times0[entity->ext.creakingSkull.variant];
         PHASE++;
         FRAME = CREAKING_SKULL_POSE_STRIDE_END_B;
@@ -725,7 +729,8 @@ void CreakingSkull_UpdateMovement(struct Entity *entity)
         break;
     case CREAKING_SKULL_MOVE_BACK_RIGHT_STAND:
         UPDATE()
-        COUNTDOWN()
+        if ((s8)--TIMER > 0)
+            break;
         if (SUBPHASE == 0)
         {
             SUBPHASE++;
@@ -763,28 +768,32 @@ void CreakingSkull_UpdateMovement(struct Entity *entity)
         /* Fall through. */
     case CREAKING_SKULL_MOVE_PREVIEW_1:
         UPDATE()
-        COUNTDOWN()
+        if ((s8)--TIMER > 0)
+            break;
         PHASE++;
         TIMER = 24;
         FRAME = CREAKING_SKULL_POSE_IDLE_2;
         break;
     case CREAKING_SKULL_MOVE_PREVIEW_2:
         UPDATE()
-        COUNTDOWN()
+        if ((s8)--TIMER > 0)
+            break;
         PHASE++;
         TIMER = 14;
         FRAME = CREAKING_SKULL_POSE_IDLE_3;
         break;
     case CREAKING_SKULL_MOVE_PREVIEW_3:
         UPDATE()
-        COUNTDOWN()
+        if ((s8)--TIMER > 0)
+            break;
         PHASE++;
         TIMER = 24;
         FRAME = CREAKING_SKULL_POSE_IDLE_0;
         break;
     case CREAKING_SKULL_MOVE_PREVIEW_4:
         UPDATE()
-        COUNTDOWN()
+        if ((s8)--TIMER > 0)
+            break;
         CreakingSkull_FaceTarget(entity);
         CreakingSkull_AttachJointSetAngle(entity, 12, 11, 0x14000, 0x1F0000);
         CreakingSkull_AttachJointSetAngle(entity, 1, 0, 0x17800, 0x1E0000);
@@ -815,11 +824,6 @@ void CreakingSkull_UpdateMovement(struct Entity *entity)
     CreakingSkull_AttachJointSetAngle(entity, 1, 0, A, 0x1E0000); \
     CreakingSkull_AttachJointSetAngle(entity, 2, 1, B, 0x1C0000);
 
-#undef COUNTDOWN
-#define COUNTDOWN() \
-    CreakingSkull_InterpolateJointsInOrder(entity, chain); \
-    if ((s8)--entity->timer > 0) \
-        break;
 
 /* Smash: three debris bursts along the arm. */
 #define SMASH_DEBRIS(BX) \
@@ -919,8 +923,8 @@ void CreakingSkull_UpdateMovement(struct Entity *entity)
         CreakingSkull_SpawnGuidedEffect(entity, step, y0, vx, vy, bx, y1); \
     }
 
-/* Breath puffs, then the fireball. */
-#define BREATH(SONG) \
+/* Breath puffs while charging the fireball. */
+#define BREATH_PUFF(SONG) \
     if (Entity_GetVisibilityPattern(entity->timer) == 1) \
     { \
         if (entity->flipX) \
@@ -931,9 +935,10 @@ void CreakingSkull_UpdateMovement(struct Entity *entity)
         Effect_SpawnShortEmberParticle(bx, by + -0x1F0000, 0, 0, entity->spriteLayer - 1); \
     } \
     if (!(entity->timer & 7)) \
-        PlaySong(SONG); \
-    if ((s8)--entity->timer > 0) \
-        break; \
+        PlaySong(SONG);
+
+/* Spawn the breath fireball. */
+#define BREATH_FIREBALL() \
     { \
         s32 vx; \
 \
@@ -1008,20 +1013,26 @@ void CreakingSkull_UpdateAttack(struct Entity *entity)
         }
         break;
     case CREAKING_SKULL_ATTACK_SMASH_A_LIFT:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_A_LIFT;
         entity->subState++;
         entity->timer = armTimes[entity->ext.creakingSkull.variant];
         ARMS(0x200, 0x200, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_A_WAIT:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 4;
         entity->subState++;
         ARMS(0, 0, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_A_SWING:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0xE;
         entity->subState++;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_A_SWING;
@@ -1029,7 +1040,9 @@ void CreakingSkull_UpdateAttack(struct Entity *entity)
         PlaySong(0x86);
         break;
     case CREAKING_SKULL_ATTACK_SMASH_A_HIT:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 6;
         entity->subState++;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_A_HIT;
@@ -1049,34 +1062,44 @@ void CreakingSkull_UpdateAttack(struct Entity *entity)
         ARMS(0, -0x400, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_A_HOLD:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = waitTimes[entity->ext.creakingSkull.variant];
         entity->subState++;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_A_SWING;
         ARMS(0, 0, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_A_RETURN:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x32;
         entity->subState++;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_STAND_A;
         ARMS(0x800, 0x6000, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_B_LIFT:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_B_LIFT;
         entity->subState++;
         entity->timer = armTimes[entity->ext.creakingSkull.variant];
         ARMS(0x200, 0x200, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_B_WAIT:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 2;
         entity->subState++;
         ARMS(0, 0, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_B_SWING:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0xE;
         entity->subState++;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_B_SWING;
@@ -1084,7 +1107,9 @@ void CreakingSkull_UpdateAttack(struct Entity *entity)
         PlaySong(0x86);
         break;
     case CREAKING_SKULL_ATTACK_SMASH_B_HIT:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 6;
         entity->subState++;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_B_HIT;
@@ -1104,14 +1129,18 @@ void CreakingSkull_UpdateAttack(struct Entity *entity)
         ARMS(0, -0x400, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_B_HOLD:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = waitTimes[entity->ext.creakingSkull.variant];
         entity->subState++;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_B_SWING;
         ARMS(0, 0, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_B_RETURN:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x1E;
         entity->subState++;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_STAND_B;
@@ -1128,7 +1157,9 @@ void CreakingSkull_UpdateAttack(struct Entity *entity)
         CreakingSkull_AttachJoint(entity, 2, 1, 0x1D000, 0x1C0000);
         break;
     case CREAKING_SKULL_ATTACK_SMASH_B_RECOVER:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         RECOVER(CREAKING_SKULL_MOVE_WALK_LEFT_STAND)
         break;
     case CREAKING_SKULL_ATTACK_SPIT:
@@ -1158,7 +1189,9 @@ void CreakingSkull_UpdateAttack(struct Entity *entity)
     case CREAKING_SKULL_ATTACK_SPIT_A_LIFT:
         if (--entity->ext.creakingSkull.poseDelay <= 0)
             entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_A_LIFT;
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->subState++;
         entity->timer = 0x29;
         PlaySong(0x77);
@@ -1175,33 +1208,44 @@ void CreakingSkull_UpdateAttack(struct Entity *entity)
         entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_A_OPEN;
         break;
     case CREAKING_SKULL_ATTACK_SPIT_A_BREATH:
-        BREATH(0x12E)
+        BREATH_PUFF(0x12E)
+        if ((s8)--entity->timer > 0)
+            break;
+        BREATH_FIREBALL()
         entity->timer = 3;
         entity->subState++;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_A_BREATH;
         PlaySong(0x7A);
         break;
     case CREAKING_SKULL_ATTACK_SPIT_A_HOLD:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->subState++;
         entity->timer = 0x1E;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_A_OPEN;
         break;
     case CREAKING_SKULL_ATTACK_SPIT_A_RETURN:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_STAND_A;
         entity->subState++;
         entity->timer = 0x3C;
         break;
     case CREAKING_SKULL_ATTACK_SMASH_A_RECOVER:
     case CREAKING_SKULL_ATTACK_SPIT_A_RECOVER:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         RECOVER(CREAKING_SKULL_MOVE_WALK_RIGHT_STAND)
         break;
     case CREAKING_SKULL_ATTACK_SPIT_B_LIFT:
         if (--entity->ext.creakingSkull.poseDelay <= 0)
             entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_B_LIFT;
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->subState++;
         entity->timer = 0x29;
         PlaySong(0x77);
@@ -1219,31 +1263,42 @@ void CreakingSkull_UpdateAttack(struct Entity *entity)
         break;
     case CREAKING_SKULL_ATTACK_SPIT_A_CLOSE:
     case CREAKING_SKULL_ATTACK_SPIT_B_CLOSE:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->subState++;
         entity->timer = 0x28;
         break;
     case CREAKING_SKULL_ATTACK_SPIT_B_BREATH:
-        BREATH(0x77)
+        BREATH_PUFF(0x77)
+        if ((s8)--entity->timer > 0)
+            break;
+        BREATH_FIREBALL()
         entity->timer = 3;
         entity->subState++;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_B_BREATH;
         PlaySong(0x7A);
         break;
     case CREAKING_SKULL_ATTACK_SPIT_B_HOLD:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->subState++;
         entity->timer = 0x1E;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_B_OPEN;
         break;
     case CREAKING_SKULL_ATTACK_SPIT_B_RETURN:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->ext.joint.pose = CREAKING_SKULL_POSE_STAND_B;
         entity->subState++;
         entity->timer = 0x3C;
         break;
     case CREAKING_SKULL_ATTACK_SPIT_B_RECOVER:
-        COUNTDOWN()
+        CreakingSkull_InterpolateJointsInOrder(entity, chain);
+        if ((s8)--entity->timer > 0)
+            break;
         RECOVER(CREAKING_SKULL_MOVE_WALK_LEFT_STAND)
         break;
     }
@@ -1861,7 +1916,7 @@ void CreakingSkull_SpawnProjectile(struct Entity *owner, s32 x, s32 y, s32 vx, s
             return;
         }
         Sprite_Attach(entity, sCreakingSkullSpriteSheet, graphics, owner->basePalette);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(owner);
         entity->drawFunc = Sprite_DrawEntity;
         Hit_Enable(entity, 10, CreakingSkullProjectile_DamagePlayerOnContact, CreakingSkullProjectile_OnHit);
@@ -1898,7 +1953,7 @@ void CreakingSkullProjectile_Update(struct Entity *entity)
     {
     case CREAKING_SKULL_PROJECTILE_STATE_FLY:
         if (entity->animScriptIndex == 0 && entity->animDone)
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         EntityMove(entity);
         if (EntityIsOutsideScreen(entity, 1))
         {
@@ -2172,7 +2227,7 @@ void CreakingSkull_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 98EEC | Giant Skeleton update: same as Creaking Skull.
+ * @brief Giant Skeleton update: same as Creaking Skull.
  */
 void EnemyGiantSkeletonUpdate(struct Entity *entity)
 {
@@ -2180,7 +2235,7 @@ void EnemyGiantSkeletonUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 98EF8 | Giant Skeleton create: same as Creaking Skull.
+ * @brief Giant Skeleton create: same as Creaking Skull.
  */
 void EnemyGiantSkeletonCreate(struct Entity *entity)
 {

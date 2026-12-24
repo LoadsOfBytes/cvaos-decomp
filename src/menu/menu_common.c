@@ -651,7 +651,7 @@ void MenuText_Print(s32 index)
 }
 
 /**
- * @brief 46D68 | Print value in decimal ending at (x, y) of the BG map,
+ * @brief Print value in decimal ending at (x, y) of the BG map,
  * right-aligned, at least `digits` digits, with the digit tiles 0xF300
  * (0xF100 when gameState.subMode == SUB_MODE_SHOP). Returns the number of digits written.
  */
@@ -724,7 +724,7 @@ void MenuPage_SetMode(struct Entity *entity, u8 mode)
 }
 
 /**
- * @brief 46E30 | Nothing.
+ * @brief Nothing.
  */
 void Menu_EmptyCallback(void)
 {
@@ -860,7 +860,7 @@ static inline s32 PrintNumber2(s32 x, s32 y, s32 value, s32 digits, s32 attr, s3
 }
 
 /**
- * @brief 46FFC | Like HudMap_PrintNumberAttr with attr = palette << 12 | 0x300
+ * @brief Like HudMap_PrintNumberAttr with attr = palette << 12 | 0x300
  * (number printer).
  */
 s32 HudMap_PrintNumber(s32 x, s32 y, s32 value, s32 digits, s32 palette, s32 zeroPad)

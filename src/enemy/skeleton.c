@@ -93,7 +93,7 @@ void EnemySkeletonCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -182,7 +182,7 @@ void Skeleton_UpdatePatrol(struct Entity *entity)
     {
     case STEP_START:
         if (entity->animScriptIndex != 1)
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
         break;
     case STEP_RUN:
@@ -270,7 +270,7 @@ void Skeleton_UpdateCombatMovement(struct Entity *entity)
             entity->ext.skeleton.walkSpeed = -entity->ext.skeleton.walkSpeed;
         anim = (entity->ext.skeleton.flags & SKELETON_FLAG_STILL_THROW) ? 2 : 1;
         if (entity->animScriptIndex != anim)
-            Anim_StartIndexed(entity, anim, 0, 1);
+            Anim_StartIndexed(entity, anim, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         if ((entity->ext.skeleton.flags & (SKELETON_FLAG_LINKED_THROW | SKELETON_FLAG_STILL_THROW)) == (SKELETON_FLAG_LINKED_THROW | SKELETON_FLAG_STILL_THROW))
         {
             entity->velX.whole = 0;
@@ -368,7 +368,7 @@ void Skeleton_UpdateIdle(struct Entity *entity)
     {
     case STEP_START:
         if (entity->animScriptIndex)
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->timer = 0x3C;
         entity->subState++;
     case STEP_RUN:
@@ -393,12 +393,12 @@ void Skeleton_UpdateAttackPreparation(struct Entity *entity)
     case STEP_START:
         if ((RandomNumberGenerator() & 7) == 0 && (entity->ext.skeleton.flags & SKELETON_FLAG_LINKED_PART))
         {
-            Anim_StartIndexed(entity, 5, 0, 0);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->ext.skeleton.flags = (entity->ext.skeleton.flags & ~SKELETON_FLAG_LINKED_PART) | SKELETON_FLAG_LINKED_THROW;
         }
         else
         {
-            Anim_StartIndexed(entity, 6, 0, 0);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             if (Entity_CreateLinkedAndHide(entity, SkeletonAttachedPart_Update) == NULL)
             {
                 EntityDelete(entity);
@@ -441,11 +441,11 @@ void Skeleton_UpdateThrow(struct Entity *entity)
     case SKELETON_THROW_ANIMATE:
         if (entity->ext.skeleton.flags & SKELETON_FLAG_STILL_THROW)
         {
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->ext.skeleton.flags &= ~SKELETON_FLAG_STILL_THROW;
         }
         else
-            Anim_StartIndexed(entity, 4, 0, 0);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
     case SKELETON_THROW_THROW:
         if (entity->animStep == 2)
@@ -805,7 +805,7 @@ void SkeletonLinkedPart_Update(struct Entity *entity)
         }
         entity->scrollWithBg = 1;
         entity->spriteLayer = parent->spriteLayer;
-        Anim_StartIndexed(entity, 0x10, 0, 1);
+        Anim_StartIndexed(entity, 0x10, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->state++;
         entity->hidden = 0;
@@ -833,12 +833,12 @@ void SkeletonLinkedPart_Update(struct Entity *entity)
     if (parent->ext.skeleton.flags & SKELETON_FLAG_FLOURISH)
     {
         if (entity->animScriptIndex != 7)
-            Anim_StartIndexed(entity, 7, 0, 1);
+            Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     }
     else
     {
         if (entity->animScriptIndex != 0x10)
-            Anim_StartIndexed(entity, 0x10, 0, 1);
+            Anim_StartIndexed(entity, 0x10, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     }
     entity->palette = parent->palette;
     Anim_Update(entity);
@@ -892,7 +892,7 @@ void SkeletonAttachedPart_Update(struct Entity *entity)
         }
         entity->scrollWithBg = 1;
         entity->spriteLayer = parent->spriteLayer;
-        Anim_StartIndexed(entity, 8, 0, 1);
+        Anim_StartIndexed(entity, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state++;
         break;
     case SKELETON_PART_STATE_ATTACH:
@@ -933,7 +933,7 @@ void Skeleton_UpdateBestiaryPreview(struct Entity *entity)
     switch (entity->subState)
     {
     case STEP_START:
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->hidden = 0;
         entity->subState++;
     case STEP_RUN:

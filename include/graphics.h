@@ -4,6 +4,7 @@
 #include "types.h"
 #include "structs/ewram.h"
 #include "structs/main.h"
+#include "constants/anim_flags.h"
 
 extern s32 Anim_StartIndexed(struct Entity *entity, u16 script, u8 mode, u8 flags);
 /* Bg_SetControlIfLevelAllows(s32 level, s32 reg, u16 value): no prototype

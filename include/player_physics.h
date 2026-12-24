@@ -49,8 +49,6 @@ struct SolidObjectCallbacks {
 #define FLAGS(e) (e->ext.player.actionFlags)
 #define TILE_FLAGS (gIwramData.collisionProbeFlags)
 #define TIMER(e) (*(u16 *)&e->ext.player.dropThroughTimer)
-#define X ((s16)x)
-#define Y ((s16)y)
 #define HELD (gEwramData->inputData.playerHeldInput)
 #define NEW (gEwramData->inputData.playerNewInput)
 #define REQ(e) (*(u16 *)&e->ext.player.requestedAnim)
@@ -124,9 +122,9 @@ static inline s32 SolidPair(s32 x, s32 y)
 /* 0: flat, 1 / 2: slope kinds. */
 static inline s32 SlopeKind(s32 d)
 {
-    if (d & 8)
+    if (d & COLLISION_TILE_PLATFORM)
     {
-        if (d & 1)
+        if (d & COLLISION_TILE_FLOOR)
             return 2;
         return 1;
     }
@@ -135,9 +133,9 @@ static inline s32 SlopeKind(s32 d)
 
 static inline s32 StairKind(u8 d)
 {
-    if (d & 0xC0)
+    if (d & COLLISION_TILE_SLOPE_MASK)
     {
-        if (d & 2)
+        if (d & COLLISION_TILE_SOLID)
             return 2;
         return 1;
     }
@@ -146,12 +144,12 @@ static inline s32 StairKind(u8 d)
 
 static inline s32 TileBit1(s32 d)
 {
-    return d & 2;
+    return d & COLLISION_TILE_SOLID;
 }
 
 static inline s32 TileBits67(s32 d)
 {
-    return d & 0xC0;
+    return d & COLLISION_TILE_SLOPE_MASK;
 }
 
 static inline s32 IsSoftFloor(void)
@@ -169,16 +167,16 @@ static inline s32 IsSoftFloor(void)
 
 static inline void UpdateFloorKind(s16 c)
 {
-    if (c != 0 && gEwramData->playerState.player->ext.player.floorKind == 0xFF)
+    if (c != 0 && gEwramData->playerState.player->ext.player.floorKind == FLOOR_KIND_NONE)
     {
         s32 kind;
         u8 d = TILE_FLAGS;
 
         kind = SlopeKind(d);
-        if (kind == 0 && !(d & 0xC0) && (d & 4))
-            kind = (d & 0x30) >> 4;
+        if (kind == 0 && !(d & COLLISION_TILE_SLOPE_MASK) && (d & COLLISION_TILE_SPECIAL_FLOOR))
+            kind = (d & COLLISION_TILE_FLOOR_KIND_MASK) >> 4;
         else
-            kind = 0xFF;
+            kind = FLOOR_KIND_NONE;
         gEwramData->playerState.player->ext.player.floorKind = kind;
     }
 }
@@ -187,9 +185,9 @@ static inline void UpdateFloorFlags(struct Entity *entity)
 {
     if (IsSoftFloor())
         FLAGS(entity) &= ~PLAYER_ACTION_ON_DROP_THROUGH_FLOOR;
-    if (TILE_FLAGS & 0xC0)
+    if (TILE_FLAGS & COLLISION_TILE_SLOPE_MASK)
     {
-        if (TILE_FLAGS & 4)
+        if (TILE_FLAGS & COLLISION_TILE_SLOPE_FLIP)
             FLAGS(entity) |= PLAYER_ACTION_SLOPE_UP_RIGHT;
         else
             FLAGS(entity) |= PLAYER_ACTION_SLOPE_UP_LEFT;
@@ -370,7 +368,7 @@ static inline void SetPlayerAnimBox(struct Entity *entity, u8 anim, const struct
 
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
-        Anim_StartIndexed(entity, anim, 3, flag);
+        Anim_StartIndexed(entity, anim, ANIM_MODE_STREAMED, flag);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;

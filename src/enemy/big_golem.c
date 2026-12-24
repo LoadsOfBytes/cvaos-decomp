@@ -376,22 +376,22 @@ void EnemyBigGolemCreate(struct Entity *entity)
 /* Big Golem walk state machine (state == 0): shifts weight from foot to foot, stomps (dust, shake), turns at walls. */
 
 /* Joint A hangs off joint B at ANGLE and distance LEN, reached in timer frames. */
-#define J(A, B, ANGLE, LEN) BigGolem_AttachPart(entity, A, B, ANGLE, LEN, entity->timer)
-#define JT(A, B, ANGLE, LEN, T) BigGolem_AttachPart(entity, A, B, ANGLE, LEN, T)
+#define ATTACH_PART(A, B, ANGLE, LEN) BigGolem_AttachPart(entity, A, B, ANGLE, LEN, entity->timer)
+#define ATTACH_PART_TIMED(A, B, ANGLE, LEN, T) BigGolem_AttachPart(entity, A, B, ANGLE, LEN, T)
 #define ARM(A, B, ANGLE, LEN) BigGolem_AttachPartEased(entity, A, B, ANGLE, LEN, 0x96)
 
 /* Standing pose on foot F (knee K, hip H); the other leg is OH, OK, OF. */
 #define STAND(F, K, H, OH, OK, OF) \
-    J(F, F, 0, 0); \
-    J(K, F, 0x1B800, 0x300000); \
-    J(H, K, 0x1D800, 0x110000); \
-    J(3, H, 0x1B000, 0x50000); \
-    J(OH, 3, 0x15000, 0x50000); \
-    J(OK, OH, 0x16800, 0x110000); \
-    J(OF, OK, 0x14000, 0x300000); \
-    J(4, 3, 0x1A000, 0x80000); \
-    J(5, 3, 0x1AC00, 0x3A0000); \
-    J(9, 3, 0x1B800, 0x260000);
+    ATTACH_PART(F, F, 0, 0); \
+    ATTACH_PART(K, F, 0x1B800, 0x300000); \
+    ATTACH_PART(H, K, 0x1D800, 0x110000); \
+    ATTACH_PART(3, H, 0x1B000, 0x50000); \
+    ATTACH_PART(OH, 3, 0x15000, 0x50000); \
+    ATTACH_PART(OK, OH, 0x16800, 0x110000); \
+    ATTACH_PART(OF, OK, 0x14000, 0x300000); \
+    ATTACH_PART(4, 3, 0x1A000, 0x80000); \
+    ATTACH_PART(5, 3, 0x1AC00, 0x3A0000); \
+    ATTACH_PART(9, 3, 0x1B800, 0x260000);
 
 #define ARMS_A() \
     ARM(10, 9, 0x15000, 0x160000); \
@@ -406,28 +406,28 @@ void EnemyBigGolemCreate(struct Entity *entity)
     ARM(12, 13, 0x13000, 0x2C0000);
 
 #define LEAN(F, K, H, OH, OK, OF, A5, A9) \
-    J(F, F, 0, 0); \
-    J(K, F, 0x1A800, 0x300000); \
-    J(H, K, 0x1D000, 0x110000); \
-    J(3, H, 0x1A800, 0x50000); \
-    J(OH, 3, 0x15800, 0x50000); \
-    J(OK, OH, 0x16400, 0x110000); \
-    J(OF, OK, 0x15000, 0x300000); \
-    J(4, 3, 0x1A000, 0x80000); \
-    J(5, 3, A5, 0x3A0000); \
-    J(9, 3, A9, 0x260000);
+    ATTACH_PART(F, F, 0, 0); \
+    ATTACH_PART(K, F, 0x1A800, 0x300000); \
+    ATTACH_PART(H, K, 0x1D000, 0x110000); \
+    ATTACH_PART(3, H, 0x1A800, 0x50000); \
+    ATTACH_PART(OH, 3, 0x15800, 0x50000); \
+    ATTACH_PART(OK, OH, 0x16400, 0x110000); \
+    ATTACH_PART(OF, OK, 0x15000, 0x300000); \
+    ATTACH_PART(4, 3, 0x1A000, 0x80000); \
+    ATTACH_PART(5, 3, A5, 0x3A0000); \
+    ATTACH_PART(9, 3, A9, 0x260000);
 
 #define STRIDE(F, K, H, OH, OK, OF, A5, A9) \
-    J(F, F, 0, 0); \
-    J(K, F, 0x1D000, 0x300000); \
-    J(H, K, 0x1E400, 0x110000); \
-    J(3, H, 0x1D800, 0x50000); \
-    J(OH, 3, 0x12800, 0x50000); \
-    J(OK, OH, 0x15000, 0x110000); \
-    J(OF, OK, 0x12800, 0x300000); \
-    J(4, 3, 0x1A000, 0x80000); \
-    J(5, 3, A5, 0x3A0000); \
-    J(9, 3, A9, 0x260000);
+    ATTACH_PART(F, F, 0, 0); \
+    ATTACH_PART(K, F, 0x1D000, 0x300000); \
+    ATTACH_PART(H, K, 0x1E400, 0x110000); \
+    ATTACH_PART(3, H, 0x1D800, 0x50000); \
+    ATTACH_PART(OH, 3, 0x12800, 0x50000); \
+    ATTACH_PART(OK, OH, 0x15000, 0x110000); \
+    ATTACH_PART(OF, OK, 0x12800, 0x300000); \
+    ATTACH_PART(4, 3, 0x1A000, 0x80000); \
+    ATTACH_PART(5, 3, A5, 0x3A0000); \
+    ATTACH_PART(9, 3, A9, 0x260000);
 
 #define DUST(DX) \
     Effect_SpawnFadingParticleCopy(entity->posX.whole + (DX), entity->posY.whole, (RandomNumberGenerator() & 0x7FFF) + 0x8000, \
@@ -435,13 +435,7 @@ void EnemyBigGolemCreate(struct Entity *entity)
     Effect_SpawnFadingParticleCopy(entity->posX.whole + (DX), entity->posY.whole, -0x8000 - (RandomNumberGenerator() & 0x7FFF), \
         -0x2000 - (RandomNumberGenerator() & 0x3FFF), entity->spriteLayer - 1, 1);
 
-#define WAIT(ORDER) \
-    BigGolem_UpdateParts(entity, ORDER); \
-    if ((s8)--entity->timer > 0) \
-        break;
-
-#define STOMP(ORDER, ANIM) \
-    WAIT(ORDER) \
+#define STOMP_RESET(ANIM) \
     entity->timer = 0x14; \
     entity->subState++; \
     entity->stage = 0; \
@@ -459,12 +453,6 @@ void EnemyBigGolemCreate(struct Entity *entity)
     if (entity->timer > 3 && !(entity->timer & 3)) \
         ScreenShake_RequestOffset(0, 0, 2);
 
-#define ATTACK() \
-    { \
-        entity->state = BIG_GOLEM_STATE_ATTACK; \
-        entity->subState = BIG_GOLEM_ATTACK_CHOOSE; \
-        break; \
-    }
 
 #define NEAR() (Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel) <= 0x8B)
 
@@ -498,20 +486,27 @@ void EnemyBigGolemCreate(struct Entity *entity)
         } \
     }
 
-#define RANDOM_TURN(CHANCE) \
-    if (NEAR()) \
-    { \
-        if ((RandomNumberGenerator2() & 0x7F) < 0x30) \
-            ATTACK() \
-        if ((RandomNumberGenerator2() & 0x7F) < CHANCE) \
-            entity->ext.bigGolem.heading = entity->flipX ^ 1; \
-    } \
-    if (entity->ext.bigGolem.hit && entity->ext.bigGolem.hitCount > 3) \
-    { \
-        entity->ext.bigGolem.hit = 0; \
-        entity->ext.bigGolem.hitCount = 0; \
-        entity->ext.bigGolem.heading = entity->flipX ^ 1; \
+static inline s32 BigGolem_TryRandomTurnOrAttack(struct Entity *entity, u32 turnMax)
+{
+    if (NEAR())
+    {
+        if ((RandomNumberGenerator2() & 0x7F) < 0x30)
+        {
+            entity->state = BIG_GOLEM_STATE_ATTACK;
+            entity->subState = BIG_GOLEM_ATTACK_CHOOSE;
+            return 1;
+        }
+        if ((RandomNumberGenerator2() & 0x7F) <= turnMax)
+            entity->ext.bigGolem.heading = entity->flipX ^ 1;
     }
+    if (entity->ext.bigGolem.hit && entity->ext.bigGolem.hitCount > 3)
+    {
+        entity->ext.bigGolem.hit = 0;
+        entity->ext.bigGolem.hitCount = 0;
+        entity->ext.bigGolem.heading = entity->flipX ^ 1;
+    }
+    return 0;
+}
 
 /**
  * @brief Walk state machine (BIG_GOLEM_STATE_WALK): wake when the target is near or the
@@ -542,39 +537,45 @@ void BigGolem_UpdateWalk(struct Entity *entity)
         ARMS_A()
         break;
     case BIG_GOLEM_WALK_LEAN_RIGHT:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x32;
         entity->subState++;
         entity->ext.joint.pose = BIG_GOLEM_POSE_STAND_RIGHT;
         LEAN(6, 8, 7, 1, 2, 0, 0x1A400, 0x1B000)
         /* fallthrough */
     case BIG_GOLEM_WALK_STOMP_RIGHT:
-        STOMP(orderA, BIG_GOLEM_POSE_STAND_RIGHT)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
+        STOMP_RESET(BIG_GOLEM_POSE_STAND_RIGHT)
         {
             dx = entity->flipX ? 0x180000 : -0x180000;
             DUST(dx)
             DUST(dx * 2)
         }
         STOMP_FX()
-        JT(7, 8, 0x1D400, 0x110000, 10);
-        JT(1, 3, 0x15C00, 0x50000, 10);
-        JT(8, 6, 0x1A600, 0x300000, 10);
-        JT(2, 1, 0x16A00, 0x110000, 10);
-        JT(0, 2, 0x14D00, 0x300000, 10);
+        ATTACH_PART_TIMED(7, 8, 0x1D400, 0x110000, 10);
+        ATTACH_PART_TIMED(1, 3, 0x15C00, 0x50000, 10);
+        ATTACH_PART_TIMED(8, 6, 0x1A600, 0x300000, 10);
+        ATTACH_PART_TIMED(2, 1, 0x16A00, 0x110000, 10);
+        ATTACH_PART_TIMED(0, 2, 0x14D00, 0x300000, 10);
         break;
     case BIG_GOLEM_WALK_SHAKE_RIGHT:
         SHAKE(orderA)
         if (entity->timer == 10)
         {
-            JT(7, 8, 0x1D000, 0x110000, 10);
-            JT(1, 3, 0x15800, 0x50000, 10);
-            JT(8, 6, 0x1A800, 0x300000, 10);
-            JT(2, 1, 0x16400, 0x110000, 10);
-            JT(0, 2, 0x15000, 0x300000, 10);
+            ATTACH_PART_TIMED(7, 8, 0x1D000, 0x110000, 10);
+            ATTACH_PART_TIMED(1, 3, 0x15800, 0x50000, 10);
+            ATTACH_PART_TIMED(8, 6, 0x1A800, 0x300000, 10);
+            ATTACH_PART_TIMED(2, 1, 0x16400, 0x110000, 10);
+            ATTACH_PART_TIMED(0, 2, 0x15000, 0x300000, 10);
         }
         if ((s8)--entity->timer > 0)
             break;
-        RANDOM_TURN(0x20)
+        if (BigGolem_TryRandomTurnOrAttack(entity, 0x1F))
+            break;
         WALL_CHECK()
         if (res == 0)
         {
@@ -595,39 +596,45 @@ void BigGolem_UpdateWalk(struct Entity *entity)
         }
         break;
     case BIG_GOLEM_WALK_LEAN_LEFT:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x32;
         entity->subState++;
         entity->ext.joint.pose = BIG_GOLEM_POSE_STAND_LEFT;
         LEAN(0, 2, 1, 7, 8, 6, 0x1B400, 0x1C000)
         /* fallthrough */
     case BIG_GOLEM_WALK_STOMP_LEFT:
-        STOMP(orderB, BIG_GOLEM_POSE_STAND_LEFT)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
+        STOMP_RESET(BIG_GOLEM_POSE_STAND_LEFT)
         {
             dx = entity->flipX ? 0x180000 : -0x180000;
             DUST(dx)
             DUST(dx * 2)
         }
         STOMP_FX()
-        JT(1, 2, 0x1D400, 0x110000, 10);
-        JT(7, 3, 0x15C00, 0x50000, 10);
-        JT(2, 0, 0x1A600, 0x300000, 10);
-        JT(8, 7, 0x16A00, 0x110000, 10);
-        JT(6, 8, 0x14D00, 0x300000, 10);
+        ATTACH_PART_TIMED(1, 2, 0x1D400, 0x110000, 10);
+        ATTACH_PART_TIMED(7, 3, 0x15C00, 0x50000, 10);
+        ATTACH_PART_TIMED(2, 0, 0x1A600, 0x300000, 10);
+        ATTACH_PART_TIMED(8, 7, 0x16A00, 0x110000, 10);
+        ATTACH_PART_TIMED(6, 8, 0x14D00, 0x300000, 10);
         break;
     case BIG_GOLEM_WALK_SHAKE_LEFT:
         SHAKE(orderB)
         if (entity->timer == 10)
         {
-            JT(1, 2, 0x1D000, 0x110000, 10);
-            JT(7, 3, 0x15800, 0x50000, 10);
-            JT(2, 0, 0x1A800, 0x300000, 10);
-            JT(8, 7, 0x16400, 0x110000, 10);
-            JT(6, 8, 0x15000, 0x300000, 10);
+            ATTACH_PART_TIMED(1, 2, 0x1D000, 0x110000, 10);
+            ATTACH_PART_TIMED(7, 3, 0x15800, 0x50000, 10);
+            ATTACH_PART_TIMED(2, 0, 0x1A800, 0x300000, 10);
+            ATTACH_PART_TIMED(8, 7, 0x16400, 0x110000, 10);
+            ATTACH_PART_TIMED(6, 8, 0x15000, 0x300000, 10);
         }
         if ((s8)--entity->timer > 0)
             break;
-        RANDOM_TURN(0x40)
+        if (BigGolem_TryRandomTurnOrAttack(entity, 0x3F))
+            break;
         WALL_CHECK()
         if (res == 0)
         {
@@ -648,14 +655,19 @@ void BigGolem_UpdateWalk(struct Entity *entity)
         }
         break;
     case BIG_GOLEM_WALK_STRIDE_RIGHT:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x50;
         entity->subState++;
         entity->ext.joint.pose = BIG_GOLEM_POSE_STAND_RIGHT;
         STRIDE(0, 2, 1, 7, 8, 6, 0x1A400, 0x1B000)
         break;
     case BIG_GOLEM_WALK_STEP_RIGHT:
-        STOMP(orderB, BIG_GOLEM_POSE_STAND_RIGHT)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
+        STOMP_RESET(BIG_GOLEM_POSE_STAND_RIGHT)
         {
             if (entity->flipX)
             {
@@ -671,23 +683,27 @@ void BigGolem_UpdateWalk(struct Entity *entity)
             DUST(dx2)
         }
         STOMP_FX()
-        JT(1, 2, 0x1E800, 0x110000, 10);
-        JT(8, 7, 0x15400, 0x110000, 10);
+        ATTACH_PART_TIMED(1, 2, 0x1E800, 0x110000, 10);
+        ATTACH_PART_TIMED(8, 7, 0x15400, 0x110000, 10);
         break;
     case BIG_GOLEM_WALK_STEP_SHAKE_RIGHT:
         SHAKE(orderB)
         if (entity->timer == 10)
         {
-            JT(2, 0, 0x1D000, 0x300000, 10);
-            JT(1, 2, 0x1E400, 0x110000, 10);
-            JT(7, 3, 0x12800, 0x50000, 10);
-            JT(8, 7, 0x15000, 0x110000, 10);
-            JT(6, 8, 0x12800, 0x300000, 10);
+            ATTACH_PART_TIMED(2, 0, 0x1D000, 0x300000, 10);
+            ATTACH_PART_TIMED(1, 2, 0x1E400, 0x110000, 10);
+            ATTACH_PART_TIMED(7, 3, 0x12800, 0x50000, 10);
+            ATTACH_PART_TIMED(8, 7, 0x15000, 0x110000, 10);
+            ATTACH_PART_TIMED(6, 8, 0x12800, 0x300000, 10);
         }
         if ((s8)--entity->timer > 0)
             break;
         if (NEAR() && (RandomNumberGenerator2() & 0x7F) < 0x30)
-            ATTACK()
+        {
+            entity->state = BIG_GOLEM_STATE_ATTACK;
+            entity->subState = BIG_GOLEM_ATTACK_CHOOSE;
+            break;
+        }
         WALL_CHECK()
         if (res == 0)
         {
@@ -707,14 +723,19 @@ void BigGolem_UpdateWalk(struct Entity *entity)
         }
         break;
     case BIG_GOLEM_WALK_STRIDE_LEFT:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x50;
         entity->subState++;
         entity->ext.joint.pose = BIG_GOLEM_POSE_STAND_LEFT;
         STRIDE(6, 8, 7, 1, 2, 0, 0x1B400, 0x1C000)
         break;
     case BIG_GOLEM_WALK_STEP_LEFT:
-        STOMP(orderA, BIG_GOLEM_POSE_STAND_LEFT)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
+        STOMP_RESET(BIG_GOLEM_POSE_STAND_LEFT)
         {
             if (entity->flipX)
             {
@@ -730,23 +751,27 @@ void BigGolem_UpdateWalk(struct Entity *entity)
             DUST(dx2)
         }
         STOMP_FX()
-        JT(7, 8, 0x1E800, 0x110000, 10);
-        JT(2, 1, 0x15400, 0x110000, 10);
+        ATTACH_PART_TIMED(7, 8, 0x1E800, 0x110000, 10);
+        ATTACH_PART_TIMED(2, 1, 0x15400, 0x110000, 10);
         break;
     case BIG_GOLEM_WALK_STEP_SHAKE_LEFT:
         SHAKE(orderA)
         if (entity->timer == 10)
         {
-            JT(8, 6, 0x1D000, 0x300000, 10);
-            JT(7, 8, 0x1E400, 0x110000, 10);
-            JT(1, 3, 0x12800, 0x50000, 10);
-            JT(2, 1, 0x15000, 0x110000, 10);
-            JT(0, 2, 0x12800, 0x300000, 10);
+            ATTACH_PART_TIMED(8, 6, 0x1D000, 0x300000, 10);
+            ATTACH_PART_TIMED(7, 8, 0x1E400, 0x110000, 10);
+            ATTACH_PART_TIMED(1, 3, 0x12800, 0x50000, 10);
+            ATTACH_PART_TIMED(2, 1, 0x15000, 0x110000, 10);
+            ATTACH_PART_TIMED(0, 2, 0x12800, 0x300000, 10);
         }
         if ((s8)--entity->timer > 0)
             break;
         if (NEAR() && (RandomNumberGenerator2() & 0x7F) < 0x30)
-            ATTACK()
+        {
+            entity->state = BIG_GOLEM_STATE_ATTACK;
+            entity->subState = BIG_GOLEM_ATTACK_CHOOSE;
+            break;
+        }
         WALL_CHECK()
         if (res == 0)
         {
@@ -771,66 +796,66 @@ void BigGolem_UpdateWalk(struct Entity *entity)
 /* Big Golem attack state machine (BIG_GOLEM_STATE_ATTACK): punch (substates 0-19, two variants) and rock throw (20-39). */
 
 /* Joint A hangs off joint B at ANGLE and distance LEN, reached in T frames (A*: eased). */
-#define A(A, B, ANGLE, LEN) BigGolem_AttachPartEased(entity, A, B, ANGLE, LEN, entity->timer)
-#define AT(A, B, ANGLE, LEN, T) BigGolem_AttachPartEased(entity, A, B, ANGLE, LEN, T)
+#define ATTACH_PART_EASED(A, B, ANGLE, LEN) BigGolem_AttachPartEased(entity, A, B, ANGLE, LEN, entity->timer)
+#define ATTACH_PART_EASED_TIMED(A, B, ANGLE, LEN, T) BigGolem_AttachPartEased(entity, A, B, ANGLE, LEN, T)
 
 #define VARIANT (entity->ext.bigGolemAttack.variant)
 #define ANIM entity->ext.joint.pose
 
 /* Legs for a wind-up on foot F (knee K, hip H); the other leg is OH, OK. */
 #define WINDUP_LEGS(F, K, H, OH, OK) \
-    A(6, 6, 0, 0); \
-    A(K, F, 0x19800, 0x300000); \
-    A(H, K, 0x1E000, 0x110000); \
-    A(3, H, 0x1A800, 0x50000); \
-    A(OH, 3, 0x16000, 0x50000); \
-    A(OK, OH, 0x18000, 0x110000); \
-    A(0, 0, 0, 0);
+    ATTACH_PART_EASED(6, 6, 0, 0); \
+    ATTACH_PART_EASED(K, F, 0x19800, 0x300000); \
+    ATTACH_PART_EASED(H, K, 0x1E000, 0x110000); \
+    ATTACH_PART_EASED(3, H, 0x1A800, 0x50000); \
+    ATTACH_PART_EASED(OH, 3, 0x16000, 0x50000); \
+    ATTACH_PART_EASED(OK, OH, 0x18000, 0x110000); \
+    ATTACH_PART_EASED(0, 0, 0, 0);
 
 #define ARMS(ANGLE) \
-    A(10, 9, ANGLE, 0x160000); \
-    A(11, 10, ANGLE, 0xE0000); \
-    A(13, 11, ANGLE, 0x80000);
+    ATTACH_PART_EASED(10, 9, ANGLE, 0x160000); \
+    ATTACH_PART_EASED(11, 10, ANGLE, 0xE0000); \
+    ATTACH_PART_EASED(13, 11, ANGLE, 0x80000);
 
 #undef LEAN
 #define LEAN(F, K, H, OH, OK, OF, A5, A9, ARM) \
-    A(F, F, 0, 0); \
-    A(K, F, 0x1A800, 0x300000); \
-    A(H, K, 0x1D000, 0x110000); \
-    A(3, H, 0x1A800, 0x50000); \
-    A(OH, 3, 0x15800, 0x50000); \
-    A(OK, OH, 0x16400, 0x110000); \
-    A(OF, OF, 0, 0); \
-    A(4, 3, 0x1A000, 0x80000); \
-    A(5, 3, A5, 0x3A0000); \
-    A(9, 3, A9, 0x260000); \
+    ATTACH_PART_EASED(F, F, 0, 0); \
+    ATTACH_PART_EASED(K, F, 0x1A800, 0x300000); \
+    ATTACH_PART_EASED(H, K, 0x1D000, 0x110000); \
+    ATTACH_PART_EASED(3, H, 0x1A800, 0x50000); \
+    ATTACH_PART_EASED(OH, 3, 0x15800, 0x50000); \
+    ATTACH_PART_EASED(OK, OH, 0x16400, 0x110000); \
+    ATTACH_PART_EASED(OF, OF, 0, 0); \
+    ATTACH_PART_EASED(4, 3, 0x1A000, 0x80000); \
+    ATTACH_PART_EASED(5, 3, A5, 0x3A0000); \
+    ATTACH_PART_EASED(9, 3, A9, 0x260000); \
     ARMS(ARM)
 
 #define PUNCH_START() \
-    J(9, 3, 0x19800, 0x260000); \
-    AT(5, 3, 0x18800, 0x3A0000, 0x32); \
-    J(10, 9, 0x16000, 0x160000); \
-    J(11, 10, 0x16000, 0xE0000); \
-    J(13, 11, 0x16000, 0x80000); \
-    J(12, 13, 0x16E00, 0x2C0000);
+    ATTACH_PART(9, 3, 0x19800, 0x260000); \
+    ATTACH_PART_EASED_TIMED(5, 3, 0x18800, 0x3A0000, 0x32); \
+    ATTACH_PART(10, 9, 0x16000, 0x160000); \
+    ATTACH_PART(11, 10, 0x16000, 0xE0000); \
+    ATTACH_PART(13, 11, 0x16000, 0x80000); \
+    ATTACH_PART(12, 13, 0x16E00, 0x2C0000);
 
 #define PUNCH_START_LOW() \
-    J(9, 3, 0x19C00, 0x260000); \
-    AT(5, 3, 0x18C00, 0x3A0000, 0x32); \
-    J(10, 9, 0x18000, 0x160000); \
-    J(11, 10, 0x18000, 0xE0000); \
-    J(13, 11, 0x18000, 0x80000); \
-    J(12, 13, 0, 0x2C0000);
+    ATTACH_PART(9, 3, 0x19C00, 0x260000); \
+    ATTACH_PART_EASED_TIMED(5, 3, 0x18C00, 0x3A0000, 0x32); \
+    ATTACH_PART(10, 9, 0x18000, 0x160000); \
+    ATTACH_PART(11, 10, 0x18000, 0xE0000); \
+    ATTACH_PART(13, 11, 0x18000, 0x80000); \
+    ATTACH_PART(12, 13, 0, 0x2C0000);
 
 #define PUNCH_BACK(A9) \
-    A(9, 3, A9, 0x260000); \
+    ATTACH_PART_EASED(9, 3, A9, 0x260000); \
     ARMS(0x13000) \
-    A(12, 13, -0x200, 0x2C0000);
+    ATTACH_PART_EASED(12, 13, -0x200, 0x2C0000);
 
 #define PUNCH_BACK_HIGH() \
-    A(9, 3, 0x19C00, 0x260000); \
+    ATTACH_PART_EASED(9, 3, 0x19C00, 0x260000); \
     ARMS(0x12000) \
-    A(12, 13, 0x17000, 0x2C0000);
+    ATTACH_PART_EASED(12, 13, 0x17000, 0x2C0000);
 
 #define ROCK(STEP, CALL) \
     if (entity->flipX) \
@@ -846,26 +871,20 @@ void BigGolem_UpdateWalk(struct Entity *entity)
     CALL;
 
 #define THROW_PREPARE(K, F, H, OH, OK, AOH) \
-    J(9, 3, 0x1B000, 0x260000); \
-    AT(5, 3, 0x1A000, 0x3A0000, 0x28); \
-    AT(10, 9, 0x13000, 0x160000, 0x28); \
-    J(11, 10, 0x13000, 0xE0000); \
-    J(13, 11, 0x13000, 0x80000); \
-    AT(12, 13, -0x3400, 0x2C0000, 0x28); \
-    A(6, 6, 0, 0); \
-    A(K, F, 0x19C00, 0x300000); \
-    A(H, K, 0x1DC00, 0x110000); \
-    A(3, H, 0x1AC00, 0x50000); \
-    A(OH, 3, AOH, 0x50000); \
-    A(OK, OH, 0x17C00, 0x110000); \
-    A(0, 0, 0, 0);
+    ATTACH_PART(9, 3, 0x1B000, 0x260000); \
+    ATTACH_PART_EASED_TIMED(5, 3, 0x1A000, 0x3A0000, 0x28); \
+    ATTACH_PART_EASED_TIMED(10, 9, 0x13000, 0x160000, 0x28); \
+    ATTACH_PART(11, 10, 0x13000, 0xE0000); \
+    ATTACH_PART(13, 11, 0x13000, 0x80000); \
+    ATTACH_PART_EASED_TIMED(12, 13, -0x3400, 0x2C0000, 0x28); \
+    ATTACH_PART_EASED(6, 6, 0, 0); \
+    ATTACH_PART_EASED(K, F, 0x19C00, 0x300000); \
+    ATTACH_PART_EASED(H, K, 0x1DC00, 0x110000); \
+    ATTACH_PART_EASED(3, H, 0x1AC00, 0x50000); \
+    ATTACH_PART_EASED(OH, 3, AOH, 0x50000); \
+    ATTACH_PART_EASED(OK, OH, 0x17C00, 0x110000); \
+    ATTACH_PART_EASED(0, 0, 0, 0);
 
-#define SETTLE(ORDER) \
-    BigGolem_UpdateParts(entity, ORDER); \
-    if ((s8)--entity->timer > 4) \
-        break; \
-    entity->timer = 1; \
-    entity->subState++;
 
 #define FINISH(NEXT) \
     entity->timer = 1; \
@@ -908,20 +927,20 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             entity->ext.jointAttack.phase = 0;
             entity->timer = 0x78;
             WINDUP_LEGS(6, 8, 7, 1, 2)
-            A(4, 3, 0x19000, 0x80000);
-            A(5, 3, 0x19400, 0x3A0000);
-            A(9, 3, 0x1A000, 0x260000);
+            ATTACH_PART_EASED(4, 3, 0x19000, 0x80000);
+            ATTACH_PART_EASED(5, 3, 0x19400, 0x3A0000);
+            ATTACH_PART_EASED(9, 3, 0x1A000, 0x260000);
             if (!VARIANT)
             {
                 ANIM = BIG_GOLEM_POSE_PUNCH_A_READY;
                 ARMS(0x12000)
-                A(12, 13, 0x17000, 0x2C0000);
+                ATTACH_PART_EASED(12, 13, 0x17000, 0x2C0000);
             }
             else
             {
                 ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_READY;
                 ARMS(0x13000)
-                A(12, 13, 0x1000, 0x2C0000);
+                ATTACH_PART_EASED(12, 13, 0x1000, 0x2C0000);
             }
             entity->timer = 0x28;
         }
@@ -931,46 +950,52 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             entity->ext.jointAttack.phase = 0;
             entity->timer = 0x78;
             WINDUP_LEGS(0, 2, 1, 7, 8)
-            A(4, 3, 0x19000, 0x80000);
-            A(5, 3, 0x19400, 0x3A0000);
-            A(9, 3, 0x1A000, 0x260000);
+            ATTACH_PART_EASED(4, 3, 0x19000, 0x80000);
+            ATTACH_PART_EASED(5, 3, 0x19400, 0x3A0000);
+            ATTACH_PART_EASED(9, 3, 0x1A000, 0x260000);
             if (!VARIANT)
             {
                 ANIM = BIG_GOLEM_POSE_PUNCH_B_READY;
                 ARMS(0x12000)
-                A(12, 13, 0x17000, 0x2C0000);
+                ATTACH_PART_EASED(12, 13, 0x17000, 0x2C0000);
             }
             else
             {
                 ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_READY;
                 ARMS(0x13000)
-                A(12, 13, 0x6000, 0x2C0000);
+                ATTACH_PART_EASED(12, 13, 0x6000, 0x2C0000);
             }
             entity->timer = 0x28;
         }
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_LIFT:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->subState++;
         entity->timer = 0x28;
-        AT(5, 3, 0x19400, 0x3A0000, 0x50);
+        ATTACH_PART_EASED_TIMED(5, 3, 0x19400, 0x3A0000, 0x50);
         if (!VARIANT)
             ANIM = BIG_GOLEM_POSE_PUNCH_A_LIFT;
         else
             ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_LIFT;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_WIND_UP:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x28;
         entity->subState++;
-        AT(5, 3, 0x19400, 0x3A0000, 0x3C);
+        ATTACH_PART_EASED_TIMED(5, 3, 0x19400, 0x3A0000, 0x3C);
         if (!VARIANT)
             ANIM = BIG_GOLEM_POSE_PUNCH_A_READY;
         else
             ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_READY;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_STRIKE:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x18;
         entity->subState++;
         PlaySong(0x86);
@@ -987,22 +1012,26 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->timer = 0xF;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_EXTEND:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 6;
         entity->subState++;
         if (!VARIANT)
         {
             ANIM = BIG_GOLEM_POSE_PUNCH_A_EXTEND;
-            J(12, 13, 0x17000, 0x2C0000);
+            ATTACH_PART(12, 13, 0x17000, 0x2C0000);
         }
         else
         {
             ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_EXTEND;
-            J(12, 13, 0x200, 0x2C0000);
+            ATTACH_PART(12, 13, 0x200, 0x2C0000);
         }
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_PULL_BACK:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x20;
         entity->subState++;
         if (!VARIANT)
@@ -1016,7 +1045,9 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->timer = 0x18;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_HOLD:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 8;
         entity->subState++;
         if (!VARIANT)
@@ -1025,33 +1056,43 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_EXTEND;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_LEAN:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x3C;
         entity->subState++;
         ANIM = BIG_GOLEM_POSE_STAND_RIGHT;
         LEAN(6, 8, 7, 1, 2, 0, 0x1A400, 0x1B000, 0x15000)
         if (!VARIANT)
-            A(12, 13, 0x18000, 0x2C0000);
+            ATTACH_PART_EASED(12, 13, 0x18000, 0x2C0000);
         else
-            A(12, 13, -0x1000, 0x2C0000);
+            ATTACH_PART_EASED(12, 13, -0x1000, 0x2C0000);
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_SETTLE:
-        SETTLE(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 4)
+            break;
+        entity->timer = 1;
+        entity->subState++;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_LIFT:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->subState++;
         entity->timer = 0x28;
-        AT(5, 3, 0x19400, 0x3A0000, 0x50);
+        ATTACH_PART_EASED_TIMED(5, 3, 0x19400, 0x3A0000, 0x50);
         if (!VARIANT)
             ANIM = BIG_GOLEM_POSE_PUNCH_B_LIFT;
         else
             ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_LIFT;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_WIND_UP:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x28;
-        AT(5, 3, 0x19400, 0x3A0000, 0x3C);
+        ATTACH_PART_EASED_TIMED(5, 3, 0x19400, 0x3A0000, 0x3C);
         entity->subState++;
         if (!VARIANT)
             ANIM = BIG_GOLEM_POSE_PUNCH_B_READY;
@@ -1059,7 +1100,9 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_READY;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_STRIKE:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x18;
         entity->subState++;
         PlaySong(0x86);
@@ -1076,22 +1119,26 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->timer = 0xF;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_EXTEND:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 6;
         entity->subState++;
         if (!VARIANT)
         {
             ANIM = BIG_GOLEM_POSE_PUNCH_B_EXTEND;
-            J(12, 13, 0x17000, 0x2C0000);
+            ATTACH_PART(12, 13, 0x17000, 0x2C0000);
         }
         else
         {
             ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_EXTEND;
-            J(12, 13, 0x200, 0x2C0000);
+            ATTACH_PART(12, 13, 0x200, 0x2C0000);
         }
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_PULL_BACK:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x20;
         entity->subState++;
         if (!VARIANT)
@@ -1105,7 +1152,9 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->timer = 0x18;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_HOLD:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 8;
         entity->subState++;
         if (!VARIANT)
@@ -1114,18 +1163,22 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_EXTEND;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_LEAN:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x64;
         entity->subState++;
         ANIM = BIG_GOLEM_POSE_STAND_LEFT;
         LEAN(0, 2, 1, 7, 8, 6, 0x1B400, 0x1C000, 0x12000)
         if (!VARIANT)
-            A(12, 13, 0x13000, 0x2C0000);
+            ATTACH_PART_EASED(12, 13, 0x13000, 0x2C0000);
         else
-            A(12, 13, -0x6000, 0x2C0000);
+            ATTACH_PART_EASED(12, 13, -0x6000, 0x2C0000);
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_FINISH:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         FINISH(6)
         break;
     case BIG_GOLEM_ATTACK_THROW:
@@ -1136,12 +1189,12 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             entity->ext.jointAttack.phase = 0;
             entity->timer = 0x78;
             WINDUP_LEGS(6, 8, 7, 1, 2)
-            A(4, 3, 0x1B000, 0x80000);
-            AT(5, 3, 0x1B400, 0x3A0000, 0x78);
-            A(9, 3, 0x1C000, 0x260000);
+            ATTACH_PART_EASED(4, 3, 0x1B000, 0x80000);
+            ATTACH_PART_EASED_TIMED(5, 3, 0x1B400, 0x3A0000, 0x78);
+            ATTACH_PART_EASED(9, 3, 0x1C000, 0x260000);
             ANIM = BIG_GOLEM_POSE_THROW_A_READY;
             ARMS(0x15000)
-            A(12, 13, 0x2800, 0x2C0000);
+            ATTACH_PART_EASED(12, 13, 0x2800, 0x2C0000);
             entity->timer = 0x1E;
         }
         else
@@ -1150,20 +1203,22 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             entity->ext.jointAttack.phase = 0;
             entity->timer = 0x78;
             WINDUP_LEGS(0, 2, 1, 7, 8)
-            A(4, 3, 0x1B000, 0x80000);
-            A(5, 3, 0x1B400, 0x3A0000);
-            A(9, 3, 0x1C000, 0x260000);
+            ATTACH_PART_EASED(4, 3, 0x1B000, 0x80000);
+            ATTACH_PART_EASED(5, 3, 0x1B400, 0x3A0000);
+            ATTACH_PART_EASED(9, 3, 0x1C000, 0x260000);
             ANIM = BIG_GOLEM_POSE_THROW_B_READY;
             ARMS(0x15000)
-            A(12, 13, 0x7800, 0x2C0000);
+            ATTACH_PART_EASED(12, 13, 0x7800, 0x2C0000);
             entity->timer = 0x50;
         }
         break;
     case BIG_GOLEM_ATTACK_THROW_A_LIFT:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->subState++;
         entity->timer = 0x5A;
-        A(5, 3, 0x1B400, 0x3A0000);
+        ATTACH_PART_EASED(5, 3, 0x1B400, 0x3A0000);
         ANIM = BIG_GOLEM_POSE_THROW_A_LIFT;
         break;
     case BIG_GOLEM_ATTACK_THROW_A_SHAKE:
@@ -1178,7 +1233,9 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->subState++;
         break;
     case BIG_GOLEM_ATTACK_THROW_A_PREPARE:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x14;
         entity->subState++;
         ANIM = BIG_GOLEM_POSE_THROW_A_PREPARE;
@@ -1186,7 +1243,9 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->timer = 0xC;
         break;
     case BIG_GOLEM_ATTACK_THROW_A_SWING:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x28;
         entity->subState++;
         ANIM = BIG_GOLEM_POSE_THROW_A_SWING;
@@ -1204,32 +1263,44 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->subState++;
         break;
     case BIG_GOLEM_ATTACK_THROW_A_HOLD:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 8;
         entity->subState++;
         ANIM = BIG_GOLEM_POSE_THROW_A_SWING;
         break;
     case BIG_GOLEM_ATTACK_THROW_A_LEAN:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x3C;
         entity->subState++;
         ANIM = BIG_GOLEM_POSE_STAND_RIGHT;
         LEAN(6, 8, 7, 1, 2, 0, 0x1A400, 0x1B000, 0x15000)
-        A(12, 13, 0x18000, 0x2C0000);
+        ATTACH_PART_EASED(12, 13, 0x18000, 0x2C0000);
         break;
     case BIG_GOLEM_ATTACK_THROW_A_SETTLE:
-        SETTLE(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 4)
+            break;
+        entity->timer = 1;
+        entity->subState++;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_FINISH:
     case BIG_GOLEM_ATTACK_THROW_A_FINISH:
-        WAIT(orderA)
+        BigGolem_UpdateParts(entity, orderA);
+        if ((s8)--entity->timer > 0)
+            break;
         FINISH(3)
         break;
     case BIG_GOLEM_ATTACK_THROW_B_LIFT:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->subState++;
         entity->timer = 0x5A;
-        A(5, 3, 0x1B400, 0x3A0000);
+        ATTACH_PART_EASED(5, 3, 0x1B400, 0x3A0000);
         ANIM = BIG_GOLEM_POSE_THROW_B_LIFT;
         break;
     case BIG_GOLEM_ATTACK_THROW_B_SHAKE:
@@ -1244,7 +1315,9 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->subState++;
         break;
     case BIG_GOLEM_ATTACK_THROW_B_PREPARE:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x14;
         entity->subState++;
         ANIM = BIG_GOLEM_POSE_THROW_B_PREPARE;
@@ -1252,7 +1325,9 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->timer = 0xC;
         break;
     case BIG_GOLEM_ATTACK_THROW_B_SWING:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x28;
         entity->subState++;
         ANIM = BIG_GOLEM_POSE_THROW_B_SWING;
@@ -1270,25 +1345,35 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->subState++;
         break;
     case BIG_GOLEM_ATTACK_THROW_B_HOLD:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 8;
         entity->subState++;
         ANIM = BIG_GOLEM_POSE_THROW_B_SWING;
         break;
     case BIG_GOLEM_ATTACK_THROW_B_LEAN:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 0x3C;
         entity->subState++;
         ANIM = BIG_GOLEM_POSE_STAND_LEFT;
         LEAN(0, 2, 1, 7, 8, 6, 0x1B400, 0x1C000, 0x12000)
-        A(12, 13, 0x13000, 0x2C0000);
+        ATTACH_PART_EASED(12, 13, 0x13000, 0x2C0000);
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_SETTLE:
     case BIG_GOLEM_ATTACK_THROW_B_SETTLE:
-        SETTLE(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 4)
+            break;
+        entity->timer = 1;
+        entity->subState++;
         break;
     case BIG_GOLEM_ATTACK_THROW_B_FINISH:
-        WAIT(orderB)
+        BigGolem_UpdateParts(entity, orderB);
+        if ((s8)--entity->timer > 0)
+            break;
         FINISH(6)
         break;
     }
@@ -1438,7 +1523,7 @@ void BigGolem_UpdatePart(struct Entity *entity, s32 index)
 }
 
 /**
- * @brief AC298 | Face the direction given by Entity_IsTargetRight; when turning
+ * @brief Face the direction given by Entity_IsTargetRight; when turning
  * around mirror the x offsets of all 14 parts and the angle rotationAngle of parts
  * 2, 4, 5, 8, 12 and 13.
  */
@@ -1462,7 +1547,7 @@ void BigGolem_FaceTarget(struct Entity *entity)
 }
 
 /**
- * @brief AC314 | Hang part partIndex from part anchorIndex: store the parent,
+ * @brief Hang part partIndex from part anchorIndex: store the parent,
  * the distance (length, or measured when 0), interpolationTimer =
  * interpolationDuration = duration, easingState = 0, the angle to the parent +
  * 0x10000 (swingAngle) and the swing base targetSwingAngle from angleSpec
@@ -1530,7 +1615,7 @@ void BigGolem_AttachPartAbsolute(struct Entity *entity, s32 partIndex, s32 ancho
 }
 
 /**
- * @brief AC468 | Hang part partIndex from part anchorIndex: store the parent,
+ * @brief Hang part partIndex from part anchorIndex: store the parent,
  * the distance (length, or measured when 0), interpolationTimer =
  * interpolationDuration = duration, easingState = 0, the angle to the parent +
  * 0x10000 (swingAngle) and the swing base targetSwingAngle from angleSpec
@@ -1603,7 +1688,7 @@ void BigGolem_OnDamaged(struct Entity *entity, s32 attacker, u16 *hit, s32 damag
     if ((s16)entity->hp <= 0)
     {
         Enemy_DropRewards(entity);
-        Anim_StartIndexed(entity, 3, 0, 1);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         PlaySong(SE_ENEMY_DEATH);
         entity->palette = entity->basePalette;
         entity->timer = 60;
@@ -1906,7 +1991,7 @@ void BigGolem_SpawnRock(struct Entity *parent, s32 x, s32 y, s32 vx, s32 vy)
 #define BIG_GOLEM_PART_COUNT 14
 
 /**
- * @brief ACEC4 | Move the entity by the mean x of parts partIndex0 and
+ * @brief Move the entity by the mean x of parts partIndex0 and
  * partIndex1 and shift all parts back by the same amount.
  */
 void BigGolem_RecenterOnParts(struct Entity *entity, s32 partIndex0, s32 partIndex1)
@@ -1921,7 +2006,7 @@ void BigGolem_RecenterOnParts(struct Entity *entity, s32 partIndex0, s32 partInd
 }
 
 /**
- * @brief ACF00 | Set the y offset of part partIndex.
+ * @brief Set the y offset of part partIndex.
  */
 void BigGolem_SetPartYOffset(struct Entity *entity, s32 partIndex, s32 offsetY)
 {
@@ -1929,7 +2014,7 @@ void BigGolem_SetPartYOffset(struct Entity *entity, s32 partIndex, s32 offsetY)
 }
 
 /**
- * @brief ACF10 | Unless timer is 0, run BigGolem_UpdatePart on parts 0..13.
+ * @brief Unless timer is 0, run BigGolem_UpdatePart on parts 0..13.
  */
 void BigGolem_UpdateAllParts(struct Entity *entity)
 {
@@ -1943,7 +2028,7 @@ void BigGolem_UpdateAllParts(struct Entity *entity)
 }
 
 /**
- * @brief ACF30 | Unless timer is 0, run BigGolem_UpdatePart on the 14 parts
+ * @brief Unless timer is 0, run BigGolem_UpdatePart on the 14 parts
  * listed in order.
  */
 void BigGolem_UpdateParts(struct Entity *entity, s8 *order)
@@ -1970,7 +2055,7 @@ void BigGolem_ResetPartAngles(struct Entity *entity, s32 partIndex)
 }
 
 /**
- * @brief ACF6C | BigGolem_AttachPartAbsolute with half of duration, then set
+ * @brief BigGolem_AttachPartAbsolute with half of duration, then set
  * easingState = 1 and interpolationDurationLimit = duration of part partIndex.
  */
 void BigGolem_AttachPartAbsoluteEased(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration)
@@ -1984,7 +2069,7 @@ void BigGolem_AttachPartAbsoluteEased(struct Entity *entity, s32 partIndex, s32 
 }
 
 /**
- * @brief ACFA0 | Same as BigGolem_AttachPartAbsoluteEased with
+ * @brief Same as BigGolem_AttachPartAbsoluteEased with
  * BigGolem_AttachPart.
  */
 void BigGolem_AttachPartEased(struct Entity *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration)
@@ -1998,7 +2083,7 @@ void BigGolem_AttachPartEased(struct Entity *entity, s32 partIndex, s32 anchorIn
 }
 
 /**
- * @brief ACFD4 | Save the offsets of all parts (offsetX/offsetY ->
+ * @brief Save the offsets of all parts (offsetX/offsetY ->
  * savedOffsetX/savedOffsetY).
  */
 void BigGolem_SaveParts(struct Entity *entity)
@@ -2014,7 +2099,7 @@ void BigGolem_SaveParts(struct Entity *entity)
 }
 
 /**
- * @brief ACFF0 | Restore the offsets saved by BigGolem_SaveParts.
+ * @brief Restore the offsets saved by BigGolem_SaveParts.
  */
 void BigGolem_RestoreParts(struct Entity *entity)
 {
@@ -2063,7 +2148,7 @@ void BigGolemPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief AD0B8 | State 0: fall (max 0x40000) with a hitbox owned by
+ * @brief State 0: fall (max 0x40000) with a hitbox owned by
  * ENTITY_OWNER; delete when off screen.
  */
 void BigGolemRock_Update(struct Entity *entity)
@@ -2082,7 +2167,7 @@ void BigGolemRock_Update(struct Entity *entity)
 }
 
 /**
- * @brief AD0F8 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void BigGolemRock_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -2125,7 +2210,7 @@ u8 BigGolem_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief AD234 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void BigGolem_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -2133,7 +2218,7 @@ void BigGolem_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief AD260 | Same as Manticore_OnHit.
+ * @brief Same as Manticore_OnHit.
  */
 void BigGolem_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {

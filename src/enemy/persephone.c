@@ -127,7 +127,7 @@ void EnemyPersephoneCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -147,7 +147,7 @@ void EnemyPersephoneCreate(struct Entity *entity)
 }
 
 /**
- * @brief 7B680 | Enemy walk/hop AI (subState): wake when the player is in a
+ * @brief Enemy walk/hop AI (subState): wake when the player is in a
  * 0xF0 x 0x60 box around it (or Enemy_IsDamaged), animation 1 with song 0x1C9
  * on frame 5, hop towards the player (velX +-1 px, velY 1 px, gravity
  * 0x2800), land and attack (state = 1) when the player is close; states
@@ -163,7 +163,7 @@ void Persephone_UpdateWalk(struct Entity *entity)
         {
             entity->subState++;
             entity->flipX = Entity_IsTargetRight(entity);
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->timer = 0;
         }
         break;
@@ -179,7 +179,7 @@ void Persephone_UpdateWalk(struct Entity *entity)
         {
             entity->subState++;
             entity->flipX = Entity_IsTargetRight(entity);
-            Anim_StartIndexed(entity, 2, 0, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             if (entity->flipX)
                 entity->velX.whole = Q16(1);
             else
@@ -206,7 +206,7 @@ void Persephone_UpdateWalk(struct Entity *entity)
             if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x28), (s16)(entity->posY.split.pixel - 0x30), 0x50, 0x60))
             {
                 entity->subState++;
-                Anim_StartIndexed(entity, 3, 0, 0);
+                Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             }
         }
         break;
@@ -254,7 +254,7 @@ void Persephone_UpdateWalk(struct Entity *entity)
         }
         if (EntityIsOutsideScreen(entity, 4))
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = 0;
         }
         break;
@@ -305,7 +305,7 @@ void Persephone_UpdateAttack(struct Entity *entity)
     switch (entity->subState)
     {
     case PERSEPHONE_ATTACK_START:
-        Anim_StartIndexed(entity, 4, 0, 0);
+        Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         entity->ext.persephone.contactHit = 0;
         entity->flipX = Entity_IsTargetRight(entity);
@@ -357,7 +357,7 @@ void Persephone_UpdateAttack(struct Entity *entity)
                 entity->timer = 0;
                 entity->velY.whole = Q16(1);
                 entity->accelY.whole = 0x2800;
-                Anim_StartIndexed(entity, 5, 0, 1);
+                Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 break;
             }
             entity->subState = PERSEPHONE_ATTACK_START;
@@ -431,7 +431,7 @@ void Persephone_UpdateAttack(struct Entity *entity)
                 entity->timer = 0;
                 entity->velY.whole = Q16(1);
                 entity->accelY.whole = 0x2800;
-                Anim_StartIndexed(entity, 5, 0, 1);
+                Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 break;
             }
             entity->subState = PERSEPHONE_ATTACK_START;
@@ -465,7 +465,7 @@ void Persephone_UpdatePreview(struct Entity *entity)
         if (entity->timer++ > 119)
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     case PERSEPHONE_PREVIEW_BOW:
@@ -473,7 +473,7 @@ void Persephone_UpdatePreview(struct Entity *entity)
         {
             s32 timer;
 
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = PERSEPHONE_PREVIEW_IDLE;
             timer = RandomNumberGenerator() & 31;
             entity->timer = timer;
@@ -523,7 +523,7 @@ void Persephone_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         PlaySong(0x1CC);
-        Anim_StartIndexed(entity, 7, 0, 0);
+        Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 70;
         entity->state = PERSEPHONE_STATE_DEATH;
@@ -531,7 +531,7 @@ void Persephone_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
     }
     else if ((attackerHit->type == 3 || attackerHit->type == 4) && (RandomNumberGenerator() & 255) <= 63)
     {
-        Anim_StartIndexed(entity, 6, 0, 0);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->state = PERSEPHONE_STATE_KNOCKDOWN;
         entity->subState = 0;
         entity->timer = 0;
@@ -596,7 +596,7 @@ void Persephone_UpdateKnockdown(struct Entity *entity)
         entity->timer = 0;
         entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
-        Anim_StartIndexed(entity, 5, 0, 1);
+        Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     }
 }
 

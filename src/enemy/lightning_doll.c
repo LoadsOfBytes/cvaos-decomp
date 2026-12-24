@@ -53,7 +53,7 @@ enum {
 };
 
 /**
- * @brief C89B0 | Same as EnemyKillerDollCreate.
+ * @brief Same as EnemyKillerDollCreate.
  */
 void EnemyLightningDollCreate(struct Entity *entity)
 {
@@ -100,7 +100,7 @@ s32 LightningDoll_LoadGraphics(struct Entity *entity)
     entity->basePalette = paletteIndex;
     if (!Sprite_Attach(entity, sLightningDollSpriteSheet, gfx, entity->basePalette))
         return 0;
-    if (!Anim_StartIndexed(entity, 0, 0, 1))
+    if (!Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP))
         return 0;
     Anim_Update(entity);
     entity->drawFunc = Sprite_DrawEntity;
@@ -151,7 +151,7 @@ void EnemyLightningDollUpdate(struct Entity *entity)
     do \
     { \
         if ((e)->animScriptIndex != (n)) \
-            Anim_StartIndexed((e), (n), 0, (loop)); \
+            Anim_StartIndexed((e), (n), ANIM_MODE_SCRIPT, (loop)); \
     } while (0)
 
 /* Steps of LightningDoll_UpdateActive. */
@@ -397,7 +397,7 @@ void LightningDollPartEffect_Update(struct Entity *entity)
         s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->scrollWithBg = 1;
         entity->drawFunc = Sprite_DrawEntity;
         entity->state++;
@@ -420,7 +420,7 @@ void LightningDollPartEffect_Update(struct Entity *entity)
     do \
     { \
         if ((e)->animScriptIndex != (n)) \
-            Anim_StartIndexed((e), (n), 0, (loop)); \
+            Anim_StartIndexed((e), (n), ANIM_MODE_SCRIPT, (loop)); \
     } while (0)
 
 static inline s32 RandomFlip(s32 mask)
@@ -462,7 +462,7 @@ void LightningDollPlayerEffect_Update(struct Entity *entity)
     {
         s32 graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, 6);
-        Anim_StartIndexed(entity, 16, 0, 0);
+        Anim_StartIndexed(entity, 16, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->scrollWithBg = 1;
         entity->drawFunc = Sprite_DrawEntity;

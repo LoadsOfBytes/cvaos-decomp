@@ -75,7 +75,7 @@ void EnemyMimicUpdate(struct Entity *entity)
     frame = entity->animFrame;
     if (entity->ext.mimic.flags & MIMIC_FLAG_HELD_FRAME)
     {
-        Anim_Start(entity, (struct AnimScript *)&animation, 0, 1);
+        Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         animation.bytes[4] = entity->ext.mimic.heldFrame;
         Anim_Update(entity);
     }
@@ -102,7 +102,7 @@ void EnemyMimicCreate(struct Entity *entity)
     if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = MIMIC_STATE_PREVIEW;
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(entity);
         return;
     }
@@ -125,7 +125,7 @@ void EnemyMimicCreate(struct Entity *entity)
     }
     else
     {
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->hidden = 1;
         Mimic_SpawnTrigger(entity, 0, 0);
@@ -146,7 +146,7 @@ enum {
 };
 
 /**
- * @brief 990D8 | Enemy sub-state machine (subState) with flags in flags: 0
+ * @brief Enemy sub-state machine (subState) with flags in flags: 0
  * hidden; 1-2 falls (Entity_MoveWithCollisionAlt, accelY 0x2000) until it lands
  * (bit 2), then the 0x0E10F2F8 box with contact on; 3 waits for the player
  * within a 32x20 area above it (Target_IsInRect), then animation 0; 4 animation
@@ -186,14 +186,14 @@ void Mimic_UpdateWait(struct Entity *entity)
         if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x10), (s16)(entity->posY.split.pixel - 0x14), 0x20, 0x14))
         {
             entity->ext.mimic.flags = 0;
-            Anim_StartIndexed(entity, 0, 0, 0);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState++;
         }
         break;
     case MIMIC_WAIT_OPEN:
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState++;
         }
         break;
@@ -218,9 +218,9 @@ void Mimic_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
         Enemy_DropRewards(entity);
         PlaySong(0x72);
         if (entity->subState == MIMIC_WAIT_ACTIVE)
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         else
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = MIMIC_STATE_FRAGMENT_DEATH;
@@ -247,7 +247,7 @@ void Mimic_SpawnTrigger(struct Entity *owner, s32 x, s32 y)
     child->spriteLayer = 0x14;
     graphics = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(child, sCommonObjectSpriteSheet, graphics, 7);
-    Anim_StartIndexed(child, 3, 0, 1);
+    Anim_StartIndexed(child, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(child);
     Hit_Enable(child, 8, NULL, MimicTrigger_OnHit);
     HitBox_SetBody(child, &box);
@@ -263,7 +263,7 @@ void Mimic_SpawnTrigger(struct Entity *owner, s32 x, s32 y)
 /* state and subState read as one halfword (as in enemy/graham.c). */
 
 /**
- * @brief 9937C | State 0: hitbox. State 1: hidden; while the timer
+ * @brief State 0: hitbox. State 1: hidden; while the timer
  * is above 0x1E spawn Effect_SpawnRandom particles every 4 frames, and set
  * deleteRequested when it runs out.
  */
@@ -287,7 +287,7 @@ void MimicTrigger_Update(struct Entity *entity)
 }
 
 /**
- * @brief 993EC | Hit callback: Player_CalculateAttackPower(hit[2]), go to state
+ * @brief Hit callback: Player_CalculateAttackPower(hit[2]), go to state
  * 1 with timer 0x28 and advance the substate of the parent (owner)
  * when it is alive, of the same type (enemyId) and in MIMIC_STATE_WAIT / substate 0.
  */
@@ -306,7 +306,7 @@ void MimicTrigger_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 99430 | Load the graphics (sMimicGfx), palette from
+ * @brief Load the graphics (sMimicGfx), palette from
  * sMimicPalette for (u8)spawnParam1 and start animation set sMimicSpriteSheet;
  * returns 0 when ObjGfx_LoadResource fails.
  */
@@ -324,20 +324,20 @@ u8 Mimic_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 99480 | Substate 0: once animDone is set, start animation 1
+ * @brief Substate 0: once animDone is set, start animation 1
  * and advance the substate.
  */
 void Mimic_UpdatePreview(struct Entity *entity)
 {
     if (entity->subState == 0 && entity->animDone)
     {
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
     }
 }
 
 /**
- * @brief 994B0 | Same as PopUpTrapSmall_OnPlayerContact.
+ * @brief Same as PopUpTrapSmall_OnPlayerContact.
  */
 void Mimic_DamagePlayerOnContact(struct Entity *entity)
 {

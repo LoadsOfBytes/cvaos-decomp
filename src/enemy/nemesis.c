@@ -99,7 +99,7 @@ enum {
 };
 
 /**
- * @brief C664C | Nemesis create: load the graphics (delete the enemy when that
+ * @brief Nemesis create: load the graphics (delete the enemy when that
  * fails), hit boxes, layer 3; NEMESIS_STATE_PREVIEW when bestiaryPreview is set. Otherwise
  * ends (deleteRequested) when Nemesis_CreatePartner fails, sets the hit box
  * callbacks and boxes, attackSet 0, attackIndex 9, hitsBeforeReact 3, faces left and runs
@@ -174,7 +174,7 @@ s32 Nemesis_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief C67CC | Nemesis update: NEMESIS_STATE_PREVIEW Nemesis_UpdateBestiaryPreview, 0xFF
+ * @brief Nemesis update: NEMESIS_STATE_PREVIEW Nemesis_UpdateBestiaryPreview, 0xFF
  * Nemesis_UpdateDeath. Otherwise Player_TrackEntity; when Enemy_IsStunned
  * holds, it waits in state NEMESIS_STATE_APPEARANCE unless Entity_IsTargetWithinRange(0x50 pixels) and
  * else only collides (unless NEMESIS_FLAG_DEAD). Runs the state (0..6), then
@@ -1031,7 +1031,7 @@ void NemesisPartner_Update(struct Entity *entity)
 }
 
 /**
- * @brief C799C | Follow the parent (ENTITY_PARENT_INDEX) at the offset returned
+ * @brief Follow the parent (ENTITY_PARENT_INDEX) at the offset returned
  * by HitBox_GetBoxes; OBJ_STATE_INIT first takes the loaded graphics sCommonObjectGfx
  * (palette 7, animation 0).
  */
@@ -1049,7 +1049,7 @@ void Effect_FollowParentHitBox(struct Entity *entity)
         s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->state++;
     }

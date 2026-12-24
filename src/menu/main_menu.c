@@ -791,7 +791,7 @@ void MainMenu_InitEntity(struct Entity *entity)
     ObjPalette_Load(sMainMenuPalette);
     Sprite_Attach(entity, sSaveMenuSpriteSheet0, gfx, 0);
     entity->animFrame = 0;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->ext.mainMenu.baseFrame = entity->animFrame;
     entity->drawFunc = MainMenu_Draw;

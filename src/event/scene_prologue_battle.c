@@ -443,7 +443,7 @@ s32 EventScenePrologueBattle_Start(struct Entity *entity)
     entity->ext.event03.actor0->posX.split.pixel = PLAYER->posX.split.pixel - 0x18;
     entity->ext.event03.actor0->posY.split.pixel = PLAYER->posY.split.pixel;
     if (entity->ext.event03.actor0->animScriptIndex != 4)
-        Anim_StartIndexed(entity->ext.event03.actor0, 4, 0, 0);
+        Anim_StartIndexed(entity->ext.event03.actor0, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     entity->ext.event03.actor0->mosaic = 1;
     ENTITY_PARENT_INDEX(entity->ext.event03.actor0) = ENTITY_INDEX(entity);
 
@@ -454,7 +454,7 @@ s32 EventScenePrologueBattle_Start(struct Entity *entity)
         child->posX.split.pixel = 0x119 - bg2->xPos.split.pixel;
     }
     entity->ext.event03.actor1->posY.split.pixel = 0x2C0 - bg2->yPos.split.pixel;
-    Anim_StartIndexed(entity->ext.event03.actor1, 1, 0, 1);
+    Anim_StartIndexed(entity->ext.event03.actor1, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     entity->ext.event03.actor1->velX.whole = -Q16(0.375);
     ENTITY_PARENT_INDEX(entity->ext.event03.actor1) = ENTITY_INDEX(entity);
 
@@ -465,14 +465,14 @@ s32 EventScenePrologueBattle_Start(struct Entity *entity)
         child->posX.split.pixel = 0x16F - bg3->xPos.split.pixel;
     }
     entity->ext.event03.actor8->posY.split.pixel = 0x268 - bg3->yPos.split.pixel;
-    result = Anim_StartIndexed(entity->ext.event03.actor8, 4, 0, 1);
+    result = Anim_StartIndexed(entity->ext.event03.actor8, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     ENTITY_PARENT_INDEX(entity->ext.event03.actor8) = ENTITY_INDEX(entity);
     entity->ext.event03.actor8->updateFunc = EventScenePrologueBattleMainPart_Update;
     return result;
 }
 
 /**
- * @brief 5D2C8 | Spawn the five effects of sEventScenePrologueBattleSpotsA
+ * @brief Spawn the five effects of sEventScenePrologueBattleSpotsA
  * (EventScenePrologueBattle_SpawnRisingPart at room (x + 0x20, 0x29F), attack =
  * index) and one EventScenePrologueBattle_SpawnFlyingPart effect at room
  * (0x14F, 0x288), all relative to the camera bgInfo[1].
@@ -499,7 +499,7 @@ void EventScenePrologueBattle_SpawnPartsA(struct Entity *entity)
 }
 
 /**
- * @brief 5D35C | As EventScenePrologueBattle_SpawnPartsA with the two spots of
+ * @brief As EventScenePrologueBattle_SpawnPartsA with the two spots of
  * sEventScenePrologueBattleSpotsB relative to the player's x (attack = 5 +
  * index) and two EventScenePrologueBattle_SpawnFlyingPart effects at room
  * (0x7C, 0x290) and (0xC4, 0x280).
@@ -638,7 +638,7 @@ s32 EventScenePrologueBattle_RunSequence(struct Entity *entity)
         {
             struct Entity *p = entity->ext.event03.actor0;
             if (p->animScriptIndex != 1)
-                Anim_StartIndexed(p, 1, 0, 0);
+                Anim_StartIndexed(p, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             gEwramData->gameState.cameraScrollMinPriority = 1;
             save->textWindowPause = 1;
             entity->stage++;
@@ -699,7 +699,7 @@ s32 EventScenePrologueBattle_RunSequence(struct Entity *entity)
             EventScenePrologueBattle_SpawnPartsB(entity);
             p = entity->ext.event03.actor0;
             if (p->animScriptIndex != 5)
-                Anim_StartIndexed(p, 5, 0, 0);
+                Anim_StartIndexed(p, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             PlaySong(0x1B4);
             q = entity->ext.event03.actor1;
             q->flipX = 1 - q->flipX;
@@ -737,7 +737,7 @@ s32 EventScenePrologueBattle_RunSequence(struct Entity *entity)
             {
                 entity->ext.event03.progress |= 0x10;
                 PlaySong(0x1DF);
-                Anim_StartIndexed(entity->ext.event03.actor1, 2, 0, 0);
+                Anim_StartIndexed(entity->ext.event03.actor1, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->stage++;
                 break;
             }
@@ -758,7 +758,7 @@ s32 EventScenePrologueBattle_RunSequence(struct Entity *entity)
                 PlaySong(0x1E0);
                 q = entity->ext.event03.actor1;
                 if (q->animScriptIndex != 3)
-                    Anim_StartIndexed(q, 3, 0, 0);
+                    Anim_StartIndexed(q, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             }
             break;
         case PROLOGUE_BATTLE_MAIN_ATTACK_WAIT_ATTACK:
@@ -925,7 +925,7 @@ enum {
 };
 
 /**
- * @brief 5DAA0 | Event part like EventScenePrologueBattleRisingPart_Update: bob
+ * @brief Event part like EventScenePrologueBattleRisingPart_Update: bob
  * up and down after the owner sets flag 8, then (flag 0x10) wait 0x60 frames
  * and walk left until room x 0xCA; owner flag 4 makes it vanish (PROLOGUE_MAIN_PART_STATE_DEATH bursts
  * with sound 0x6B and debris via EventScenePrologueBattle_SpawnPartDebris).
@@ -971,7 +971,7 @@ void EventScenePrologueBattleMainPart_Update(struct Entity *entity)
             {
             case STEP_START:
                 if (entity->animScriptIndex != 5)
-                    Anim_StartIndexed(entity, 5, 0, 1);
+                    Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->timer = 0x60;
                 entity->stage++;
                 break;
@@ -994,7 +994,7 @@ void EventScenePrologueBattleMainPart_Update(struct Entity *entity)
             else
             {
                 if (entity->animScriptIndex != 2)
-                    Anim_StartIndexed(entity, 2, 0, 1);
+                    Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->state = PROLOGUE_MAIN_PART_STATE_IDLE;
                 entity->stage = 0;
                 entity->subState = 0;
@@ -1036,7 +1036,7 @@ struct Entity *EventScenePrologueBattle_SpawnUnusedPart(struct Entity *owner, s3
     entity->ext.event03Part.flags = flags;
     entity->enemyId = 0xFF;
     Entity_SnapToGround(entity);
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     if (entity->ext.event03Part.flags & EVENT03_PART_FLAG_LOWER)
     {
         for (i = 16; i != 0; i--)
@@ -1052,7 +1052,7 @@ struct Entity *EventScenePrologueBattle_SpawnUnusedPart(struct Entity *owner, s3
     ENTITY_PARENT_INDEX(part) = ENTITY_INDEX(entity);
     part->posX.split.pixel = entity->posX.split.pixel;
     part->posY.split.pixel = entity->posY.split.pixel;
-    Anim_StartIndexed(part, 16, 0, 1);
+    Anim_StartIndexed(part, 16, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     part->spriteLayer = entity->spriteLayer;
     entity->ext.event03Part.linkIndex = ENTITY_INDEX(part);
     part->enemyId = entity->enemyId;
@@ -1152,16 +1152,16 @@ void EventScenePrologueBattleUnusedPart_Update(struct Entity *entity)
                     ENTITY_PARENT_INDEX(child) = ENTITY_INDEX(entity);
                     child->posX.split.pixel = entity->posX.split.pixel;
                     child->posY.split.pixel = entity->posY.split.pixel;
-                    Anim_StartIndexed(child, 8, 0, 1);
+                    Anim_StartIndexed(child, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                     child->spriteLayer = entity->spriteLayer;
                     child->enemyId = entity->enemyId;
                     if (entity->animScriptIndex != 2)
-                        Anim_StartIndexed(entity, 2, 0, 1);
+                        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 }
                 else
                 {
                     if (entity->animScriptIndex != 1)
-                        Anim_StartIndexed(entity, 1, 0, 1);
+                        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 }
                 entity->timer = 160;
                 entity->subState++;
@@ -1237,7 +1237,7 @@ void EventScenePrologueBattleUnusedPart_Update(struct Entity *entity)
 }
 
 /**
- * @brief 5E0D0 | Keep an attached effect on body part 0 of its parent
+ * @brief Keep an attached effect on body part 0 of its parent
  * entityData[ENTITY_PARENT_INDEX] (Sprite_GetPartCornerOffset), with the parent's facing
  * and palette; deleted (deleteRequested) once the parent slot holds another
  * object (enemyId differs).
@@ -1301,7 +1301,7 @@ void EventScenePrologueBattleAttachedHelper_Update(struct Entity *entity)
 }
 
 /**
- * @brief 5E260 | Spawn an effect entity (Entity_CreateFromObjectTable(8),
+ * @brief Spawn an effect entity (Entity_CreateFromObjectTable(8),
  * update EventScenePrologueBattleFlyingPart_Update) at (x, y) with parent's
  * ENTITY_INDEX in ENTITY_PARENT_INDEX, a random phase in wave, animation 4, facing the
  * player.
@@ -1316,7 +1316,7 @@ struct Entity *EventScenePrologueBattle_SpawnFlyingPart(struct Entity *parent, s
     entity->posY.split.pixel = y;
     ENTITY_PARENT_INDEX(entity) = ENTITY_INDEX(parent);
     entity->ext.event03Part.wave = (RandomNumberGenerator() % 128) << 9;
-    Anim_StartIndexed(entity, 4, 0, 1);
+    Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     flip = 0;
     if (entity->posX.whole < gEwramData->playerState.player->posX.whole)
         flip = 1;
@@ -1325,7 +1325,7 @@ struct Entity *EventScenePrologueBattle_SpawnFlyingPart(struct Entity *parent, s
 }
 
 /**
- * @brief 5E2D8 | Event part like EventScenePrologueBattleMainPart_Update: bobs
+ * @brief Event part like EventScenePrologueBattleMainPart_Update: bobs
  * (sine on wave) while in states 0-2, advances on owner flags 8 / 2, in
  * PROLOGUE_FLYING_PART_STATE_CIRCLE flies along a sine path (velX doubled, velY / 3) facing its
  * direction; PROLOGUE_FLYING_PART_STATE_DEATH blinks the palette and bursts at random (Rng % 7
@@ -1449,7 +1449,7 @@ void EventScenePrologueBattleFlyingPart_Update(struct Entity *entity)
 }
 
 /**
- * @brief 5E528 | Spawn an effect entity (Entity_CreateFromObjectTable(10),
+ * @brief Spawn an effect entity (Entity_CreateFromObjectTable(10),
  * update EventScenePrologueBattleRisingPart_Update) at (x, y) with parent's
  * ENTITY_INDEX in ENTITY_PARENT_INDEX and flags in flags; flag 4 moves it 8 px down (16 steps
  * of 0x8000) into layer 0x17. Animation 0, facing the player.
@@ -1466,7 +1466,7 @@ struct Entity *EventScenePrologueBattle_SpawnRisingPart(struct Entity *parent, s
     ENTITY_PARENT_INDEX(entity) = ENTITY_INDEX(parent);
     entity->ext.event03Part.flags = flags;
     entity->enemyId = 0xFF;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     if (entity->ext.event03Part.flags & EVENT03_PART_FLAG_LOWER)
     {
         s32 i;
@@ -1549,7 +1549,7 @@ void EventScenePrologueBattleRisingPart_Update(struct Entity *entity)
             {
             case STEP_START:
                 if (entity->animScriptIndex != 1)
-                    Anim_StartIndexed(entity, 1, 0, 1);
+                    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->timer = 160;
                 entity->subState++;
                 entity->stage = 0;
@@ -1569,7 +1569,7 @@ void EventScenePrologueBattleRisingPart_Update(struct Entity *entity)
             if (entity->subState == 0)
             {
                 if (entity->animScriptIndex != 2)
-                    Anim_StartIndexed(entity, 2, 0, 0);
+                    Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->subState++;
             }
         }
@@ -1731,7 +1731,7 @@ struct Entity *EventScenePrologueBattle_SpawnSoulOrb(s32 x, s32 y, s32 variant, 
         entity->spriteLayer = 0x13;
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, Soul_GetPickupPalette(variant));
-        Anim_StartIndexed(entity, 6, 0, 1);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->stage = 1;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1829,7 +1829,7 @@ struct Entity *EventScenePrologueBattle_SpawnTargetOrb(s32 x, s32 y, s32 variant
         entity->spriteLayer = 0x13;
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, 6);
-        Anim_StartIndexed(entity, 0x16, 0, 1);
+        Anim_StartIndexed(entity, 0x16, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->stage = 1;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1923,8 +1923,8 @@ s32 EventScenePrologueBattle_EndParts(struct Entity *entity)
     struct Entity *actor = entity->ext.event03.actor0;
     s32 result;
     if (actor->animScriptIndex != 5)
-        Anim_StartIndexed(actor, 5, 0, 0);
-    result = Anim_StartIndexed(entity->ext.event03.actor1, 1, 0, 1);
+        Anim_StartIndexed(actor, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
+    result = Anim_StartIndexed(entity->ext.event03.actor1, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     entity->ext.event03.actor8->deleteRequested = 1;
     return result;
 }

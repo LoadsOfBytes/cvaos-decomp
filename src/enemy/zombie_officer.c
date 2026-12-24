@@ -37,7 +37,7 @@ enum {
 };
 
 /**
- * @brief 92174 | Zombie Officer update (as EnemyZombieSoldierUpdate): ZOMBIE_OFFICER_STATE_WALK
+ * @brief Zombie Officer update (as EnemyZombieSoldierUpdate): ZOMBIE_OFFICER_STATE_WALK
  * / _ATTACK (ZombieOfficer_UpdateWalk / ZombieOfficer_UpdateAttack), _DEATH: on
  * frame 0x28 three body parts ZombieOfficer_SpawnPiece (frames 0x10, 0x11
  * random, 0xF the head 6 px in front and 13 px up), 3 animation only.
@@ -93,7 +93,7 @@ void EnemyZombieOfficerUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 92350 | Same as EnemySkeletonKnightCreate.
+ * @brief Same as EnemySkeletonKnightCreate.
  */
 void EnemyZombieOfficerCreate(struct Entity *entity)
 {
@@ -102,7 +102,7 @@ void EnemyZombieOfficerCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -152,7 +152,7 @@ void ZombieOfficer_UpdateWalk(struct Entity *entity)
 /* animStep and animTimer read as one halfword (as in enemy/harpy.c). */
 
 /**
- * @brief 924AC | Attack: animation 1, sound 0x85 at frame 4; when it ends
+ * @brief Attack: animation 1, sound 0x85 at frame 4; when it ends
  * go back to state ZOMBIE_OFFICER_STATE_WALK with animation 0 and a hop (velX +-0xA000 by facing,
  * velY 0x10000, accelY 0x2800).
  */
@@ -161,7 +161,7 @@ void ZombieOfficer_UpdateAttack(struct Entity *entity)
     switch (entity->subState)
     {
     case STEP_START:
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         break;
     case STEP_RUN:
@@ -169,7 +169,7 @@ void ZombieOfficer_UpdateAttack(struct Entity *entity)
             PlaySong(SE_SWING);
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = ZOMBIE_OFFICER_STATE_WALK;
             entity->subState = 0;
             if (entity->flipX)
@@ -184,7 +184,7 @@ void ZombieOfficer_UpdateAttack(struct Entity *entity)
 }
 
 /**
- * @brief 9252C | Hit: flash (hitFlashTimer = 8), subtract the damage from the
+ * @brief Hit: flash (hitFlashTimer = 8), subtract the damage from the
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x70, animation 2,
  * set palette, timer 0x28, ZOMBIE_OFFICER_STATE_DEATH). Same template as
  * WingedSkeleton_OnHit.
@@ -200,7 +200,7 @@ void ZombieOfficer_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         PlaySong(SE_ENEMY_DEATH_SOFT);
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = ZOMBIE_OFFICER_STATE_DEATH;
@@ -209,7 +209,7 @@ void ZombieOfficer_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 925B4 | Spawn a ZombieOfficerPiece_Update projectile at entity's
+ * @brief Spawn a ZombieOfficerPiece_Update projectile at entity's
  * position + (x, y) with velocity (vx, vy), animFrame frame, gravity 0x1800,
  * entity's facing and palette, one layer below; floorY keeps entity's y.
  */
@@ -238,7 +238,7 @@ void ZombieOfficer_SpawnPiece(struct Entity *entity, s32 x, s32 y, s32 vx, s32 v
 }
 
 /**
- * @brief 92660 | Same as ZombieSoldierPiece_Update.
+ * @brief Same as ZombieSoldierPiece_Update.
  */
 void ZombieOfficerPiece_Update(struct Entity *entity)
 {
@@ -248,7 +248,7 @@ void ZombieOfficerPiece_Update(struct Entity *entity)
 }
 
 /**
- * @brief 92680 | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 ZombieOfficer_LoadGraphics(struct Entity *entity)
 {
@@ -263,7 +263,7 @@ u8 ZombieOfficer_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 926CC | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void ZombieOfficer_DamagePlayerOnContact(struct Entity *entity)
 {

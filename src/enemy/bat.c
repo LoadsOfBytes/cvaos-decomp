@@ -54,15 +54,13 @@ void EnemyBatCreate(struct Entity *entity)
     u8 *sprite = sBatSpriteSheet;
     u8 *graphics = sBatGfx;
     s32 hit;
-    s16 *y;
-    s16 *py;
     s32 x;
     if (!Entity_LoadGraphics(entity, graphics, palette, 0, sprite))
     {
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (Bestiary_IsPreview() == TRUE)
@@ -72,16 +70,14 @@ void EnemyBatCreate(struct Entity *entity)
     else
     {
         Entity_SetStateAndStage(entity, 0, 1);
-        y = &entity->posY.split.pixel;
-        py = y;
         do
         {
             x = GetEntityRoomXPositionIntegerWide(entity);
             hit = Collision_GetPushDownWide(x, GetEntityRoomYPositionIntegerWide(entity));
             if (hit == 0)
-                *py -= 8;
+                entity->posY.split.pixel -= 8;
         } while (hit == 0);
-        *y += hit;
+        entity->posY.split.pixel += hit;
         Entity_EnableBoxes(entity, Enemy_OnContact, Bat_OnHit);
     }
 }
@@ -97,7 +93,7 @@ void Bat_UpdateWaiting(struct Entity *entity)
     {
     case BAT_WAITING_START:
         if (entity->animScriptIndex != 0)
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state = BAT_STATE_WAITING;
         entity->stage = 0;
         entity->subState = 0;
@@ -112,7 +108,7 @@ void Bat_UpdateWaiting(struct Entity *entity)
                 entity->subState = 0;
             }
             else if (entity->animScriptIndex != 1)
-                Anim_StartIndexed(entity, 1, 0, 1);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         else if (!(RandomNumberGenerator() & 0x7F))
         {
@@ -120,14 +116,14 @@ void Bat_UpdateWaiting(struct Entity *entity)
             entity->stage = 0;
         }
         else if (entity->animScriptIndex != 0)
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         break;
     case BAT_WAITING_WAKE:
         switch (entity->stage)
         {
         case STEP_START:
             if (entity->animScriptIndex != 1)
-                Anim_StartIndexed(entity, 1, 0, 1);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->stage++;
             /* fall through */
         case STEP_RUN:
@@ -156,7 +152,7 @@ void Bat_UpdateFlight(struct Entity *entity)
         {
         case STEP_START:
             if (entity->animScriptIndex != 2)
-                Anim_StartIndexed(entity, 2, 0, 1);
+                Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->velX.whole = Q16(0.5);
             entity->velY.whole = Q16(0.125);
             Entity_FaceTarget(entity);
@@ -239,7 +235,7 @@ void Bat_UpdateDeath(struct Entity *entity)
     case STEP_START:
         Enemy_DropRewards(entity);
         PlaySong(0x72);
-        Anim_StartIndexed(entity, 2, 0, 1);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->animStep = 2;
         Anim_Update(entity);
         entity->velY.whole = Q16(0.5);
@@ -290,7 +286,7 @@ void Bat_UpdateBestiaryPreview(struct Entity *entity)
     {
     case STEP_START:
         if (entity->animScriptIndex != 1)
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState = STEP_RUN;
         entity->stage = 0;
     case STEP_RUN:

@@ -169,7 +169,7 @@ void Minotaur_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = MINOTAUR_STATE_DEATH;
-        Anim_StartIndexed(entity, 7, 0, 0);
+        Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->ext.minotaur.flags &= ~MINOTAUR_FLAG_AXE_IN_HAND;
         if (entity->spawnParam0 != 0)
         {
@@ -180,7 +180,7 @@ void Minotaur_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 }
 
 /**
- * @brief B0064 | Affine-rotated companion sprite of the parent (animStep):
+ * @brief Affine-rotated companion sprite of the parent (animStep):
  * allocates an affine slot, follows the parent while its frame animScriptIndex
  * is 4 and its pose (animStep - 4) is 0 or 1, swinging on a rotating arc and
  * growing over 7 frames; freed with its slot when the parent id changes.
@@ -212,7 +212,7 @@ void MinotaurSwingTrail_Update(struct Entity *entity)
         entity->affineIndex = slot;
         entity->affine = 1;
         entity->scrollWithBg = 1;
-        Anim_StartIndexed(entity, 9, 0, 1);
+        Anim_StartIndexed(entity, 9, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->spriteLayer = parent->spriteLayer;
         entity->state++;
@@ -377,7 +377,7 @@ void MinotaurAxe_Update(struct Entity *entity)
         entity->affineIndex = slot;
         entity->affine = 1;
         entity->scrollWithBg = 1;
-        Anim_StartIndexed(entity, 8, 0, 1);
+        Anim_StartIndexed(entity, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->spriteLayer = parent->spriteLayer;
         entity->state++;
@@ -563,13 +563,13 @@ void Minotaur_UpdateApproach(struct Entity *entity)
     switch (entity->subState)
     {
     case MINOTAUR_APPROACH_START:
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = MINOTAUR_APPROACH_ROAR;
         break;
     case MINOTAUR_APPROACH_ROAR:
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            Anim_StartIndexed(entity, 3, 0, 1);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = MINOTAUR_APPROACH_WALK;
         }
         break;
@@ -577,7 +577,7 @@ void Minotaur_UpdateApproach(struct Entity *entity)
         Entity_Walk(entity, 0x8000, sMinotaurWalkProfile, 13);
         if (Target_IsNearEntity(entity, 100, 80))
         {
-            Anim_StartIndexed(entity, 4, 0, 0);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = MINOTAUR_APPROACH_SWING;
         }
         break;
@@ -586,7 +586,7 @@ void Minotaur_UpdateApproach(struct Entity *entity)
             PlaySong(0x86);
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = MINOTAUR_STATE_IDLE;
             entity->stage = 0;
             entity->subState = 0;
@@ -608,14 +608,14 @@ void Minotaur_UpdateAttack(struct Entity *entity)
         s32 flag = entity->ext.minotaur.flags & MINOTAUR_FLAG_HAS_AXE;
         if (flag == 0)
         {
-            Anim_StartIndexed(entity, 5, 0, 1);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = MINOTAUR_ATTACK_CHARGE;
             entity->timer = flag;
         }
         else
         {
             entity->ext.minotaur.flags &= ~MINOTAUR_FLAG_AXE_IN_HAND;
-            Anim_StartIndexed(entity, 7, 0, 0);
+            Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = MINOTAUR_ATTACK_THROW;
         }
     }
@@ -631,7 +631,7 @@ void Minotaur_UpdateAttack(struct Entity *entity)
         remaining = entity->timer;
         if (remaining == 0)
         {
-            Anim_StartIndexed(entity, 5, 0, 1);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = MINOTAUR_ATTACK_CHARGE;
             Afterimage_Create(entity, 40, 12, 1);
             Afterimage_Create(entity, 40, 6, 0);
@@ -645,7 +645,7 @@ void Minotaur_UpdateAttack(struct Entity *entity)
     case MINOTAUR_ATTACK_CHARGE:
         Entity_Walk(entity, 0x34000 - entity->timer * 0x1400, sMinotaurWalkProfile, 12);
         if (++entity->timer == 24)
-            Anim_StartIndexed(entity, 6, 0, 0);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         if (entity->timer > 40)
         {
             if (!(entity->ext.minotaur.flags & MINOTAUR_FLAG_HAS_AXE))
@@ -656,7 +656,7 @@ void Minotaur_UpdateAttack(struct Entity *entity)
             else
             {
                 entity->subState = MINOTAUR_ATTACK_SWING;
-                Anim_StartIndexed(entity, 4, 0, 0);
+                Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->ext.minotaur.flags |= MINOTAUR_FLAG_AXE_IN_HAND;
             }
         }
@@ -672,7 +672,7 @@ void Minotaur_UpdateAttack(struct Entity *entity)
         }
         else
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = timer;
             entity->stage = timer;
             entity->subState = timer;
@@ -684,7 +684,7 @@ void Minotaur_UpdateAttack(struct Entity *entity)
             PlaySong(0x86);
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = MINOTAUR_STATE_IDLE;
             entity->stage = 0;
             entity->subState = 0;
@@ -737,7 +737,7 @@ void Minotaur_Init(struct Entity *entity, s32 variant)
     }
     AttachChild(child, entity);
     entity->ext.minotaur.flags |= MINOTAUR_FLAG_AXE_IN_HAND | MINOTAUR_FLAG_HAS_AXE;
-    Anim_StartIndexed(entity, 1, 0, 1);
+    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -796,7 +796,7 @@ void Minotaur_Update(struct Entity *entity)
 }
 
 /**
- * @brief B0CCC | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position.
  */
 void Minotaur_DamagePlayerOnContact(struct Entity *entity)
@@ -813,7 +813,7 @@ void Minotaur_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief B0CFC | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
  * position (same as Buer_DamagePlayerOnContact).
  */
 void MinotaurAxe_DamagePlayerOnContact(struct Entity *entity)
@@ -830,7 +830,7 @@ void MinotaurAxe_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief B0D2C | Minotaur create: Minotaur_Init variant 0.
+ * @brief Minotaur create: Minotaur_Init variant 0.
  */
 void EnemyMinotaurCreate(struct Entity *entity)
 {
@@ -838,7 +838,7 @@ void EnemyMinotaurCreate(struct Entity *entity)
 }
 
 /**
- * @brief B0D38 | Minotaur update.
+ * @brief Minotaur update.
  */
 void EnemyMinotaurUpdate(struct Entity *entity)
 {
@@ -846,7 +846,7 @@ void EnemyMinotaurUpdate(struct Entity *entity)
 }
 
 /**
- * @brief B0D44 | Red Minotaur create: variant 1.
+ * @brief Red Minotaur create: variant 1.
  */
 void EnemyRedMinotaurCreate(struct Entity *entity)
 {
@@ -854,7 +854,7 @@ void EnemyRedMinotaurCreate(struct Entity *entity)
 }
 
 /**
- * @brief B0D50 | Red Minotaur update: same as Minotaur.
+ * @brief Red Minotaur update: same as Minotaur.
  */
 void EnemyRedMinotaurUpdate(struct Entity *entity)
 {

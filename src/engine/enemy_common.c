@@ -190,7 +190,7 @@ s32 Entity_MoveWithFilteredBoxCollision(struct Entity *entity, s32 landingVeloci
         x = ROOM_X + (s16)xOffset;
         y = ROOM_Y + (s16)yOffset;
         tile = Collision_GetTile(x, y);
-        if ((tile & 3) != 1)
+        if ((tile & COLLISION_TILE_SOLID_MASK) != COLLISION_TILE_FLOOR)
         {
             s16 correction = Collision_GetPushRight(x, y);
             if (correction != 0)
@@ -204,7 +204,7 @@ s32 Entity_MoveWithFilteredBoxCollision(struct Entity *entity, s32 landingVeloci
         x = ROOM_X + (s16)xOffset;
         y = ROOM_Y + (s16)yOffset + height;
         tile = Collision_GetTile(x, y);
-        if ((tile & 3) != 1)
+        if ((tile & COLLISION_TILE_SOLID_MASK) != COLLISION_TILE_FLOOR)
         {
             s16 correction = Collision_GetPushRight(x, y);
             if (correction != 0)
@@ -221,7 +221,7 @@ s32 Entity_MoveWithFilteredBoxCollision(struct Entity *entity, s32 landingVeloci
         x = ROOM_X + (s16)xOffset + width;
         y = ROOM_Y + (s16)yOffset;
         tile = Collision_GetTile(x, y);
-        if ((tile & 3) != 1)
+        if ((tile & COLLISION_TILE_SOLID_MASK) != COLLISION_TILE_FLOOR)
         {
             s16 correction = Collision_GetPushLeft(x, y);
             if (correction != 0)
@@ -235,7 +235,7 @@ s32 Entity_MoveWithFilteredBoxCollision(struct Entity *entity, s32 landingVeloci
         x = ROOM_X + (s16)xOffset + width;
         y = ROOM_Y + (s16)yOffset + height;
         tile = Collision_GetTile(x, y);
-        if ((tile & 3) != 1)
+        if ((tile & COLLISION_TILE_SOLID_MASK) != COLLISION_TILE_FLOOR)
         {
             s16 correction = Collision_GetPushLeft(x, y);
             if (correction != 0)
@@ -253,7 +253,7 @@ s32 Entity_MoveWithFilteredBoxCollision(struct Entity *entity, s32 landingVeloci
         x = ROOM_X + (s16)xOffset;
         y = ROOM_Y + (s16)yOffset;
         tile = Collision_GetTile(x, y);
-        if ((tile & 3) != 1)
+        if ((tile & COLLISION_TILE_SOLID_MASK) != COLLISION_TILE_FLOOR)
         {
             s16 correction = Collision_GetPushDown(x, y);
             if (correction != 0)
@@ -267,7 +267,7 @@ s32 Entity_MoveWithFilteredBoxCollision(struct Entity *entity, s32 landingVeloci
         x = ROOM_X + (s16)xOffset + width;
         y = ROOM_Y + (s16)yOffset;
         tile = Collision_GetTile(x, y);
-        if ((tile & 3) != 1)
+        if ((tile & COLLISION_TILE_SOLID_MASK) != COLLISION_TILE_FLOOR)
         {
             s16 correction = Collision_GetPushDown(x, y);
             if (correction != 0)
@@ -284,7 +284,7 @@ s32 Entity_MoveWithFilteredBoxCollision(struct Entity *entity, s32 landingVeloci
         x = ROOM_X + (s16)xOffset;
         y = ROOM_Y + (s16)yOffset + height;
         tile = Collision_GetTile(x, y);
-        if ((tile & 3) != 1)
+        if ((tile & COLLISION_TILE_SOLID_MASK) != COLLISION_TILE_FLOOR)
         {
             s16 correction = Collision_GetPushUp(x, y);
             if (correction != 0)
@@ -300,7 +300,7 @@ s32 Entity_MoveWithFilteredBoxCollision(struct Entity *entity, s32 landingVeloci
         x = ROOM_X + (s16)xOffset + width;
         y = ROOM_Y + (s16)yOffset + height;
         tile = Collision_GetTile(x, y);
-        if ((tile & 3) != 1)
+        if ((tile & COLLISION_TILE_SOLID_MASK) != COLLISION_TILE_FLOOR)
         {
             s16 correction = Collision_GetPushUp(x, y);
             if (correction != 0)
@@ -591,7 +591,7 @@ s32 Collision_IsWalkBlocked(s32 x_, s32 y_)
     else
     {
         tile = Collision_GetTile(x, y - 7);
-        if (tile != 0 && !(tile & 0xC0))
+        if (tile != COLLISION_TILE_EMPTY && !(tile & COLLISION_TILE_SLOPE_MASK))
             return 1;
     }
     return 0;
@@ -643,17 +643,17 @@ void AnimationViewer_Update(struct Entity *entity)
     if (entity->ext.animViewer.frameMode == 0)
     {
         if ((gEwramData->inputData.playerNewInput & KEY_UP) && entity->animScriptIndex != 0)
-            Anim_StartIndexed(entity, entity->animScriptIndex - 1, 0, 0);
+            Anim_StartIndexed(entity, entity->animScriptIndex - 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         if (gEwramData->inputData.playerNewInput & KEY_DOWN)
-            Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 0);
+            Anim_StartIndexed(entity, entity->animScriptIndex + 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         if (gEwramData->inputData.playerNewInput & KEY_A)
-            Anim_StartIndexed(entity, entity->animScriptIndex, 0, 0);
+            Anim_StartIndexed(entity, entity->animScriptIndex, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(entity);
         if (gEwramData->inputData.playerNewInput & (KEY_SELECT | KEY_R))
         {
             entity->ext.animViewer.frameMode = 1;
             entity->ext.animViewer.frame = 0;
-            Anim_Start(entity, (struct AnimScript *)&anim, 0, 1);
+            Anim_Start(entity, (struct AnimScript *)&anim, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
     }
     else
@@ -682,7 +682,7 @@ void AnimationViewer_Update(struct Entity *entity)
         if (ewram->inputData.playerNewInput & (KEY_START | KEY_L))
         {
             entity->ext.animViewer.frameMode = 0;
-            Anim_StartIndexed(entity, 0, 0, 0);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         index = entity->ext.animViewer.frame;
         frame = index;
@@ -709,21 +709,21 @@ void AnimationPaletteViewer_Update(struct Entity *entity)
     if (entity->ext.animViewer.frameMode == 0)
     {
         if ((gEwramData->inputData.playerNewInput & KEY_UP) && entity->animScriptIndex != 0)
-            Anim_StartIndexed(entity, entity->animScriptIndex - 1, 2, 0);
+            Anim_StartIndexed(entity, entity->animScriptIndex - 1, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         if (gEwramData->inputData.playerNewInput & KEY_DOWN)
-            Anim_StartIndexed(entity, entity->animScriptIndex + 1, 2, 0);
+            Anim_StartIndexed(entity, entity->animScriptIndex + 1, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         if (gEwramData->inputData.playerNewInput & KEY_LEFT)
             entity->palette--;
         if (gEwramData->inputData.playerNewInput & KEY_RIGHT)
             entity->palette++;
         if (gEwramData->inputData.playerNewInput & KEY_A)
-            Anim_StartIndexed(entity, entity->animScriptIndex, 2, 0);
+            Anim_StartIndexed(entity, entity->animScriptIndex, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(entity);
         if (gEwramData->inputData.playerNewInput & (KEY_SELECT | KEY_R))
         {
             entity->ext.animViewer.frameMode = 1;
             entity->ext.animViewer.frame = 0;
-            Anim_Start(entity, (struct AnimScript *)&anim, 2, 1);
+            Anim_Start(entity, (struct AnimScript *)&anim, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         }
     }
     else
@@ -753,13 +753,13 @@ void AnimationPaletteViewer_Update(struct Entity *entity)
         if (gEwramData->inputData.playerNewInput & (KEY_START | KEY_L))
         {
             entity->ext.animViewer.frameMode = 0;
-            Anim_StartIndexed(entity, 0, 2, 0);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         }
         {
             /* the frame byte is written through a pointer taken before the call */
             struct AnimViewerFrame *frame = &anim.f;
 
-            Anim_Start(entity, (struct AnimScript *)&anim, 2, 1);
+            Anim_Start(entity, (struct AnimScript *)&anim, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             frame->frame = entity->ext.animViewer.frame;
         }
         Anim_Update(entity);
@@ -778,7 +778,7 @@ void HitEffect_Update(struct Entity *entity)
         const struct HitEffectEntry *entry = &sHitEffects[entity->subState];
         s32 graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, entry->palette);
-        Anim_StartIndexed(entity, entry->animation, 0, 0);
+        Anim_StartIndexed(entity, entry->animation, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 3;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;

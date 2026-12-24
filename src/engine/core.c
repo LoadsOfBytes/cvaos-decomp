@@ -12,7 +12,7 @@
 #include "obj_gfx.h"
 
 /**
- * @brief 9A0 | Set the player inputs based off the priority
+ * @brief Set the player inputs based off the priority
  * 
  * @param priority INPUT_PRIORITY_* (the smaller number wins)
  * @param playerInputs Player inputs
@@ -102,7 +102,7 @@ static const u16 sSineTable[0x400] = {
 };
 
 /**
- * @brief 9E4 | Sine from the quarter-wave table sSineTable
+ * @brief Sine from the quarter-wave table sSineTable
  *
  * Cos(a) is Cos(a).
  *
@@ -151,7 +151,7 @@ s32 Sin(s32 angle)
 }
 
 /**
- * @brief A90 | Update and return random number
+ * @brief Update and return random number
  * 
  * @return u32 New random number
  */
@@ -161,7 +161,7 @@ u32 RandomNumberGenerator(void)
 }
 
 /**
- * @brief AB0 | Update and return random number
+ * @brief Update and return random number
  * 
  * @return u32 New random number
  */
@@ -181,7 +181,7 @@ u32 RandomNumberGenerator2(void)
 }
 
 /**
- * @brief B00 | Create a new entity
+ * @brief Create a new entity
  * 
  * @param updateFunc Pointer to entity update function
  * @return struct Entity* Pointer to new entity
@@ -217,7 +217,7 @@ struct Entity *EntityCreate(EntityFunc updateFunc)
 }
 
 /**
- * @brief B64 | Update entities 0x00-0xCF, then draw all entities in draw order
+ * @brief Update entities 0x00-0xCF, then draw all entities in draw order
  *
  * Updating is skipped while gEwramData->paused is set. After its update an
  * entity with deleteRequested is freed (sprite, hit block, data). Drawing
@@ -267,11 +267,11 @@ void Entity_UpdateAll(void)
  * which plain pointer subtraction does not produce. */
 static inline u8 EntityGetSlot_Inline(struct Entity *entity)
 {
-    return ((u8 *)entity - (u8 *)&gEwramData->entityData[0]) / sizeof(struct Entity);
+    return ((u32)entity - (u32)gEwramData->entityData) / sizeof(struct Entity);
 }
 
 /**
- * @brief C28 | Unlink an entity from the draw list
+ * @brief Unlink an entity from the draw list
  *
  * @param entity Entity (drawNext/drawPrev become 0xFE = not linked)
  */
@@ -303,7 +303,7 @@ void Entity_RemoveFromDrawList(struct Entity *entity)
 }
 
 /**
- * @brief C94 | Update and draw only the reserved entities 0xD0-0xDF
+ * @brief Update and draw only the reserved entities 0xD0-0xDF
  *
  * Unlike Entity_UpdateAll this ignores gEwramData->paused, so these slots
  * keep running while the game is paused (e.g. menus).
@@ -346,7 +346,7 @@ void Entity_UpdateReserved(void)
 }
 
 /**
- * @brief D44 | Delete all entities
+ * @brief Delete all entities
  * 
  */
 void EntityDeleteAll(void)
@@ -368,7 +368,7 @@ void EntityDeleteAll(void)
 }
 
 /**
- * @brief DA0 | Create a new entity within the minimum and maximum slots
+ * @brief Create a new entity within the minimum and maximum slots
  * 
  * @param minSlot Minimum entity slot to check
  * @param maxSlot Maximum entity slot to check
@@ -406,7 +406,7 @@ struct Entity *EntityCreateInRange(s32 minSlot, s32 maxSlot, EntityFunc updateFu
 }
 
 /**
- * @brief E14 | Delete the entity
+ * @brief Delete the entity
  * 
  * @param entity Entity to delete
  */
@@ -419,7 +419,7 @@ void EntityDelete(struct Entity *entity)
 }
 
 /**
- * @brief E50 | Free all 224 entities including their sprites and hit blocks
+ * @brief Free all 224 entities including their sprites and hit blocks
  */
 void EntityFreeAll(void)
 {
@@ -438,7 +438,7 @@ void EntityFreeAll(void)
 }
 
 /**
- * @brief EA8 | Free every entity of a group
+ * @brief Free every entity of a group
  *
  * @param group Group number (entity->group); 0 frees nothing
  * @return s32 Number of entities freed
@@ -469,7 +469,7 @@ s32 EntityDeleteGroup(u8 group)
 }
 
 /**
- * @brief F38 | To document
+ * @brief To document
  * 
  */
 void EntityUpdateNothing(struct Entity *entity)
@@ -478,7 +478,7 @@ void EntityUpdateNothing(struct Entity *entity)
 }
 
 /**
- * @brief F3C | Gets the slot of the entity
+ * @brief Gets the slot of the entity
  * 
  * @param entity Entity
  * @return u8 Entity slot
@@ -489,7 +489,7 @@ u8 EntityGetSlot(struct Entity *entity)
 }
 
 /**
- * @brief F60 | Move all scrollWithBg entities against a background's scroll velocity
+ * @brief Move all scrollWithBg entities against a background's scroll velocity
  *
  * @param bg Background (gEwramData->bgInfo index)
  */
@@ -516,7 +516,7 @@ void Entity_ScrollWithBg(s32 bg)
 }
 
 /**
- * @brief FBC | Insert an entity at the head of the draw list
+ * @brief Insert an entity at the head of the draw list
  *
  * @param entity Entity
  */

@@ -88,7 +88,7 @@ void DebugObjDispTestSprite_Update(struct Entity *entity)
         {
             ObjPalette_LoadRange(sDebugJitterSpritePalette, 0, 1, 2);
             Sprite_Attach(entity, sDebugJitterSpriteSheet, gfx, 2);
-            Anim_SelectScript(entity, 0, 1);
+            Anim_SelectScript(entity, 0, ANIM_FLAG_LOOP);
             entity->drawFunc = Sprite_DrawEntity;
             entity->posX.split.pixel = 0x96;
             entity->posY.split.pixel = 0x50;

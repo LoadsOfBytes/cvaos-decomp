@@ -135,7 +135,7 @@ void EnemyArachneUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 799FC | Arachne create: six legs
+ * @brief Arachne create: six legs
  * Entity_CreateObject(ArachneLegs_Update) with graphics sArachneSpriteSheet,
  * odd ones in front (palette +1, animFrame 0x19) and even ones behind (0x15),
  * leg index in legIndex and velX (i / 2 * 7) << 16 as the spread; frozen time
@@ -151,7 +151,7 @@ void EnemyArachneCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     for (i = 5; i >= 0; i--)
@@ -391,7 +391,7 @@ void Arachne_UpdateAttack(struct Entity *entity)
         {
             entity->timer = 0;
             entity->subState++;
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     case ARACHNE_ATTACK_REAR_UP:
@@ -399,7 +399,7 @@ void Arachne_UpdateAttack(struct Entity *entity)
         {
             entity->timer = 0;
             entity->subState++;
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             if (entity->flipX)
                 entity->ext.arachne.attackAngle = 0x2800;
             else
@@ -498,7 +498,7 @@ void Arachne_UpdateAttack(struct Entity *entity)
             entity->accelX.whole = 0;
             entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             Sound_StopTracked(0x82);
         }
         break;
@@ -509,7 +509,7 @@ void Arachne_UpdateAttack(struct Entity *entity)
         {
             entity->timer = 0;
             entity->subState = ARACHNE_ATTACK_REAR_UP;
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     }
@@ -548,7 +548,7 @@ void Arachne_UpdateRecoil(struct Entity *entity)
         else if (entity->velX.whole >= Q16(2))
             entity->accelX.whole = 0;
         if (entity->animDone && entity->animScriptIndex == 3)
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         if ((Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 12) & 3)
             || !Target_IsInRect((s16)(entity->posX.split.pixel - 100), (s16)(entity->posY.split.pixel - 80), 200, 160) || Entity_ClampXToRoom(entity, 1))
         {
@@ -557,7 +557,7 @@ void Arachne_UpdateRecoil(struct Entity *entity)
             entity->subState = ARACHNE_WALK_FORWARD;
             entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     }
@@ -607,7 +607,7 @@ void Arachne_OnHit(struct Entity *entity, struct Entity *attacker, u16 *info)
         Sound_StopTracked(0x82);
         Enemy_DropRewards(entity);
         PlaySong(SE_ENEMY_DEATH);
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 90;
         entity->state = ARACHNE_STATE_DEATH;
@@ -615,7 +615,7 @@ void Arachne_OnHit(struct Entity *entity, struct Entity *attacker, u16 *info)
     }
     else if (entity->state != ARACHNE_STATE_ATTACK && (attack->type == 3 || attack->type == 4))
     {
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->state = ARACHNE_STATE_RECOIL;
         entity->subState = 0;
     }
@@ -771,9 +771,9 @@ void Arachne_SpawnEffect(struct Entity *owner, s32 x, s32 y, s32 animation, s32 
         graphics = ObjGfx_Find(sArachneGfx);
         Sprite_Attach(effect, sArachneSpriteSheet, graphics, owner->basePalette);
         if (owner->timer != 128)
-            Anim_StartIndexed(effect, animation, 0, 1);
+            Anim_StartIndexed(effect, animation, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         else
-            Anim_StartIndexed(effect, animation, 0, 0);
+            Anim_StartIndexed(effect, animation, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         effect->timer = lifetime;
         effect->scrollWithBg = 1;
         effect->drawFunc = Sprite_DrawEntity;
@@ -781,7 +781,7 @@ void Arachne_SpawnEffect(struct Entity *owner, s32 x, s32 y, s32 animation, s32 
 }
 
 /**
- * @brief 7A900 | Animate; with timer == 0x80 delete once the animation
+ * @brief Animate; with timer == 0x80 delete once the animation
  * ended (animDone), otherwise count timer down and delete at 0.
  */
 void ArachneEffect_Update(struct Entity *entity)
@@ -799,7 +799,7 @@ void ArachneEffect_Update(struct Entity *entity)
 }
 
 /**
- * @brief 7A940 | Player_ApplyContactDamage with (attack, 0x200, 0, 0) at the
+ * @brief Player_ApplyContactDamage with (attack, 0x200, 0, 0) at the
  * entity position.
  */
 void ArachneBeam_DamagePlayerOnContact(struct Entity *entity)
@@ -816,7 +816,7 @@ void ArachneBeam_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 7A970 | Load the graphics of Arachne; 0 when no slot is free.
+ * @brief Load the graphics of Arachne; 0 when no slot is free.
  */
 u8 Arachne_LoadGraphics(struct Entity *entity)
 {
@@ -838,7 +838,7 @@ void Arachne_UpdatePreview(struct Entity *entity)
 }
 
 /**
- * @brief 7A9C0 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void Arachne_DamagePlayerOnContact(struct Entity *entity)

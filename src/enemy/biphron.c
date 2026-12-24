@@ -48,7 +48,7 @@ enum {
 };
 
 /**
- * @brief 99C5C | Same as EnemySkeletonKnightCreate.
+ * @brief Same as EnemySkeletonKnightCreate.
  */
 void EnemyBiphronCreate(struct Entity *entity)
 {
@@ -57,7 +57,7 @@ void EnemyBiphronCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -111,7 +111,7 @@ void Biphron_UpdateWalk(struct Entity *entity)
 }
 
 /**
- * @brief 99DB8 | Enemy attack animation: on frame 1 spawn two embers
+ * @brief Enemy attack animation: on frame 1 spawn two embers
  * (Effect_SpawnEmberParticle), on frame 6 start an 0x50-frame phase that every
  * 16th frame (while timer > 0x2F) throws a debris piece (Biphron_SpawnDebris,
  * sound 0x6E) and blinks before deleting itself.
@@ -158,7 +158,7 @@ void Biphron_UpdateDeath(struct Entity *entity)
 /* animStep and animTimer read as one halfword (as in enemy/harpy.c). */
 
 /**
- * @brief 99ED8 | Attack: animation 1; at frame 4 spawn the projectile
+ * @brief Attack: animation 1; at frame 4 spawn the projectile
  * (Biphron_ThrowShot) 0x1A px in front and play sound 0x78; when the
  * animation ends go back to state BIPHRON_STATE_WALK with animation 0.
  */
@@ -167,7 +167,7 @@ void Biphron_UpdateAttack(struct Entity *entity)
     switch (entity->subState)
     {
     case STEP_START:
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         break;
     case STEP_RUN:
@@ -178,7 +178,7 @@ void Biphron_UpdateAttack(struct Entity *entity)
         }
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = BIPHRON_STATE_WALK;
             entity->subState = 0;
         }
@@ -187,7 +187,7 @@ void Biphron_UpdateAttack(struct Entity *entity)
 }
 
 /**
- * @brief 99F50 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
+ * @brief Hit: flash (hitFlashTimer = 8), subtract the damage from the
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, animation 3, set palette,
  * state BIPHRON_STATE_DEATH).
  */
@@ -201,7 +201,7 @@ void Biphron_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
     if ((s16)entity->hp <= 0)
     {
         Enemy_DropRewards(entity);
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0;
         entity->state = BIPHRON_STATE_DEATH;
@@ -210,7 +210,7 @@ void Biphron_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 99FD0 | Spawn the projectile (update BiphronShot_Update, hit callback
+ * @brief Spawn the projectile (update BiphronShot_Update, hit callback
  * BiphronShot_DamagePlayerOnContact) at the entity position plus (offsetX,
  * offsetY), thrown forwards (velX +-0x20000, velY 0x40000, accelY 0x2800).
  */
@@ -249,7 +249,7 @@ void Biphron_ThrowShot(struct Entity *entity, s32 offsetX, s32 offsetY)
 }
 
 /**
- * @brief 9A0DC | Spawn the projectile's effect (update BiphronFlame_Update) at
+ * @brief Spawn the projectile's effect (update BiphronFlame_Update) at
  * the entity position plus (offsetX, offsetY), facing like the entity.
  */
 void BiphronShot_SpawnFlame(struct Entity *entity, s32 offsetX, s32 offsetY)
@@ -265,7 +265,7 @@ void BiphronShot_SpawnFlame(struct Entity *entity, s32 offsetX, s32 offsetY)
         gfx = ObjGfx_Find(sBiphronGfx);
         child->basePalette = entity->basePalette;
         Sprite_Attach(child, sBiphronSpriteSheet, gfx, child->basePalette);
-        Anim_Start(child, (struct AnimScript *)sBiphronShotAnimScript, 0, 0);
+        Anim_Start(child, (struct AnimScript *)sBiphronShotAnimScript, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(child);
         child->hit.flags |= HIT_NO_DAMAGE;
         child->hit.flags |= HIT_NO_ATTACK;
@@ -285,7 +285,7 @@ void BiphronShot_SpawnFlame(struct Entity *entity, s32 offsetX, s32 offsetY)
     }
 
 /**
- * @brief 9A198 | Randomly flip, emit a particle on animation frames 1 and
+ * @brief Randomly flip, emit a particle on animation frames 1 and
  * 0x101, then delete when the animation ends or advance it.
  */
 void BiphronFlame_Update(struct Entity *entity)
@@ -306,7 +306,7 @@ void BiphronFlame_Update(struct Entity *entity)
 }
 
 /**
- * @brief 9A29C | Projectile update: move (Entity_MoveWithCollisionDefault);
+ * @brief Projectile update: move (Entity_MoveWithCollisionDefault);
  * delete when it stops, lands (bit 2 clear) or leaves the screen; otherwise
  * hitbox and every 4 frames an effect (BiphronShot_SpawnFlame) with sound 0x77.
  */
@@ -333,7 +333,7 @@ void BiphronShot_Update(struct Entity *entity)
 }
 
 /**
- * @brief 9A310 | Same as GreatArmorShockwave_DamagePlayerOnContact.
+ * @brief Same as GreatArmorShockwave_DamagePlayerOnContact.
  */
 void BiphronShot_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -366,7 +366,7 @@ void Biphron_SpawnDebris(struct Entity *parent, s32 x, s32 y, s32 layer, s32 mod
         slot = ObjGfx_Find(sBiphronGfx);
         effect->basePalette = parent->basePalette;
         Sprite_Attach(effect, sBiphronSpriteSheet, slot, effect->basePalette);
-        Anim_StartIndexed(effect, 4, 0, 0);
+        Anim_StartIndexed(effect, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(effect);
         effect->scrollWithBg = 1;
         effect->drawFunc = Sprite_DrawEntity;
@@ -374,7 +374,7 @@ void Biphron_SpawnDebris(struct Entity *parent, s32 x, s32 y, s32 layer, s32 mod
 }
 
 /**
- * @brief 9A3D8 | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 Biphron_LoadGraphics(struct Entity *entity)
 {
@@ -389,7 +389,7 @@ u8 Biphron_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 9A424 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void Biphron_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -397,7 +397,7 @@ void Biphron_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 9A450 | Biphron update: states 1..2 run Biphron_UpdateWalk /
+ * @brief Biphron update: states 1..2 run Biphron_UpdateWalk /
  * Biphron_UpdateAttack / Biphron_UpdateDeath then movement
  * (Entity_AnimateWithBoxes, Enemy_CheckHitPlayer); state BIPHRON_STATE_ANIM_ONLY only Anim_Update.
  * Nothing while Enemy_PreUpdate reports the entity inactive.

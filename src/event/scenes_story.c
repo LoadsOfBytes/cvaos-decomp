@@ -115,7 +115,7 @@ void EventSceneMeetGraham_Init(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     ewram = gEwramData;
     bg = &ewram->bgInfo[1];
@@ -137,7 +137,7 @@ enum {
 };
 
 /**
- * @brief 5F1CC | Timed script: song 0x1010 and wait 0xA0 frames, then
+ * @brief Timed script: song 0x1010 and wait 0xA0 frames, then
  * Music_SetCurrent(MUS_PREMONITION); again song 0x1010 and wait, then Music_UpdateRoom;
  * returns 1 once finished.
  */
@@ -294,7 +294,7 @@ s32 EventSceneMeetGraham_Update(struct Entity *entity)
                         anim = 0;
                         entity->ext.event04.animPos = ret;
                     }
-                    Anim_StartIndexed(entity, anim, 0, 0);
+                    Anim_StartIndexed(entity, anim, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                     entity->timer |= 0xFF;
                 }
                 break;
@@ -308,7 +308,7 @@ s32 EventSceneMeetGraham_Update(struct Entity *entity)
                 ew->gameState.textWindowPause = state;
                 entity->flipX = 1;
                 if (entity->animScriptIndex != 1)
-                    Anim_StartIndexed(entity, 1, 0, 1);
+                    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->stage++;
                 /* fall through */
             case EVENT_SCENE_LEAVE_WALK:
@@ -367,7 +367,7 @@ void EventSceneMeetYoko_Init(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     ewram = gEwramData;
     bg = &ewram->bgInfo[1];
@@ -468,7 +468,7 @@ s32 EventSceneMeetYoko_Update(struct Entity *entity)
                 entity->velX.whole = Q16(0.5);
                 entity->flipX = 1 - gEwramData->playerState.player->flipX;
                 if (entity->animScriptIndex != 1)
-                    Anim_StartIndexed(entity, 1, 0, 1);
+                    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->stage++;
                 /* fall through */
             case EVENT_SCENE_YOKO_LEAVE_WALK:
@@ -519,7 +519,7 @@ void EventSceneMeetJ_Init(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     ewram = gEwramData;
     bg = &ewram->bgInfo[1];
@@ -622,7 +622,7 @@ s32 EventSceneMeetJ_Update(struct Entity *entity)
                 g->textWindowPause = step;
                 entity->flipX = 0;
                 if (entity->animScriptIndex != 1)
-                    Anim_StartIndexed(entity, 1, 0, 1);
+                    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->stage++;
                 /* fall through */
             case STEP_RUN:
@@ -672,7 +672,7 @@ void EventSceneGrahamClaimsDracula_Init(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     bg = &gEwramData->bgInfo[1];
     entity->posX.split.pixel = 190 - bg->xPos.split.pixel;
@@ -757,7 +757,7 @@ s32 EventSceneGrahamClaimsDracula_Update(struct Entity *entity)
                 g->textWindowPause = step;
                 entity->flipX = 1 - entity->flipX;
                 if (entity->animScriptIndex != 8)
-                    Anim_StartIndexed(entity, 8, 0, 1);
+                    Anim_StartIndexed(entity, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->stage++;
                 /* fall through */
             case STEP_RUN:
@@ -821,7 +821,7 @@ void EventSceneYokoPlansTrap_Init(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     ewram = gEwramData;
     bg = &ewram->bgInfo[1];
@@ -921,7 +921,7 @@ s32 EventSceneYokoPlansTrap_Update(struct Entity *entity)
                 entity->velX.whole = -Q16(0.5);
                 entity->flipX = 0;
                 if (entity->animScriptIndex != 1)
-                    Anim_StartIndexed(entity, 1, 0, 1);
+                    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->stage++;
                 /* fall through */
             case STEP_RUN:
@@ -974,7 +974,7 @@ void EventSceneRescueYoko_Init(struct Entity *self)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 3, 0, 1);
+    Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     bg = &gEwramData->bgInfo[1];
     entity->posX.split.pixel = 0x48 - bg->xPos.split.pixel;
@@ -987,7 +987,7 @@ void EventSceneRescueYoko_Init(struct Entity *self)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity->ext.event09.actor5, 5, 0, 0);
+    Anim_StartIndexed(entity->ext.event09.actor5, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(entity->ext.event09.actor5);
     entity->ext.event09.actor5->posX.split.pixel = entity->posX.split.pixel + 0x13;
     entity->ext.event09.actor5->posY.split.pixel = entity->posY.split.pixel;
@@ -1012,7 +1012,7 @@ void EventSceneRescueYoko_Init(struct Entity *self)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity->ext.event09.actor1, 0, 0, 1);
+    Anim_StartIndexed(entity->ext.event09.actor1, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity->ext.event09.actor1);
     c = entity->ext.event09.actor1;
     b = &gEwramData->bgInfo[1];
@@ -1024,7 +1024,7 @@ void EventSceneRescueYoko_Init(struct Entity *self)
 }
 
 /**
- * @brief 601D4 | Scene step: face left one layer above the player with
+ * @brief Scene step: face left one layer above the player with
  * frame 0x12, end helper actor5 (deleteRequested) and put helper actor1 0x60
  * px to the right with animation 1.
  */
@@ -1037,7 +1037,7 @@ s32 EventSceneRescueYoko_PlaceHelpers(struct Entity *entity)
         entity->ext.event09.actor5->deleteRequested = 1;
     if (entity->ext.event09.actor1->updateFunc != NULL)
         entity->ext.event09.actor1->posX.whole = entity->posX.whole + 0x600000;
-    Anim_StartIndexed(entity->ext.event09.actor1, 1, 0, 1);
+    Anim_StartIndexed(entity->ext.event09.actor1, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     entity->flipX = 1;
 }
 
@@ -1143,11 +1143,11 @@ s32 EventSceneRescueYoko_Update(struct Entity *entity)
                 {
                     struct Entity *updated;
 
-                    Anim_StartIndexed(other, 6, 0, 0);
+                    Anim_StartIndexed(other, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                     updated = entity->ext.event09.actor5;
                     updated->flipX = 1 - updated->flipX;
                 }
-                Anim_StartIndexed(entity, 5, 0, 1);
+                Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->stage++;
             }
             case EVENT_SCENE_RESCUE_TURN_WAIT_TURN:
@@ -1156,7 +1156,7 @@ s32 EventSceneRescueYoko_Update(struct Entity *entity)
                 if (other2->animDone)
                 {
                     if (other2->animScriptIndex != 7)
-                        Anim_StartIndexed(other2, 7, 0, 1);
+                        Anim_StartIndexed(other2, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                     entity->stage++;
                     entity->timer = 8;
                 }
@@ -1180,7 +1180,7 @@ s32 EventSceneRescueYoko_Update(struct Entity *entity)
                 entity->stage++;
                 entity->timer = 16;
                 if (entity->animScriptIndex != 4)
-                    Anim_StartIndexed(entity, 4, 0, 0);
+                    Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             case EVENT_SCENE_RESCUE_RUN_DELAY:
                 if ((u8)--entity->timer == 0xFF)
                 {
@@ -1236,7 +1236,7 @@ s32 EventSceneRescueYoko_Update(struct Entity *entity)
                     entity->stage++;
                     entity->timer = 96;
                     if (entity->animScriptIndex != 7)
-                        Anim_StartIndexed(entity, 7, 0, 0);
+                        Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 }
                 break;
             case EVENT_SCENE_RESCUE_FALL_WAIT_FALL:
@@ -1254,7 +1254,7 @@ s32 EventSceneRescueYoko_Update(struct Entity *entity)
                 entity->timer = 48;
                 entity->stage++;
                 if (entity->animScriptIndex != 8)
-                    Anim_StartIndexed(entity, 8, 0, 0);
+                    Anim_StartIndexed(entity, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             case EVENT_SCENE_RESCUE_LIE_DELAY:
                 if ((u8)--entity->timer == 0xFF)
                     entity->stage++;
@@ -1299,7 +1299,7 @@ s32 EventSceneRescueYoko_Update(struct Entity *entity)
                     other->posX.whole = x;
                     other = entity->ext.event09.actor1;
                     if (other->animScriptIndex != 1)
-                        Anim_StartIndexed(other, 1, 0, 1);
+                        Anim_StartIndexed(other, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                     entity->ext.event09.actor1->state = 0;
                 }
                 else
@@ -1362,7 +1362,7 @@ void EventSceneJRegainsMemories_Init(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 4, 1, 1);
+    Anim_StartIndexed(entity, 4, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     cam = &gEwramData->bgInfo[1];
     entity->posX.split.pixel = 0x118 - cam->xPos.split.pixel;
@@ -1492,7 +1492,7 @@ s32 EventSceneJRegainsMemories_Update(struct Entity *entity)
             case EVENT_SCENE_J_REGAINS_REMEMBER_START:
                 context->textWindowPause = 1;
                 if (entity->animScriptIndex != 15)
-                    Anim_StartIndexed(entity, 15, 1, 0);
+                    Anim_StartIndexed(entity, 15, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
                 entity->stage++;
                 break;
             case EVENT_SCENE_J_REGAINS_REMEMBER_WAIT_ANIM:
@@ -1500,7 +1500,7 @@ s32 EventSceneJRegainsMemories_Update(struct Entity *entity)
                 {
                     entity->timer = 64;
                     if (entity->animScriptIndex != 0)
-                        Anim_StartIndexed(entity, 0, 1, 1);
+                        Anim_StartIndexed(entity, 0, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
                     entity->stage++;
                 }
                 break;
@@ -1522,7 +1522,7 @@ s32 EventSceneJRegainsMemories_Update(struct Entity *entity)
                 entity->velX.whole = Q16(1.5);
                 entity->flipX = 1;
                 if (entity->animScriptIndex != 1)
-                    Anim_StartIndexed(entity, 1, 1, 1);
+                    Anim_StartIndexed(entity, 1, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
                 entity->timer = 16;
                 entity->stage++;
             case STEP_RUN:
@@ -1577,7 +1577,7 @@ void EventSceneGrahamBattleStart_Init(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     ewram = gEwramData;
     entity->flipX = ewram->playerState.player->flipX;
@@ -1678,7 +1678,7 @@ void EventSceneOpenPortal_Init(struct Entity *entity)
     {
         struct BgLayerState *bg;
 
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->posX.split.pixel = -0x10;
         bg = &gEwramData->bgInfo[1];
@@ -1729,7 +1729,7 @@ s32 EventSceneOpenPortal_Update(struct Entity *entity)
             if (++entity->stage == 1)
             {
                 if (entity->animScriptIndex != 0)
-                    Anim_StartIndexed(entity, 0, 0, 1);
+                    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 gEwramData->gameState.textWindowPause = step;
             }
             if ((s16)entity->posX.split.pixel <= 7)
@@ -1738,7 +1738,7 @@ s32 EventSceneOpenPortal_Update(struct Entity *entity)
                 break;
             }
             if (entity->animScriptIndex != 4)
-                Anim_StartIndexed(entity, 4, 0, 1);
+                Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             gEwramData->playerState.player->flipX = 1;
             gEwramData->gameState.textWindowPause = 0;
             entity->subState++;
@@ -1790,7 +1790,7 @@ void EventSceneSomaAwakens_Init(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     ewram = gEwramData;
     bg = &ewram->bgInfo[1];
@@ -2019,12 +2019,12 @@ s32 EventSceneSomaAwakens_Update(struct Entity *entity)
                     entity->posY.whole += entity->velY.whole;
                 }
                 else if (entity->animScriptIndex != 0)
-                    Anim_StartIndexed(entity, 0, 0, 1);
+                    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 if ((s16)entity->posX.split.pixel >= y)
                 {
                     entity->posX.split.pixel = y;
                     if (entity->animScriptIndex != 1)
-                        Anim_StartIndexed(entity, 1, 0, 1);
+                        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                     entity->posY.split.pixel++;
                     save->textWindowPause = 0;
                     entity->subState++;
@@ -2038,7 +2038,7 @@ s32 EventSceneSomaAwakens_Update(struct Entity *entity)
             {
                 entity->stage++;
                 if (entity->animScriptIndex != 4)
-                    Anim_StartIndexed(entity, 4, 0, 1);
+                    Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             }
             break;
         }
@@ -2056,7 +2056,7 @@ s32 EventSceneSomaAwakens_Update(struct Entity *entity)
         entity->posY.split.pixel = 0xC0 - bg->yPos.split.pixel;
         entity->hidden = 0;
         if (entity->animScriptIndex != 4)
-            Anim_StartIndexed(entity, 4, 0, 1);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         PlaySong(0x816C);
         EntityDeleteGroup(0x40);
@@ -2088,7 +2088,7 @@ void EventSceneArikadoChaosPath_Init(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 4, 0, 1);
+    Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     bg = &gEwramData->bgInfo[1];
     entity->posX.split.pixel = 0x50 - bg->xPos.split.pixel;
@@ -2153,7 +2153,7 @@ s32 EventSceneArikadoChaosPath_Update(struct Entity *entity)
 #define PLAYER_ENTITY (gEwramData->playerState.player)
 
 /**
- * @brief 61824 | Where the player is relative to x centerX: 1 when outside
+ * @brief Where the player is relative to x centerX: 1 when outside
  * the window of width outerWidth centred on centerX, -1 when inside the
  * (narrower) window of width innerWidth, else 0.
  */
@@ -2336,7 +2336,7 @@ void EventSceneJuliusBattleStart_Init(struct Entity *entity)
     entity->velX.whole = -Q16(1);
     entity->flipX = 0;
     entity->hidden = 1;
-    Anim_StartIndexed(entity, 1, 1, 1);
+    Anim_StartIndexed(entity, 1, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
 }
@@ -2443,14 +2443,14 @@ s32 EventSceneJuliusBattleStart_Update(struct Entity *entity)
                     entity->timer = 0x28;
                     entity->stage++;
                     if (entity->animScriptIndex != 0)
-                        Anim_StartIndexed(entity, 0, 1, 1);
+                        Anim_StartIndexed(entity, 0, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
                 }
                 else
                 {
                     if (x <= 0x127)
                     {
                         if (entity->animScriptIndex != 2)
-                            Anim_StartIndexed(entity, 2, 1, 0);
+                            Anim_StartIndexed(entity, 2, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
                         entity->velX.whole = -Q16(0.5);
                     }
                     entity->posX.whole += entity->velX.whole;
@@ -2611,7 +2611,7 @@ s32 EventSceneJuliusBattleEnd_Update(struct Entity *entity)
 }
 
 /**
- * @brief 61FDC | Load the graphics (layer 0x11); delete the entity and
+ * @brief Load the graphics (layer 0x11); delete the entity and
  * return 0 when that fails.
  */
 s32 EventSceneJuliusBattleStart_LoadGraphics(struct Entity *entity)
@@ -2634,7 +2634,7 @@ s32 EventSceneJuliusBattleStart_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 62020 | Release the graphics slot of sEventSceneJuliusBattleStartGfx
+ * @brief Release the graphics slot of sEventSceneJuliusBattleStartGfx
  * and continue with Interaction_End(1).
  */
 void EventSceneJuliusBattleStart_Finish(struct Entity *entity)
@@ -2683,7 +2683,7 @@ enum {
 };
 
 /**
- * @brief 62098 | Event wait step: first time set textWindowPause and start a
+ * @brief Event wait step: first time set textWindowPause and start a
  * duration frame timer; returns 1 while waiting, 0 once done (stage 2).
  */
 s32 EventSceneChaoticRealmMessages_Wait(struct Entity *entity, s32 duration)
@@ -2825,7 +2825,7 @@ void EventSceneReturnHome_Init(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     ram = gEwramData;
     background = &ram->bgInfo[1];
@@ -2843,7 +2843,7 @@ void EventSceneReturnHome_Init(struct Entity *entity)
     }
     entity->ext.event23.actor->posX.split.pixel = entity->posX.split.pixel + 96;
     entity->ext.event23.actor->posY.split.pixel = entity->posY.split.pixel + 1;
-    Anim_StartIndexed(entity->ext.event23.actor, 1, 0, 1);
+    Anim_StartIndexed(entity->ext.event23.actor, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     entity->ext.event23.actor->flipX = 0;
     gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
     BgPalette_StartColorFade(31, 31, 31, 0, 0x10000, 128);
@@ -2933,7 +2933,7 @@ void EventSceneEndingWakeUp_Setup(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 4, 0, 1);
+    Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
 
     ram = gEwramData;
@@ -3045,7 +3045,7 @@ s32 EventSceneEndingWakeUp_Update(struct Entity *entity)
         {
             gEwramData->playerState.player->flipX = 1;
             if (entity->animScriptIndex != 0)
-                Anim_StartIndexed(entity, 0, 0, 0);
+                Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         else
             gEwramData->playerState.player->flipX = 0;
@@ -3062,11 +3062,11 @@ s32 EventSceneEndingWakeUp_Update(struct Entity *entity)
             if ((s16)gEwramData->playerState.player->posX.split.pixel - 12 > (s16)entity->posX.split.pixel)
             {
                 if (entity->animScriptIndex != 6)
-                    Anim_StartIndexed(entity, 6, 0, 1);
+                    Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->posX.whole += 0x2000;
             }
             else if (entity->animScriptIndex != 1)
-                Anim_StartIndexed(entity, 1, 0, 0);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     }

@@ -297,7 +297,7 @@ void Room_LoadEndingRoomBackground(void)
 }
 
 /**
- * @brief 65600 | Same as BgEffect_Bg2InterlacedWave.
+ * @brief Same as BgEffect_Bg2InterlacedWave.
  */
 void BgEffect_Bg2InterlacedWaveCopy(void)
 {
@@ -330,7 +330,7 @@ void BgEffect_Bg2InterlacedWaveCopy(void)
 }
 
 /**
- * @brief 656BC | Same as BgEffect_Bg2Perspective.
+ * @brief Same as BgEffect_Bg2Perspective.
  */
 void BgEffect_Bg2PerspectiveCopy(void)
 {
@@ -480,7 +480,7 @@ void EventSceneMeetHammer_Init(struct Entity *entity)
         EntityDelete(entity);
     else
     {
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         ewram = gEwramData;
         background = &ewram->bgInfo[1];
@@ -577,7 +577,7 @@ s32 EventSceneMeetHammer_Update(struct Entity *entity)
                 entity->velX.whole = Q16(0.5);
                 entity->flipX = gEwramData->playerState.player->flipX;
                 if (entity->animScriptIndex != 0)
-                    Anim_StartIndexed(entity, 0, 0, 1);
+                    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->stage++;
                 /* fall through */
             case EVENT_SCENE_HAMMER_LEAVE_WALK:
@@ -651,16 +651,16 @@ void EventSceneHammerTalk_Init(struct Entity *entity)
     else
     {
         if ((RandomNumberGenerator() & 1) == 0)
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         else
-            Anim_StartIndexed(entity, 2, 0, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->flipX = 1;
         entity->spriteLayer = gEwramData->playerState.player->spriteLayer + 1;
         entity->ext.event26.actor = Entity_CreateFromObjectTable(3);
         if (entity->ext.event26.actor != NULL)
         {
-            Anim_StartIndexed(entity->ext.event26.actor, 4, 0, 0);
+            Anim_StartIndexed(entity->ext.event26.actor, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             Anim_Update(entity->ext.event26.actor);
             entity->ext.event26.actor->posX.split.pixel = entity->posX.split.pixel;
             entity->ext.event26.actor->posY.split.pixel = entity->posY.split.pixel;
@@ -746,14 +746,14 @@ s32 EventSceneHammerTalk_Update(struct Entity *entity)
             Sound_StopTracked(0x26);
             Music_SetCurrent(MUS_HAMMER_COMPANY_2);
             if (entity->animScriptIndex == 2)
-                Anim_StartIndexed(entity, 3, 0, 1);
+                Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case HAMMER_TALK_STATE_TALK:
         if (TextWindow_Update())
         {
             if (entity->animScriptIndex == 3)
-                Anim_StartIndexed(entity, 2, 0, 1);
+                Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             TextWindow_Close();
             entity->state = HAMMER_TALK_STATE_RETURN_FROM_SHOP;
             Shop_Open();
@@ -803,7 +803,7 @@ void EventSceneMinaTalk_Init(struct Entity *entity)
         entity->deleteRequested = 1;
     else
     {
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->flipX = 0;
         entity->spriteLayer = gEwramData->playerState.player->spriteLayer + 1;
@@ -958,7 +958,7 @@ static inline void NextEntry(struct ConversationState *state, u8 *index, struct 
 }
 
 /**
- * @brief 66308 | Pick the conversation of a town character into textId: story
+ * @brief Pick the conversation of a town character into textId: story
  * scripts first (flags FLAG_MINA_TALK_AWAKENED/FLAG_MINA_TALK_ITEMS with three
  * inventory items, FLAG_YOKO_RESCUED, FLAG_MET_HAMMER, FLAG_MET_GRAHAM,
  * FLAG_PROLOGUE_DONE via GameFlag_GetMask /
@@ -1267,7 +1267,7 @@ void EventSceneUnconsciousYoko_Init(struct Entity *entity)
         EntityDelete(entity);
     else
     {
-        Anim_StartIndexed(entity, 6, 0, 1);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->flipX = 1;
     }

@@ -138,7 +138,7 @@ void Soma_InitEntity(struct Entity *entity)
     bodyBox = *sSomaStandingBodyBox;
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && (entity->animScriptIndex != 0))
     {
-        Anim_StartIndexed(entity, 0, 3, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_STREAMED, ANIM_FLAG_LOOP);
         HitBox_SetBody(entity, &bodyBox);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
@@ -210,7 +210,7 @@ void Julius_InitEntity(struct Entity *entity)
 }
 
 /**
- * @brief 1487C | Create the player entity for the current character
+ * @brief Create the player entity for the current character
  *
  * Resets the player's soul/weapon state, creates entity slot 0 with the
  * character's update function (sPlayerUpdateFuncs) and runs its init
@@ -253,7 +253,7 @@ void Player_Create(s32 unused)
     player->ext.player.requestedAnim = 0xFF;
     player->ext.player.drawOffsetX = 0;
     player->ext.player.drawOffsetY = 0;
-    player->ext.player.floorKind = 0xFF;
+    player->ext.player.floorKind = FLOOR_KIND_NONE;
     player->ext.player.weaponSlot = 0;
     gEwramData->playerState.wallProbeCount = 4;
     gEwramData->playerState.wallProbeY0 = 0xF8;
@@ -291,14 +291,14 @@ static inline void PlayerCollision(struct Entity *entity)
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
     FLAGS(entity) &= ~(PLAYER_ACTION_HEAD_ABOVE_WATER | PLAYER_ACTION_SNAPPED_TO_FLOOR | PLAYER_ACTION_CEILING_ABOVE);
-    if (CeilingCorrection(X, Y - 0x21) != 0)
+    if (CeilingCorrection((s16)x, (s16)y - 0x21) != 0)
         FLAGS(entity) |= PLAYER_ACTION_CEILING_ABOVE;
     if (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_WALK_ON_WATER)
     {
-        if (Collision_IsPointSolid(X - 5, Y - 7) == 0 && Collision_IsPointSolid(X + 5, Y - 7) == 0)
+        if (Collision_IsPointSolid((s16)x - 5, (s16)y - 7) == 0 && Collision_IsPointSolid((s16)x + 5, (s16)y - 7) == 0)
             flag = 1;
     }
-    below = FloorProbe(X, Y + 1, 0);
+    below = FloorProbe((s16)x, (s16)y + 1, 0);
     c = below;
 
     object = gEwramData->playerState.solidObject;
@@ -312,7 +312,7 @@ static inline void PlayerCollision(struct Entity *entity)
 
             if (Player_GetSolidObjectFlags() & 1)
                 useObjects = 0;
-            dx = push(gEwramData->playerState.solidObject, x, Y + 1);
+            dx = push(gEwramData->playerState.solidObject, x, (s16)y + 1);
             if (dx != 0)
             {
                 entity->accelX.whole = 0;
@@ -338,7 +338,7 @@ static inline void PlayerCollision(struct Entity *entity)
     {
         for (i = 0; i < count; i++)
         {
-            s16 d = WallLeftCorrection(X - 8, Y + offsets[i + 1]);
+            s16 d = WallLeftCorrection((s16)x - 8, (s16)y + offsets[i + 1]);
 
             if (d != 0)
             {
@@ -364,7 +364,7 @@ static inline void PlayerCollision(struct Entity *entity)
     {
         for (i = 0; i < count; i++)
         {
-            s16 d = WallRightCorrection(X + 8, Y + offsets[i + 1]);
+            s16 d = WallRightCorrection((s16)x + 8, (s16)y + offsets[i + 1]);
 
             if (d != 0)
             {
@@ -387,14 +387,14 @@ static inline void PlayerCollision(struct Entity *entity)
         dir = 1;
     }
     x = GetEntityRoomXPositionInteger(entity);
-    if (CeilingCorrection(X - 5, Y - 0x14) != 0 || CeilingCorrection(X + 5, Y - 0x14) != 0)
+    if (CeilingCorrection((s16)x - 5, (s16)y - 0x14) != 0 || CeilingCorrection((s16)x + 5, (s16)y - 0x14) != 0)
         FLAGS(entity) |= PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_CEILING_ABOVE;
     else
         FLAGS(entity) &= ~PLAYER_ACTION_LOW_CEILING;
     if (TIMER(entity) != 0)
         TIMER(entity)--;
-    probe = SolidPair(X, Y - 0x19);
-    if (SolidPair(X, Y - 8))
+    probe = SolidPair((s16)x, (s16)y - 0x19);
+    if (SolidPair((s16)x, (s16)y - 8))
     {
         if (!(FLAGS(entity) & PLAYER_ACTION_TOUCHING_WATER))
         {
@@ -418,7 +418,7 @@ static inline void PlayerCollision(struct Entity *entity)
     {
         FLAGS(entity) = (FLAGS(entity) & ~(PLAYER_ACTION_AIR_JUMP_USED | PLAYER_ACTION_SWIMMING))
             | PLAYER_ACTION_SUBMERGED | PLAYER_ACTION_SWIMMING;
-        if (Collision_IsPointSolid(X, Y - 0x1A) == 0)
+        if (Collision_IsPointSolid((s16)x, (s16)y - 0x1A) == 0)
             FLAGS(entity) |= PLAYER_ACTION_HEAD_ABOVE_WATER;
     }
     else
@@ -448,7 +448,7 @@ static inline void PlayerCollision(struct Entity *entity)
         probe = 0;
         for (i = 4; i != 0; i--)
         {
-            if (Collision_GetPushUpFiltered(X + probe, Y + 1, flag) != 0)
+            if (Collision_GetPushUpFiltered((s16)x + probe, (s16)y + 1, flag) != 0)
             {
                 if (StairKind(TILE_FLAGS) == 1)
                 {
@@ -463,7 +463,7 @@ static inline void PlayerCollision(struct Entity *entity)
     {
         if (entity->velY.whole <= 0)
         {
-            probe = FloorProbe(X, Y, flag);
+            probe = FloorProbe((s16)x, (s16)y, flag);
 
             if (IsSoftFloor() && probe != 0 && gIwramData.objectFloorContact == 0)
                 entity->posY.whole += probe << 16;
@@ -476,33 +476,33 @@ static inline void PlayerCollision(struct Entity *entity)
     dir = 0;
     FLAGS(entity) = (FLAGS(entity) & ~PLAYER_ACTION_ON_SLOPE) | PLAYER_ACTION_ON_DROP_THROUGH_FLOOR;
     entity->ext.player.slopeLevel = 0;
-    c = FloorProbe(X, Y + 1, flag);
+    c = FloorProbe((s16)x, (s16)y + 1, flag);
     UpdateFloorFlags(entity);
     if (c == 0)
         c = below;
     if (!useObjects)
     {
-        left = TileFloorProbe(X - 5, Y + 1, flag);
+        left = TileFloorProbe((s16)x - 5, (s16)y + 1, flag);
         UpdateFloorFlags(entity);
-        right = TileFloorProbe(X + 5, Y + 1, flag);
+        right = TileFloorProbe((s16)x + 5, (s16)y + 1, flag);
         UpdateFloorFlags(entity);
     }
     else
     {
-        left = FloorProbe(X - 5, Y + 1, flag);
+        left = FloorProbe((s16)x - 5, (s16)y + 1, flag);
         UpdateFloorFlags(entity);
-        right = FloorProbe(X + 5, Y + 1, flag);
+        right = FloorProbe((s16)x + 5, (s16)y + 1, flag);
         UpdateFloorFlags(entity);
     }
     flagsE = FLAGS(entity);
     if (flagsE & PLAYER_ACTION_SWIMMING)
     {
         FLAGS(entity) = flagsE | PLAYER_ACTION_AIRBORNE;
-        if (Collision_IsPointSolid(X, Y) != 0)
+        if (Collision_IsPointSolid((s16)x, (s16)y) != 0)
         {
             if (FLAGS(entity) & PLAYER_ACTION_HEAD_ABOVE_WATER)
                 return;
-            if (Collision_IsPointSolid(X, Y - 0x1E) != 0)
+            if (Collision_IsPointSolid((s16)x, (s16)y - 0x1E) != 0)
                 return;
         }
     }
@@ -520,7 +520,7 @@ static inline void PlayerCollision(struct Entity *entity)
     }
     if (!(FLAGS(entity) & PLAYER_ACTION_AIRBORNE))
     {
-        c = FloorProbe(X, Y + 7, flag);
+        c = FloorProbe((s16)x, (s16)y + 7, flag);
         if (dir == 0)
         {
             if (c != 0)
@@ -638,7 +638,7 @@ void Soma_ResolveBatExitCollision(struct Entity *entity)
     s16 probe;
     u32 flags;
 
-    c = FloorProbe(X, Y + 7, 0);
+    c = FloorProbe((s16)x, (s16)y + 7, 0);
     if (c != 0)
     {
         entity->posY.whole += (c + 7) << 16;
@@ -649,9 +649,9 @@ void Soma_ResolveBatExitCollision(struct Entity *entity)
     {
         for (i = 15; i <= 31; i += 16)
         {
-            s32 top = Y;
+            s32 top = (s16)y;
 
-            d = CeilingCorrection(X, top - i);
+            d = CeilingCorrection((s16)x, top - i);
             if (d != 0)
             {
                 entity->posY.whole += d << 16;
@@ -667,9 +667,9 @@ void Soma_ResolveBatExitCollision(struct Entity *entity)
     count = offsets[0];
     for (i = 0; i < count; i++)
     {
-        s32 wallX = X - 8;
+        s32 wallX = (s16)x - 8;
         s32 offset = offsets[i + 1];
-        s16 d = WallLeftCorrection(wallX, AddOffset(Y, offset));
+        s16 d = WallLeftCorrection(wallX, AddOffset((s16)y, offset));
 
         probe = d;
         if (d != 0)
@@ -694,9 +694,9 @@ void Soma_ResolveBatExitCollision(struct Entity *entity)
     {
         for (i = 0; i < count; i++)
         {
-            s32 wallX = X + 8;
+            s32 wallX = (s16)x + 8;
             s32 offset = offsets[i + 1];
-            s16 d = WallRightCorrection(wallX, AddOffset(Y, offset));
+            s16 d = WallRightCorrection(wallX, AddOffset((s16)y, offset));
 
             if (d != 0)
             {
@@ -787,7 +787,7 @@ void Soma_ResolveBatFormCollision(struct Entity *entity)
     entity->ext.player.onStairs = side;
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
-    if (Collision_IsPointSolid(X, Y - 8) != 0)
+    if (Collision_IsPointSolid((s16)x, (s16)y - 8) != 0)
         FLAGS(entity) |= PLAYER_ACTION_TOUCHING_WATER;
     offsets = (s8 *)entity->ext.player.wallProbes;
     count = offsets[0];
@@ -795,7 +795,7 @@ void Soma_ResolveBatFormCollision(struct Entity *entity)
     {
         for (i = 0; i < count; i++)
         {
-            s16 d = WallLeftCorrection(x - 6, Y + offsets[i + 1]);
+            s16 d = WallLeftCorrection(x - 6, (s16)y + offsets[i + 1]);
 
             probe = (u16)d;
             if (d != 0)
@@ -809,7 +809,7 @@ void Soma_ResolveBatFormCollision(struct Entity *entity)
     {
         for (i = 0; i < count; i++)
         {
-            s16 d = WallRightCorrection(x + 6, Y + offsets[i + 1]);
+            s16 d = WallRightCorrection(x + 6, (s16)y + offsets[i + 1]);
 
             probe = (u16)d;
             if (d != 0)
@@ -823,7 +823,7 @@ void Soma_ResolveBatFormCollision(struct Entity *entity)
     {
         for (i = 0; i < count; i++)
         {
-            s16 d = WallLeftCorrection(x - 6, Y + offsets[i + 1]);
+            s16 d = WallLeftCorrection(x - 6, (s16)y + offsets[i + 1]);
 
             probe = (u16)d;
             if (d != 0)
@@ -836,7 +836,7 @@ void Soma_ResolveBatFormCollision(struct Entity *entity)
         {
             for (i = 0; i < count; i++)
             {
-                s16 d = WallRightCorrection(x + 6, Y + offsets[i + 1]);
+                s16 d = WallRightCorrection(x + 6, (s16)y + offsets[i + 1]);
 
                 probe = (u16)d;
                 if (d != 0)
@@ -852,13 +852,13 @@ void Soma_ResolveBatFormCollision(struct Entity *entity)
 
     x = GetEntityRoomXPositionInteger(entity);
 
-    probe = (u16)CeilingCorrection(X, Y - 15);
+    probe = (u16)CeilingCorrection((s16)x, (s16)y - 15);
     if ((s16)probe != 0)
     {
         CEIL_HIT((s16)probe)
-        if (TILE_FLAGS & 0xC0)
+        if (TILE_FLAGS & COLLISION_TILE_SLOPE_MASK)
         {
-            if (TILE_FLAGS & 4)
+            if (TILE_FLAGS & COLLISION_TILE_SLOPE_FLIP)
                 side |= 0x4000;
             else
                 side |= 0x2000;
@@ -867,25 +867,25 @@ void Soma_ResolveBatFormCollision(struct Entity *entity)
 
     if ((s16)probe == 0)
     {
-        probe = (u16)CeilingCorrection(X + 4, Y - 13);
+        probe = (u16)CeilingCorrection((s16)x + 4, (s16)y - 13);
         SOFT_HIT(probe)
         if ((s16)probe == 0)
         {
-            probe = (u16)CeilingCorrection(X - 4, Y - 13);
+            probe = (u16)CeilingCorrection((s16)x - 4, (s16)y - 13);
             SOFT_HIT(probe)
         }
     }
 
     off = hits != 0 ? 2 : 0;
-    probe = (u16)FloorProbe(X, Y + off, 0);
+    probe = (u16)FloorProbe((s16)x, (s16)y + off, 0);
     SOFT_HIT(probe)
     if ((s16)probe == 0)
     {
-        probe = (u16)FloorProbe(X - 4, Y + off, 0);
+        probe = (u16)FloorProbe((s16)x - 4, (s16)y + off, 0);
         SOFT_FLOOR_HIT(probe)
         if ((s16)probe == 0)
         {
-            probe = (u16)FloorProbe(X + 4, Y + off, 0);
+            probe = (u16)FloorProbe((s16)x + 4, (s16)y + off, 0);
             SOFT_FLOOR_HIT(probe)
         }
     }
@@ -923,7 +923,7 @@ s32 Soma_TryCeilingImpact(struct Entity *entity)
         box = sSomaStandingBodyBox[0];
         if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0x25)
         {
-            Anim_StartIndexed(entity, 0x25, 3, 0);
+            Anim_StartIndexed(entity, 0x25, ANIM_MODE_STREAMED, ANIM_FLAG_NONE);
             HitBox_SetBody(entity, &box);
             entity->ext.player.requestedAnim = 0xFF;
             entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
@@ -954,7 +954,7 @@ static inline void SetSlideAnim(struct Entity *entity, s32 anim)
 
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
-        Anim_StartIndexed(entity, anim, 3, 1);
+        Anim_StartIndexed(entity, anim, ANIM_MODE_STREAMED, ANIM_FLAG_LOOP);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
@@ -1078,7 +1078,7 @@ static inline void SetAnim(struct Entity *entity, u8 anim, s32 mode, s32 boxInde
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
         s32 pal;
-        Anim_StartIndexed(entity, anim, 3, mode);
+        Anim_StartIndexed(entity, anim, ANIM_MODE_STREAMED, mode);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
         FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
@@ -1539,7 +1539,7 @@ static inline void SetPlayerAnimBox2(struct Entity *entity, u8 anim, const struc
 
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
-        Anim_StartIndexed(entity, anim, 3, 0);
+        Anim_StartIndexed(entity, anim, ANIM_MODE_STREAMED, ANIM_FLAG_NONE);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
@@ -1751,7 +1751,7 @@ void Soma_UpdateKnockbackFromImpulse(struct Entity *entity)
     box = sSomaStandingBodyBox[0];
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0x11)
     {
-        Anim_StartIndexed(entity, 0x11, 3, 0);
+        Anim_StartIndexed(entity, 0x11, ANIM_MODE_STREAMED, ANIM_FLAG_NONE);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
@@ -1799,7 +1799,7 @@ static inline void SetPlayerAnim(struct Entity *entity, s32 anim)
 
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
-        Anim_StartIndexed(entity, anim, 3, 0);
+        Anim_StartIndexed(entity, anim, ANIM_MODE_STREAMED, ANIM_FLAG_NONE);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
@@ -1856,7 +1856,7 @@ static inline void SetFlyAnim(struct Entity *entity, s32 anim, u8 saved)
 
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
-        Anim_StartIndexed(entity, anim, 3, 1);
+        Anim_StartIndexed(entity, anim, ANIM_MODE_STREAMED, ANIM_FLAG_LOOP);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
@@ -1975,7 +1975,7 @@ void Soma_UpdateBatForm(struct Entity *entity)
         {
             s32 pal;
 
-            Anim_StartIndexed(entity, 0x1E, 3, 0);
+            Anim_StartIndexed(entity, 0x1E, ANIM_MODE_STREAMED, ANIM_FLAG_NONE);
             HitBox_SetBody(entity, &box);
             entity->ext.player.requestedAnim = 0xFF;
             entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
@@ -2041,9 +2041,9 @@ void Soma_UpdateBatForm(struct Entity *entity)
             return;
         x = GetEntityRoomXPositionInteger(entity);
         y = GetEntityRoomYPositionInteger(entity);
-        if ((s16)FloorProbe(X, Y + 1, 0) != 0
-            || (s16)FloorProbe(AddOffset(X, -8), AddOffset(Y, 1), 0) != 0
-            || (s16)FloorProbe(AddOffset(X, 8), AddOffset(Y, 1), 0) != 0)
+        if ((s16)FloorProbe((s16)x, (s16)y + 1, 0) != 0
+            || (s16)FloorProbe(AddOffset((s16)x, -8), AddOffset((s16)y, 1), 0) != 0
+            || (s16)FloorProbe(AddOffset((s16)x, 8), AddOffset((s16)y, 1), 0) != 0)
             FLAGS(entity) = (FLAGS(entity) & ~PLAYER_ACTION_ANY_AIR) | PLAYER_ACTION_ON_GROUND;
         entity->state = PLAYER_STATE_NORMAL;
         break;
@@ -2064,7 +2064,7 @@ static inline void SetAnim2(struct Entity *entity, u8 anim, s32 flag)
 
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
-        Anim_StartIndexed(entity, anim, 3, flag);
+        Anim_StartIndexed(entity, anim, ANIM_MODE_STREAMED, flag);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
@@ -2178,9 +2178,9 @@ void Soma_UpdateTransformationDash(struct Entity *entity)
         }
         x = GetEntityRoomXPositionInteger(entity);
         y = GetEntityRoomYPositionInteger(entity);
-        if ((s16)CeilingCorrection(X, Y - 0x37) != 0
-            || (s16)CeilingCorrectionAt(X, Y, 8, -0x32) != 0
-            || (s16)CeilingCorrectionAt(X, Y, -8, -0x32) != 0)
+        if ((s16)CeilingCorrection((s16)x, (s16)y - 0x37) != 0
+            || (s16)CeilingCorrectionAt((s16)x, (s16)y, 8, -0x32) != 0
+            || (s16)CeilingCorrectionAt((s16)x, (s16)y, -8, -0x32) != 0)
             BlueSoul_StopAll();
         break;
     }
@@ -2301,7 +2301,7 @@ static inline void SetPlayerAnimBoxFlags(struct Entity *entity, u8 anim, const s
 
     if (!(*playerFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
-        Anim_StartIndexed(entity, anim, 3, flag);
+        Anim_StartIndexed(entity, anim, ANIM_MODE_STREAMED, flag);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
@@ -2368,7 +2368,7 @@ static inline void SetPlayerAnimAtFrame(struct Entity *entity, u8 anim, const st
 
     if (!Player_IsAnimLocked(entity, anim))
     {
-        Anim_StartIndexed(entity, anim, 3, 0);
+        Anim_StartIndexed(entity, anim, ANIM_MODE_STREAMED, ANIM_FLAG_NONE);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
@@ -2505,7 +2505,7 @@ void Soma_Update(struct Entity *entity)
     entity->posY.whole += entity->velY.whole;
     count = 2;
     PLAYER_CONVEYOR_VELOCITY(entity) = 0;
-    if (entity->ext.player.floorKind == 0xFF)
+    if (entity->ext.player.floorKind == FLOOR_KIND_NONE)
     {
         x = GetEntityRoomXPositionInteger(entity);
         y = GetEntityRoomYPositionInteger(entity) - 4;
@@ -2516,32 +2516,32 @@ void Soma_Update(struct Entity *entity)
             u8 tile = Collision_GetTile(x, y);
             u8 kind;
 
-            if (SlopeKind(tile) == 0 && !(tile & 0xC0) && (tile & 4))
-                kind = (tile & 0x30) >> 4;
+            if (SlopeKind(tile) == 0 && !(tile & COLLISION_TILE_SLOPE_MASK) && (tile & COLLISION_TILE_SPECIAL_FLOOR))
+                kind = (tile & COLLISION_TILE_FLOOR_KIND_MASK) >> 4;
             else
-                kind = 0xFF;
+                kind = FLOOR_KIND_NONE;
             entity->ext.player.floorKind = kind;
-            if (entity->ext.player.floorKind != 0xFF)
+            if (entity->ext.player.floorKind != FLOOR_KIND_NONE)
                 break;
             y -= 24;
         }
     }
     switch (entity->ext.player.floorKind)
     {
-    case 0:
+    case FLOOR_KIND_SPIKE_KNOCKBACK:
         SpikeDamage(entity, 1);
         break;
-    case 1:
+    case FLOOR_KIND_SPIKE_FLINCH:
         SpikeDamage(entity, 0);
         break;
-    case 2:
+    case FLOOR_KIND_CONVEYOR_RIGHT:
         PLAYER_CONVEYOR_VELOCITY(entity) = gEwramData->gameState.conveyorSpeed;
         break;
-    case 3:
+    case FLOOR_KIND_CONVEYOR_LEFT:
         PLAYER_CONVEYOR_VELOCITY(entity) = -gEwramData->gameState.conveyorSpeed;
         break;
     }
-    entity->ext.player.floorKind = 0xFF;
+    entity->ext.player.floorKind = FLOOR_KIND_NONE;
     if (gEwramData->playerState.pendingHitDamage != 0)
     {
         if (gEwramData->playerStatus.currentHP <= 0)
@@ -3024,7 +3024,7 @@ void Soma_Update(struct Entity *entity)
     {
         if (entity->animScriptIndex != REQ(entity))
         {
-            Anim_StartIndexed(entity, REQ(entity), 3, 0);
+            Anim_StartIndexed(entity, REQ(entity), ANIM_MODE_STREAMED, ANIM_FLAG_NONE);
             FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
         }
         else if (FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED)
@@ -3107,7 +3107,7 @@ s32 Player_StartScriptedAnimation(u16 anim, u16 flags, s32 velX, s32 velY)
 
         if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && player->animScriptIndex != a)
         {
-            Anim_StartIndexed(player, a, 3, mode);
+            Anim_StartIndexed(player, a, ANIM_MODE_STREAMED, mode);
             HitBox_SetBody(player, &box);
             player->ext.player.requestedAnim = 0xFF;
             player->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;

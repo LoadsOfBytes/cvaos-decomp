@@ -85,13 +85,13 @@ void EnemySkyFishCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_Start(entity, (struct AnimScript *)sSkyFishFlyAnimScript, 0, 0);
+    Anim_Start(entity, (struct AnimScript *)sSkyFishFlyAnimScript, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = SKY_FISH_STATE_ANIM_ONLY;
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         return;
     }
@@ -145,7 +145,7 @@ void SkyFish_UpdateFly(struct Entity *entity)
         {
             entity->subState++;
             entity->ext.skyFish.darting = 0;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             if (entity->flipX)
                 entity->velX.whole = Q16(1);
             else
@@ -159,7 +159,7 @@ void SkyFish_UpdateFly(struct Entity *entity)
         EntityMove(entity);
         if (gEwramData->gameState.timeStopTimer == 0)
         {
-            Anim_Start(entity, (struct AnimScript *)sSkyFishFlyAnimScript, 0, 0);
+            Anim_Start(entity, (struct AnimScript *)sSkyFishFlyAnimScript, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = SKY_FISH_FLY_FLY;
             entity->ext.skyFish.darting = 1;
             if (entity->flipX)
@@ -204,7 +204,7 @@ void SkyFish_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
     if ((s16)entity->hp <= 0)
     {
         Enemy_DropRewards(entity);
-        Anim_Start(entity, (struct AnimScript *)sSkyFishHitAnimScript, 0, 0);
+        Anim_Start(entity, (struct AnimScript *)sSkyFishHitAnimScript, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x40;
         entity->state = SKY_FISH_STATE_DEATH;
@@ -236,7 +236,7 @@ void SkyFish_SpawnTrail(struct Entity *parent, s32 x, s32 y, s32 priority, s32 p
         tiles = ObjGfx_Find(sSkyFishGfx);
         child->basePalette = parent->basePalette;
         Sprite_Attach(child, sSkyFishSpriteSheet, tiles, child->basePalette);
-        Anim_StartIndexed(child, 1, 0, 0);
+        Anim_StartIndexed(child, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(child);
         child->scrollWithBg = 1;
         child->drawFunc = Sprite_DrawEntity;
@@ -263,7 +263,7 @@ void SkyFish_SpawnRisingTrail(struct Entity *parent, s32 x, s32 y, s32 priority,
         tiles = ObjGfx_Find(sSkyFishGfx);
         child->basePalette = parent->basePalette;
         Sprite_Attach(child, sSkyFishSpriteSheet, tiles, child->basePalette);
-        Anim_StartIndexed(child, 1, 0, 0);
+        Anim_StartIndexed(child, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(child);
         child->scrollWithBg = 1;
         child->drawFunc = Sprite_DrawEntity;
@@ -271,7 +271,7 @@ void SkyFish_SpawnRisingTrail(struct Entity *parent, s32 x, s32 y, s32 priority,
 }
 
 /**
- * @brief A8194 | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 SkyFish_LoadGraphics(struct Entity *entity)
 {
@@ -286,7 +286,7 @@ u8 SkyFish_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief A81E0 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void SkyFish_DamagePlayerOnContact(struct Entity *entity)
 {

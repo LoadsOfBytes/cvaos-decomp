@@ -180,7 +180,7 @@ void ManEaterProjectile_Update(struct Entity *entity)
             EntityDelete(entity);
             return;
         }
-        Anim_StartIndexed(entity, 5, 0, 0);
+        Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0x11;
         entity->scrollWithBg = 1;
         entity->hp = 1;
@@ -317,13 +317,13 @@ void ManEaterSegment_Update(struct Entity *entity)
             EntityDelete(entity);
             return;
         }
-        Anim_StartIndexed(entity, 4, 0, 1);
+        Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         anim = entity->animScript;
         entity->animStep = (6 - entity->ext.manEater.orbitSlot) % anim->stepCount;
         if ((entity->stage = entity->ext.manEater.orbitSlot) == 5)
         {
             entity->ext.manEaterLink.drops = 1;
-            Anim_StartIndexed(entity, 3, 0, 1);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         entity->scrollWithBg = 1;
         entity->ext.manEaterLink.unusedSpeed = 0x60000;
@@ -475,7 +475,7 @@ void ManEaterHead_Update(struct Entity *entity)
             EntityDelete(entity);
             return;
         }
-        Anim_StartIndexed(entity, 4, 0, 1);
+        Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         prev = entity;
         base = Entity_CreateObject(ManEaterChainAnchor_Update);
         if (base == NULL)
@@ -592,7 +592,7 @@ void ManEaterAttachedPart_Update(struct Entity *entity)
     case MAN_EATER_ATTACHED_PART_STATE_WAIT:
         if (parent->state == MAN_EATER_STATE_CREATE_HEAD && parent->timer == 0x30 && entity->ext.manEater.orbitSlot == parent->subState)
         {
-            Anim_StartIndexed(entity, entry[1], 0, 1);
+            Anim_StartIndexed(entity, entry[1], ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = MAN_EATER_ATTACHED_PART_STATE_ANIMATE;
             entity->timer = 0x30;
         }

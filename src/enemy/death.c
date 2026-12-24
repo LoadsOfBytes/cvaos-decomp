@@ -224,7 +224,7 @@ void DeathOverlay_Update(struct Entity *entity)
             return;
         }
         entity->spriteLayer = owner->spriteLayer + 1;
-        Anim_StartIndexed(entity, 0, 2, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         entity->scrollWithBg = 1;
         entity->state = OBJ_STATE_ACTIVE;
     case OBJ_STATE_ACTIVE:
@@ -500,7 +500,7 @@ void DeathWeapon_Update(struct Entity *entity)
         entity->attack = owner->attack;
         entity->enemyId = owner->enemyId;
         entity->spriteLayer = owner->spriteLayer;
-        Anim_StartIndexed(entity, 0x11, 2, 0);
+        Anim_StartIndexed(entity, 0x11, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(entity);
         Hit_Enable(entity, 8, DeathWeapon_DamagePlayerOnContact, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
@@ -706,7 +706,7 @@ void DeathWeapon_Update(struct Entity *entity)
 }
 
 /**
- * @brief BCECC | Affine variant of DeathBlinkEffect_Update's effect (same graphics,
+ * @brief Affine variant of DeathBlinkEffect_Update's effect (same graphics,
  * palette 0): allocates a matrix (affineIndex, affine) or is deleted,
  * priority 0x14, animation 0xC and a 10-frame counter; at 8 objMode = 1,
  * at 4 drawSkip = 1, at 0 (or DEATH_TRAIL_STATE_DELETE) the matrix is freed and the entity
@@ -735,7 +735,7 @@ void DeathWeaponTrail_Update(struct Entity *entity)
         entity->affineIndex = matrix;
         entity->affine = 1;
         entity->spriteLayer = 0x14;
-        Anim_StartIndexed(entity, 0xC, 2, 0);
+        Anim_StartIndexed(entity, 0xC, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->timer = 10;
         entity->state = DEATH_TRAIL_STATE_FADE;
@@ -760,7 +760,7 @@ void DeathWeaponTrail_Update(struct Entity *entity)
 }
 
 /**
- * @brief BCFC8 | One-shot effect drawn just above its owner (entity slot
+ * @brief One-shot effect drawn just above its owner (entity slot
  * ownerIndex, priority + 1).  State 0 loads graphics sDeathGfx /
  * sDeathPalette / sDeathSpriteSheet (palette 2), plays animation subState and
  * starts a 12-frame counter (timer) with drawSkip = 1; at 8 it sets
@@ -780,7 +780,7 @@ void DeathBlinkEffect_Update(struct Entity *entity)
             return;
         }
         entity->spriteLayer = owner->spriteLayer + 1;
-        Anim_StartIndexed(entity, entity->subState, 2, 0);
+        Anim_StartIndexed(entity, entity->subState, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->drawSkip = 1;
         entity->timer = 12;
@@ -819,7 +819,7 @@ void DeathIntroEffect_Update(struct Entity *entity)
             return;
         }
         entity->spriteLayer = 0x19;
-        Anim_StartIndexed(entity, 0x18, 2, 1);
+        Anim_StartIndexed(entity, 0x18, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         entity->scrollWithBg = 0;
         entity->velX.whole = Q16(128);
         entity->velY.whole = Q16(96);
@@ -877,7 +877,7 @@ void DeathIntroEffect_Update(struct Entity *entity)
 }
 
 /**
- * @brief BD20C | Sprite used as OBJ window, owned by entity slot ownerIndex.
+ * @brief Sprite used as OBJ window, owned by entity slot ownerIndex.
  * Keeps DISPCNT bit 15 set every frame.  State 0 sets WINOUT to 0x2F3F,
  * loads the graphics (sCommonObjectGfx / sCommonObjectSpriteSheet, palette 6), priority
  * 0x12, frame 0x3F, draw callback Sprite_DrawEntity, objMode = 2 and places
@@ -912,7 +912,7 @@ void DeathFloatingWeaponWindow_Update(struct Entity *entity)
 }
 
 /**
- * @brief BD2D0 | Attached hitbox: the owner is entity slot ownerIndex (byte).
+ * @brief Attached hitbox: the owner is entity slot ownerIndex (byte).
  * Deleted as soon as the owner's HP drops to 0.  State 0 registers
  * box slot 8 with callback DeathFloatingWeaponHitBox_OnHit (Hit_Enable) and sets bit 1 of
  * flags; state 1 follows the owner's position, copies its current box
@@ -1001,7 +1001,7 @@ void DeathFloatingWeapon_Update(struct Entity *entity)
         entity->affineIndex = slot;
         entity->affine = 1;
         entity->spriteLayer = 0x12;
-        Anim_StartIndexed(entity, 0xC, 2, 0);
+        Anim_StartIndexed(entity, 0xC, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(entity);
         if (parent->spawnParam0 != 0)
         {
@@ -1216,7 +1216,7 @@ void DeathBlade_Update(struct Entity *entity)
         entity->affineIndex = slot;
         entity->affine = 1;
         entity->spriteLayer = 0x11;
-        Anim_StartIndexed(entity, 0x10, 2, 0);
+        Anim_StartIndexed(entity, 0x10, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
 
         entity->posX.split.pixel = (RandomNumberGenerator() % 0x80) + 0x40;
         y = (RandomNumberGenerator() % 0x80) + 0x10;
@@ -1296,7 +1296,7 @@ void DeathPillar_Update(struct Entity *entity)
         entity->affineIndex = slot;
         entity->affine = 1;
         entity->spriteLayer = 0x11;
-        Anim_StartIndexed(entity, 0xD, 2, 0);
+        Anim_StartIndexed(entity, 0xD, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->ext.deathPillar.scaleX = 0x1000;
         Hit_Enable(entity, 8, DeathPillar_DamagePlayerOnContact, 0);
@@ -1375,7 +1375,7 @@ static inline s32 DeathRewardEffect_UpdateState(struct Entity *entity)
         entity->affineIndex = slot;
         entity->affine = 1;
         entity->spriteLayer = 0x14;
-        Anim_StartIndexed(entity, 0xF, 2, 0);
+        Anim_StartIndexed(entity, 0xF, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(entity);
         PlaySong(0x120);
         entity->state = DEATH_REWARD_STATE_GROW;
@@ -1497,7 +1497,7 @@ void DeathDebris_Update(struct Entity *entity)
         entity->affineIndex = slot;
         entity->affine = 1;
         entity->spriteLayer = 0x13;
-        Anim_StartIndexed(entity, entity->subState + 0x14, 2, 0);
+        Anim_StartIndexed(entity, entity->subState + 0x14, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->ext.deathDebris.orbitAngle = ArcTan2(entity->posX.split.pixel - 0x100, entity->posY.split.pixel - 0x80);
         {
@@ -1673,12 +1673,12 @@ void Death_UpdateFirstPhase(struct Entity *e)
         if ((e->ext.death.flags & DEATH_FLAG_WEAPON_DAMAGED) && (RandomNumberGenerator() & 7))
         {
             e->subState = DEATH_FIRST_PHASE_BLADE_START;
-            Anim_StartIndexed(e, 3, 2, 0);
+            Anim_StartIndexed(e, 3, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             break;
         }
         e->subState = DEATH_FIRST_PHASE_WEAPON_COMMAND;
         e->stage = 0;
-        Anim_StartIndexed(e, sDeathFirstPhaseAnims[0], 2, 0);
+        Anim_StartIndexed(e, sDeathFirstPhaseAnims[0], ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         e->ext.death.flags |= DEATH_FLAG_WEAPON_ATTACK;
         break;
     case DEATH_FIRST_PHASE_BLADE_START:
@@ -1692,7 +1692,7 @@ void Death_UpdateFirstPhase(struct Entity *e)
         e->ext.deathFloatingWeapon.timer = 0x40;
         PlaySong(0x111);
         e->subState = DEATH_FIRST_PHASE_BLADE_SUMMON;
-        Anim_StartIndexed(e, 4, 2, 1);
+        Anim_StartIndexed(e, 4, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         break;
     case DEATH_FIRST_PHASE_BLADE_SUMMON:
     {
@@ -1705,7 +1705,7 @@ void Death_UpdateFirstPhase(struct Entity *e)
         if (e->ext.deathFloatingWeapon.timer == 0)
         {
             e->subState = DEATH_FIRST_PHASE_BLADE_END;
-            Anim_StartIndexed(e, 5, 2, 0);
+            Anim_StartIndexed(e, 5, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             break;
         }
         e->ext.deathFloatingWeapon.timer--;
@@ -1714,7 +1714,7 @@ void Death_UpdateFirstPhase(struct Entity *e)
     case DEATH_FIRST_PHASE_BLADE_END:
         if (!(e->animFlags & ANIM_FLAG_FINISHED))
             break;
-        Anim_StartIndexed(e, 0x12, 2, 1);
+        Anim_StartIndexed(e, 0x12, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         e->ext.deathFloatingWeapon.timer = 0x40;
         e->subState = DEATH_FIRST_PHASE_PILLARS;
         break;
@@ -1727,13 +1727,13 @@ void Death_UpdateFirstPhase(struct Entity *e)
             break;
         }
         e->subState = DEATH_FIRST_PHASE_RECOVER;
-        Anim_StartIndexed(e, 0x13, 2, 0);
+        Anim_StartIndexed(e, 0x13, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         break;
     case DEATH_FIRST_PHASE_RECOVER:
         if (!(e->animFlags & ANIM_FLAG_FINISHED))
             break;
         e->subState = DEATH_FIRST_PHASE_HOVER;
-        Anim_StartIndexed(e, 1, 2, 1);
+        Anim_StartIndexed(e, 1, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         break;
     case DEATH_FIRST_PHASE_WEAPON_COMMAND:
         e->accelX.whole = 0;
@@ -1747,10 +1747,10 @@ void Death_UpdateFirstPhase(struct Entity *e)
         if (sDeathFirstPhaseAnims[e->stage] == 0xFF)
         {
             e->subState = DEATH_FIRST_PHASE_HOVER;
-            Anim_StartIndexed(e, 1, 2, 1);
+            Anim_StartIndexed(e, 1, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             break;
         }
-        Anim_StartIndexed(e, sDeathFirstPhaseAnims[e->stage], 2, 0);
+        Anim_StartIndexed(e, sDeathFirstPhaseAnims[e->stage], ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         e->ext.death.flags &= ~DEATH_FLAG_WEAPON_ATTACK;
         break;
     }
@@ -1814,7 +1814,7 @@ void Death_UpdateWeaponTransition(struct Entity *entity)
             break;
         }
         entity->objMode = 0;
-        Anim_StartIndexed(entity, 6, 2, 0);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         PlaySong(0x121);
         entity->subState = DEATH_WEAPON_TRANSITION_ANIMATE;
         break;
@@ -1833,7 +1833,7 @@ void Death_UpdateWeaponTransition(struct Entity *entity)
         }
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            Anim_StartIndexed(entity, 7, 2, 1);
+            Anim_StartIndexed(entity, 7, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             entity->state = DEATH_STATE_HOVER;
             entity->stage = 0;
             entity->subState = 0;
@@ -1991,7 +1991,7 @@ void Death_UpdateDashAttack(struct Entity *entity)
             entity->flipX = entity->posX.whole < px;
         }
         entity->ext.death.dashStep = 2;
-        Anim_StartIndexed(entity, 9, 2, 1);
+        Anim_StartIndexed(entity, 9, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         offset = 0x78;
 
         ewram = gEwramData;
@@ -2018,7 +2018,7 @@ void Death_UpdateDashAttack(struct Entity *entity)
                 (entity->ext.death.targetY - (s16)camera->yPos.split.pixel) << 16)
             > 0x3FFF)
             break;
-        Anim_StartIndexed(entity, 0xA, 2, 1);
+        Anim_StartIndexed(entity, 0xA, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         entity->subState = DEATH_DASH_WIND_UP;
 
         entity->velX.whole = -Q16(5);
@@ -2045,7 +2045,7 @@ void Death_UpdateDashAttack(struct Entity *entity)
             entity->timer--;
             break;
         }
-        Anim_StartIndexed(entity, 0xB, 2, 0);
+        Anim_StartIndexed(entity, 0xB, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         entity->subState = DEATH_DASH_DASH;
         break;
     case DEATH_DASH_DASH:
@@ -2071,7 +2071,7 @@ void Death_UpdateDashAttack(struct Entity *entity)
         {
             entity->flipX = 0;
             entity->ext.death.dashStep = 0;
-            Anim_StartIndexed(entity, 7, 2, 1);
+            Anim_StartIndexed(entity, 7, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             entity->state = DEATH_STATE_HOVER;
             entity->stage = 0;
             entity->subState = 0;
@@ -2137,7 +2137,7 @@ void Death_UpdateThrowAttack(struct Entity *entity)
         ty = (entity->ext.death.targetY - (s16)camera->yPos.split.pixel) << 16;
         if (MoveToward3(entity, tx, ty) <= 0x3FFF)
         {
-            Anim_StartIndexed(entity, 0x19, 2, 0);
+            Anim_StartIndexed(entity, 0x19, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             entity->ext.death.flags |= DEATH_FLAG_WEAPON_THROWN;
             entity->subState = DEATH_THROW_THROW;
         }
@@ -2146,7 +2146,7 @@ void Death_UpdateThrowAttack(struct Entity *entity)
     case DEATH_THROW_THROW:
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            Anim_StartIndexed(entity, 0x1A, 2, 0);
+            Anim_StartIndexed(entity, 0x1A, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             entity->ext.death.flags |= DEATH_FLAG_WEAPON_ATTACK | DEATH_FLAG_HIDE_OVERLAY;
             entity->subState = DEATH_THROW_WAIT_RETURN;
         }
@@ -2156,14 +2156,14 @@ void Death_UpdateThrowAttack(struct Entity *entity)
         {
             entity->ext.death.flags &= ~DEATH_FLAG_HIDE_OVERLAY;
             entity->flipX = 0;
-            Anim_StartIndexed(entity, 0x19, 2, 0);
+            Anim_StartIndexed(entity, 0x19, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             entity->subState = DEATH_THROW_RECOVER;
         }
         break;
     case DEATH_THROW_RECOVER:
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            Anim_StartIndexed(entity, 7, 2, 1);
+            Anim_StartIndexed(entity, 7, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             entity->state = DEATH_STATE_HOVER;
             entity->stage = 0;
             entity->subState = 0;
@@ -2182,7 +2182,7 @@ void Death_UpdateWallAttack(struct Entity *entity)
     switch (entity->subState)
     {
     case DEATH_WALL_START:
-        Anim_StartIndexed(entity, 0x19, 2, 0);
+        Anim_StartIndexed(entity, 0x19, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         entity->ext.death.flags |= DEATH_FLAG_WALL_ATTACK;
         entity->subState = DEATH_WALL_ANIMATE;
         break;
@@ -2193,7 +2193,7 @@ void Death_UpdateWallAttack(struct Entity *entity)
     case DEATH_WALL_WAIT_WEAPON:
         if (!(entity->ext.death.flags & DEATH_FLAG_WALL_ATTACK))
         {
-            Anim_StartIndexed(entity, 7, 2, 1);
+            Anim_StartIndexed(entity, 7, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             entity->state = DEATH_STATE_HOVER;
             entity->stage = 0;
             entity->subState = 0;
@@ -2201,13 +2201,6 @@ void Death_UpdateWallAttack(struct Entity *entity)
         break;
     }
 }
-
-/* Death_UpdateDeath: boss death sequence (flash, debris parts) */
-struct Flags58 {
-    u8 lo:5;
-    u8 bit5:1;
-    u8 hi:2;
-};
 
 /**
  * @brief Death state (7): wait, start palette effects when enabled, create
@@ -2218,13 +2211,11 @@ s32 Death_UpdateDeath(struct Entity *entity)
 {
     struct Entity *child;
     s32 i;
-    u16 *px;
-    struct Flags58 *flags;
 
     switch (entity->subState)
     {
     case DEATH_DEFEAT_START:
-        Anim_StartIndexed(entity, 0xE, 2, 1);
+        Anim_StartIndexed(entity, 0xE, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         entity->timer = 0x40;
         entity->subState = DEATH_DEFEAT_WAIT;
     case DEATH_DEFEAT_WAIT:
@@ -2238,10 +2229,7 @@ s32 Death_UpdateDeath(struct Entity *entity)
             BgPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0, 0x10000, 0x10);
             ObjPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0x4000, 0x10000, 0x10);
         }
-        i = 3;
-        flags = (struct Flags58 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity));
-        px = &entity->posX.split.pixel;
-        for (; i >= 0; i--)
+        for (i = 3; i >= 0; i--)
         {
             child = Death_CreateHelper(entity, DeathDebris_Update);
             if (child != NULL)
@@ -2251,14 +2239,14 @@ s32 Death_UpdateDeath(struct Entity *entity)
                 child->scrollWithBg = 0;
                 child->subState = i;
                 bg = &gEwramData->bgInfo[1];
-                child->posX.split.pixel = *px + bg->xPos.split.pixel;
+                child->posX.split.pixel = ScreenToRoomX(&entity->posX.split.pixel);
                 child->posY.split.pixel = entity->posY.split.pixel + bg->yPos.split.pixel + (s16)((i << 4) - 0x30);
                 child->timer = i << 2;
             }
         }
         entity->subState = DEATH_DEFEAT_FADE;
         Death_CreateHelper(entity, DeathRewardEffect_Update);
-        flags->bit5 = 1;
+        entity->hidden = 1;
         entity->timer = 0x10;
         break;
     case DEATH_DEFEAT_FADE:
@@ -2281,7 +2269,7 @@ s32 Death_UpdateDeath(struct Entity *entity)
 }
 
 /**
- * @brief BF2E8 | Death create: the boss version (spawnParam0) is deleted once
+ * @brief Death create: the boss version (spawnParam0) is deleted once
  * beaten (BOSS_DEFEATED_DEATH) unless in the boss rush mode; sprite layer
  * 0x13, animation 1, child DeathOverlay_Update; bestiary preview gives state DEATH_STATE_ANIM_ONLY;
  * otherwise box slot 8 (Hit_EnableContact) with box 0x3230CEE8, boxes off; the
@@ -2307,7 +2295,7 @@ void EnemyDeathCreate(struct Entity *entity)
     entity->flipX = 0;
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 0x13;
-    Anim_StartIndexed(entity, 1, 2, 1);
+    Anim_StartIndexed(entity, 1, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Death_CreateHelper(entity, DeathOverlay_Update);
     if (gEwramData->gameState.bestiaryPreview)
@@ -2382,7 +2370,7 @@ void DeathBlade_OnHit(struct Entity *entity)
 }
 
 /**
- * @brief BF548 | Player_ApplyContactDamage with (attack, 0, 0, 1) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 0, 0, 1) at the entity
  * position.
  */
 void DeathPillar_DamagePlayerOnContact(struct Entity *entity)
@@ -2399,7 +2387,7 @@ void DeathPillar_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief BF578 | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
  * position (same as Buer_DamagePlayerOnContact).
  */
 void DeathWeapon_DamagePlayerOnContact(struct Entity *entity)

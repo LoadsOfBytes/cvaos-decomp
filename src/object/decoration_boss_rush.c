@@ -24,6 +24,7 @@
 #include "data/object_data.h"
 #include "entity_inline.h"
 #include "entity_common.h"
+#include "bg_and_collision.h"
 #include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
@@ -187,7 +188,7 @@ void BossRushResultCreate(struct Entity *entity)
 }
 
 /**
- * @brief 511F0 | Object 0x10 (save point?): when STATE_BOSS_RUSH_CLEARED is set, wait
+ * @brief Object 0x10 (save point?): when STATE_BOSS_RUSH_CLEARED is set, wait
  * 128 frames with the player input cleared, then reload the current save slot
  * (SaveData_LoadSlotFromSram), call ItemInventory_AddOneByGlobalId(rewardItem) and
  * SaveData_UpdateSlotSummary, store entity 26's time into
@@ -239,7 +240,7 @@ void BossRushResultUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 512C4 | Object 0x11 create: replace entity slot 26 by a counter
+ * @brief Object 0x11 create: replace entity slot 26 by a counter
  * entity (update BossRushTimer_Update).
  */
 void BossRushTimerStarterCreate(struct Entity *entity)
@@ -249,7 +250,7 @@ void BossRushTimerStarterCreate(struct Entity *entity)
 }
 
 /**
- * @brief 512F8 | Object 0x11 update: nothing.
+ * @brief Object 0x11 update: nothing.
  */
 void BossRushTimerStarterUpdate(struct Entity *entity)
 {
@@ -277,7 +278,7 @@ void RoomDecorationVariant0_Update(struct Entity *entity)
     switch (entity->state)
     {
     case ROOM_DECORATION_STATE_START:
-        Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript0, 0, 0);
+        Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->timer = (RandomNumberGenerator() & 0x7F) + 8;
         entity->state++;
     case ROOM_DECORATION_STATE_IDLE:
@@ -286,7 +287,7 @@ void RoomDecorationVariant0_Update(struct Entity *entity)
             entity->timer--;
             break;
         }
-        Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript1, 0, 0);
+        Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->state++;
         break;
     case ROOM_DECORATION_STATE_MOVE:
@@ -302,7 +303,7 @@ void RoomDecorationVariant0_Update(struct Entity *entity)
             entity->timer--;
             break;
         }
-        Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript2, 0, 0);
+        Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->state++;
         break;
     case ROOM_DECORATION_STATE_RETURN:
@@ -314,7 +315,7 @@ void RoomDecorationVariant0_Update(struct Entity *entity)
 }
 
 /**
- * @brief 5140C | Object 0x12 create: load the graphics of variant spawnParam0,
+ * @brief Object 0x12 create: load the graphics of variant spawnParam0,
  * start its animation, layer, and convert room coordinates (flag 2).
  */
 void RoomDecorationCreate(struct Entity *entity)
@@ -328,7 +329,7 @@ void RoomDecorationCreate(struct Entity *entity)
     }
     if (def->updateFunc == NULL && !(def->flags & 4))
     {
-        Anim_StartIndexed(entity, def->animationIndex, 0, 1);
+        Anim_StartIndexed(entity, def->animationIndex, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         if (def->flags & 1)
             entity->objMode = 1;
     }
@@ -339,20 +340,14 @@ void RoomDecorationCreate(struct Entity *entity)
     }
     else
     {
-        u16 *pos;
-        struct BgLayerState *bg;
-
         entity->scrollWithBg = 0;
-        pos = &entity->posX.split.pixel;
-        bg = &gEwramData->bgInfo[1];
-        *pos += bg->xPos.split.pixel;
-        pos += 2;
-        *pos += bg->yPos.split.pixel;
+        entity->posX.split.pixel = ScreenToRoomX(&entity->posX.split.pixel);
+        entity->posY.split.pixel = ScreenToRoomY(&entity->posY.split.pixel);
     }
 }
 
 /**
- * @brief 514D8 | Variant with spawnParam1 == 1 scrolls with background 3
+ * @brief Variant with spawnParam1 == 1 scrolls with background 3
  * instead of background 1; set drawFunc RoomDecorationVariant2_Draw on the
  * first frame.
  */
@@ -381,7 +376,7 @@ void RoomDecorationVariant2_Update(struct Entity *entity)
 }
 
 /**
- * @brief 5153C | Draw frames 0..3 (0 and 1 only while not above the
+ * @brief Draw frames 0..3 (0 and 1 only while not above the
  * screen), toggling the OBJ mode bit every frame.
  */
 void RoomDecorationVariant2_Draw(struct Entity *entity)
@@ -400,7 +395,7 @@ void RoomDecorationVariant2_Draw(struct Entity *entity)
 }
 
 /**
- * @brief 5158C | Object 0x12 update: (only near the screen for flag 8) run
+ * @brief Object 0x12 update: (only near the screen for flag 8) run
  * the variant's update or the plain animation.
  */
 void RoomDecorationUpdate(struct Entity *entity)
@@ -453,7 +448,7 @@ void WreckingBallSegment_Update(struct Entity *entity)
             EntityDelete(entity);
             return;
         }
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->spriteLayer = 3;
         entity->state++;
@@ -479,9 +474,9 @@ void WreckingBallSegment_Update(struct Entity *entity)
 
 /* The mode-0 branch repeats the "+= 0x300" body instead of jumping to it. */
 
-#define PL (gEwramData->playerState.player)
-#define PX ((s16)PL->posX.split.pixel)
-#define EX ((s16)entity->posX.split.pixel)
+#define PLAYER_PIXEL_X ((s16)gEwramData->playerState.player->posX.split.pixel)
+#define ENTITY_PIXEL_X(entity) ((s16)(entity)->posX.split.pixel)
+
 static inline void ArmPlace(struct Entity *entity, struct WreckingBallArmView *p)
 {
     struct WreckingBallArmView *a2 = ARM(entity), *p2 = ARM(p);
@@ -516,7 +511,7 @@ void WreckingBallTip_Update(struct Entity *entity)
             EntityDelete(entity);
             break;
         }
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->spriteLayer = 3;
         Hit_Enable(entity, 8, 0, 0);
@@ -554,11 +549,12 @@ void WreckingBallTip_Update(struct Entity *entity)
             mode = 2;
         if (mode == 0)
         {
-            if (PX < EX)
+            if (PLAYER_PIXEL_X < ENTITY_PIXEL_X(entity))
                 other->velX.whole = Q16(0.5);
             other->accelX.whole += 0x300;
         }
-        else if ((mode == 1 && PX < EX && IsNotFlippedX(PL) == mode) || (mode == 2 && PX > EX && !IsNotFlippedX(PL)))
+        else if ((mode == 1 && PLAYER_PIXEL_X < ENTITY_PIXEL_X(entity) && IsNotFlippedX(gEwramData->playerState.player) == mode)
+            || (mode == 2 && PLAYER_PIXEL_X > ENTITY_PIXEL_X(entity) && !IsNotFlippedX(gEwramData->playerState.player)))
             other->accelX.whole += 0x300;
         else
             other->accelX.whole -= 0x60;

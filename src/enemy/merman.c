@@ -167,7 +167,7 @@ void EnemyMermanCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 4, 0, 1);
+    Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -202,7 +202,7 @@ void EnemyMermanCreate(struct Entity *entity)
             entity->ext.merman.swimMode = mode;
             entity->ext.merman.landSplashed = mode;
             entity->ext.merman.walkCount = mode;
-            Anim_StartIndexed(entity, 2, 0, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->flipX = Entity_IsTargetRight(entity);
             if (entity->flipX)
                 entity->velX.whole = Q16(0.5);
@@ -262,12 +262,12 @@ void Merman_UpdateMove(struct Entity *entity)
             if (RandomNumberGenerator() & 1)
             {
                 entity->ext.merman.swimMode = 0;
-                Anim_StartIndexed(entity, 4, 0, 1);
+                Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             }
             else
             {
                 entity->ext.merman.swimMode = 1;
-                Anim_StartIndexed(entity, 5, 0, 1);
+                Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->flipX = Entity_IsTargetRight(entity);
             }
             break;
@@ -332,7 +332,7 @@ void Merman_UpdateMove(struct Entity *entity)
                     entity->velY.whole = -Q16(5.25);
                     entity->accelY.whole = 0x2800;
                     entity->subState = MERMAN_MOVE_LEAP;
-                    Anim_StartIndexed(entity, 0, 0, 1);
+                    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                     entity->ext.merman.leapSplashed = random;
                     entity->ext.merman.swimMode = random;
                     entity->ext.merman.landSplashed = random;
@@ -383,7 +383,7 @@ void Merman_UpdateMove(struct Entity *entity)
                 entity->ext.merman.swimMode = 0;
                 entity->ext.merman.landSplashed = 0;
                 entity->ext.merman.walkCount = 0;
-                Anim_StartIndexed(entity, 2, 0, 1);
+                Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->flipX = Entity_IsTargetRight(entity);
                 if (entity->flipX)
                     entity->velX.whole = Q16(0.5);
@@ -416,7 +416,7 @@ void Merman_UpdateMove(struct Entity *entity)
                     entity->velY.whole = -Q16(3);
                     entity->accelY.whole = 0x1800;
                     entity->subState = MERMAN_MOVE_FALL_BACK;
-                    Anim_StartIndexed(entity, 0, 0, 1);
+                    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                     entity->ext.merman.leapSplashed = 0;
                     entity->ext.merman.landSplashed = 0;
                 }
@@ -497,7 +497,7 @@ static inline void RestartJump(struct Entity *entity)
     entity->ext.merman.leapSplashed = 0;
     entity->ext.merman.swimMode = 0;
     entity->ext.merman.landSplashed = 0;
-    Anim_StartIndexed(entity, 2, 0, 1);
+    Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     entity->flipX = Entity_IsTargetRight(entity);
     if (entity->flipX)
         entity->velX.whole = Q16(0.5);
@@ -515,7 +515,7 @@ static inline void RestartSwim(struct Entity *entity)
     entity->ext.merman.leapSplashed = 0;
     entity->ext.merman.swimMode = 0;
     entity->ext.merman.landSplashed = 0;
-    Anim_StartIndexed(entity, 2, 0, 1);
+    Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     entity->flipX = Entity_IsTargetRight(entity);
     if (entity->flipX)
         entity->velX.whole = Q16(0.5);
@@ -539,7 +539,7 @@ void Merman_UpdateAttack(struct Entity *entity)
     switch (entity->subState)
     {
     case MERMAN_ATTACK_START:
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         break;
     case MERMAN_ATTACK_WIND_UP:
@@ -576,7 +576,7 @@ void Merman_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         PlaySong(SE_ENEMY_DEATH);
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->palette = entity->basePalette;
         entity->timer = 40;
         entity->state = MERMAN_STATE_DEATH;
@@ -621,7 +621,7 @@ void Merman_SpawnShot(struct Entity *parent)
 }
 
 /**
- * @brief 7171C | Activate box slot 0xA with MermanShot_DamagePlayerOnContact /
+ * @brief Activate box slot 0xA with MermanShot_DamagePlayerOnContact /
  * MermanShot_OnHit and set both boxes to HITBOX(-8, -4, 16, 8); clear HIT_NO_ATTACK and HIT_NO_DAMAGE.
  */
 void MermanShot_EnableHitBoxes(struct Entity *entity)
@@ -665,7 +665,7 @@ void MermanShot_Update(struct Entity *entity)
 }
 
 /**
- * @brief 717E0 | Give projectile Merman's graphics (palette row of entity),
+ * @brief Give projectile Merman's graphics (palette row of entity),
  * animation 6; 0 when no graphics slot is free.
  */
 u8 MermanShot_LoadGraphics(struct Entity *entity, struct Entity *projectile)
@@ -675,14 +675,14 @@ u8 MermanShot_LoadGraphics(struct Entity *entity, struct Entity *projectile)
     if (gfx < 0)
         return 0;
     Sprite_Attach(projectile, sMermanSpriteSheet, gfx, entity->basePalette);
-    Anim_StartIndexed(projectile, 6, 0, 1);
+    Anim_StartIndexed(projectile, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(projectile);
     projectile->drawFunc = Sprite_DrawEntity;
     return 1;
 }
 
 /**
- * @brief 71830 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1), then
+ * @brief Contact: Player_ApplyContactDamage(attack, 2, 0, 1), then
  * MERMAN_SHOT_STATE_BURST with a 0x28 frame timer.
  */
 void MermanShot_DamagePlayerOnContact(struct Entity *entity)
@@ -702,7 +702,7 @@ void MermanShot_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 71870 | Hit: hit effect, then MERMAN_SHOT_STATE_BURST with a 0x28 frame timer.
+ * @brief Hit: hit effect, then MERMAN_SHOT_STATE_BURST with a 0x28 frame timer.
  */
 void MermanShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
@@ -713,7 +713,7 @@ void MermanShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 7188C | Load the graphics of Merman; 0 when no slot is free.
+ * @brief Load the graphics of Merman; 0 when no slot is free.
  */
 u8 Merman_LoadGraphics(struct Entity *entity)
 {
@@ -728,7 +728,7 @@ u8 Merman_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 718D8 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void Enemy_DamagePlayerOnContact(struct Entity *entity)

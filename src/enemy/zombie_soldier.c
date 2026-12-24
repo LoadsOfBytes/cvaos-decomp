@@ -58,7 +58,7 @@ enum {
 };
 
 /**
- * @brief 926F8 | Zombie Soldier update: skipped by Enemy_PreUpdate; ZOMBIE_SOLDIER_STATE_WALK /
+ * @brief Zombie Soldier update: skipped by Enemy_PreUpdate; ZOMBIE_SOLDIER_STATE_WALK /
  * _ATTACK (ZombieSoldier_UpdateWalk / ZombieSoldier_UpdateAttack), _DEATH: on frame
  * 0x28 two random body parts ZombieSoldier_SpawnPiece (frames 0x13 / 0x14, velX
  * away from the facing), 3 animation only. The 0x30-byte stack buffer is unused
@@ -108,7 +108,7 @@ void EnemyZombieSoldierUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 92868 | Same as EnemySkeletonKnightCreate.
+ * @brief Same as EnemySkeletonKnightCreate.
  */
 void EnemyZombieSoldierCreate(struct Entity *entity)
 {
@@ -117,7 +117,7 @@ void EnemyZombieSoldierCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -135,7 +135,7 @@ void EnemyZombieSoldierCreate(struct Entity *entity)
 }
 
 /**
- * @brief 928FC | Zombie Soldier ZOMBIE_SOLDIER_STATE_WALK (walk): while on the ground
+ * @brief Zombie Soldier ZOMBIE_SOLDIER_STATE_WALK (walk): while on the ground
  * (animStep 1 / 5, animTimer clear) it faces the player and, with the player
  * in an 80x70 area in front, attacks with 1/2 chance (state ZOMBIE_SOLDIER_STATE_ATTACK, animation
  * 1), or with 1/4 chance when within 220x70 (state ZOMBIE_SOLDIER_STATE_ATTACK with ZOMBIE_SOLDIER_ATTACK_GRENADE_THROW,
@@ -154,7 +154,7 @@ void ZombieSoldier_UpdateWalk(struct Entity *entity)
         {
             entity->state = ZOMBIE_SOLDIER_STATE_ATTACK;
             entity->subState = 0;
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             return;
         }
         if ((RandomNumberGenerator() & 0x7F) <= 0x1F
@@ -162,7 +162,7 @@ void ZombieSoldier_UpdateWalk(struct Entity *entity)
         {
             entity->state = ZOMBIE_SOLDIER_STATE_ATTACK;
             entity->subState = ZOMBIE_SOLDIER_ATTACK_GRENADE_THROW;
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             return;
         }
         if (entity->flipX)
@@ -196,7 +196,7 @@ void ZombieSoldier_UpdateAttack(struct Entity *entity)
             PlaySong(SE_SWING);
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = ZOMBIE_SOLDIER_STATE_WALK;
             entity->subState = 0;
             entity->velX.whole = 0;
@@ -229,7 +229,7 @@ void ZombieSoldier_UpdateAttack(struct Entity *entity)
     case ZOMBIE_SOLDIER_ATTACK_GRENADE_END:
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = ZOMBIE_SOLDIER_STATE_WALK;
             entity->subState = 0;
             entity->velX.whole = 0;
@@ -241,7 +241,7 @@ void ZombieSoldier_UpdateAttack(struct Entity *entity)
 }
 
 /**
- * @brief 92B38 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
+ * @brief Hit: flash (hitFlashTimer = 8), subtract the damage from the
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x70, animation 3,
  * set palette, timer 0x28, ZOMBIE_SOLDIER_STATE_DEATH). Same template as
  * WingedSkeleton_OnHit.
@@ -257,7 +257,7 @@ void ZombieSoldier_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         PlaySong(SE_ENEMY_DEATH_SOFT);
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = ZOMBIE_SOLDIER_STATE_DEATH;
@@ -302,7 +302,7 @@ void ZombieSoldier_ThrowGrenade(struct Entity *owner, s32 x, s32 y, s32 velX, s3
 }
 
 /**
- * @brief 92CCC | Falling spark bomb: ZOMBIE_SOLDIER_GRENADE_STATE_BOUNCE bounces with
+ * @brief Falling spark bomb: ZOMBIE_SOLDIER_GRENADE_STATE_BOUNCE bounces with
  * Entity_MoveWithPointCollision (velY / 3, ceiling -0x40000), reversing velY on
  * bit 2 (song 0x11B on the first bounce) and exploding (ZOMBIE_SOLDIER_GRENADE_STATE_BURST, song 0x76) on
  * the second bounce or on landing; deleted off screen. States 1/2 emit random
@@ -420,7 +420,7 @@ void ZombieSoldierGrenade_Update(struct Entity *entity)
 }
 
 /**
- * @brief 92FCC | Same as ZombieOfficer_SpawnPiece.
+ * @brief Same as ZombieOfficer_SpawnPiece.
  */
 void ZombieSoldier_SpawnPiece(struct Entity *entity, s32 x, s32 y, s32 vx, s32 vy, s32 frame)
 {
@@ -447,7 +447,7 @@ void ZombieSoldier_SpawnPiece(struct Entity *entity, s32 x, s32 y, s32 vx, s32 v
 }
 
 /**
- * @brief 93078 | Fall (max 0x80000); delete below y floorY.
+ * @brief Fall (max 0x80000); delete below y floorY.
  */
 void ZombieSoldierPiece_Update(struct Entity *entity)
 {
@@ -457,7 +457,7 @@ void ZombieSoldierPiece_Update(struct Entity *entity)
 }
 
 /**
- * @brief 93098 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1); from
+ * @brief Contact: Player_ApplyContactDamage(attack, 2, 0, 1); from
  * ZOMBIE_SOLDIER_GRENADE_STATE_BOUNCE go to ZOMBIE_SOLDIER_GRENADE_STATE_EXPLODE with sound 0x76.
  */
 void ZombieSoldierGrenade_DamagePlayerOnContact(struct Entity *entity)
@@ -480,7 +480,7 @@ void ZombieSoldierGrenade_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 930E0 | Hit: hit effect, sound 0x76, ZOMBIE_SOLDIER_GRENADE_STATE_EXPLODE.
+ * @brief Hit: hit effect, sound 0x76, ZOMBIE_SOLDIER_GRENADE_STATE_EXPLODE.
  */
 void ZombieSoldierGrenade_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
@@ -492,7 +492,7 @@ void ZombieSoldierGrenade_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 93100 | Load the graphics of Zombie Soldier; 0 when no slot is free.
+ * @brief Load the graphics of Zombie Soldier; 0 when no slot is free.
  */
 u8 ZombieSoldier_LoadGraphics(struct Entity *entity)
 {
@@ -507,7 +507,7 @@ u8 ZombieSoldier_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 9314C | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void ZombieSoldier_DamagePlayerOnContact(struct Entity *entity)

@@ -340,7 +340,7 @@ void Quezlcoatl_UpdatePreview(struct Entity *entity)
 }
 
 /**
- * @brief 7829C | Same as WingedSkeleton_OnHit.
+ * @brief Same as WingedSkeleton_OnHit.
  */
 void Quezlcoatl_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
@@ -436,7 +436,7 @@ void QuezlcoatlSegment_Update(struct Entity *entity)
 }
 
 /**
- * @brief 78544 | Activate box slot 8 with QuezlcoatlSegment_DamagePlayerOnContact and set both boxes to
+ * @brief Activate box slot 8 with QuezlcoatlSegment_DamagePlayerOnContact and set both boxes to
  * HITBOX(-4, -4, 8, 8);
  * clear HIT_NO_ATTACK, set HIT_NO_DAMAGE.
  */
@@ -493,7 +493,7 @@ void QuezlcoatlPiece_Update(struct Entity *entity)
 }
 
 /**
- * @brief 786B0 | Same as CrumblingPlatform_LoadGraphics.
+ * @brief Same as CrumblingPlatform_LoadGraphics.
  */
 u8 Quezlcoatl_LoadGraphics(struct Entity *entity)
 {
@@ -508,7 +508,7 @@ u8 Quezlcoatl_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 786FC | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void Quezlcoatl_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -516,7 +516,7 @@ void Quezlcoatl_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 78728 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void QuezlcoatlSegment_DamagePlayerOnContact(struct Entity *entity)
 {

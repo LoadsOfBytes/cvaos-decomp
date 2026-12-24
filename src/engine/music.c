@@ -503,7 +503,7 @@ enum {
 };
 
 /**
- * @brief 13FA0 | Handle game over game mode
+ * @brief Handle game over game mode
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */
@@ -660,7 +660,7 @@ enum {
 };
 
 /**
- * @brief 1430C | Handle credits game mode
+ * @brief Handle credits game mode
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */

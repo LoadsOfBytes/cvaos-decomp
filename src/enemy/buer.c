@@ -422,7 +422,7 @@ void BuerChargeEffect_Update(struct Entity *entity)
         entity->basePalette = 6;
         Sprite_Attach(entity, sBaelBuerSpriteSheet, gfx, 6);
         entity->drawFunc = Sprite_DrawEntity;
-        Anim_StartIndexed(entity, entity->ext.wheel.effectAnim, 0, 0);
+        Anim_StartIndexed(entity, entity->ext.wheel.effectAnim, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0x11;
         entity->scrollWithBg = 1;
         entity->state++;
@@ -601,7 +601,7 @@ void Buer_UpdateBestiaryPreview(struct Entity *entity)
 }
 
 /**
- * @brief CC4E4 | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
  * position.
  */
 void Buer_DamagePlayerOnContact(struct Entity *entity)

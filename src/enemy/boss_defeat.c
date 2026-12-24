@@ -59,7 +59,7 @@ void BossDefeatParticle_Update(struct Entity *entity)
         s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
         Sprite_Attach(entity, sDefeatParticleSpriteSheet, gfx, 8);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0x10;
         entity->objMode = 1;
@@ -313,7 +313,7 @@ void ChaosDefeatParticle_Update(struct Entity *entity)
         s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
         Sprite_Attach(entity, sDefeatParticleSpriteSheet, gfx, 8);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0x19;
         entity->objMode = 1;
@@ -424,7 +424,7 @@ void BossRecoveryPickupParticle_Update(struct Entity *entity)
     {
         s32 graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, 7);
-        Anim_Start(entity, (struct AnimScript *)sRecoveryPickupParticleAnimScript, 0, 0);
+        Anim_Start(entity, (struct AnimScript *)sRecoveryPickupParticleAnimScript, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 10;
         entity->scrollWithBg = 1;
@@ -547,7 +547,7 @@ void BossRecoveryPickup_Update(struct Entity *entity)
             s32 y;
             x += (s16)bg->xPos.split.pixel;
             y = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
-            if (Collision_GetPushUp(x, y + 57) && (gIwramData.collisionProbeFlags & 2))
+            if (Collision_GetPushUp(x, y + 57) && (gIwramData.collisionProbeFlags & COLLISION_TILE_SOLID))
             {
                 entity->accelY.whole = 0;
                 entity->ext.bossPickup.landed = 1;

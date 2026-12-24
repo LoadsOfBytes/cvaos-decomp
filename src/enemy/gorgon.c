@@ -129,7 +129,7 @@ void EnemyGorgonUpdate(struct Entity *entity)
     frame = initial;
     if (override)
     {
-        Anim_Start(entity, (struct AnimScript *)&animation, 0, 1);
+        Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         animation.frame = entity->ext.gorgon.forcedFrame;
         Anim_Update(entity);
     }
@@ -150,7 +150,7 @@ void EnemyGorgonCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 9;
@@ -369,7 +369,7 @@ void Gorgon_UpdateAttack(struct Entity *entity)
     switch (phase)
     {
     case GORGON_ATTACK_START:
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         break;
     case GORGON_ATTACK_OPEN_MOUTH:
@@ -509,7 +509,7 @@ void GorgonBreath_Update(struct Entity *entity)
         entity->ext.gorgon.forcedFrame = 26;
         HitBox_SetAttack(entity, &box);
     }
-    Anim_Start(entity, (struct AnimScript *)&animation, 0, 1);
+    Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     animation.frame = entity->ext.gorgon.forcedFrame;
     Anim_Update(entity);
     if (entity->timer++ > 39)
@@ -555,7 +555,7 @@ void Gorgon_SpawnDeathPieces(struct Entity *parent)
 }
 
 /**
- * @brief 899CC | Like ArachneBeam_DamagePlayerOnContact, but attributes = 0x100.
+ * @brief Like ArachneBeam_DamagePlayerOnContact, but attributes = 0x100.
  */
 void GorgonBreath_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -606,7 +606,7 @@ u8 Gorgon_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 89AB4 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void Gorgon_DamagePlayerOnContact(struct Entity *entity)
 {

@@ -145,7 +145,7 @@ void Werewolf_UpdateWalk(struct Entity *entity)
                 || Enemy_IsDamaged(entity))
             {
                 entity->subState = WEREWOLF_WALK_APPROACH;
-                Anim_StartIndexed(entity, 1, 0, 1);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             }
         }
         break;
@@ -174,14 +174,14 @@ void Werewolf_UpdateWalk(struct Entity *entity)
                     entity->subState = 0;
                     entity->velX.whole = 0;
                     entity->timer = 0;
-                    Anim_StartIndexed(entity, 0, 0, 1);
+                    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 }
             }
         }
         else
         {
             entity->subState = WEREWOLF_WALK_WAIT_FOR_TARGET;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     }
@@ -208,7 +208,7 @@ void Werewolf_UpdateAttack(struct Entity *entity)
         if (RandomNumberGenerator() & 1)
         {
             entity->subState = WEREWOLF_ATTACK_DASH_START;
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->animDone = 0;
             break;
         }
@@ -222,12 +222,12 @@ void Werewolf_UpdateAttack(struct Entity *entity)
                     (s16)(background->yPos.split.pixel + entity->posY.split.pixel)))
             {
                 entity->subState = WEREWOLF_ATTACK_SLAM_START;
-                Anim_StartIndexed(entity, 3, 0, 0);
+                Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             }
             else
             {
                 entity->subState = WEREWOLF_ATTACK_DASH_START;
-                Anim_StartIndexed(entity, 2, 0, 0);
+                Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             }
         }
         entity->animDone = 0;
@@ -250,7 +250,7 @@ void Werewolf_UpdateAttack(struct Entity *entity)
         if (entity->ext.werewolf.dashHit != 0)
         {
             entity->ext.werewolf.dashHit = 0;
-            Anim_StartIndexed(entity, 0, 0, 0);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->state = WEREWOLF_STATE_RECOIL;
             entity->subState = 0;
             break;
@@ -264,7 +264,7 @@ void Werewolf_UpdateAttack(struct Entity *entity)
             Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 0xA);
             entity->state = WEREWOLF_STATE_WALK;
             entity->subState = WEREWOLF_WALK_APPROACH;
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             break;
         }
         if (entity->animStep > 2)
@@ -331,7 +331,7 @@ void Werewolf_UpdateAttack(struct Entity *entity)
         entity->velY.whole = Q16(2);
         entity->accelY.whole = 0x2800;
         Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 0xA);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Entity_UpdateBoxes(entity);
         entity->timer = 0;
         entity->subState++;
@@ -339,7 +339,7 @@ void Werewolf_UpdateAttack(struct Entity *entity)
     case WEREWOLF_ATTACK_RECOVER:
         if (++entity->timer > 0x2C)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = WEREWOLF_STATE_WALK;
             entity->subState = WEREWOLF_WALK_APPROACH;
             entity->timer = 0;
@@ -373,7 +373,7 @@ void Werewolf_UpdateRecoil(struct Entity *entity)
             entity->velX.whole = 0;
             entity->state = WEREWOLF_STATE_WALK;
             entity->subState = WEREWOLF_WALK_APPROACH;
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     }
@@ -420,7 +420,7 @@ void Werewolf_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hitData
     {
         Enemy_DropRewards(entity);
         PlaySong(SE_ENEMY_DEATH);
-        Anim_StartIndexed(entity, 4, 0, 0);
+        Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = WEREWOLF_STATE_DEATH;
@@ -429,7 +429,7 @@ void Werewolf_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hitData
     else if (entity->state == WEREWOLF_STATE_ATTACK && (entity->subState == WEREWOLF_ATTACK_DASH_START || entity->subState == WEREWOLF_ATTACK_DASH)
         && (hit->type == 3 || hit->type == 4))
     {
-        Anim_StartIndexed(entity, 4, 0, 1);
+        Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state = WEREWOLF_STATE_RECOIL;
         entity->subState = 0;
     }
@@ -463,7 +463,7 @@ void Werewolf_SpawnShockwave(struct Entity *entity, s32 offsetX)
 }
 
 /**
- * @brief 6F678 | Effect: WEREWOLF_SHOCKWAVE_STATE_INIT / _INIT_2 go to _ACTIVE; WEREWOLF_SHOCKWAVE_STATE_ACTIVE runs Hit_CheckWithPlayer
+ * @brief Effect: WEREWOLF_SHOCKWAVE_STATE_INIT / _INIT_2 go to _ACTIVE; WEREWOLF_SHOCKWAVE_STATE_ACTIVE runs Hit_CheckWithPlayer
  * while animStep is 1..5 and animates until the end (WEREWOLF_SHOCKWAVE_STATE_DELETE); WEREWOLF_SHOCKWAVE_STATE_DELETE sets
  * deleteRequested.
  */
@@ -490,7 +490,7 @@ void WerewolfShockwave_Update(struct Entity *entity)
 }
 
 /**
- * @brief 6F6D4 | Take the common effect graphics (palette 7, animation 0xA);
+ * @brief Take the common effect graphics (palette 7, animation 0xA);
  * 0 when they are not loaded.
  */
 u8 WerewolfShockwave_LoadGraphics(struct Entity *entity)
@@ -500,14 +500,14 @@ u8 WerewolfShockwave_LoadGraphics(struct Entity *entity)
     if (gfx < 0)
         return 0;
     Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-    Anim_StartIndexed(entity, 0xA, 0, 0);
+    Anim_StartIndexed(entity, 0xA, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(entity);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
 }
 
 /**
- * @brief 6F71C | Box slot 8 with WerewolfShockwave_DamagePlayerOnContact and
+ * @brief Box slot 8 with WerewolfShockwave_DamagePlayerOnContact and
  * the box 0x1810E8F8 (x -8, y -24, w 16, h 24 - not a ROM address); clear
  * HIT_NO_ATTACK, set HIT_NO_DAMAGE.
  */
@@ -520,7 +520,7 @@ void WerewolfShockwave_EnableHitBoxes(struct Entity *entity)
 }
 
 /**
- * @brief 6F750 | Player_ApplyContactDamage with (attack, 2, 0, 3) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 2, 0, 3) at the entity
  * position, then Player_SetKnockbackVelocity with (+-2 px by the facing, -5
  * px).
  */
@@ -543,7 +543,7 @@ void WerewolfShockwave_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 6F7A4 | Werewolf create: load the graphics (delete the enemy
+ * @brief Werewolf create: load the graphics (delete the enemy
  * when that fails), start the animation and set up the hit boxes; state WEREWOLF_STATE_ANIM_ONLY
  * instead when bestiaryPreview is set.
  */
@@ -554,7 +554,7 @@ void EnemyWerewolfCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -569,7 +569,7 @@ void EnemyWerewolfCreate(struct Entity *entity)
 }
 
 /**
- * @brief 6F818 | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 Werewolf_LoadGraphics(struct Entity *entity)
 {

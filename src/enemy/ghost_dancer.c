@@ -93,7 +93,7 @@ u8 GhostDancer_LoadGraphics(struct Entity *entity)
         EntityDelete(entity);
         return 0;
     }
-    if (!Anim_StartIndexed(entity, 0, 0, 1))
+    if (!Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP))
     {
         EntityDelete(entity);
         return 0;
@@ -197,7 +197,7 @@ void GhostDancer_UpdateUnusedState(struct Entity *entity)
         if (!entity->flipX)
             entity->velX.whole = -entity->velX.whole;
         entity->velX.whole = -entity->velX.whole;
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
         break;
     case GHOST_DANCER_UNUSED_MOVE:
@@ -208,14 +208,14 @@ void GhostDancer_UpdateUnusedState(struct Entity *entity)
             u32 frame = entity->animScriptIndex;
             animation = &entity->animScriptIndex;
             if (frame != 1)
-                Anim_StartIndexed(entity, 1, 0, 1);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         else
         {
             u32 frame = entity->animScriptIndex;
             animation = &entity->animScriptIndex;
             if (frame != 0)
-                Anim_StartIndexed(entity, 0, 0, 1);
+                Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         if (Entity_GetTargetDistanceY(entity) < 0 && Entity_GetTargetDistanceY(entity) > -160 && HorizontalDistance(entity) <= 95)
         {
@@ -225,7 +225,7 @@ void GhostDancer_UpdateUnusedState(struct Entity *entity)
         }
         if (!(RandomNumberGenerator() & 127) && *animation == 0)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState++;
         }
         break;
@@ -233,7 +233,7 @@ void GhostDancer_UpdateUnusedState(struct Entity *entity)
     case GHOST_DANCER_UNUSED_TURN:
         if (entity->animScriptIndex == 1 && entity->animStep == 0 && entity->animTimer == 0)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState--;
         }
         break;
@@ -253,7 +253,7 @@ void GhostDancer_UpdateMovement(struct Entity *entity)
     switch (state)
     {
     case STEP_START:
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->velX.whole = state;
         entity->velY.whole = state;
         if (Entity_GetTargetDistanceX(entity) > 0)
@@ -275,7 +275,7 @@ void GhostDancer_UpdateMovement(struct Entity *entity)
         if (!entity->ext.ghostDancer.phase)
             entity->ext.ghostDancer.cycles++;
         if (!entity->velX.whole)
-            Anim_StartIndexed(entity, (u16)(1 - entity->animScriptIndex), 0, 1);
+            Anim_StartIndexed(entity, (u16)(1 - entity->animScriptIndex), ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
 
         phase = entity->ext.ghostDancer.phase;
         period = 0x8000;
@@ -302,7 +302,7 @@ void GhostDancer_UpdateDeath(struct Entity *entity)
     switch (entity->subState)
     {
     case STEP_START:
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->objMode = 1;
         entity->state = GHOST_DANCER_STATE_DEATH;
@@ -351,7 +351,7 @@ void GhostDancer_UpdateBestiaryPreview(struct Entity *entity)
     switch (entity->subState)
     {
     case STEP_START:
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
     case STEP_RUN:
         Anim_Update(entity);

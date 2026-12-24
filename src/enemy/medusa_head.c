@@ -41,7 +41,7 @@ enum {
 };
 
 /**
- * @brief 93714 | Medusa Head update: a head (MEDUSA_HEAD_STATE_FLY / _IDLE, MedusaHead_UpdateFly
+ * @brief Medusa Head update: a head (MEDUSA_HEAD_STATE_FLY / _IDLE, MedusaHead_UpdateFly
  * / MedusaHead_UpdateIdle) dies off screen (state MEDUSA_HEAD_STATE_FRAGMENT_DEATH) and then decrements the
  * head count of its spawner (spawner, ENEMY_ID_MEDUSA_HEAD); the spawner (MEDUSA_HEAD_STATE_SPAWNER)
  * stays at x 120 and with 1/32 chance creates a head below the limit
@@ -128,7 +128,7 @@ void EnemyMedusaHeadUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 938E8 | Medusa Head create: deleted when MedusaHead_LoadGraphics fails;
+ * @brief Medusa Head create: deleted when MedusaHead_LoadGraphics fails;
  * frozen time gives state MEDUSA_HEAD_STATE_ANIM_ONLY; otherwise palette 3, box slot 8 (MedusaHead_DamagePlayerOnContact
  * / MedusaHead_OnHit) with box 0x0A0AFBFB; with MEDUSA_HEAD_SPAWNER it is the hidden
  * spawner (MEDUSA_HEAD_STATE_SPAWNER, boxes off), else state MEDUSA_HEAD_STATE_FLY facing Entity_IsTargetRight with velX
@@ -145,7 +145,7 @@ void EnemyMedusaHeadCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -205,17 +205,17 @@ void MedusaHead_UpdateFly(struct Entity *entity)
         if (entity->animScriptIndex == 2)
         {
             if (!(RandomNumberGenerator() & 1))
-                Anim_StartIndexed(entity, 1, 0, 1);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             else
-                Anim_StartIndexed(entity, 0, 0, 1);
+                Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
     }
     else if (entity->animScriptIndex != 2)
-        Anim_StartIndexed(entity, 2, 0, 1);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
 }
 
 /**
- * @brief 93AE0 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
+ * @brief Hit: flash (hitFlashTimer = 8), subtract the damage from the
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x72, animation 3,
  * set palette, timer 0x28, state MEDUSA_HEAD_STATE_FRAGMENT_DEATH). Same template as
  * WingedSkeleton_OnHit.
@@ -231,7 +231,7 @@ void MedusaHead_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         PlaySong(0x72);
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = MEDUSA_HEAD_STATE_FRAGMENT_DEATH;
@@ -240,7 +240,7 @@ void MedusaHead_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 93B68 | Load the graphics (sMedusaHeadGfx), palette 0 / 1 of
+ * @brief Load the graphics (sMedusaHeadGfx), palette 0 / 1 of
  * sMedusaHeadPalette by MEDUSA_HEAD_PETRIFIES and animation set sMedusaHeadSpriteSheet;
  * returns 0 when ObjGfx_LoadResource fails.
  */
@@ -261,20 +261,20 @@ s32 MedusaHead_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 93BCC | Sub-state 0: start the animation (Anim_StartIndexed with
+ * @brief Sub-state 0: start the animation (Anim_StartIndexed with
  * 0, 0, 0) and advance the sub-state.
  */
 void MedusaHead_UpdateIdle(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
     }
 }
 
 /**
- * @brief 93BF0 | Player_ApplyContactDamage with (attack, ATTACK_ATTR_PETRIFY
+ * @brief Player_ApplyContactDamage with (attack, ATTACK_ATTR_PETRIFY
  * when MEDUSA_HEAD_PETRIFIES is set else 0, 0, 1) at the entity position.
  */
 void MedusaHead_DamagePlayerOnContact(struct Entity *entity)

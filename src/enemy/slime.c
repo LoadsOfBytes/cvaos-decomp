@@ -370,13 +370,13 @@ void Slime_UpdateCrawl(struct Entity *entity)
     if (entity->ext.slime.flags & SLIME_FLAG_HIT)
     {
         entity->ext.slime.flags = (entity->ext.slime.flags & ~SLIME_FLAG_HIT) | SLIME_FLAG_HURT_ANIM;
-        Anim_StartIndexed(entity, 4, 0, 0);
+        Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Slime_SpawnParticles(entity, 4, 0, -0x18000);
     }
     if ((entity->ext.slime.flags & SLIME_FLAG_HURT_ANIM) && (entity->animFlags & ANIM_FLAG_FINISHED))
     {
         entity->ext.slime.flags &= ~SLIME_FLAG_HURT_ANIM;
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     }
     switch (entity->subState)
     {
@@ -547,13 +547,13 @@ void Slime_UpdateDetach(struct Entity *entity)
     switch (entity->subState)
     {
     case SLIME_DETACH_START:
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = SLIME_DETACH_PEEL_OFF;
         /* fall through */
     case SLIME_DETACH_PEEL_OFF:
         if (!(entity->animFlags & ANIM_FLAG_FINISHED))
             break;
-        Anim_StartIndexed(entity, 2, 0, 1);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->ext.slime.flags |= SLIME_FLAG_FALLING;
         switch (entity->stage)
         {
@@ -612,13 +612,13 @@ void Slime_UpdateDetach(struct Entity *entity)
         entity->ext.slime.angle = sSlimeSurfaceTurnTargets[entity->stage];
         entity->ext.slime.flags &= ~SLIME_FLAG_FALLING;
         Slime_UpdateSurfaceSupport(entity, 0x4000);
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = SLIME_DETACH_RECOVER;
         /* fall through */
     case SLIME_DETACH_RECOVER:
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = SLIME_STATE_CRAWL;
             entity->subState = 0;
             entity->ext.slime.turnCooldown = 0;
@@ -646,7 +646,7 @@ s32 Slime_UpdateDeath(struct Entity *entity)
     {
     case SLIME_DEATH_START:
         PlaySong(SE_ENEMY_DEATH_SOFT);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         if (entity->ext.slime.flags & SLIME_FLAG_FALLING)
         {
             entity->accelY.whole = Q16(0.125);
@@ -720,7 +720,7 @@ void EnemySlimeCreate(struct Entity *entity)
     entity->ext.slime.scaleY = 0x10000;
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 0x11;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -785,7 +785,7 @@ void EnemySlimeUpdate(struct Entity *entity)
 }
 
 /**
- * @brief C13DC | Player_ApplyContactDamage with (attack, 0x40, 0, 0) at the
+ * @brief Player_ApplyContactDamage with (attack, 0x40, 0, 0) at the
  * entity position.
  */
 void Slime_DamagePlayerOnContact(struct Entity *entity)

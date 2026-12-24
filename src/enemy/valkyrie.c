@@ -54,7 +54,7 @@ enum {
 };
 
 /**
- * @brief 6E714 | Valkyrie create: load the graphics (delete the
+ * @brief Valkyrie create: load the graphics (delete the
  * enemy when that fails), start the animation and set up the hit boxes
  * (Hit_EnableContact when a box record has a value > 1 at offset 4, else
  * Hit_Enable), layer 3; state VALKYRIE_STATE_ANIM_ONLY instead when bestiaryPreview is set.
@@ -66,7 +66,7 @@ void EnemyValkyrieCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -140,7 +140,7 @@ void Valkyrie_UpdateAttack(struct Entity *entity)
     switch (entity->subState)
     {
     case VALKYRIE_ATTACK_START:
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         entity->accelX.whole = 0;
         entity->accelY.whole = 0;
@@ -190,7 +190,7 @@ void Valkyrie_UpdateAttack(struct Entity *entity)
         if (entity->animDone)
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->ext.valkyrie.attackFrame = 0;
         }
         break;
@@ -295,7 +295,7 @@ void Valkyrie_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hitData
     {
         Enemy_DropRewards(entity);
         PlaySong(0x1CD);
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = VALKYRIE_STATE_DEATH;
@@ -305,7 +305,7 @@ void Valkyrie_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hitData
     else if (entity->enemyId == ENEMY_ID_VALKYRIE
         && (hit->type == 3 || hit->type == 4) && entity->state == VALKYRIE_STATE_ATTACK)
     {
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state = VALKYRIE_STATE_RECOIL;
         entity->subState = 0;
     }

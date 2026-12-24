@@ -78,7 +78,7 @@ void EnemyRipperCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -101,7 +101,7 @@ void EnemyRipperCreate(struct Entity *entity)
 }
 
 /**
- * @brief C2558 | Same as EnemyFleamanUpdate.
+ * @brief Same as EnemyFleamanUpdate.
  */
 void EnemyRipperUpdate(struct Entity *entity)
 {
@@ -112,7 +112,7 @@ void EnemyRipperUpdate(struct Entity *entity)
         switch (entity->subState)
         {
         case STEP_START:
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState++;
         case STEP_RUN:
             Anim_Update(entity);
@@ -166,7 +166,7 @@ void Ripper_UpdateMovement(struct Entity *entity)
     {
     case RIPPER_MOVEMENT_START:
         entity->spriteLayer = 0x14;
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->ext.ripper.anim = 0;
         entity->velX.whole = Q16(0.5);
         if (!entity->flipX)
@@ -185,7 +185,7 @@ void Ripper_UpdateMovement(struct Entity *entity)
     case RIPPER_MOVEMENT_FALL:
         if (entity->ext.ripper.anim != 3)
         {
-            Anim_StartIndexed(entity, 3, 0, 1);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->ext.ripper.anim = 3;
             entity->animTimer = 0;
             entity->animStep = 3;
@@ -208,7 +208,7 @@ void Ripper_UpdateMovement(struct Entity *entity)
         if (++entity->timer > 0xF)
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->ext.ripper.anim = 0;
         }
         break;
@@ -227,14 +227,14 @@ void Ripper_UpdateMovement(struct Entity *entity)
             entity->velX.whole = 0xD000;
             entity->velY.whole = -Q16(3);
             entity->accelY.whole = Q16(0.625);
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             st = 6;
             break;
         case 3:
             entity->velX.whole = Q16(1.625);
             entity->velY.whole = -Q16(3);
             entity->accelY.whole = 0x2800;
-            Anim_StartIndexed(entity, 3, 0, 1);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->ext.ripper.anim = 3;
             entity->animFlags |= ANIM_FLAG_PAUSED;
             st = 5;
@@ -243,7 +243,7 @@ void Ripper_UpdateMovement(struct Entity *entity)
             entity->velX.whole = 0xD000;
             entity->velY.whole = -Q16(3);
             entity->accelY.whole = 0x1400;
-            Anim_StartIndexed(entity, 3, 0, 1);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->ext.ripper.anim = 3;
             entity->animFlags |= ANIM_FLAG_PAUSED;
             st = 5;
@@ -295,7 +295,7 @@ void Ripper_UpdateMovement(struct Entity *entity)
             {
                 if (entity->animStep == 3 && entity->animTimer == 0)
                 {
-                    Anim_StartIndexed(entity, 3, 0, 1);
+                    Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                     entity->ext.ripper.anim = 3;
                 }
                 if (entity->animStep == 2 && entity->animTimer == 0 && entity->ext.ripper.thrown != 0)
@@ -309,7 +309,7 @@ void Ripper_UpdateMovement(struct Entity *entity)
                 && entity->ext.ripper.thrown == 0)
             {
                 entity->ext.ripper.thrown = 1;
-                Anim_StartIndexed(entity, 1, 0, 0);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->ext.ripper.anim = 1;
             }
         }
@@ -357,7 +357,7 @@ void Ripper_UpdateDeath(struct Entity *entity)
     case RIPPER_DEATH_START:
         PlaySong(0x72);
         Enemy_DropRewards(entity);
-        Anim_StartIndexed(entity, 2, 0, 1);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->ext.ripper.anim = 2;
         entity->palette = entity->basePalette;
         entity->timer = 0x32;

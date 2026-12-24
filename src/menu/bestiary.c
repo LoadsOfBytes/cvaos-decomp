@@ -49,7 +49,7 @@ enum {
 };
 
 /**
- * @brief 4C8A4 | Move the cursor of a two-column list with ten visible
+ * @brief Move the cursor of a two-column list with ten visible
  * rows: left/right toggles the column, up/down move by a row and scroll
  * the window (top) by two entries.
  *
@@ -112,7 +112,7 @@ enum {
 };
 
 /**
- * @brief 4C968 | Update of the bestiary detail screen for entity: state 0 loads
+ * @brief Update of the bestiary detail screen for entity: state 0 loads
  * the language dependent graphics, clears the map, draws the header rows and
  * sets mode 3; then every frame BestiaryMenu_ReleaseResources, the object
  * preview (BestiaryMenu_SpawnEnemyPreview) and the list
@@ -159,7 +159,7 @@ void BestiaryMenu_UpdateDetailScreen(struct Entity *entity)
 }
 
 /**
- * @brief 4CA18 | Spawn the object of template cursor (of menu) at
+ * @brief Spawn the object of template cursor (of menu) at
  * (0x40, 0x58) plus the template offset: reset the cursor entityData[18],
  * allocate an entity with EntityUpdateNothing, copy hp, updateFunc and
  * the template index, then call the template's createFunc. Non-void in
@@ -278,7 +278,7 @@ void BestiaryMenu_UpdateDetail(struct Entity *page)
 }
 
 /**
- * @brief 4CC14 | Release the menu slots (BestiaryMenu_ReleaseResources), clear
+ * @brief Release the menu slots (BestiaryMenu_ReleaseResources), clear
  * bestiaryPreview and the page cursor, then copy sharedObjPaletteSources[0..3]
  * and sharedObjPaletteVariants[0..3] back from the backup at
  * sharedScratchBuffer[0x18] / [0x2C] (2-byte source stride). The copies are
@@ -303,7 +303,7 @@ void BestiaryMenu_Close(struct Entity *page)
 }
 
 /**
- * @brief 4CCC8 | Release the four palette slots
+ * @brief Release the four palette slots
  * sharedObjPaletteSources/sharedObjPaletteVariants, the graphics slots 9..23
  * (ObjAffine_Free) and ObjAffine_ResetAll, delete and clear the 16 entities
  * entityData[208..223] (spriteSlot = 0xFF), then PaletteAnim_Stop(10..13).
@@ -542,7 +542,7 @@ void BestiaryMenu_PrintDrops(struct Entity *menu)
 }
 
 /**
- * @brief 4D0D0 | Draw the title row of the bestiary detail view: enemy name
+ * @brief Draw the title row of the bestiary detail view: enemy name
  * centred at x = 0xB0 and, in soul mode, the soul kind icon.
  * Note: total is used uninitialised when the entry has no soul, as in
  * the original.

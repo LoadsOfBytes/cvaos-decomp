@@ -387,7 +387,7 @@ void Link_ExchangePlayerState(void)
 }
 
 /**
- * @brief 340F0 | To document
+ * @brief To document
  * 
  * @param entity To document
  * @param box To document
@@ -934,7 +934,7 @@ void JuliusHolyWaterFlame_Update(struct Entity *entity)
     case OBJ_STATE_INIT:
         gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource(sJuliusGfx, 0x10000);
         Sprite_Attach(entity, sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 3);
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->ext.subweapon.walkSpeed = 0x12000;
@@ -1244,7 +1244,7 @@ void JuliusGrandCross_Update(struct Entity *entity)
 
         gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource(sJuliusGfx, 0x10000);
         Sprite_Attach(entity, sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 3);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xF;
         Hit_SetTimerOverride(1, 0xF);
@@ -1279,7 +1279,7 @@ void JuliusGrandCross_Update(struct Entity *entity)
         }
         else
         {
-            Anim_StartIndexed(entity, 1U, 0U, 1U);
+            Anim_StartIndexed(entity, 1U, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->timer = 0x60;
             entity->state = JULIUS_GRAND_CROSS_STATE_GROW;
         }

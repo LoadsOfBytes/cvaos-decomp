@@ -37,7 +37,7 @@ static u32 sSoundModeFreqTable[] = {
 };
 
 /**
- * @brief D73B8 | Start song
+ * @brief Start song
  * 
  * @param song Song
  */
@@ -67,7 +67,7 @@ void StartSong(u16 song)
 }
 
 /**
- * @brief D744C | Execute the audio command
+ * @brief Execute the audio command
  * 
  * @param command Audio command
  */
@@ -199,7 +199,7 @@ void AudioCommand(u16 command)
 }
 
 /**
- * @brief D773C | Set volume
+ * @brief Set volume
  * 
  * @param player Music player
  * @param step Amount to change volume by
@@ -236,7 +236,7 @@ void MPlayVolumeSet(u16 player, u16 step, u16 volume)
 }
 
 /**
- * @brief D77B0 | Update volume
+ * @brief Update volume
  * 
  */
 void MPlayVolumeUpdate(void)
@@ -308,7 +308,7 @@ void MPlayVolumeUpdate(void)
 }
 
 /**
- * @brief D7880 | Initialize the audio engine
+ * @brief Initialize the audio engine
  * 
  */
 void InitializeAudio(void)
@@ -339,7 +339,7 @@ void InitializeAudio(void)
 }
 
 /**
- * @brief D7900 | Process audio and volume during V-Blank
+ * @brief Process audio and volume during V-Blank
  * 
  */
 void AudioVSync(void)
@@ -349,7 +349,7 @@ void AudioVSync(void)
 }
 
 /**
- * @brief D7910 | Play song
+ * @brief Play song
  * 
  * @param song Song
  */
@@ -377,7 +377,7 @@ void PlaySong(u16 song)
 }
 
 /**
- * @brief D7984 | Reset the audio engine
+ * @brief Reset the audio engine
  * 
  */
 void ResetAudio(void)
@@ -396,7 +396,7 @@ void ResetAudio(void)
 }
 
 /**
- * @brief D79CC | (Unused) Get the updated music player volume
+ * @brief (Unused) Get the updated music player volume
  * 
  * @param player Music player
  * @return u16 Updated music volume

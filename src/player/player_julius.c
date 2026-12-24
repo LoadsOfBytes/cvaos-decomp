@@ -52,7 +52,7 @@ static inline void SetJuliusAnimF(struct Entity *entity, u8 anim, s32 flag)
 {
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
-        Anim_StartIndexed(entity, anim, 1, flag);
+        Anim_StartIndexed(entity, anim, ANIM_MODE_GFX_FRAME_0, flag);
         entity->ext.player.requestedAnim = 0xFF;
         FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
     }
@@ -100,14 +100,14 @@ static inline void PlayerCollision(struct Entity *entity)
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
     FLAGS(entity) &= ~(PLAYER_ACTION_HEAD_ABOVE_WATER | PLAYER_ACTION_SNAPPED_TO_FLOOR | PLAYER_ACTION_CEILING_ABOVE);
-    if (CeilingCorrection(X, Y - 0x21) != 0)
+    if (CeilingCorrection((s16)x, (s16)y - 0x21) != 0)
         FLAGS(entity) |= PLAYER_ACTION_CEILING_ABOVE;
     if (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_WALK_ON_WATER)
     {
-        if (Collision_IsPointSolid(X - PLAYER_PROBE_HALF_WIDTH, Y - 7) == 0 && Collision_IsPointSolid(X + PLAYER_PROBE_HALF_WIDTH, Y - 7) == 0)
+        if (Collision_IsPointSolid((s16)x - PLAYER_PROBE_HALF_WIDTH, (s16)y - 7) == 0 && Collision_IsPointSolid((s16)x + PLAYER_PROBE_HALF_WIDTH, (s16)y - 7) == 0)
             flag = 1;
     }
-    below = FloorProbe(X, Y + 1, 0);
+    below = FloorProbe((s16)x, (s16)y + 1, 0);
     c = below;
 
     object = gEwramData->playerState.solidObject;
@@ -121,7 +121,7 @@ static inline void PlayerCollision(struct Entity *entity)
 
             if (Player_GetSolidObjectFlags() & 1)
                 useObjects = 0;
-            dx = push(gEwramData->playerState.solidObject, x, Y + 1);
+            dx = push(gEwramData->playerState.solidObject, x, (s16)y + 1);
             if (dx != 0)
             {
                 entity->accelX.whole = 0;
@@ -147,7 +147,7 @@ static inline void PlayerCollision(struct Entity *entity)
     {
         for (i = 0; i < count; i++)
         {
-            s16 d = WallLeftCorrection(X - 8, Y + offsets[i + 1]);
+            s16 d = WallLeftCorrection((s16)x - 8, (s16)y + offsets[i + 1]);
 
             if (d != 0)
             {
@@ -173,7 +173,7 @@ static inline void PlayerCollision(struct Entity *entity)
     {
         for (i = 0; i < count; i++)
         {
-            s16 d = WallRightCorrection(X + 8, Y + offsets[i + 1]);
+            s16 d = WallRightCorrection((s16)x + 8, (s16)y + offsets[i + 1]);
 
             if (d != 0)
             {
@@ -196,14 +196,14 @@ static inline void PlayerCollision(struct Entity *entity)
         dir = 1;
     }
     x = GetEntityRoomXPositionInteger(entity);
-    if (CeilingCorrection(X - PLAYER_PROBE_HALF_WIDTH, Y - 0x14) != 0 || CeilingCorrection(X + PLAYER_PROBE_HALF_WIDTH, Y - 0x14) != 0)
+    if (CeilingCorrection((s16)x - PLAYER_PROBE_HALF_WIDTH, (s16)y - 0x14) != 0 || CeilingCorrection((s16)x + PLAYER_PROBE_HALF_WIDTH, (s16)y - 0x14) != 0)
         FLAGS(entity) |= PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_CEILING_ABOVE;
     else
         FLAGS(entity) &= ~PLAYER_ACTION_LOW_CEILING;
     if (TIMER(entity) != 0)
         TIMER(entity)--;
-    probe = SolidPair(X, Y - 0x19);
-    if (SolidPair(X, Y - 8))
+    probe = SolidPair((s16)x, (s16)y - 0x19);
+    if (SolidPair((s16)x, (s16)y - 8))
     {
         if (!(FLAGS(entity) & PLAYER_ACTION_TOUCHING_WATER))
         {
@@ -226,7 +226,7 @@ static inline void PlayerCollision(struct Entity *entity)
     if (probe != 0)
     {
         FLAGS(entity) = (FLAGS(entity) & ~(PLAYER_ACTION_AIR_JUMP_USED | PLAYER_ACTION_SWIMMING)) | PLAYER_ACTION_SUBMERGED | PLAYER_ACTION_SWIMMING;
-        if (Collision_IsPointSolid(X, Y - 0x1A) == 0)
+        if (Collision_IsPointSolid((s16)x, (s16)y - 0x1A) == 0)
             FLAGS(entity) |= PLAYER_ACTION_HEAD_ABOVE_WATER;
     }
     else
@@ -256,7 +256,7 @@ static inline void PlayerCollision(struct Entity *entity)
         probe = 0;
         for (i = 4; i != 0; i--)
         {
-            if (Collision_GetPushUpFiltered(X + probe, Y + 1, flag) != 0)
+            if (Collision_GetPushUpFiltered((s16)x + probe, (s16)y + 1, flag) != 0)
             {
                 if (StairKind(TILE_FLAGS) == 1)
                 {
@@ -271,7 +271,7 @@ static inline void PlayerCollision(struct Entity *entity)
     {
         if (entity->velY.whole <= 0)
         {
-            probe = FloorProbe(X, Y, flag);
+            probe = FloorProbe((s16)x, (s16)y, flag);
 
             if (IsSoftFloor() && probe != 0 && gIwramData.objectFloorContact == 0)
                 entity->posY.whole += probe << 16;
@@ -284,33 +284,33 @@ static inline void PlayerCollision(struct Entity *entity)
     dir = 0;
     FLAGS(entity) = (FLAGS(entity) & ~PLAYER_ACTION_ON_SLOPE) | PLAYER_ACTION_ON_DROP_THROUGH_FLOOR;
     entity->ext.player.slopeLevel = 0;
-    c = FloorProbe(X, Y + 1, flag);
+    c = FloorProbe((s16)x, (s16)y + 1, flag);
     UpdateFloorFlags(entity);
     if (c == 0)
         c = below;
     if (!useObjects)
     {
-        left = TileFloorProbe(X - PLAYER_PROBE_HALF_WIDTH, Y + 1, flag);
+        left = TileFloorProbe((s16)x - PLAYER_PROBE_HALF_WIDTH, (s16)y + 1, flag);
         UpdateFloorFlags(entity);
-        right = TileFloorProbe(X + PLAYER_PROBE_HALF_WIDTH, Y + 1, flag);
+        right = TileFloorProbe((s16)x + PLAYER_PROBE_HALF_WIDTH, (s16)y + 1, flag);
         UpdateFloorFlags(entity);
     }
     else
     {
-        left = FloorProbe(X - PLAYER_PROBE_HALF_WIDTH, Y + 1, flag);
+        left = FloorProbe((s16)x - PLAYER_PROBE_HALF_WIDTH, (s16)y + 1, flag);
         UpdateFloorFlags(entity);
-        right = FloorProbe(X + PLAYER_PROBE_HALF_WIDTH, Y + 1, flag);
+        right = FloorProbe((s16)x + PLAYER_PROBE_HALF_WIDTH, (s16)y + 1, flag);
         UpdateFloorFlags(entity);
     }
     flagsE = FLAGS(entity);
     if (flagsE & PLAYER_ACTION_SWIMMING)
     {
         FLAGS(entity) = flagsE | PLAYER_ACTION_AIRBORNE;
-        if (Collision_IsPointSolid(X, Y) != 0)
+        if (Collision_IsPointSolid((s16)x, (s16)y) != 0)
         {
             if (FLAGS(entity) & PLAYER_ACTION_HEAD_ABOVE_WATER)
                 return;
-            if (Collision_IsPointSolid(X, Y - 0x1E) != 0)
+            if (Collision_IsPointSolid((s16)x, (s16)y - 0x1E) != 0)
                 return;
         }
     }
@@ -328,7 +328,7 @@ static inline void PlayerCollision(struct Entity *entity)
     }
     if (!(FLAGS(entity) & PLAYER_ACTION_AIRBORNE))
     {
-        c = FloorProbe(X, Y + 7, flag);
+        c = FloorProbe((s16)x, (s16)y + 7, flag);
         if (dir == 0)
         {
             if (c != 0)
@@ -419,7 +419,7 @@ static inline void SetPlayerAnim(struct Entity *entity, s32 anim)
 {
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
-        Anim_StartIndexed(entity, anim, 1, 0);
+        Anim_StartIndexed(entity, anim, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
     }
@@ -458,7 +458,7 @@ static inline void SetPlayerAnim2(struct Entity *entity, s32 anim)
 {
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
-        Anim_StartIndexed(entity, anim, 1, 1);
+        Anim_StartIndexed(entity, anim, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
     }
@@ -544,7 +544,7 @@ void Julius_UpdateDiveAttack(struct Entity *entity)
 }
 
 /**
- * @brief 1F2C8 | Cast the equipped red soul on up + attack: switching soul
+ * @brief Cast the equipped red soul on up + attack: switching soul
  * frees the old graphics (redSoulGfx); checks MP, the soul limit and a free
  * slot, spawns the soul entity, pays MP and plays animation 0x17 (PLAYER_STATE_SKILL_CAST).
  */
@@ -591,7 +591,7 @@ void Soma_TryCastRedSoulUnused(struct Entity *entity)
     gEwramData->playerState.activeRedSoulEntities[slot] = child;
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0x17)
     {
-        Anim_StartIndexed(entity, 0x17, 1, 0);
+        Anim_StartIndexed(entity, 0x17, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
     }
@@ -805,7 +805,7 @@ void Julius_StartDeath(struct Entity *entity)
     gEwramData->gameState.subModeStep = 0;
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0xC)
     {
-        Anim_StartIndexed(entity, 0xC, 1, 0);
+        Anim_StartIndexed(entity, 0xC, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
     }
@@ -870,7 +870,7 @@ void Julius_UpdateKnockbackFromImpulse(struct Entity *entity)
     entity->ext.player.actionFlags &= ~(PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BACKDASHING);
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0xC)
     {
-        Anim_StartIndexed(entity, 0xC, 1, 0);
+        Anim_StartIndexed(entity, 0xC, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
     }
@@ -910,7 +910,7 @@ void Julius_TryStartAbilityDash(struct Entity *entity)
         entity->ext.player.requestedAnim = 0xFF;
         if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 3)
         {
-            Anim_StartIndexed(entity, 3, 1, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
             entity->ext.player.requestedAnim = 0xFF;
             entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
         }
@@ -1093,7 +1093,7 @@ void Julius_Update(struct Entity *entity)
     entity->posY.whole += entity->velY.whole;
     count = 2;
     PLAYER_CONVEYOR_VELOCITY(entity) = 0;
-    if (entity->ext.player.floorKind == 0xFF)
+    if (entity->ext.player.floorKind == FLOOR_KIND_NONE)
     {
         x = GetEntityRoomXPositionInteger(entity);
         y = GetEntityRoomYPositionInteger(entity) - 4;
@@ -1104,32 +1104,32 @@ void Julius_Update(struct Entity *entity)
             u8 tile = Collision_GetTile(x, y);
             u8 kind;
 
-            if (SlopeKind(tile) == 0 && !(tile & 0xC0) && (tile & 4))
-                kind = (tile & 0x30) >> 4;
+            if (SlopeKind(tile) == 0 && !(tile & COLLISION_TILE_SLOPE_MASK) && (tile & COLLISION_TILE_SPECIAL_FLOOR))
+                kind = (tile & COLLISION_TILE_FLOOR_KIND_MASK) >> 4;
             else
-                kind = 0xFF;
+                kind = FLOOR_KIND_NONE;
             entity->ext.player.floorKind = kind;
-            if (entity->ext.player.floorKind != 0xFF)
+            if (entity->ext.player.floorKind != FLOOR_KIND_NONE)
                 break;
             y -= 24;
         }
     }
     switch (entity->ext.player.floorKind)
     {
-    case 0:
+    case FLOOR_KIND_SPIKE_KNOCKBACK:
         SpikeDamage(entity, 1);
         break;
-    case 1:
+    case FLOOR_KIND_SPIKE_FLINCH:
         SpikeDamage(entity, 0);
         break;
-    case 2:
+    case FLOOR_KIND_CONVEYOR_RIGHT:
         PLAYER_CONVEYOR_VELOCITY(entity) = gEwramData->gameState.conveyorSpeed;
         break;
-    case 3:
+    case FLOOR_KIND_CONVEYOR_LEFT:
         PLAYER_CONVEYOR_VELOCITY(entity) = -gEwramData->gameState.conveyorSpeed;
         break;
     }
-    entity->ext.player.floorKind = 0xFF;
+    entity->ext.player.floorKind = FLOOR_KIND_NONE;
     if (gEwramData->playerState.pendingHitDamage != 0)
     {
         if (gEwramData->playerStatus.currentHP <= 0)
@@ -1162,7 +1162,7 @@ void Julius_Update(struct Entity *entity)
                     entity->animScriptIndex |= -1;
                     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0xC)
                     {
-                        Anim_StartIndexed(entity, 0xC, 1, 0);
+                        Anim_StartIndexed(entity, 0xC, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
                         entity->ext.player.requestedAnim = 0xFF;
                         FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
                     }
@@ -1604,7 +1604,7 @@ void Julius_Update(struct Entity *entity)
     {
         if (entity->animScriptIndex != REQ(entity))
         {
-            Anim_StartIndexed(entity, (u16)(REQ(entity)), 1, 0);
+            Anim_StartIndexed(entity, (u16)(REQ(entity)), ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
             FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
         }
         else if (FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED)

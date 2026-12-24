@@ -85,7 +85,7 @@ void EnemyHarpyCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     entity->animTimer = RandomNumberGenerator() % 16;
     entity->animStep = RandomNumberGenerator() % 5;
     Anim_Update(entity);
@@ -187,7 +187,7 @@ void Harpy_UpdateApproach(struct Entity *entity)
             if (TargetDistanceX(entity) <= 80
                 && (s16)Target_GetPixelY(entity) - entity->posY.split.pixel > 31 && (s16)Target_GetPixelY(entity) - entity->posY.split.pixel <= 64)
             {
-                Anim_StartIndexed(entity, 1, 0, 1);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->subState = HARPY_APPROACH_BRAKE;
                 entity->stage = 0;
                 entity->timer = 0;
@@ -226,7 +226,7 @@ void Harpy_UpdateAttack(struct Entity *entity)
         if (random)
         {
             struct BgLayerState *camera;
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             PlaySong(SE_DASH);
             entity->subState++;
             camera = &gEwramData->bgInfo[1];
@@ -236,7 +236,7 @@ void Harpy_UpdateAttack(struct Entity *entity)
         }
         else
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = HARPY_ATTACK_THROW_1;
             entity->stage = random;
             entity->timer = random;
@@ -247,7 +247,7 @@ void Harpy_UpdateAttack(struct Entity *entity)
         if (Entity_AimVelocityAtPoint(entity, entity->ext.harpy.diveX, entity->ext.harpy.diveY, 0x30000))
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             if (entity->velY.whole > 0)
                 entity->accelY.whole = -0x1000;
             else
@@ -283,7 +283,7 @@ void Harpy_UpdateAttack(struct Entity *entity)
             entity->state = HARPY_STATE_APPROACH;
             entity->subState = HARPY_APPROACH_FLAP;
             entity->stage = 0;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case HARPY_ATTACK_THROW_1:
@@ -326,7 +326,7 @@ void Harpy_UpdateAttack(struct Entity *entity)
             u8 timer = ++entity->timer;
             if (timer > 2)
             {
-                Anim_StartIndexed(entity, 0, 0, 1);
+                Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->state = HARPY_STATE_APPROACH;
                 entity->subState = HARPY_APPROACH_FLAP;
                 entity->stage = 0;
@@ -357,7 +357,7 @@ void Harpy_UpdateRecoil(struct Entity *entity)
         if (entity->velY.whole > -Q16(1.25))
         {
             entity->flipX = Entity_IsTargetRight(entity);
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState++;
         }
     case HARPY_RECOIL_BRAKE:
@@ -369,7 +369,7 @@ void Harpy_UpdateRecoil(struct Entity *entity)
             entity->state = HARPY_STATE_APPROACH;
             entity->subState = HARPY_APPROACH_FLAP;
             entity->stage = 0;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     }
@@ -395,7 +395,7 @@ void Harpy_OnHit(struct Entity *entity, struct Entity *attacker, u16 *info)
     {
         Enemy_DropRewards(entity);
         PlaySong(0x1C3);
-        Anim_StartIndexed(entity, 3, 0, 1);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->palette = entity->basePalette;
         entity->timer = 40;
         entity->state = HARPY_STATE_DEATH;
@@ -407,7 +407,7 @@ void Harpy_OnHit(struct Entity *entity, struct Entity *attacker, u16 *info)
     }
     else if (attack->type == 3 || attack->type == 4)
     {
-        Anim_StartIndexed(entity, 3, 0, 1);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         Entity_UpdateBoxes(entity);
         entity->state = HARPY_STATE_RECOIL;
@@ -629,7 +629,7 @@ void HarpyWavyFeather_Update(struct Entity *entity)
 }
 
 /**
- * @brief 76244 | Activate box slot 8 with HarpyFeather_DamagePlayerOnContact /
+ * @brief Activate box slot 8 with HarpyFeather_DamagePlayerOnContact /
  * HarpyFeather_OnHit and set both boxes to the bytes of 0x0606FDFD (x -3, y -3,
  * w 6, h 6 - not a ROM address); clear HIT_NO_DAMAGE and HIT_NO_ATTACK.
  */
@@ -660,7 +660,7 @@ u8 Harpy_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 762F0 | Same as PopUpTrapSmall_OnPlayerContact.
+ * @brief Same as PopUpTrapSmall_OnPlayerContact.
  */
 void Harpy_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -718,7 +718,7 @@ void HarpyFeather_Update(struct Entity *entity)
 }
 
 /**
- * @brief 763DC | Same as MudmanShot_LoadGraphics.
+ * @brief Same as MudmanShot_LoadGraphics.
  */
 u8 HarpyFeather_LoadGraphics(struct Entity *entity, struct Entity *projectile)
 {
@@ -727,7 +727,7 @@ u8 HarpyFeather_LoadGraphics(struct Entity *entity, struct Entity *projectile)
     if (gfx < 0)
         return 0;
     Sprite_Attach(projectile, sHarpySpriteSheet, gfx, entity->basePalette);
-    Anim_StartIndexed(projectile, 5, 0, 1);
+    Anim_StartIndexed(projectile, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(projectile);
     projectile->drawFunc = Sprite_DrawEntity;
     return 1;
@@ -749,7 +749,7 @@ void HarpyFeather_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 76464 | Hit: call Player_CalculateAttackPower on the damage value
+ * @brief Hit: call Player_CalculateAttackPower on the damage value
  * (result unused) and go to HARPY_FEATHER_STATE_HIT.
  */
 void HarpyFeather_OnHit(struct Entity *entity, s32 attacker, u16 *hit)

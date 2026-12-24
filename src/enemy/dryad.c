@@ -69,9 +69,9 @@ void Dryad_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
     if ((s16)entity->hp <= 0)
     {
         if (entity->state == DRYAD_STATE_ATTACK && entity->subState != DRYAD_ATTACK_OPEN)
-            Anim_StartIndexed(entity, 5, 0, 0);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         else
-            Anim_StartIndexed(entity, 4, 0, 0);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Enemy_DropRewards(entity);
         if (entity->spawnParam0 != 0)
             gEwramData->gameState.bossEventFlags |= BOSS_DEFEATED_GRAHAM; /* no Dryad is placed with spawnParam0 */
@@ -102,7 +102,7 @@ void Dryad_UpdateIdle(struct Entity *entity)
             entity->state = DRYAD_STATE_ATTACK;
             entity->subState = 0;
             entity->stage = 0;
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     }
@@ -117,7 +117,7 @@ void Dryad_UpdateAttack(struct Entity *entity)
     case DRYAD_ATTACK_OPEN:
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            Anim_StartIndexed(entity, 2, 0, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = DRYAD_ATTACK_WAIT;
         }
         break;
@@ -142,7 +142,7 @@ void Dryad_UpdateAttack(struct Entity *entity)
             entity->flipX = Entity_IsTargetRight(entity);
             if (!(RandomNumberGenerator() & 7))
             {
-                Anim_StartIndexed(entity, 3, 0, 0);
+                Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->timer = 0x12;
                 entity->subState = DRYAD_ATTACK_THROW;
             }
@@ -233,7 +233,7 @@ static inline u8 AdvanceDryadEffect(struct Entity *entity)
     if (entity->subState == 0 || (entity->animFlags & ANIM_FLAG_FINISHED))
     {
         u8 index = entity->subState++;
-        Anim_StartIndexed(entity, sDryadEffectAnimList[index], 0, 0);
+        Anim_StartIndexed(entity, sDryadEffectAnimList[index], ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     }
     return 0;
 }
@@ -255,7 +255,7 @@ void DryadSeed_Update(struct Entity *entity)
         HitBox_SetBodyRaw(entity, HITBOX(-2, -2, 4, 4));
         HitBox_SetAttackRaw(entity, HITBOX(-2, -2, 4, 4));
         entity->spriteLayer = 17;
-        Anim_StartIndexed(entity, 8, 0, 1);
+        Anim_StartIndexed(entity, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->scrollWithBg = 1;
         entity->state++;
         /* fall through */
@@ -360,7 +360,7 @@ void EnemyDryadCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
         entity->state = DRYAD_STATE_ANIM_ONLY;
@@ -377,7 +377,7 @@ void EnemyDryadCreate(struct Entity *entity)
 }
 
 /**
- * @brief AEB50 | Same as Minotaur_DamagePlayerOnContact.
+ * @brief Same as Minotaur_DamagePlayerOnContact.
  */
 void Dryad_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -393,7 +393,7 @@ void Dryad_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief AEB80 | Same as EventSceneJuliusBattleMusic_Init.
+ * @brief Same as EventSceneJuliusBattleMusic_Init.
  */
 void DryadSeed_OnHit(struct Entity *entity)
 {

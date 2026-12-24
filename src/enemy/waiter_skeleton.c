@@ -93,7 +93,7 @@ void WaiterSkeletonTray_Update(struct Entity *entity)
         }
         entity->scrollWithBg = 1;
         entity->spriteLayer = parent->spriteLayer;
-        Anim_StartIndexed(entity, 17, 0, 1);
+        Anim_StartIndexed(entity, 17, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state++;
         break;
     case WAITER_SKELETON_TRAY_STATE_HELD:
@@ -104,7 +104,7 @@ void WaiterSkeletonTray_Update(struct Entity *entity)
         entity->posX.split.pixel = parent->posX.split.pixel + offset[0];
         entity->posY.split.pixel = parent->posY.split.pixel + partOffset[1];
         if ((parent->ext.waiterSkeleton.flags & WAITER_SKELETON_FLAG_TRAY_HIT) && entity->animScriptIndex != 8)
-            Anim_StartIndexed(entity, 8, 0, 1);
+            Anim_StartIndexed(entity, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         break;
     }
     case WAITER_SKELETON_TRAY_STATE_IDLE:
@@ -168,7 +168,7 @@ void WaiterSkeletonThrownTray_Update(struct Entity *entity)
         entity->affine = 1;
         entity->scrollWithBg = 1;
         entity->spriteLayer = parent->spriteLayer;
-        Anim_StartIndexed(entity, entity->ext.waiterTray.anim, 0, 1);
+        Anim_StartIndexed(entity, entity->ext.waiterTray.anim, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->flipX = parent->flipX;
         entity->accelX.part16.integer = 10;
         if (entity->flipX)
@@ -308,7 +308,7 @@ void WaiterSkeleton_UpdateThrow(struct Entity *entity)
             child->hp = entity->hp;
             child->ext.waiterTray.anim = 17;
         }
-        Anim_StartIndexed(entity, 6, 0, 0);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = WAITER_SKELETON_THROW_TRAY_END;
     }
     break;
@@ -316,7 +316,7 @@ void WaiterSkeleton_UpdateThrow(struct Entity *entity)
         entity->ext.waiterSkeleton.flags &= ~WAITER_SKELETON_FLAG_TRAY_ITEM;
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            Anim_StartIndexed(entity, 3, 0, 1);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = WAITER_SKELETON_STATE_WALK;
             entity->stage = 0;
             entity->subState = 0;
@@ -334,14 +334,14 @@ void WaiterSkeleton_UpdateThrow(struct Entity *entity)
             entity->ext.waiterSkeleton.flags |= WAITER_SKELETON_FLAG_TRAY_THROWN;
             child->ext.waiterTray.anim = 9;
         }
-        Anim_StartIndexed(entity, 7, 0, 0);
+        Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = WAITER_SKELETON_THROW_PLATE_END;
     }
     break;
     case WAITER_SKELETON_THROW_PLATE_END:
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            Anim_StartIndexed(entity, 3, 0, 1);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = WAITER_SKELETON_STATE_WALK;
             entity->stage = 0;
             entity->subState = 0;
@@ -360,14 +360,14 @@ void WaiterSkeleton_UpdateWalk(struct Entity *entity)
         Entity_Walk(entity, speed, sWaiterSkeletonWalkProfile, 12);
         if (Target_IsInRect((s16)(entity->posX.split.pixel - 100), (s16)(entity->posY.split.pixel - 40), 200, 80))
         {
-            Anim_StartIndexed(entity, 4, 0, 1);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             if ((RandomNumberGenerator() & 3) != 0)
                 entity->subState = WAITER_SKELETON_WALK_APPROACH;
             else
             {
                 entity->subState = WAITER_SKELETON_WALK_ADVANCE;
                 entity->timer = 20;
-                Anim_StartIndexed(entity, 4, 0, 1);
+                Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             }
         }
         break;
@@ -376,7 +376,7 @@ void WaiterSkeleton_UpdateWalk(struct Entity *entity)
         Entity_Walk(entity, speed, sWaiterSkeletonWalkProfile, 12);
         if (Target_IsInRect((s16)(entity->posX.split.pixel - 80), (s16)(entity->posY.split.pixel - 40), 160, 80))
         {
-            Anim_StartIndexed(entity, 5, 0, 0);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = WAITER_SKELETON_WALK_STRIKE;
         }
         break;
@@ -387,7 +387,7 @@ void WaiterSkeleton_UpdateWalk(struct Entity *entity)
         {
             entity->ext.waiterSkeleton.flags &= ~(WAITER_SKELETON_FLAG_TRAY_THROWN | WAITER_SKELETON_FLAG_WALK_STEP);
             entity->subState = WAITER_SKELETON_WALK_RETREAT;
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->timer = (RandomNumberGenerator() & 15) + 60;
         }
         break;
@@ -400,7 +400,7 @@ void WaiterSkeleton_UpdateWalk(struct Entity *entity)
         {
             entity->subState = WAITER_SKELETON_WALK_BACK_OFF;
             entity->timer = 50;
-            Anim_StartIndexed(entity, 3, 0, 1);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case WAITER_SKELETON_WALK_BACK_OFF:
@@ -419,7 +419,7 @@ void WaiterSkeleton_UpdateWalk(struct Entity *entity)
             entity->state = WAITER_SKELETON_STATE_WAIT_FOR_TARGET;
             entity->stage = 0;
             entity->subState = 0;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     }
@@ -456,7 +456,7 @@ s32 WaiterSkeleton_SpawnDeathPieces(struct Entity *entity)
                 part->scrollWithBg = 1;
                 part->timer = (RandomNumberGenerator() & 15) + 40;
                 part->subState = 1;
-                Anim_StartIndexed(part, (u16)frame, 0, 1);
+                Anim_StartIndexed(part, (u16)frame, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 Anim_Update(part);
             }
         }
@@ -500,7 +500,7 @@ void EnemyWaiterSkeletonCreate(struct Entity *entity)
     ENTITY_INDEX(effect) = ENTITY_INDEX(entity);
     effect->attack = entity->attack;
     effect->hp = entity->hp;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (WaiterSkeleton_StartPreview(entity))
         return;

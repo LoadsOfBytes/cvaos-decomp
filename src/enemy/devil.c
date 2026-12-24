@@ -113,7 +113,7 @@ enum {
 };
 
 /**
- * @brief 8F964 | Devil update (pattern of EnemyKillerFishUpdate): wake when on
+ * @brief Devil update (pattern of EnemyKillerFishUpdate): wake when on
  * screen, DEVIL_STATE_APPROACH / _ATTACK (Devil_UpdateApproach / Devil_UpdateAttack), _FRAGMENT_DEATH, _HOVER
  * (Devil_UpdateHover + animation); contact test unless dying or intangible is set.
  * The original compares the frame against an uninitialised "previous frame"
@@ -270,13 +270,13 @@ void EnemyDevilCreate(struct Entity *entity)
         parts[index].rotationAngle = angles[index];
     }
     if (entity->enemyId == ENEMY_ID_DEVIL)
-        Anim_StartIndexed(entity, 10, 0, 1);
+        Anim_StartIndexed(entity, 10, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     else if (entity->enemyId == ENEMY_ID_FLAME_DEMON)
-        Anim_StartIndexed(entity, 10, 0, 1);
+        Anim_StartIndexed(entity, 10, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     else if (entity->enemyId == ENEMY_ID_ARC_DEMON)
-        Anim_StartIndexed(entity, 2, 0, 1);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     else if (entity->enemyId == ENEMY_ID_DEMON_LORD)
-        Anim_StartIndexed(entity, 6, 0, 1);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -393,7 +393,7 @@ void Devil_UpdateApproach(struct Entity *entity)
         else
             Devil_SetTargetX(entity, bg, 0x280000);
         entity->ext.devil.targetY = Target_GetY(entity) - (RandomNumberGenerator() & 0x7FFFF) + bg->yPos.whole;
-        Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 1);
+        Anim_StartIndexed(entity, entity->animScriptIndex + 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->timer = 0x16;
         entity->ext.joint.pose = DEVIL_POSE_WINGS_DOWN;
         DevilPart_Attach(entity, 1, 0, -0xA00, 0xA0000);
@@ -498,7 +498,7 @@ void Devil_UpdateApproach(struct Entity *entity)
         entity->hidden = 0;
         entity->ext.devil.intangible = 0;
         entity->ext.joint.pose = DEVIL_POSE_RELEASE;
-        Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 1);
+        Anim_StartIndexed(entity, entity->animScriptIndex + 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         DevilPart_Attach(entity, 1, 0, 0x10000, 0xA0000);
         DevilPart_Attach(entity, 2, 0, 0x10000, 0xD0000);
         DevilPart_Attach(entity, 3, 2, 0x10000, 0xB0000);
@@ -597,7 +597,7 @@ void Devil_UpdateAttack(struct Entity *entity)
         {
             entity->ext.joint.pose = DEVIL_POSE_BREATH_WIND_UP;
             entity->timer = 0xE;
-            Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 0);
+            Anim_StartIndexed(entity, entity->animScriptIndex + 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             DevilPart_Attach(entity, 1, 0, 0x10000, 0xA0000);
             DevilPart_Attach(entity, 2, 0, 0x10000, 0xD0000);
             DevilPart_Attach(entity, 3, 2, 0x10000, 0xB0000);
@@ -658,7 +658,7 @@ void Devil_UpdateAttack(struct Entity *entity)
         entity->timer = 0x16;
         entity->subState++;
         entity->ext.joint.pose = DEVIL_POSE_WINGS_UP;
-        Anim_StartIndexed(entity, entity->animScriptIndex, 0, 1);
+        Anim_StartIndexed(entity, entity->animScriptIndex, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         DevilPart_Attach(entity, 1, 0, 0x12A00, 0xA0000);
         DevilPart_Attach(entity, 2, 0, 0x12A00, 0xD0000);
         DevilPart_Attach(entity, 3, 2, 0x14800, 0xB0000);
@@ -703,7 +703,7 @@ void Devil_UpdateAttack(struct Entity *entity)
         if (entity->stage == 0 && entity->animDone)
         {
             entity->stage++;
-            Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 1);
+            Anim_StartIndexed(entity, entity->animScriptIndex + 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         if (entity->timer == 0x28
             && (entity->enemyId == ENEMY_ID_ARC_DEMON || entity->enemyId == ENEMY_ID_DEMON_LORD))
@@ -750,7 +750,7 @@ void Devil_UpdateAttack(struct Entity *entity)
         entity->timer = 0x16;
         entity->subState++;
         entity->ext.joint.pose = DEVIL_POSE_WINGS_UP;
-        Anim_StartIndexed(entity, entity->animScriptIndex - 2, 0, 1);
+        Anim_StartIndexed(entity, entity->animScriptIndex - 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         DevilPart_Attach(entity, 1, 0, 0x12A00, 0xA0000);
         DevilPart_Attach(entity, 2, 0, 0x12A00, 0xD0000);
         DevilPart_Attach(entity, 3, 2, 0x14800, 0xB0000);
@@ -793,7 +793,7 @@ void Devil_UpdateAttack(struct Entity *entity)
 }
 
 /**
- * @brief 91204 | Swinging body-part controller: every 22 frames (timer)
+ * @brief Swinging body-part controller: every 22 frames (timer)
  * flips the swing direction (pose = 1 / 2) and re-launches the six parts
  * via DevilPart_Attach (index, parent, angular speed +-0xA00 / +-0x800, radius
  * 0xA0000 / 0xD0000 / 0xB0000); states 1 and 3 pause until the counter
@@ -805,7 +805,7 @@ void Devil_UpdateHover(struct Entity *entity)
     {
     case DEVIL_HOVER_START:
         entity->subState++;
-        Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 1);
+        Anim_StartIndexed(entity, entity->animScriptIndex + 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->timer = 0x16;
         entity->ext.joint.pose = DEVIL_POSE_WINGS_DOWN;
         Devil_SaveParts(entity);
@@ -1157,7 +1157,7 @@ void DevilProjectile_Spawn(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy, u
         graphics = ObjGfx_Find(sDevilGfx);
         part->basePalette = owner->basePalette;
         Sprite_Attach(part, sDevilSpriteSheet, graphics, part->basePalette);
-        Anim_StartIndexed(part, 1, 0, 1);
+        Anim_StartIndexed(part, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(part);
         Hit_Enable(part, 8, DevilProjectile_DamagePlayerOnContact, 0);
         HitBox_SetAttack(part, &box);
@@ -1202,7 +1202,7 @@ void DevilProjectile_Update(struct Entity *entity)
         if ((entity->enemyId == ENEMY_ID_ARC_DEMON || entity->enemyId == ENEMY_ID_DEMON_LORD)
             && entity->ext.devilProjectile.release == entity->timer)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             HitBox_SetAttack(entity, &box);
         }
     }
@@ -1248,7 +1248,7 @@ void DevilChargeEffect_Spawn(struct Entity *owner, s32 dx, s32 dy, u8 timer)
 #define DEVIL_PART_COUNT 8
 
 /**
- * @brief 91ED8 | Unless timer is 0, run Devil_UpdatePart on parts 0..7.
+ * @brief Unless timer is 0, run Devil_UpdatePart on parts 0..7.
  */
 void Devil_UpdateAllParts(struct Entity *entity)
 {
@@ -1262,7 +1262,7 @@ void Devil_UpdateAllParts(struct Entity *entity)
 }
 
 /**
- * @brief 91EF8 | Unless timer is 0, run Devil_UpdatePart on the 8 parts
+ * @brief Unless timer is 0, run Devil_UpdatePart on the 8 parts
  * listed in order.
  */
 void Devil_UpdateParts(struct Entity *entity, s8 *order)
@@ -1277,7 +1277,7 @@ void Devil_UpdateParts(struct Entity *entity, s8 *order)
 }
 
 /**
- * @brief 91F20 | Face the direction given by Entity_IsTargetRight; when turning
+ * @brief Face the direction given by Entity_IsTargetRight; when turning
  * around mirror all parts (x offset and rotationAngle).
  */
 void Devil_FaceTarget(struct Entity *entity)
@@ -1299,7 +1299,7 @@ void Devil_FaceTarget(struct Entity *entity)
 }
 
 /**
- * @brief 91F70 | Clear targetSwingAngle and swingAngle of part partIndex.
+ * @brief Clear targetSwingAngle and swingAngle of part partIndex.
  */
 void Devil_ResetPartAngles(struct Entity *entity, s32 partIndex)
 {
@@ -1310,7 +1310,7 @@ void Devil_ResetPartAngles(struct Entity *entity, s32 partIndex)
 }
 
 /**
- * @brief 91F80 | Save the offsets of all parts.
+ * @brief Save the offsets of all parts.
  */
 void Devil_SaveParts(struct Entity *entity)
 {
@@ -1325,7 +1325,7 @@ void Devil_SaveParts(struct Entity *entity)
 }
 
 /**
- * @brief 91F9C | Restore the offsets saved by Devil_SaveParts.
+ * @brief Restore the offsets saved by Devil_SaveParts.
  */
 void Devil_RestoreParts(struct Entity *entity)
 {
@@ -1340,7 +1340,7 @@ void Devil_RestoreParts(struct Entity *entity)
 }
 
 /**
- * @brief 91FB8 | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
  * position.
  */
 void DevilPart_DamagePlayerOnContact(struct Entity *entity)
@@ -1357,7 +1357,7 @@ void DevilPart_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 91FE8 | Player_ApplyContactDamage with (attack, 2, 0, 0) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 2, 0, 0) at the entity
  * position.
  */
 void DevilProjectile_DamagePlayerOnContact(struct Entity *entity)
@@ -1374,7 +1374,7 @@ void DevilProjectile_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 92018 | Follow the entity ext.devilCharge.owner at offset (offsetX, offsetY);
+ * @brief Follow the entity ext.devilCharge.owner at offset (offsetX, offsetY);
  * delete when the timer ends.
  */
 void DevilChargeEffect_Update(struct Entity *entity)
@@ -1398,7 +1398,7 @@ void Devil_Draw(struct Entity *entity)
 }
 
 /**
- * @brief 92064 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void Devil_DamagePlayerOnContact(struct Entity *entity)
@@ -1407,7 +1407,7 @@ void Devil_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 92090 | Hit: damage from hit, damage number, then Devil_OnDamaged.
+ * @brief Hit: damage from hit, damage number, then Devil_OnDamaged.
  */
 void Devil_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
@@ -1418,7 +1418,7 @@ void Devil_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 920D8 | Subtract damage from the HP; at 0 die (state DEVIL_STATE_FRAGMENT_DEATH,
+ * @brief Subtract damage from the HP; at 0 die (state DEVIL_STATE_FRAGMENT_DEATH,
  * sound 0x72, 0x28 frames).
  */
 void Devil_OnDamaged(struct Entity *entity, s32 attacker, u16 *hit, s32 damage)
@@ -1437,7 +1437,7 @@ void Devil_OnDamaged(struct Entity *entity, s32 attacker, u16 *hit, s32 damage)
 }
 
 /**
- * @brief 9212C | Flame Demon update: same as Devil.
+ * @brief Flame Demon update: same as Devil.
  */
 void EnemyFlameDemonUpdate(struct Entity *entity)
 {
@@ -1445,7 +1445,7 @@ void EnemyFlameDemonUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 92138 | Flame Demon create: same as Devil.
+ * @brief Flame Demon create: same as Devil.
  */
 void EnemyFlameDemonCreate(struct Entity *entity)
 {
@@ -1453,7 +1453,7 @@ void EnemyFlameDemonCreate(struct Entity *entity)
 }
 
 /**
- * @brief 92144 | Arc Demon update: same as Devil.
+ * @brief Arc Demon update: same as Devil.
  */
 void EnemyArcDemonUpdate(struct Entity *entity)
 {
@@ -1461,7 +1461,7 @@ void EnemyArcDemonUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 92150 | Arc Demon create: same as Devil.
+ * @brief Arc Demon create: same as Devil.
  */
 void EnemyArcDemonCreate(struct Entity *entity)
 {
@@ -1469,7 +1469,7 @@ void EnemyArcDemonCreate(struct Entity *entity)
 }
 
 /**
- * @brief 9215C | Demon Lord update: same as Devil.
+ * @brief Demon Lord update: same as Devil.
  */
 void EnemyDemonLordUpdate(struct Entity *entity)
 {
@@ -1477,7 +1477,7 @@ void EnemyDemonLordUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 92168 | Demon Lord create: same as Devil.
+ * @brief Demon Lord create: same as Devil.
  */
 void EnemyDemonLordCreate(struct Entity *entity)
 {

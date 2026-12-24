@@ -122,7 +122,7 @@ void CrumblingWallDebris_Update(struct Entity *entity)
 }
 
 /**
- * @brief 4FA88 | Burst of 3 x 3 debris pieces (DebrisPiece_Update) at the
+ * @brief Burst of 3 x 3 debris pieces (DebrisPiece_Update) at the
  * owner's position, rows dy - 16, dy, dy + 16, with random frame 0x40..0x42 and
  * random flips; stops a row when no entity slot is free.
  */
@@ -180,7 +180,7 @@ void BreakableBlock_SpawnDust(struct Entity *entity)
                 s32 t;
 
                 Sprite_Attach(piece, sCommonObjectSpriteSheet, entity->ext.breakableBlockDust.gfx, 6);
-                Anim_StartIndexed(piece, 5, 0, 0);
+                Anim_StartIndexed(piece, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 Anim_Update(piece);
                 piece->spriteLayer = entity->spriteLayer;
                 switch (entity->ext.breakableBlock.kind)
@@ -220,7 +220,7 @@ void BreakableBlock_SpawnDust(struct Entity *entity)
 }
 
 /**
- * @brief 4FCA0 | Call Collision_SetBlock for every 16 px tile of the area of
+ * @brief Call Collision_SetBlock for every 16 px tile of the area of
  * variant spawnParam0 around the entity: a column (mode 1, mode 2 shifted 16 px
  * left), a row (modes 3 / 4) or the whole rectangle (mode 0); the mode is
  * kind.
@@ -275,7 +275,7 @@ void BreakableBlock_SetCollision(struct Entity *entity)
 }
 
 /**
- * @brief 4FE20 | Call Collision_ClearBlock for every 16 px tile of the area of
+ * @brief Call Collision_ClearBlock for every 16 px tile of the area of
  * variant spawnParam0 around the entity: a column (mode 1, mode 2 shifted 16 px
  * left), a row (modes 3 / 4) or the whole rectangle (mode 0); the mode is
  * kind.
@@ -360,7 +360,7 @@ void BreakableBlockCreate(struct Entity *entity)
 }
 
 /**
- * @brief 5008C | Breakable object (spawnParam1 = flag index): while
+ * @brief Breakable object (spawnParam1 = flag index): while
  * Player_TestSoulStateFlags holds it sheds dust Effect_SpawnShared every 16th
  * frame; when hit (contact bits 0x1A) a debris object BreakableBlock_SpawnDust
  * appears, each hit costs one of hp (song 0xD3); the last one breaks it
@@ -430,7 +430,7 @@ void BreakableBlockUpdate(struct Entity *entity)
 #define OBJECT_FLAG(ewram, flag) ((ewram)->gameState.gameFlagsTail[(flag) >> 5] & (1 << ((flag) & 0x1F)))
 
 /**
- * @brief 501D0 | Object 0x09 create: deleted when its flag spawnParam1 is set
+ * @brief Object 0x09 create: deleted when its flag spawnParam1 is set
  * or the graphics cannot be loaded; otherwise frame / mode from its variant and
  * BreakableBlock_SetCollision.
  */
@@ -460,7 +460,7 @@ void CrumblingWallCreate(struct Entity *entity)
 }
 
 /**
- * @brief 50270 | Breakable wall that crumbles once its flag (spawnParam1 in
+ * @brief Breakable wall that crumbles once its flag (spawnParam1 in
  * gameFlagsTail) is set: dust Effect_SpawnShared every 16th frame while
  * Player_TestSoulStateFlags holds; when the room entry
  * sBreakableBlockVariants[spawnParam0].collisionMode is set it just opens
@@ -709,7 +709,7 @@ void SwingingPlatformCreate(struct Entity *entity)
     entity->affineIndex = slot;
     entity->affine = 1;
     entity->spriteLayer = 0x16;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Hit_Enable(entity, 8, NULL, 0);
     HitBox_SetBodyRaw(entity, HITBOX(-16, 6, 32, 18));
@@ -719,7 +719,7 @@ void SwingingPlatformCreate(struct Entity *entity)
 }
 
 /**
- * @brief 507BC | Swinging object (object 0x0D, hangs from the ceiling): hidden
+ * @brief Swinging object (object 0x0D, hangs from the ceiling): hidden
  * below y 0xA8; when the player lands on it (standingPlatform) or hits it
  * (Hit_CheckWithPlayer flags 0x1A) it gets a swing impulse of 0x100 away from
  * the player (sound 0x112, amplitude = 0x100). The angle swings
@@ -800,7 +800,7 @@ void SwingingPlatformUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 50920 | Fall; on hitting solid ground (Collision_GetGroundOffset)
+ * @brief Fall; on hitting solid ground (Collision_GetGroundOffset)
  * spawn a bouncing piece (Effect_SpawnShared) and dust (Effect_SpawnRandom),
  * play song 0x158 or 0x159 at random and finish (deleteRequested); also finish when
  * far off screen.
@@ -916,7 +916,7 @@ void BreakablePropCreate(struct Entity *entity)
         return;
     }
     entity->spriteLayer = 0x14;
-    Anim_StartIndexed(entity, variant->animation, 0, 1);
+    Anim_StartIndexed(entity, variant->animation, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->drawFunc = BreakableProp_Draw;
     Hit_Enable(entity, 0, NULL, BreakableProp_OnHit);
@@ -959,7 +959,7 @@ void BreakablePropUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 50D98 | velX = 1, or -1 when entity is left of attacker.
+ * @brief velX = 1, or -1 when entity is left of attacker.
  */
 void BreakableProp_OnHit(struct Entity *entity, struct Entity *attacker)
 {
@@ -982,7 +982,7 @@ void CandleCreate(struct Entity *entity)
     entity->flipX = 0;
     graphics = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, palette);
-    Anim_StartIndexed(entity, 0xE, 0, 1);
+    Anim_StartIndexed(entity, 0xE, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Hit_Enable(entity, 0, 0, 0);
     entity->hit.flags |= HIT_NO_ATTACK;
@@ -1028,7 +1028,7 @@ void CandleUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 50F08 | Animate, then Sprite_Draw.
+ * @brief Animate, then Sprite_Draw.
  */
 void Candle_Draw(struct Entity *entity)
 {

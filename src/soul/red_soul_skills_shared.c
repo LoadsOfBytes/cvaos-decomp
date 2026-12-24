@@ -238,7 +238,7 @@ void SkillGhostSpiritUpdate(struct Entity *entity)
     {
         Skill_LoadGraphicsSet(entity, 0, 21);
     }
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->state = GHOST_SPIRIT_STATE_APPEAR;
@@ -369,7 +369,7 @@ void SkillGhostSpiritUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 2A8D4 | Ghost red soul: position at the caster
+ * @brief Ghost red soul: position at the caster
  * (Entity_PlaceRelativeTo, 0 / -0x18), Hit_SetTimerOverride(1, 15), song 0xD6;
  * spawn two SkillGhostSpiritUpdate ghosts (RedSoul_CreateEntity) offset by
  * sine/cosine << 4 around it, at angles -0x7800 and -0x1800 plus a random
@@ -414,7 +414,7 @@ void SkillGhostUse(struct Entity *entity)
 }
 
 /**
- * @brief 2A9DC | Nightmare red soul: affine graphics set 23 (layer 0xD,
+ * @brief Nightmare red soul: affine graphics set 23 (layer 0xD,
  * flipped against the caster, offset 8 px), moving at 0x4000 / 0x2000 with
  * acceleration 0x80000; sounds 0x19C and 0xE1. Every frame a Effect_SpawnShared
  * (type 7) particle appears at a random spot and drifts at a random angle;
@@ -441,7 +441,7 @@ void SkillNightmareUse(struct Entity *entity)
         entity->affineIndex = slot;
         entity->affine = 1;
         Skill_LoadGraphicsSet(entity, 0, 23);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
@@ -529,7 +529,7 @@ void SkillMandragoraUse(struct Entity *entity)
     {
     case MANDRAGORA_SKILL_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 25);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xF;
         Entity_PlaceRelativeTo(entity, parent, 0x10, -0x1A);
@@ -572,7 +572,7 @@ void SkillMandragoraUse(struct Entity *entity)
         {
             BgPalette_StopColorFade();
             ObjPalette_StopColorFade();
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->timer = 0x20;
             entity->state = MANDRAGORA_SKILL_STATE_HOLD;
             entity->hit.flags |= HIT_NO_ATTACK;
@@ -623,7 +623,7 @@ void SkillSkullMillioneSkullUpdate(struct Entity *entity)
     {
     case SKILL_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 7);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
@@ -652,7 +652,7 @@ void SkillSkullMillioneSkullUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 2B1B8 | Skull Millione red soul: graphics set 7,
+ * @brief Skull Millione red soul: graphics set 7,
  * Hit_SetTimerOverride(1, 12), song 0xC9; moves away from the caster (offset
  * subState + 0x14 / -0x14, subState growing by 1 per frame) and spawns a
  * SkillSkullMillioneSkullUpdate child at its position every second frame, three
@@ -706,7 +706,7 @@ void SkillSkullMillioneUse(struct Entity *entity)
 }
 
 /**
- * @brief 2B350 | Fish Head red soul: a fireball (graphics set 17, animation 0,
+ * @brief Fish Head red soul: a fireball (graphics set 17, animation 0,
  * layer 0xD) from the caster (8 / -0x1A) with velX 0x20000 (mirrored) and
  * acceleration accelX = velX / 32, box 0x0C0CFAFA in slot 5 with
  * SoulAttack_MarkHit on hit, Hit_SetTimerOverride(1, 20), song 0xD8. Ends on
@@ -720,7 +720,7 @@ void SkillFishHeadUse(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 17);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
@@ -880,7 +880,7 @@ void SkillGladiatorUse(struct Entity *entity)
 }
 
 /**
- * @brief 2B808 | Durga red soul: a projectile (graphics set 24, frame 2, layer
+ * @brief Durga red soul: a projectile (graphics set 24, frame 2, layer
  * 0xD) from the caster (8 / -0x1A) with velX 0x40000 (mirrored), box slot 5 (no
  * callback) with the current frame's hit box, Hit_SetTimerOverride(1, 30), song
  * 0xC7. Ends off screen.
@@ -924,7 +924,7 @@ void SkillDurgaUse(struct Entity *entity)
 }
 
 /**
- * @brief 2B9A8 | Killer Mantle red soul: graphics set 26, animation 0, layer
+ * @brief Killer Mantle red soul: graphics set 26, animation 0, layer
  * 0xD, Hit_SetTimerOverride(1, 20), box slot 5 (no callback, disabled), song
  * 0xD1; follows the caster with the current frame's hit box until the animation
  * ends or it leaves the screen.
@@ -937,7 +937,7 @@ void SkillKillerMantleUse(struct Entity *entity)
     {
     case SKILL_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 26);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
@@ -968,7 +968,7 @@ void SkillKillerMantleUse(struct Entity *entity)
 }
 
 /**
- * @brief 2BB44 | Kyoma Demon red soul: affine sprite (graphics set 27, frame 0,
+ * @brief Kyoma Demon red soul: affine sprite (graphics set 27, frame 0,
  * layer 0xD, objMode = 1) on the caster, song 0x97; for 33 frames scaled
  * vertically by sin(timer << 10) (scaleX), then calls
  * Player_StartContactImmunity(180) on the player, sets hidden and waits 180
@@ -1030,7 +1030,7 @@ void SkillKyomaDemonUse(struct Entity *entity)
 }
 
 /**
- * @brief 2BD1C | Fireball of Flame Demon / Demon Lord (spawned by
+ * @brief Fireball of Flame Demon / Demon Lord (spawned by
  * SkillDemonLordUse): affine sprite (graphics set 28, frame 9, layer 0xD)
  * with the current frame's hit box in slot 5, spinning by mp = 0x234
  * (mirrored) while moving; every 8th frame it drops a Effect_SpawnShared flame
@@ -1102,7 +1102,7 @@ void SkillFlameDemonUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 2BF68 | Demon Lord red soul: graphics set 28, animation 0, layer
+ * @brief Demon Lord red soul: graphics set 28, animation 0, layer
  * 0xD, Hit_SetTimerOverride(1, 15), song 0x1A4, placed at the caster (8 / -0x10);
  * on the 29th frame spawn a SkillFlameDemonUpdate fireball (song 0x12A,
  * offset 0xA / -2, velX 0x18000, accelX 0x400, both negated when flipped);
@@ -1118,7 +1118,7 @@ void SkillDemonLordUse(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 28);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -1156,7 +1156,7 @@ void SkillDemonLordUse(struct Entity *entity)
 }
 
 /**
- * @brief 2C0D4 | Legion red soul: graphics set 29, animation 0, layer 0xE,
+ * @brief Legion red soul: graphics set 29, animation 0, layer 0xE,
  * Hit_SetTimerOverride(1, 15), box slot 5 (no callback, disabled), song 0x1A9;
  * follows the caster keeping the initial facing (stage) with the current
  * frame's hit box; starts sound 0xCE (Sound_PlayTracked) on frame 12 and stops
@@ -1172,7 +1172,7 @@ void SkillLegionUse(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 29);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0xE;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -1211,7 +1211,7 @@ void SkillLegionUse(struct Entity *entity)
 }
 
 /**
- * @brief 2C2C4 | Balore red soul: graphics set 30, animation 0, layer 0xE,
+ * @brief Balore red soul: graphics set 30, animation 0, layer 0xE,
  * Hit_SetTimerOverride(1, 60), box slot 5 (no callback, disabled), song 0x19F
  * or 0x1A1 (Player_IsBossTargetLowHp); follows the caster with the current
  * frame's hit box while the caster has RED_SOUL without HURT, until the
@@ -1226,7 +1226,7 @@ void SkillBaloreUse(struct Entity *entity)
     {
     case SKILL_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 30);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0xE;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -1261,7 +1261,7 @@ void SkillBaloreUse(struct Entity *entity)
 }
 
 /**
- * @brief 2C488 | Blue Crow red soul: graphics set 31, animation 2, layer 0xD,
+ * @brief Blue Crow red soul: graphics set 31, animation 2, layer 0xD,
  * Hit_SetTimerOverride(1, 20), song 0xEE, box slot 5 (no callback, disabled)
  * with the current frame's hit box. For 51 frames it circles a point 0x12 px
  * above the caster facing the other way: angle ENTITY_HALF_510 from 0x1000
@@ -1278,7 +1278,7 @@ void SkillBlueCrowUse(struct Entity *entity)
     {
     case SKILL_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 31);
-        Anim_StartIndexed(entity, 2, 0, 1);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
         Hit_SetTimerOverride(1, 20);
@@ -1321,7 +1321,7 @@ void SkillBlueCrowUse(struct Entity *entity)
 }
 
 /**
- * @brief 2C6EC | Man Eater red soul: a seed (graphics set 32, one of three
+ * @brief Man Eater red soul: a seed (graphics set 32, one of three
  * random variants, frame base stage = 5 * variant) from the caster (8 / -0x1A)
  * with velX 0x12000 (mirrored), box 0x0C0CFAFA in slot 5 with
  * SoulAttack_MarkHit on hit, Hit_SetTimerOverride(1, 20), song 0x15E. The frame
@@ -1698,9 +1698,9 @@ void SkillSlimeMoveAndBounce(struct Entity *entity)
     }
     if (wall == 0)
         return;
-    if (wall == 2 && (tile & 0xC0))
+    if (wall == 2 && (tile & COLLISION_TILE_SLOPE_MASK))
     {
-        switch ((tile & 0xC0) >> 6)
+        switch ((tile & COLLISION_TILE_SLOPE_MASK) >> 6)
         {
         case 1:
             slope = 0x4000;
@@ -1712,7 +1712,7 @@ void SkillSlimeMoveAndBounce(struct Entity *entity)
             slope = 0x63D8;
             break;
         }
-        if (tile & 4)
+        if (tile & COLLISION_TILE_SLOPE_FLIP)
             slope = (u32)(-(slope << 16)) >> 16;
     }
     if ((s16)slope != 0)
@@ -1728,7 +1728,7 @@ void SkillSlimeMoveAndBounce(struct Entity *entity)
 }
 
 /**
- * @brief 2CFC4 | Slime red soul: a bouncing blob (graphics set 33, animation 0,
+ * @brief Slime red soul: a bouncing blob (graphics set 33, animation 0,
  * layer 0xD) from the caster (0xC / -0x1A) with a SkillSlimeTrailUpdate trail,
  * box HITBOX(-4, -4, 8, 8) in slot 5 (disabled), half size 4 x 4 (accelX.part16.integer /
  * accelY.part16.integer), Hit_SetTimerOverride(1, 15). Moves at speed hp = 3 px
@@ -1744,7 +1744,7 @@ void SkillSlimeUse(struct Entity *entity)
     {
     case SKILL_STATE_INIT:
         Skill_LoadGraphicsSet(entity, 0, 33);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
@@ -1770,7 +1770,7 @@ void SkillSlimeUse(struct Entity *entity)
         entity->ext.skillSlime.timer--;
         if (entity->subState == 0 && entity->ext.skillSlime.timer == 0x20)
         {
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = 1;
         }
         if (entity->ext.skillSlime.timer != 0)
@@ -1864,7 +1864,7 @@ u8 RedSoul_GetActiveLimit(void)
 }
 
 /**
- * @brief 2D300 | EWRAM byte 0x1307D.
+ * @brief EWRAM byte 0x1307D.
  */
 u8 Hit_GetTimerOverride1(void)
 {
@@ -2006,7 +2006,7 @@ s32 Entity_IsOffscreenOrInactive(struct Entity *entity, s32 margin)
 }
 
 /**
- * @brief 2D590 | Take the hit box of the current animation frame (spriteSlot /
+ * @brief Take the hit box of the current animation frame (spriteSlot /
  * animFrame): activate it with HitBox_SetAttack (HIT_NO_ATTACK cleared), or set
  * HIT_NO_ATTACK when the frame has none.
  */
@@ -2026,7 +2026,7 @@ void Entity_SetAttackBoxFromFrame(struct Entity *entity)
 }
 
 /**
- * @brief 2D5EC | Random value in [-range / 2, range / 2) (range a
+ * @brief Random value in [-range / 2, range / 2) (range a
  * power of two).
  */
 s32 RandomSigned(u32 range)
@@ -2140,7 +2140,7 @@ struct Entity *Skill_SpawnAcceleratedEffect(s32 x, s32 y, s32 index, s32 animati
     if (entity == NULL)
         return NULL;
     Skill_LoadGraphicsSet(entity, 0, index);
-    Anim_StartIndexed(entity, animation, 0, 0);
+    Anim_StartIndexed(entity, animation, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     entity->spriteLayer = 0xD;
     entity->posX.whole = x;
     entity->posY.whole = y;
@@ -2251,7 +2251,7 @@ void Soul_DrawWithPaletteInvert(struct Entity *entity)
 }
 
 /**
- * @brief 2DA5C | A random non-empty entry of trackedEntities[4] (NULL if all
+ * @brief A random non-empty entry of trackedEntities[4] (NULL if all
  * empty).
  */
 struct Entity *Player_GetRandomTrackedEntity(void)

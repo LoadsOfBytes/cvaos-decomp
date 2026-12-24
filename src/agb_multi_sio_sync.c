@@ -35,7 +35,7 @@ struct SioMultiCnt {
 const char sAgbLibMultiSioSyncVersion[] = "MultiSioSync010214";
 
 /**
- * @brief D79E4 | Initialize SIO registers and data
+ * @brief Initialize SIO registers and data
  * 
  */
 void MultiSioSyncInitialize(void)
@@ -208,7 +208,7 @@ s32 MultiSioSyncRecvDataCheck(struct LinkFrameSlot *recv)
 }
 
 /**
- * @brief D7CA0 | Handle Multi SIO during V-Blank
+ * @brief Handle Multi SIO during V-Blank
  * 
  */
 void MultiSioSyncVSync(void)
@@ -253,7 +253,7 @@ void MultiSioSyncVSync(void)
 }
 
 /**
- * @brief D7D30 | Handle sending and receiving data during SIO interrupt
+ * @brief Handle sending and receiving data during SIO interrupt
  * 
  */
 void MultiSioSyncInterrupt(void)
@@ -536,7 +536,7 @@ void Link_CopyReceivedBytes(void *dst, s32 count)
 }
 
 /**
- * @brief D80BC | Get the ID of the GBA
+ * @brief Get the ID of the GBA
  * 
  * @return s16 GBA ID, 0 is parent, 1-3 is 1st-3rd child
  */

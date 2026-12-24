@@ -49,7 +49,7 @@ static inline s8 AngleTurnDirection2(u16 from, u16 to)
 }
 
 /**
- * @brief 686CC | Turn the angle *angle by step towards target; 1 once
+ * @brief Turn the angle *angle by step towards target; 1 once
  * it reached target (it is then set exactly), else 0.
  */
 u8 Angle_TurnTowards(u16 *angle, u16 step, u16 target)
@@ -153,7 +153,7 @@ s32 Entity_MoveTowardEntityFraction(struct Entity *entity, struct Entity *target
 #define PLAYER_ENTITY (gEwramData->playerState.player)
 
 /**
- * @brief 68938 | Clear slot (palette - 10) of
+ * @brief Clear slot (palette - 10) of
  * sharedObjPaletteSources/sharedObjPaletteVariants for slots 0..3.
  */
 void SharedObjPalette_ClearSlot(u8 palette)
@@ -216,7 +216,7 @@ s32 Entity_GetPlayerDistanceY(struct Entity *entity)
 }
 
 /**
- * @brief 689F8 | Distance between two entities (integer part, as 16.16).
+ * @brief Distance between two entities (integer part, as 16.16).
  */
 s32 EntityDistance(struct Entity *entity, struct Entity *target)
 {
@@ -253,7 +253,7 @@ u16 Entity_AngleToPointAbovePlayer(struct Entity *entity)
 }
 
 /**
- * @brief 68A70 | Angle from entity to target.
+ * @brief Angle from entity to target.
  */
 u16 EntityAngleTo(struct Entity *entity, struct Entity *target)
 {
@@ -262,7 +262,7 @@ u16 EntityAngleTo(struct Entity *entity, struct Entity *target)
 }
 
 /**
- * @brief 68AA0 | Mirror an angle horizontally (0x8000 - angle).
+ * @brief Mirror an angle horizontally (0x8000 - angle).
  */
 u16 AngleFlipX(u16 angle)
 {
@@ -270,7 +270,7 @@ u16 AngleFlipX(u16 angle)
 }
 
 /**
- * @brief 68AB4 | Mirror an angle vertically (-angle).
+ * @brief Mirror an angle vertically (-angle).
  */
 u16 AngleFlipY(u16 angle)
 {
@@ -296,7 +296,7 @@ s32 Screen_MirrorFixedY(s32 y)
 }
 
 /**
- * @brief 68AD4 | Whether the entity lies in the rectangle at (left,
+ * @brief Whether the entity lies in the rectangle at (left,
  * top) of size (width, height) (16-bit wrap-around comparison).
  */
 s32 Entity_IsInRect(struct Entity *entity, s32 left_, s32 top_, s32 width_, s32 height_)
@@ -365,7 +365,7 @@ s32 Entity_IsPlayerWithinDistance(struct Entity *entity, u32 distance)
 }
 
 /**
- * @brief 68BC0 | Shortest turning direction from angle from to to:
+ * @brief Shortest turning direction from angle from to to:
  * 0 when equal, -1 or 1 otherwise.
  */
 s32 AngleTurnDirection(u16 from, u16 to)
@@ -698,7 +698,7 @@ s32 Entity_AimVelocityAtPointByDistance(struct Entity *entity, s32 targetX, s32 
 }
 
 /**
- * @brief 694B8 | Aim the velocity (the given speed) from the entity (screen
+ * @brief Aim the velocity (the given speed) from the entity (screen
  * position + camera of background 1) at the world point (targetX,
  * targetY); 1 when the point is at most speed away.
  */

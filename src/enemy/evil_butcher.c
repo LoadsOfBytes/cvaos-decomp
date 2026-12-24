@@ -298,7 +298,7 @@ void EvilButcher_UpdateThrow(struct Entity *entity)
     {
     case EVIL_BUTCHER_THROW_START:
         Entity_FaceTarget(entity);
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = EVIL_BUTCHER_THROW_THROW;
         break;
     case EVIL_BUTCHER_THROW_THROW:
@@ -326,7 +326,7 @@ void EvilButcher_UpdateThrow(struct Entity *entity)
         entity->state = EVIL_BUTCHER_STATE_WALK;
         entity->stage = 0;
         entity->subState = 0;
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         break;
     }
 }
@@ -403,7 +403,7 @@ void EnemyEvilButcherCreate(struct Entity *entity)
     }
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 0x13;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
         entity->state = EVIL_BUTCHER_STATE_ANIM_ONLY;

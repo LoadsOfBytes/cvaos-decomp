@@ -114,7 +114,7 @@ enum {
 };
 
 /**
- * @brief 35930 | Debug test menu (debug menu entry "1967"): ENEMY / SDTEST / START / OBJTEST
+ * @brief Debug test menu (debug menu entry "1967"): ENEMY / SDTEST / START / OBJTEST
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */
@@ -568,7 +568,7 @@ void DebugTestMenuObjTestViewer_Update(struct Entity *entity)
         Sprite_Attach(entity, sJuliusSpriteSheet, gfx, 0xA);
         entity->drawFunc = Sprite_DrawEntity;
         entity->subState = 0;
-        Anim_StartIndexed(entity, 0, 1, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
         entity->state += 1;
         /* fallthrough */
     case OBJ_STATE_ACTIVE:
@@ -583,7 +583,7 @@ void DebugTestMenuObjTestViewer_Update(struct Entity *entity)
 
         if (entity->animScriptIndex != entity->subState)
         {
-            Anim_StartIndexed(entity, entity->subState, 1, 1);
+            Anim_StartIndexed(entity, entity->subState, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
         }
         break;
     }
@@ -724,7 +724,7 @@ void DebugTestEnemy_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
         entity->velY.whole = -Q16(0.25);
         entity->accelY.whole = 0x1000;
         entity->palette = entity->basePalette;
-        Anim_SelectScript(entity, 2, 1);
+        Anim_SelectScript(entity, 2, ANIM_FLAG_LOOP);
     }
 
     Entity_ShowDamage(entity, attackPower, 0);
@@ -776,7 +776,7 @@ void DebugTestEnemy_Update(struct Entity *entity)
         gfx = ObjGfx_LoadResource(sValkyrieGfx, 0);
         entity->basePalette = (u8)ObjPalette_FindOrLoad(sValkyriePalette);
         Sprite_Attach(entity, sValkyrieSpriteSheet, gfx, (u32)entity->basePalette);
-        Anim_Start(entity, (struct AnimScript *)(*(s32 *)sDebugTestEnemyAnimScripts), 0, 1);
+        Anim_Start(entity, (struct AnimScript *)(*(s32 *)sDebugTestEnemyAnimScripts), ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state = DEBUG_TEST_ENEMY_STATE_CIRCLE;
         entity->scrollWithBg = 1;
 

@@ -698,7 +698,7 @@ void WarpRoomUnusedPart_Update(struct Entity *entity)
 }
 
 /**
- * @brief 564F8 | Object 0x1F create.
+ * @brief Object 0x1F create.
  */
 void WarpRoomCreate(struct Entity *entity)
 {
@@ -731,7 +731,7 @@ s32 WarpRoom_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 56550 | Object 0x21 create: hitbox with callback
+ * @brief Object 0x21 create: hitbox with callback
  * Crusher_OnPlayerContact, strength attack from the player stats
  * (equipmentDefenseBonus * 3 / 4 + maxHP / 16), fixed room position (0x40,
  * 0x18).
@@ -751,7 +751,7 @@ void CrusherCreate(struct Entity *entity)
     HitBox_SetAttack(entity, &box);
     entity->hit.flags |= HIT_NO_DAMAGE;
     entity->hit.flags &= ~HIT_NO_ATTACK;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     power = ((gEwramData->playerState.equipmentDefenseBonus >> 1) + (gEwramData->playerState.equipmentDefenseBonus >> 2)) + (gEwramData->playerStatus.maxHP >> 4);
     entity->attack = power;
@@ -782,7 +782,7 @@ void Crusher_UpdateState(struct Entity *entity)
     case WARP_ROOM_CRUSHER_FALL:
         EntityAccelerateAndMoveY(entity, 0x70000);
         if (entity->animScriptIndex == 0 && (s16)entity->posY.split.pixel >= 0x24 - (s16)bg->yPos.split.pixel)
-            Anim_StartIndexed(entity, 3, 0, 1);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         if ((s16)entity->posY.split.pixel >= 0x7F - (s16)bg->yPos.split.pixel)
         {
             entity->posY.split.pixel = 0x7F - bg->yPos.split.pixel;
@@ -813,7 +813,7 @@ void Crusher_UpdateState(struct Entity *entity)
         entity->velY.whole = -Q16(1);
         entity->posY.whole += entity->velY.whole;
         if (entity->animScriptIndex == 3 && (s16)entity->posY.split.pixel <= 0x24 - (s16)bg->yPos.split.pixel)
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         if ((s16)entity->posY.split.pixel <= 0x18 - (s16)bg->yPos.split.pixel)
         {
             entity->posY.split.pixel = 0x18 - bg->yPos.split.pixel;
@@ -833,7 +833,7 @@ void Crusher_UpdateState(struct Entity *entity)
 }
 
 /**
- * @brief 56784 | Same as PopUpTrapSmallUpdate.
+ * @brief Same as PopUpTrapSmallUpdate.
  */
 void CrusherUpdate(struct Entity *entity)
 {
@@ -846,7 +846,7 @@ void CrusherUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 567AC | Same as CrumblingPlatform_LoadGraphics.
+ * @brief Same as CrumblingPlatform_LoadGraphics.
  */
 u8 Crusher_LoadGraphics(struct Entity *entity)
 {
@@ -861,7 +861,7 @@ u8 Crusher_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 567F8 | Same as DevilPart_DamagePlayerOnContact.
+ * @brief Same as DevilPart_DamagePlayerOnContact.
  */
 void Crusher_OnPlayerContact(struct Entity *entity)
 {

@@ -437,7 +437,7 @@ struct Entity *Graham_CreateSceneProjectile(s32 xInput, s32 yInput, s32 homing)
         effect->spriteLayer = 3;
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(effect, sCommonObjectSpriteSheet, graphics, 5);
-        Anim_StartIndexed(effect, 6, 0, 1);
+        Anim_StartIndexed(effect, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(effect);
         effect->stage = 1;
         effect->drawFunc = Sprite_DrawEntity;
@@ -546,7 +546,7 @@ void GrahamPlayerEffect_Update(struct Entity *entity)
             PlaySong(0x16D);
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, entity->palette);
-        Anim_StartIndexed(entity, entity->ext.particleAttach.anim, 0, 0);
+        Anim_StartIndexed(entity, entity->ext.particleAttach.anim, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
         entity->state++;
@@ -891,7 +891,7 @@ struct Entity *Graham_CreateCombatBody(struct Entity *owner)
     e->defense = 110;
     e->enemyFlags |= ENEMY_FLAG_TARGET_PLAYER;
     owner->ext.grahamScene.childIndex = ENTITY_INDEX(e);
-    Anim_StartIndexed(e, 1, 0, 1);
+    Anim_StartIndexed(e, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(e);
     Graham_CreateBodyOverlay(e);
 
@@ -994,7 +994,7 @@ struct Entity *Graham_CreateBodyOverlay(struct Entity *owner)
     e->enemyFlags |= ENEMY_FLAG_NAME_SHOWN;
     e->enemyFlags |= ENEMY_FLAG_TARGET_PLAYER;
     e->enemyId = owner->enemyId;
-    Anim_StartIndexed(e, 0, 0, 1);
+    Anim_StartIndexed(e, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(e);
     e->ext.graham.sidePart0 = (s32)Graham_CreateSidePart(e, 0);
     GRAHAM_SIDE_PART_1(e) = (s32)Graham_CreateSidePart(e, 1);
@@ -1122,7 +1122,7 @@ struct Entity *Graham_CreateSidePart(struct Entity *owner, s32 side)
     e->attack = owner->attack;
     e->enemyId = owner->enemyId;
     e->ext.grahamPart.side = side;
-    Anim_StartIndexed(e, 0, 0, 1);
+    Anim_StartIndexed(e, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(e);
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -1192,7 +1192,7 @@ void GrahamSidePart_Update(struct Entity *entity)
             if (entity->stage == 0)
             {
                 if (entity->animScriptIndex)
-                    Anim_StartIndexed(entity, 0, 0, 1);
+                    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->timer = 0x80;
                 entity->stage++;
             }
@@ -1231,7 +1231,7 @@ void GrahamSidePart_Update(struct Entity *entity)
                 entity->stage = 0;
                 entity->subState = 0;
                 if (entity->animScriptIndex != 1)
-                    Anim_StartIndexed(entity, 1, 0, 0);
+                    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             }
             break;
         }
@@ -1274,7 +1274,7 @@ void GrahamSidePart_Update(struct Entity *entity)
                 {
                     entity->ext.grahamPart.flash = 0;
                     if (entity->animScriptIndex)
-                        Anim_StartIndexed(entity, 0, 0, 1);
+                        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                     entity->state = GRAHAM_PART_STATE_ACTIVE;
                     entity->stage = 0;
                     entity->subState = GRAHAM_PART_IDLE_AIM;
@@ -1334,7 +1334,7 @@ struct Entity *Graham_CreateAttacker(struct Entity *owner)
     e->mp = owner->mp * 2;
     e->attack = owner->attack;
     e->defense = owner->defense * 2 / 3;
-    Anim_StartIndexed(e, 2, 0, 1);
+    Anim_StartIndexed(e, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(e);
 
     if (gEwramData->gameState.bestiaryPreview)
@@ -1417,7 +1417,7 @@ void GrahamAttacker_Update(struct Entity *entity)
         if (entity->subState == GRAHAM_ATTACKER_WIND_UP)
         {
             s32 distance;
-            Anim_StartIndexed(entity, 2, 0, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             Entity_FaceTarget(entity);
             if (Entity_GetTargetOffsetX(entity) < 0)
                 distance = -Entity_GetTargetOffsetX(entity);
@@ -1455,7 +1455,7 @@ void GrahamAttacker_Update(struct Entity *entity)
             {
             case STEP_START:
                 if (entity->animScriptIndex != 5)
-                    Anim_StartIndexed(entity, 5, 0, 0);
+                    Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->stage++;
             case STEP_RUN:
                 if (entity->animDone)
@@ -1472,7 +1472,7 @@ void GrahamAttacker_Update(struct Entity *entity)
             {
             case STEP_START:
                 if (entity->animScriptIndex != 3)
-                    Anim_StartIndexed(entity, 3, 0, 1);
+                    Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 GrahamAttacker_CreateAttackEffect(entity);
                 entity->timer = 0x80;
                 entity->stage++;
@@ -1556,7 +1556,7 @@ void GrahamAttacker_UpdateDeath(struct Entity *entity)
     switch (entity->subState)
     {
     case GRAHAM_ATTACKER_DEATH_START:
-        Anim_StartIndexed(entity, 3, 0, 1);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         if (part->enemyId == entity->enemyId && part != NULL)
             part->deleteRequested = 1;
         entity->objMode = 1;
@@ -1642,7 +1642,7 @@ struct Entity *GrahamAttacker_CreateAttackEffect(struct Entity *owner)
     part->enemyFlags |= ENEMY_FLAG_TARGET_PLAYER;
     part->enemyId = owner->enemyId;
     part->attack = owner->attack * 5 / 4;
-    Anim_StartIndexed(part, 4, 0, 1);
+    Anim_StartIndexed(part, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(part);
     Entity_EnableBoxes(part, Entity_OnPlayerContactDamage, 0);
     part->hit.flags |= HIT_NO_DAMAGE;
@@ -1684,7 +1684,7 @@ struct Entity *GrahamFirstForm_Create(struct Entity *owner)
     e->enemyId = owner->enemyId;
     e->spawnIndex = owner->spawnIndex;
     e->enemyFlags = owner->enemyFlags | ENEMY_FLAG_TARGET_PLAYER;
-    Anim_StartIndexed(e, 0, 0, 1);
+    Anim_StartIndexed(e, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(e);
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -1736,7 +1736,7 @@ void GrahamFirstForm_Update(struct Entity *entity)
         {
         case GRAHAM_TELEPORT_START:
             if (entity->animScriptIndex != 0)
-                Anim_StartIndexed(entity, 0, 0, 1);
+                Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             if (entity->ext.graham.flags & GRAHAM_FLAG_FIRST_FORM_HIT)
             {
                 entity->hp = 1500;
@@ -1767,7 +1767,7 @@ void GrahamFirstForm_Update(struct Entity *entity)
             {
                 u8 *frame;
                 if (entity->animScriptIndex != 6)
-                    Anim_StartIndexed(entity, 6, 0, 0);
+                    Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 frame = &entity->animStep;
                 if (*frame == 2)
                     SET_PALETTE(3);
@@ -1803,7 +1803,7 @@ void GrahamFirstForm_Update(struct Entity *entity)
             {
                 u8 *frame;
                 if (entity->animScriptIndex != 5)
-                    Anim_StartIndexed(entity, 5, 0, 0);
+                    Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 frame = &entity->animStep;
                 if (*frame <= 14)
                     Entity_FaceTarget(entity);
@@ -1817,7 +1817,7 @@ void GrahamFirstForm_Update(struct Entity *entity)
                 {
                     SET_PALETTE(0);
                     if (entity->animScriptIndex != 0)
-                        Anim_StartIndexed(entity, 0, 0, 1);
+                        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                     entity->posY.split.pixel += 32;
                     entity->stage++;
                     entity->timer = state;
@@ -1885,7 +1885,7 @@ void GrahamFirstForm_UpdateAttacks(struct Entity *entity)
     }
     case GRAHAM_ATTACK_TURN:
         if (entity->animScriptIndex != 7)
-            Anim_StartIndexed(entity, 7, 0, 0);
+            Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         if (entity->animDone)
         {
             entity->flipX = 1 - entity->flipX;
@@ -1895,7 +1895,7 @@ void GrahamFirstForm_UpdateAttacks(struct Entity *entity)
         break;
     case GRAHAM_ATTACK_RAISE:
         if (entity->animScriptIndex != 2)
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         if (entity->animDone)
         {
             entity->subState = GRAHAM_ATTACK_CHOOSE;
@@ -1906,7 +1906,7 @@ void GrahamFirstForm_UpdateAttacks(struct Entity *entity)
     {
         s32 random;
         if (entity->animScriptIndex != 1)
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         random = RandomNumberGenerator() & 1;
         if (!random)
         {
@@ -2006,11 +2006,11 @@ void GrahamFirstForm_UpdateAttacks(struct Entity *entity)
         break;
     case GRAHAM_ATTACK_TURN_BETWEEN:
         if (entity->animScriptIndex != 7)
-            Anim_StartIndexed(entity, 7, 0, 1);
+            Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         if (entity->animDone)
         {
             if (entity->animScriptIndex != 1)
-                Anim_StartIndexed(entity, 1, 0, 1);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->flipX = 1 - entity->flipX;
             entity->subState = entity->ext.grahamTurn.resume;
         }
@@ -2037,7 +2037,7 @@ void GrahamFirstForm_UpdateAlternateAttack(struct Entity *entity)
     {
     case STEP_START:
         if (entity->animScriptIndex != 1)
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
         entity->stage = state;
         entity->timer = state;
@@ -2081,7 +2081,7 @@ void GrahamFirstForm_CreateTransitionPart(struct Entity *entity)
     effect->scrollWithBg = 1;
     effect->hidden = 1;
     entity->ext.grahamScene.childIndex = ENTITY_INDEX(effect);
-    Anim_StartIndexed(effect, 1, 1, 0);
+    Anim_StartIndexed(effect, 1, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
     Anim_Update(effect);
 }
 
@@ -2129,7 +2129,7 @@ void GrahamFirstForm_UpdateTransition(struct Entity *entity)
                 entity->stage += 2;
         }
             if (entity->animScriptIndex != 0)
-                Anim_StartIndexed(entity, 0, 0, 1);
+                Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->timer = 0x40;
             break;
         case GRAHAM_TRANSITION_SCENE_WAIT_SCENE:
@@ -2174,7 +2174,7 @@ void GrahamFirstForm_UpdateTransition(struct Entity *entity)
                 entity->drawFunc = Sprite_DrawEntity;
             }
         }
-        Anim_StartIndexed(entity, 0, 1, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->subState = GRAHAM_TRANSITION_TRANSFORM;
         entity->stage = 0;
@@ -2309,7 +2309,7 @@ s32 Graham_SpawnSpreadProjectiles(struct Entity *entity)
         parts[i]->scrollWithBg = 1;
         parts[i]->attack = 0x46;
         parts[i]->ext.grahamSpread.index = i;
-        Anim_StartIndexed(parts[i], 8, 0, 1);
+        Anim_StartIndexed(parts[i], 8, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(parts[i]);
         Entity_EnableBoxes(parts[i], GrahamSpreadProjectile_DamagePlayerOnContact, GrahamSpreadProjectile_OnHit);
         i++;
@@ -2429,7 +2429,7 @@ s32 Graham_CreateShotPair(struct Entity *owner, s32 low)
         (*p)->attack = 0x50;
         (*p)->ext.grahamShot.partIndex = i;
         if ((u8)(*p)->ext.grahamShot.partIndex == 0)
-            Anim_StartIndexed(*p, 4, 0, 0);
+            Anim_StartIndexed(*p, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         else
         {
             s32 matrix = ObjAffine_Alloc(1);
@@ -2437,7 +2437,7 @@ s32 Graham_CreateShotPair(struct Entity *owner, s32 low)
             if (matrix < 0)
             {
                 success = 0;
-                Anim_StartIndexed(*p, 3, 0, 1);
+                Anim_StartIndexed(*p, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 (*p)->hidden = 1;
             }
             else
@@ -2445,7 +2445,7 @@ s32 Graham_CreateShotPair(struct Entity *owner, s32 low)
                 (*p)->affineIndex = matrix;
                 (*p)->affine = 1;
                 ObjAffine_Set(0x10000, 0x10000, 0x10000, 0, 0, (*p)->affineIndex);
-                Anim_StartIndexed(*p, 3, 0, 1);
+                Anim_StartIndexed(*p, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 (*p)->hidden = 1;
             }
         }
@@ -2617,7 +2617,7 @@ s32 Graham_SpawnSpiralProjectiles(struct Entity *owner, s32 reverse)
             ObjAffine_Set(0x10000, 0, 0, 0, 0, parts[i]->affineIndex);
         }
 
-        Anim_StartIndexed(parts[i], 3, 0, 1);
+        Anim_StartIndexed(parts[i], 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         parts[i]->hidden = 1;
         Anim_Update(parts[i]);
         Entity_EnableBoxes(parts[i], Enemy_OnContact, 0);
@@ -3004,7 +3004,7 @@ void GrahamBreakupFragment_Update(struct Entity *entity)
     {
         s32 graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sDefeatParticleSpriteSheet, graphics, 6);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 16;
         entity->objMode = 1;
@@ -3327,7 +3327,7 @@ void GrahamDeathSpark_Update(struct Entity *entity)
         s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->scrollWithBg = 1;
         entity->drawFunc = Sprite_DrawEntity;
         entity->state++;

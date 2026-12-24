@@ -9,7 +9,7 @@ static u16 verifySramFast_Work[80]; // buffer to hold code of VerifySramFast_Cor
 static u16 readSramFast_Work[64]; // buffer to hold code of ReadSramFast_Core
 
 /**
- * @brief D8164 | Function that is transferred to WRAM for reading SRAM fast
+ * @brief Function that is transferred to WRAM for reading SRAM fast
  * 
  * @param src Source pointer
  * @param dst Destination pointer
@@ -24,7 +24,7 @@ void ReadSramFast_Core(const u8 *src, u8 *dst, u32 size)
 }
 
 /**
- * @brief D81A4 | Write SRAM fast
+ * @brief Write SRAM fast
  * 
  * @param src Source pointer
  * @param dst Destination pointer
@@ -39,7 +39,7 @@ void WriteSramFast(const u8 *src, u8 *dst, u32 size)
 }
 
 /**
- * @brief D81E4 | Function that is transferred to WRAM for verifying that SRAM is valid
+ * @brief Function that is transferred to WRAM for verifying that SRAM is valid
  * 
  * @param src Source pointer
  * @param dst Destination pointer
@@ -61,7 +61,7 @@ u32 VerifySramFast_Core(const u8 *src, u8 *dst, u32 size)
 }
 
 /**
- * @brief D8230 | Transfer read and verify SRAM functions to WRAM
+ * @brief Transfer read and verify SRAM functions to WRAM
  * 
  */
 void SetSramFastFunc(void)
@@ -106,7 +106,7 @@ void SetSramFastFunc(void)
 }
 
 /**
- * @brief D82C8 | Write to SRAM and verify data is correct
+ * @brief Write to SRAM and verify data is correct
  * 
  * @param src Source pointer
  * @param dst Destination pointer

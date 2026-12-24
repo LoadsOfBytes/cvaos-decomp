@@ -63,7 +63,7 @@ static inline void Rotate(s32 *dst, s32 *src, s32 *origin, struct Matrix2 *matri
 }
 
 /**
- * @brief 4342C | ARM build of Sprite_DrawPartsAffine (copied to IWRAM)
+ * @brief ARM build of Sprite_DrawPartsAffine (copied to IWRAM)
  *
  * Builds one OAM object per part of the current frame (entity->animFrame) with
  * the entity's flips, palette, OBJ mode and mosaic, and links them into layer

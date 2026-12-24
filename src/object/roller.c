@@ -132,9 +132,9 @@ void Roller_SpawnDebris(struct Entity *parent)
 }
 
 /* Entity with rise/fall states whose affine sprite is scaled and turned by the player distance. */
-static inline struct Entity *Player(struct EwramData **ew)
+static inline struct Entity *Player(void)
 {
-    return (*ew)->playerState.player;
+    return gEwramData->playerState.player;
 }
 
 /**
@@ -225,10 +225,10 @@ void RollerVariant0_Update(struct Entity *entity)
         break;
     }
     }
-    length = Entity_DistanceToPoint(entity, Player(&gEwramData)->posX.whole, Player(&gEwramData)->posY.whole);
+    length = Entity_DistanceToPoint(entity, Player()->posX.whole, Player()->posY.whole);
     if (length > 0xC0000)
         length = 0xC0000;
-    if (Player(&gEwramData)->posX.whole < entity->posX.whole)
+    if (Player()->posX.whole < entity->posX.whole)
         length = -length;
     radius = entity->ext.roller.angle == 0 ? 10 : 12;
     x = Q16_TO_INT(length) * Cos(entity->ext.roller.angle);
@@ -266,7 +266,7 @@ static inline s32 Roller_WallLeftCorrectionInline(struct Entity *entity, s16 x, 
 }
 
 /**
- * @brief 520FC | Contact test against a point given in screen pixels: when
+ * @brief Contact test against a point given in screen pixels: when
  * the entity is within 8 px below it and at most 8 px to the right of the
  * 24 px left band edge, set ROLLER_FLAG_LEFT_CONTACT and return the band offset in
  * pixels; otherwise 0.
@@ -301,7 +301,7 @@ static inline s32 Roller_WallRightCorrectionInline(struct Entity *entity, s16 x,
 }
 
 /**
- * @brief 52180 | Right-hand counterpart of Roller_WallLeftCorrection: within
+ * @brief Right-hand counterpart of Roller_WallLeftCorrection: within
  * the last 8 px of the 48 px band set ROLLER_FLAG_PUSHED and return the signed
  * offset from the band centre in pixels; otherwise 0.
  */
@@ -467,11 +467,11 @@ void RollerVariant1_Update(struct Entity *entity)
     ObjAffine_Set(entity->ext.roller.angle, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
     if (entity->state > ROLLER1_STATE_WAIT)
     {
-        length = Entity_DistanceToPoint(entity, Player(&gEwramData)->posX.whole,
-            Player(&gEwramData)->posY.whole);
+        length = Entity_DistanceToPoint(entity, Player()->posX.whole,
+            Player()->posY.whole);
         if (length > 0xC0000)
             length = 0xC0000;
-        if (Player(&gEwramData)->posX.whole < entity->posX.whole)
+        if (Player()->posX.whole < entity->posX.whole)
             length = -length;
         x = Q16_TO_INT(length) * Cos(entity->ext.roller.angle);
         y = Sin(entity->ext.roller.angle) * Q16_TO_INT(length);
@@ -556,7 +556,7 @@ void RollerVariant2_Update(struct Entity *entity)
 }
 
 /**
- * @brief 527E4 | Draw at the room position in prevX / prevY (made
+ * @brief Draw at the room position in prevX / prevY (made
  * screen relative to BG 1), then store the current room position there.
  */
 void Roller_Draw(struct Entity *entity)
@@ -575,7 +575,7 @@ void Roller_Draw(struct Entity *entity)
 }
 
 /**
- * @brief 52834 | Slow down sideways, fall (max 0x80000), end (deleteRequested)
+ * @brief Slow down sideways, fall (max 0x80000), end (deleteRequested)
  * outside the screen.
  */
 void RollerDebris_Update(struct Entity *entity)
@@ -605,7 +605,7 @@ s32 Roller_FloorCorrection(void)
 }
 
 /**
- * @brief 52870 | Object 0x14 create: load the graphics (delete the object
+ * @brief Object 0x14 create: load the graphics (delete the object
  * when that fails), hidden.
  */
 void RollerCreate(struct Entity *entity)
@@ -621,7 +621,7 @@ void RollerCreate(struct Entity *entity)
 }
 
 /**
- * @brief 528C4 | Object 0x14 update: run the update of its variant.
+ * @brief Object 0x14 update: run the update of its variant.
  */
 void RollerUpdate(struct Entity *entity)
 {

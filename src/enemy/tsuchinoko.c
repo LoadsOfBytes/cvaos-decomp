@@ -74,7 +74,7 @@ void EnemyTsuchinokoCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -94,7 +94,7 @@ void EnemyTsuchinokoCreate(struct Entity *entity)
     if ((RandomNumberGenerator() & 0x7F) > 0x18)
     {
         entity->subState = TSUCHINOKO_JUMP_DIG_AWAY;
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->animTimer = 0;
         entity->animStep = 8;
         Anim_Update(entity);
@@ -114,7 +114,7 @@ void Tsuchinoko_UpdateJump(struct Entity *entity)
         if (Target_IsInRect((s16)(entity->posX.split.pixel - 90), (s16)(entity->posY.split.pixel - 100), 180, 200) || Enemy_IsDamaged(entity))
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     case TSUCHINOKO_JUMP_CROUCH:
@@ -154,7 +154,7 @@ void Tsuchinoko_UpdateJump(struct Entity *entity)
                     entity->subState = TSUCHINOKO_JUMP_DIG_START;
                 else
                 {
-                    Anim_StartIndexed(entity, 1, 0, 0);
+                    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                     entity->subState = TSUCHINOKO_JUMP_CROUCH;
                 }
             }
@@ -162,14 +162,14 @@ void Tsuchinoko_UpdateJump(struct Entity *entity)
     }
     break;
     case TSUCHINOKO_JUMP_DIG_START:
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->flipX = Entity_IsTargetRight(entity);
         entity->subState++;
         break;
     case TSUCHINOKO_JUMP_DIG:
         if (entity->animStep == 3 && entity->animTimer == 20)
         {
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState++;
         }
         break;
@@ -202,7 +202,7 @@ void Tsuchinoko_UpdateAttack(struct Entity *entity)
     switch (entity->subState)
     {
     case TSUCHINOKO_ATTACK_START:
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->flipX = Entity_IsTargetRight(entity);
         entity->subState++;
         break;
@@ -216,7 +216,7 @@ void Tsuchinoko_UpdateAttack(struct Entity *entity)
         {
             entity->state = TSUCHINOKO_STATE_JUMP;
             entity->subState = TSUCHINOKO_JUMP_CROUCH;
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     }
@@ -281,7 +281,7 @@ void Tsuchinoko_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         PlaySong(SE_ENEMY_DEATH_SOFT);
-        Anim_Start(entity, (struct AnimScript *)sTsuchinokoHitAnimScript, 0, 0);
+        Anim_Start(entity, (struct AnimScript *)sTsuchinokoHitAnimScript, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x3C;
         entity->state = TSUCHINOKO_STATE_DEATH;
@@ -301,7 +301,7 @@ void Tsuchinoko_SpitShot(struct Entity *parent)
         if ((u8)TsuchinokoShot_LoadGraphics(parent, child) == 0)
             EntityDelete(child);
         child->scrollWithBg = 1;
-        Anim_StartIndexed(child, 4, 0, 1);
+        Anim_StartIndexed(child, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(child);
         TsuchinokoShot_EnableHitBoxes(child);
         child->spriteLayer = parent->spriteLayer + 1;
@@ -326,7 +326,7 @@ void Tsuchinoko_SpitShot(struct Entity *parent)
 }
 
 /**
- * @brief A785C | Activate box slot 0xA with
+ * @brief Activate box slot 0xA with
  * TsuchinokoShot_DamagePlayerOnContact / TsuchinokoShot_OnHit and set both
  * boxes to HITBOX(-4, -4, 8, 8);
  * clear HIT_NO_ATTACK and HIT_NO_DAMAGE.
@@ -387,7 +387,7 @@ void Tsuchinoko_SpawnDroplet(struct Entity *parent)
 }
 
 /**
- * @brief A79D8 | Falling projectile with a hit box (Hit_CheckWithPlayer);
+ * @brief Falling projectile with a hit box (Hit_CheckWithPlayer);
  * deleted outside the screen.
  */
 void TsuchinokoShot_Update(struct Entity *entity)
@@ -408,7 +408,7 @@ void TsuchinokoShot_Update(struct Entity *entity)
 }
 
 /**
- * @brief A7A18 | Give child Tsuchinoko's graphics (palette row of
+ * @brief Give child Tsuchinoko's graphics (palette row of
  * entity); 0 when no graphics slot is free.
  */
 s32 TsuchinokoShot_LoadGraphics(struct Entity *entity, struct Entity *child)
@@ -423,7 +423,7 @@ s32 TsuchinokoShot_LoadGraphics(struct Entity *entity, struct Entity *child)
 }
 
 /**
- * @brief A7A54 | Contact: Player_ApplyContactDamage(attack, 0x40, 0, 0), then
+ * @brief Contact: Player_ApplyContactDamage(attack, 0x40, 0, 0), then
  * end (deleteRequested).
  */
 void TsuchinokoShot_DamagePlayerOnContact(struct Entity *entity)
@@ -441,7 +441,7 @@ void TsuchinokoShot_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief A7A90 | Hit: hit effect and end (deleteRequested).
+ * @brief Hit: hit effect and end (deleteRequested).
  */
 void TsuchinokoShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
@@ -450,7 +450,7 @@ void TsuchinokoShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief A7AAC | Falling projectile without hit box; deleted outside the
+ * @brief Falling projectile without hit box; deleted outside the
  * screen.
  */
 void TsuchinokoDroplet_Update(struct Entity *entity)
@@ -466,7 +466,7 @@ void TsuchinokoDroplet_Update(struct Entity *entity)
 }
 
 /**
- * @brief A7ADC | Load the graphics of Tsuchinoko; 0 when no slot is free.
+ * @brief Load the graphics of Tsuchinoko; 0 when no slot is free.
  */
 u8 Tsuchinoko_LoadGraphics(struct Entity *entity)
 {
@@ -481,7 +481,7 @@ u8 Tsuchinoko_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief A7B28 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void Tsuchinoko_DamagePlayerOnContact(struct Entity *entity)

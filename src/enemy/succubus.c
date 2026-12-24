@@ -57,7 +57,7 @@ enum {
 };
 
 /**
- * @brief 93C34 | Succubus update (as EnemyDevilUpdate): skipped while off
+ * @brief Succubus update (as EnemyDevilUpdate): skipped while off
  * screen unless dying, hidden off screen (hidden), SUCCUBUS_STATE_WALK / _ATTACK
  * (Succubus_UpdateWalk / Succubus_UpdateAttack), _FRAGMENT_DEATH, _ANIM_ONLY;
  * contact test unless dying or holding is set. The "previous frame" compared
@@ -114,13 +114,13 @@ void EnemySuccubusCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 10, 0, 1);
+    Anim_StartIndexed(entity, 10, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = SUCCUBUS_STATE_ANIM_ONLY;
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         return;
     }
@@ -139,7 +139,7 @@ void EnemySuccubusCreate(struct Entity *entity)
     }
     else
     {
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState = SUCCUBUS_WALK_WALK;
         entity->ext.succubus.intro = 0;
         entity->ext.succubus.holding = 0;
@@ -149,7 +149,7 @@ void EnemySuccubusCreate(struct Entity *entity)
 }
 
 /**
- * @brief 93E04 | Enemy AI (subState): growls (song 0x1C7) once the player is
+ * @brief Enemy AI (subState): growls (song 0x1C7) once the player is
  * near and wakes when provoked is set or the player is in front; walks
  * towards (SUCCUBUS_STATE_FRAGMENT_DEATH) / away from (SUCCUBUS_STATE_ANIM_ONLY) the player at 0.375 px, turning
  * every 30 frames. Facing the player (Target_GetFlipXOrOpposite) within 0x32 px, after a
@@ -176,7 +176,7 @@ void Succubus_UpdateWalk(struct Entity *entity)
             || Target_IsInRect((s16)(entity->posX.split.pixel - 0x1E), (s16)(entity->posY.split.pixel - 0x40), 0x3C, 0x46))
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 0, 0, 0);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     case SUCCUBUS_WALK_APPEAR:
@@ -184,7 +184,7 @@ void Succubus_UpdateWalk(struct Entity *entity)
             PlaySong(0x1C8);
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState++;
             entity->timer = 0;
             entity->ext.succubus.intro = 0;
@@ -346,7 +346,7 @@ void Succubus_UpdateAttack(struct Entity *entity)
         Entity_ClampXToRoom(entity, 4);
         if (entity->timer++ > 0x27)
         {
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState++;
             entity->velX.whole = 0;
             entity->timer = 0;
@@ -387,7 +387,7 @@ void Succubus_UpdateAttack(struct Entity *entity)
         }
         if (entity->timer++ > 0x1D)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = SUCCUBUS_STATE_WALK;
             entity->subState = SUCCUBUS_WALK_WALK;
             entity->timer = 0;
@@ -454,7 +454,7 @@ void Succubus_UpdateAttack(struct Entity *entity)
             entity->ext.succubus.escapePresses++;
         if (Player_StartScriptedAnimation(0xE, 0, 0, 0) || entity->ext.succubus.drainCount > 4 || entity->ext.succubus.escapePresses > 0x1D)
         {
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             if (entity->flipX)
                 entity->velX.whole = -Q16(2.5);
             else
@@ -477,7 +477,7 @@ void Succubus_UpdateAttack(struct Entity *entity)
         Entity_ClampXToRoom(entity, 4);
         if (entity->timer++ > 0x27)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = SUCCUBUS_STATE_WALK;
             entity->subState = SUCCUBUS_WALK_WALK;
             entity->timer = 0;
@@ -512,7 +512,7 @@ void Succubus_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         PlaySong(0x1CC);
-        Anim_StartIndexed(entity, 9, 0, 0);
+        Anim_StartIndexed(entity, 9, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = SUCCUBUS_STATE_FRAGMENT_DEATH;
@@ -521,7 +521,7 @@ void Succubus_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 }
 
 /**
- * @brief 946C4 | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 Succubus_LoadGraphics(struct Entity *entity)
 {
@@ -536,7 +536,7 @@ u8 Succubus_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 94710 | When not lunging, Player_ApplyContactDamage with (attack, 0,
+ * @brief When not lunging, Player_ApplyContactDamage with (attack, 0,
  * 0, 0) at the entity position; otherwise grab the player (grabbed = holding =
  * 1, escape presses = 0).
  */

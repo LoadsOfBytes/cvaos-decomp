@@ -4,6 +4,7 @@
 #include "types.h"
 #include "structs/ewram.h"
 #include "structs/main.h"
+#include "constants/collision_tiles.h"
 
 void BgCmdBuffer_TransferToVram(void);
 extern u16 *BgCmdBuffer_WriteString(u16 tileIndex, u16 rowOffset, u8 tileInfo, const u8 *string);

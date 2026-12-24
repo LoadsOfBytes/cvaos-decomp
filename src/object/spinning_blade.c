@@ -205,7 +205,7 @@ void ConveyorSwitchCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 2, 0, 0);
+    Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(entity);
     entity->spriteLayer = 3;
     Hit_Enable(entity, 11, NULL, 0);
@@ -228,7 +228,7 @@ void ConveyorSwitchUpdate(struct Entity *entity)
         {
             entity->subState ^= 1;
             HitBox_SetBodyRaw(entity, HITBOX(-8, -12, 16, 12));
-            Anim_StartIndexed(entity, entity->subState + 2, 0, 0);
+            Anim_StartIndexed(entity, entity->subState + 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             PlaySong(0x133);
             entity->state = CONVEYOR_SWITCH_STATE_PRESSED;
         }

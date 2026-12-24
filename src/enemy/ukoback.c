@@ -60,7 +60,7 @@ enum {
 };
 
 /**
- * @brief C5BDC | Ukoback create: load the graphics (delete the enemy when
+ * @brief Ukoback create: load the graphics (delete the enemy when
  * that fails), hit boxes, layer 4; UKOBACK_STATE_PREVIEW when bestiaryPreview is set,
  * otherwise collision callbacks, stopped, Entity_FaceTarget and UKOBACK_STATE_FLIGHT.
  */
@@ -116,7 +116,7 @@ s32 Ukoback_LoadGraphics(struct Entity *entity)
     entity->basePalette = paletteIndex;
     if (!Sprite_Attach(entity, sprite, gfx, entity->basePalette))
         return 0;
-    if (!Anim_StartIndexed(entity, 0, 0, 1))
+    if (!Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP))
         return 0;
     Anim_Update(entity);
     entity->drawFunc = Sprite_DrawEntity;
@@ -295,7 +295,7 @@ s32 UkobackFireball_Initialize(struct Entity *entity, struct Entity *ukoback)
     gfx = ObjGfx_Find(graphics);
     Sprite_Attach(entity, sprite, gfx, (s8)ObjPalette_FindOrLoad(palette));
     entity->drawFunc = Sprite_DrawEntity;
-    Anim_StartIndexed(entity, 1, 0, 1);
+    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Hit_Enable(entity, 8, UkobackFireball_OnContact, UkobackFireball_OnHit);
     HitBox_SetAttackRaw(entity, HITBOX(-4, -10, 8, 12));
@@ -446,7 +446,7 @@ void UkobackSparkle_Update(struct Entity *entity)
     case UKOBACK_SPARKLE_STATE_INIT:
         gfx = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->scrollWithBg = 1;
         entity->drawFunc = Sprite_DrawEntity;
         entity->state++;
@@ -472,7 +472,7 @@ void UkobackSparkle_Update(struct Entity *entity)
 }
 
 /**
- * @brief C6480 | Ukoback update: UKOBACK_STATE_PREVIEW only runs
+ * @brief Ukoback update: UKOBACK_STATE_PREVIEW only runs
  * Ukoback_UpdateBestiaryPreview. Otherwise Player_TrackEntity, collision and
  * done when Enemy_IsStunned holds outside UKOBACK_STATE_DEATH; run the state (0
  * Ukoback_UpdateFlight, 0xFF Ukoback_UpdateDeath), Entity_AnimateWithBoxes
@@ -515,7 +515,7 @@ void Ukoback_UpdateBestiaryPreview(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
     }
     Anim_Update(entity);

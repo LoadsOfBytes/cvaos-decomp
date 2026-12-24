@@ -54,7 +54,7 @@ enum {
 };
 
 /**
- * @brief 8F1F4 | Dead Crusader update: clears ext.deadCrusader.guarding, wakes when on screen
+ * @brief Dead Crusader update: clears ext.deadCrusader.guarding, wakes when on screen
  * (Player_TrackEntity; skipped entirely while off screen unless dying), hidden
  * off screen (hidden), Enemy_UpdateHitFlash unless dying, DEAD_CRUSADER_STATE_WALK / _ATTACK
  * (DeadCrusader_UpdateWalk / DeadCrusader_UpdateAttack), 2 dying (Enemy_UpdateFragmentDeath), 3 animation only;
@@ -103,7 +103,7 @@ void EnemyDeadCrusaderUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 8F2D0 | Same as EnemySkeletonKnightCreate.
+ * @brief Same as EnemySkeletonKnightCreate.
  */
 void EnemyDeadCrusaderCreate(struct Entity *entity)
 {
@@ -112,7 +112,7 @@ void EnemyDeadCrusaderCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -130,7 +130,7 @@ void EnemyDeadCrusaderCreate(struct Entity *entity)
 }
 
 /**
- * @brief 8F364 | Enemy walk AI like Persephone_UpdateWalk (subState): wakes on
+ * @brief Enemy walk AI like Persephone_UpdateWalk (subState): wakes on
  * the player box 0xB4 x 0x60 (or Enemy_IsDamaged), walks towards (state DEAD_CRUSADER_STATE_ATTACK) /
  * away from (DEAD_CRUSADER_STATE_FRAGMENT_DEATH) the player at 0.75 px, turning every 60 frames; landing
  * with a player attack or soul makes it stop and crouch (animation
@@ -148,7 +148,7 @@ void DeadCrusader_UpdateWalk(struct Entity *entity)
         if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x5A), (s16)(entity->posY.split.pixel - 0x30), 0xB4, 0x60) || Enemy_IsDamaged(entity))
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
         }
@@ -169,7 +169,7 @@ void DeadCrusader_UpdateWalk(struct Entity *entity)
         res = Player_GetFocusedActionFlags() & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL);
         if (res)
         {
-            Anim_StartIndexed(entity, 7, 0, 0);
+            Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = DEAD_CRUSADER_WALK_GUARD;
             entity->timer = 0;
             entity->ext.deadCrusader.guarding = 1;
@@ -205,7 +205,7 @@ void DeadCrusader_UpdateWalk(struct Entity *entity)
         }
         if (EntityIsOutsideScreen(entity, 4))
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = res;
         }
         break;
@@ -224,7 +224,7 @@ void DeadCrusader_UpdateWalk(struct Entity *entity)
             break;
         if (Player_GetFocusedActionFlags() & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL))
         {
-            Anim_StartIndexed(entity, 7, 0, 0);
+            Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = DEAD_CRUSADER_WALK_GUARD;
             entity->timer = 0;
             entity->ext.deadCrusader.guarding = 1;
@@ -268,7 +268,7 @@ void DeadCrusader_UpdateWalk(struct Entity *entity)
             break;
         if (entity->timer++ > 0x3B)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = DEAD_CRUSADER_WALK_ADVANCE;
             entity->timer = 0;
             entity->velY.whole = Q16(1);
@@ -279,7 +279,7 @@ void DeadCrusader_UpdateWalk(struct Entity *entity)
 }
 
 /**
- * @brief 8F6E8 | Enemy attack sub-state (as SkeletonKnight_UpdateAttack, file
+ * @brief Enemy attack sub-state (as SkeletonKnight_UpdateAttack, file
  * 0x0808F364): animation 2 facing the player, after 38 frames animation 3
  * and with 1/2 chance animation 4 (song 0x85 on frame 11, 30 frames) then
  * 20 frames of animation 3, or else animation 6 repeated four times (song
@@ -291,14 +291,14 @@ void DeadCrusader_UpdateAttack(struct Entity *entity)
     {
     case DEAD_CRUSADER_ATTACK_START:
         entity->flipX = Entity_IsTargetRight(entity);
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         entity->timer = 0;
         break;
     case DEAD_CRUSADER_ATTACK_WIND_UP:
         if (entity->timer++ > 0x25)
         {
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->timer = 0;
             if ((RandomNumberGenerator() & 0x7F) <= 0x3F)
                 entity->subState++;
@@ -311,7 +311,7 @@ void DeadCrusader_UpdateAttack(struct Entity *entity)
             PlaySong(SE_SWING);
         if (entity->timer++ > 0x1D)
         {
-            Anim_StartIndexed(entity, 4, 0, 0);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState++;
             entity->timer = 0;
         }
@@ -319,7 +319,7 @@ void DeadCrusader_UpdateAttack(struct Entity *entity)
     case DEAD_CRUSADER_ATTACK_SWING_END:
         if (entity->timer++ > 0x13)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = DEAD_CRUSADER_STATE_WALK;
             entity->subState = DEAD_CRUSADER_WALK_ADVANCE;
             entity->timer = 0;
@@ -334,7 +334,7 @@ void DeadCrusader_UpdateAttack(struct Entity *entity)
             PlaySong(SE_SWING);
         if (entity->timer++ > 0xB)
         {
-            Anim_StartIndexed(entity, 6, 0, 0);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState++;
             entity->stage = 0;
             entity->timer = 0;
@@ -345,7 +345,7 @@ void DeadCrusader_UpdateAttack(struct Entity *entity)
         {
             if (entity->stage++ > 2)
             {
-                Anim_StartIndexed(entity, 1, 0, 1);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->state = DEAD_CRUSADER_STATE_WALK;
                 entity->subState = DEAD_CRUSADER_WALK_ADVANCE;
                 entity->timer = 0;
@@ -354,7 +354,7 @@ void DeadCrusader_UpdateAttack(struct Entity *entity)
             }
             else
             {
-                Anim_StartIndexed(entity, 6, 0, 0);
+                Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->timer = 0;
             }
         }
@@ -402,7 +402,7 @@ void DeadCrusader_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit
 }
 
 /**
- * @brief 8F8EC | Same as CrumblingPlatform_LoadGraphics.
+ * @brief Same as CrumblingPlatform_LoadGraphics.
  */
 u8 DeadCrusader_LoadGraphics(struct Entity *entity)
 {
@@ -417,7 +417,7 @@ u8 DeadCrusader_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 8F938 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void DeadCrusader_DamagePlayerOnContact(struct Entity *entity)
 {

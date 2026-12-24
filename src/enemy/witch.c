@@ -101,9 +101,9 @@ void WitchGroundProjectile_Update(struct Entity *entity)
             return;
         }
         if (!(entity->subState & 1))
-            Anim_StartIndexed(entity, 0xB, 0, 1);
+            Anim_StartIndexed(entity, 0xB, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         else
-            Anim_StartIndexed(entity, 6, 0, 1);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 0x13;
         Hit_Enable(entity, 8, Enemy_OnContact, WitchGroundProjectile_OnHit);
         HitBox_SetBodyRaw(entity, HITBOX(-12, -16, 24, 16));
@@ -291,7 +291,7 @@ void StudentWitch_UpdateGroundAttack(struct Entity *entity)
         }
         else if (Target_IsNearEntity(entity, 0x64, 0x3C))
         {
-            Anim_StartIndexed(entity, 0xA, 0, 0);
+            Anim_StartIndexed(entity, 0xA, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = STUDENT_WITCH_GROUND_ATTACK_SWING;
             entity->ext.studentWitch.speed = 0;
         }
@@ -318,7 +318,7 @@ void StudentWitch_UpdateGroundAttack(struct Entity *entity)
         entity->subState = STUDENT_WITCH_GROUND_ATTACK_END;
         /* fall through */
     case STUDENT_WITCH_GROUND_ATTACK_END:
-        Anim_StartIndexed(entity, 7, 0, 1);
+        Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state = STUDENT_WITCH_STATE_WALK;
         entity->stage = 0;
         entity->subState = 0;
@@ -338,7 +338,7 @@ void StudentWitch_UpdateAirAttack(struct Entity *entity)
     {
     case STUDENT_WITCH_AIR_ATTACK_START:
         Entity_FaceTarget(entity);
-        Anim_StartIndexed(entity, 8, 0, 1);
+        Anim_StartIndexed(entity, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->ext.studentWitch.speed = 0x8000;
         entity->velY.whole = -0xC000 - ((RandomNumberGenerator() & 7) << 11);
         entity->accelY.whole = 0x400;
@@ -366,7 +366,7 @@ void StudentWitch_UpdateAirAttack(struct Entity *entity)
             }
             if (entity->stage == 0 && entity->ext.studentWitch.timer == 0x1E)
             {
-                Anim_StartIndexed(entity, 9, 0, 0);
+                Anim_StartIndexed(entity, 9, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->subState = STUDENT_WITCH_AIR_ATTACK_CAST;
             }
         }
@@ -385,7 +385,7 @@ void StudentWitch_UpdateAirAttack(struct Entity *entity)
         }
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            Anim_StartIndexed(entity, 8, 0, 1);
+            Anim_StartIndexed(entity, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = STUDENT_WITCH_AIR_ATTACK_JUMP;
         }
         flags = Entity_Walk(entity, entity->ext.studentWitch.speed, sStudentWitchWalkProfile, 0);
@@ -393,7 +393,7 @@ void StudentWitch_UpdateAirAttack(struct Entity *entity)
             entity->subState = STUDENT_WITCH_AIR_ATTACK_LAND;
         break;
     case STUDENT_WITCH_AIR_ATTACK_LAND:
-        Anim_StartIndexed(entity, 7, 0, 1);
+        Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state = STUDENT_WITCH_STATE_WALK;
         entity->stage = 0;
         entity->subState = 0;
@@ -453,7 +453,7 @@ void EnemyStudentWitchCreate(struct Entity *entity)
     }
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 0x13;
-    Anim_StartIndexed(entity, 7, 0, 1);
+    Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
         entity->state = STUDENT_WITCH_STATE_ANIM_ONLY;
@@ -617,7 +617,7 @@ void WitchOrbitParticle_Update(struct Entity *entity)
             EntityDelete(entity);
             return;
         }
-        Anim_StartIndexed(entity, 0xD, 0, 0);
+        Anim_StartIndexed(entity, 0xD, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 3;
         entity->timer = 0x20;
         entity->ext.witchOrbit.radius = 0x500000;
@@ -705,7 +705,7 @@ void WitchSpellTrailParticle_Update(struct Entity *entity)
             EntityDelete(entity);
             return;
         }
-        Anim_StartIndexed(entity, 0xE, 0, 0);
+        Anim_StartIndexed(entity, 0xE, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 3;
         entity->timer = 6;
         entity->state++;
@@ -768,7 +768,7 @@ void WitchSpell_Update(struct Entity *entity)
         entity->affineIndex = affine;
         entity->affine = 1;
         entity->spriteLayer = 3;
-        Anim_StartIndexed(entity, 4, 0, 1);
+        Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Hit_Enable(entity, 8, WitchSpell_DamagePlayerOnContact, 0);
         HitBox_SetBodyRaw(entity, HITBOX(-16, -16, 32, 32));
         HitBox_SetAttackRaw(entity, HITBOX(-16, -16, 32, 32));
@@ -867,7 +867,7 @@ void WitchCastEffect_Update(struct Entity *entity)
             return;
         }
         entity->spriteLayer = 3;
-        Anim_StartIndexed(entity, 5, 0, 1);
+        Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->objMode = 1;
         entity->drawSkip = 1;
         entity->timer = 0x10;
@@ -931,7 +931,7 @@ void WitchMovementParticle_Update(struct Entity *entity)
             EntityDelete(entity);
             return;
         }
-        Anim_StartIndexed(entity, 0xD, 0, 0);
+        Anim_StartIndexed(entity, 0xD, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0x11;
         entity->timer = 8;
         entity->state++;
@@ -974,6 +974,14 @@ void Witch_SpawnMovementParticle(struct Entity *entity)
 
 /* Witch activation and attack selection. */
 
+/* Whether the target is to the right of the entity (the flipX value facing it). */
+static inline u8 TargetIsRight(struct Entity *e)
+{
+    if ((s16)e->posX.split.pixel >= (s16)Target_GetPixelX(e))
+        return 0;
+    return 1;
+}
+
 /**
  * @brief Wait state (0): activate near the target on an animation boundary.
  * Choose charge when facing and height tests plus randomness allow it;
@@ -991,23 +999,8 @@ void Witch_UpdateWait(struct Entity *entity)
     }
     if (entity->animStep == 0 && entity->animTimer == 0 && Target_IsNearEntity(entity, height, width))
     {
-        s32 facing;
-        s32 left;
-        s32 t;
-        s32 x;
-        s16 *px;
-
         entity->ext.witch.flags |= WITCH_FLAG_WAIT_SET;
-        facing = entity->flipX;
-        px = &entity->posX.split.pixel;
-        t = Target_GetPixelX(entity);
-        x = *px;
-        left = (s16)t;
-        if (x >= left)
-            left = 0;
-        else
-            left = 1;
-        if (facing == left
+        if (entity->flipX == TargetIsRight(entity)
             && (RandomNumberGenerator() & 2)
             && ABS((s16)Target_GetPixelY(entity) - 0x30 - entity->posY.split.pixel) < 0x20)
         {
@@ -1046,13 +1039,6 @@ static inline s32 Home(struct Entity *entity, s32 dx, s32 dy)
     if (ABSM(dx) <= 0x3FFFF && ABSM(dy) <= 0x3FFFF)
         return 1;
     return 0;
-}
-
-static inline u8 PlayerIsRight(struct Entity *e)
-{
-    if ((s16)e->posX.split.pixel >= (s16)Target_GetPixelX(e))
-        return 0;
-    return 1;
 }
 
 #define SPAWN(func) \
@@ -1099,7 +1085,7 @@ void Witch_UpdateCast(struct Entity *entity)
         if (entity->flipX != Entity_IsTargetRight(entity) && ABSM((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel) > 8)
         {
             entity->flipX ^= 1;
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = WITCH_CAST_APPROACH;
             break;
         }
@@ -1114,7 +1100,7 @@ void Witch_UpdateCast(struct Entity *entity)
         Home(entity, distX, entity->ext.witch.moveY - entity->posY.whole);
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = WITCH_CAST_HOVER;
         }
         break;
@@ -1125,10 +1111,10 @@ void Witch_UpdateCast(struct Entity *entity)
         EntityMoveY(entity);
         if (entity->stage == 0 && entity->timer > 8)
         {
-            if (entity->flipX != PlayerIsRight(entity))
+            if (entity->flipX != TargetIsRight(entity))
             {
                 entity->flipX ^= 1;
-                Anim_StartIndexed(entity, 1, 0, 0);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->stage = 1;
             }
         }
@@ -1137,7 +1123,7 @@ void Witch_UpdateCast(struct Entity *entity)
             entity->timer--;
             break;
         }
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = WITCH_CAST_RAISE;
         break;
     case WITCH_CAST_RAISE:
@@ -1145,7 +1131,7 @@ void Witch_UpdateCast(struct Entity *entity)
         {
             entity->timer = 0x40;
             entity->subState = WITCH_CAST_CAST;
-            Anim_StartIndexed(entity, 3, 0, 1);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->ext.witch.flags |= WITCH_FLAG_CASTING;
             SPAWN(WitchCastEffect_Update);
             PlaySong(0x81);
@@ -1164,13 +1150,13 @@ void Witch_UpdateCast(struct Entity *entity)
             break;
         }
         entity->ext.witch.flags &= ~WITCH_FLAG_CASTING;
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = WITCH_CAST_END;
         break;
     case WITCH_CAST_END:
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = WITCH_STATE_WAIT;
             entity->stage = 0;
             entity->subState = 0;
@@ -1226,7 +1212,7 @@ void Witch_UpdateCharge(struct Entity *entity)
         }
         entity->timer = 0x40;
         entity->subState = WITCH_CHARGE_DIVE;
-        Anim_StartIndexed(entity, 0xC, 0, 1);
+        Anim_StartIndexed(entity, 0xC, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Afterimage_Create(entity, 0x50, 0xC, 1);
         Afterimage_Create(entity, 0x50, 6, 0);
         break;
@@ -1246,10 +1232,10 @@ void Witch_UpdateCharge(struct Entity *entity)
     case WITCH_CHARGE_BRAKE:
         if (entity->stage == 0)
         {
-            if (entity->flipX != PlayerIsRight(entity))
+            if (entity->flipX != TargetIsRight(entity))
             {
                 entity->flipX ^= 1;
-                Anim_StartIndexed(entity, 1, 0, 0);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->stage = 1;
             }
         }
@@ -1262,7 +1248,7 @@ void Witch_UpdateCharge(struct Entity *entity)
             entity->timer--;
             break;
         }
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state = WITCH_STATE_WAIT;
         entity->stage = 0;
         entity->subState = 0;
@@ -1321,7 +1307,7 @@ void EnemyWitchCreate(struct Entity *entity)
     }
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 4;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
         entity->state = WITCH_STATE_ANIM_ONLY;

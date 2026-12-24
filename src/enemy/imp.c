@@ -119,7 +119,7 @@ enum {
 };
 
 /**
- * @brief C46EC | Tiny Devil create: load the graphics (delete the enemy when
+ * @brief Tiny Devil create: load the graphics (delete the enemy when
  * that fails), layer 4, hit boxes and Imp_ResetFlight; IMP_STATE_PREVIEW instead when
  * bestiaryPreview is set. Ends (deleteRequested) when Imp_CreateGrabIndicator
  * fails.
@@ -173,7 +173,7 @@ s32 Imp_LoadGraphics(struct Entity *entity)
     entity->basePalette = paletteIndex;
     if (!Sprite_Attach(entity, sprite, gfx, entity->basePalette))
         return 0;
-    if (!Anim_StartIndexed(entity, 0, 0, 1))
+    if (!Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP))
         return 0;
     Anim_Update(entity);
     entity->drawFunc = Sprite_DrawEntity;
@@ -181,7 +181,7 @@ s32 Imp_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief C47F8 | Tiny Devil update: IMP_STATE_PREVIEW only runs
+ * @brief Tiny Devil update: IMP_STATE_PREVIEW only runs
  * Imp_UpdateBestiaryPreview. Otherwise Player_TrackEntity, then collision
  * (Hit_CheckWithPlayer) and done when Enemy_IsStunned holds outside IMP_STATE_GRAB
  * and IMP_STATE_DEATH. IMP_STATE_ATTACK at the target position becomes state IMP_STATE_FLIGHT; run the state (0/1
@@ -661,7 +661,7 @@ void ImpGrabIndicator_Update(struct Entity *entity)
         break;
     case IMP_GRAB_INDICATOR_STATE_SHOW:
         entity->hidden = 0;
-        Anim_StartIndexed(entity, 3, 0, 1);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state++;
     case IMP_GRAB_INDICATOR_STATE_FOLLOW:
         entity->posX.whole = Target_GetX(entity);
@@ -739,7 +739,7 @@ void Imp_UpdateBestiaryPreview(struct Entity *entity)
     switch (entity->subState)
     {
     case STEP_START:
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
     case STEP_RUN:
         Anim_Update(entity);
@@ -799,7 +799,7 @@ s32 Imp_SpawnDeathPiece(struct Entity *entity)
 }
 
 /**
- * @brief C52F4 | Tiny Devil create: load the graphics (delete the enemy
+ * @brief Tiny Devil create: load the graphics (delete the enemy
  * when that fails), sprite 1, hit boxes, layer 4, state TINY_DEVIL_STATE_FLIGHT; TINY_DEVIL_STATE_PREVIEW
  * instead when bestiaryPreview is set.
  */
@@ -814,7 +814,7 @@ void EnemyTinyDevilCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 1, 0, 1);
+    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 4;
@@ -830,7 +830,7 @@ void EnemyTinyDevilCreate(struct Entity *entity)
 }
 
 /**
- * @brief C5384 | Tiny Devil update: TINY_DEVIL_STATE_PREVIEW TinyDevil_UpdateBestiaryPreview, 0xFF
+ * @brief Tiny Devil update: TINY_DEVIL_STATE_PREVIEW TinyDevil_UpdateBestiaryPreview, 0xFF
  * TinyDevil_UpdateDeath. Otherwise Player_TrackEntity on the screen, collision and done
  * when Enemy_IsStunned holds; state TINY_DEVIL_STATE_ATTACK at the target position becomes state TINY_DEVIL_STATE_FLIGHT;
  * run the state (1 TinyDevil_UpdateFlight, 2 TinyDevil_UpdateAttack), Entity_AnimateWithBoxes and
@@ -918,7 +918,7 @@ void TinyDevil_UpdateFlight(struct Entity *entity)
             entity->ext.tinyDevil.attackTimer = RandomNumberGenerator() % 500 + 100;
         entity->ext.tinyDevil.flags = 0;
         if (entity->animScriptIndex != 1)
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->accelX.whole = 0x200;
         entity->accelY.whole = 0x400;
         if (dx > 0)
@@ -1100,7 +1100,7 @@ void TinyDevil_UpdateAttack(struct Entity *entity)
         if (entity->timer++ > 30)
         {
             if (entity->animScriptIndex != 2)
-                Anim_StartIndexed(entity, 2, 0, 1);
+                Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             TinyDevil_SpawnProjectile(entity);
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
@@ -1119,7 +1119,7 @@ void TinyDevil_UpdateAttack(struct Entity *entity)
             entity->subState = 0;
         }
         if (entity->timer == 40 && entity->animScriptIndex != 1)
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         break;
     }
     entity->posX.whole += entity->velX.whole;
@@ -1193,7 +1193,7 @@ struct Entity *TinyDevil_SpawnProjectile(struct Entity *entity)
     targetX = Target_GetX(child) + (&gEwramData->bgInfo[1])->xPos.whole;
     targetY = Target_GetY(child) + (&gEwramData->bgInfo[1])->yPos.whole - 0x200000;
     Entity_AimVelocityAtPointByDistance(child, targetX, targetY, 0x30000);
-    Anim_StartIndexed(child, 4, 0, 0);
+    Anim_StartIndexed(child, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(child);
     Hit_Enable(child, 10, TinyDevilProjectile_OnContact, 0);
     HitBox_SetAttackRaw(child, HITBOX(-5, -5, 10, 10));
@@ -1231,14 +1231,14 @@ void TinyDevilProjectile_Update(struct Entity *entity)
         {
             if ((s16)++entity->ext.tinyDevil.attackTimer > RandomNumberGenerator() % 5 + 1)
             {
-                Anim_StartIndexed(entity, 6, 0, 0);
+                Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->affine = 1;
                 entity->state++;
                 PlaySong(SE_THROW);
             }
             else
             {
-                Anim_StartIndexed(entity, 5, 0, 0);
+                Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             }
         }
         break;
@@ -1266,7 +1266,7 @@ void TinyDevil_UpdateBestiaryPreview(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
     }
     Anim_Update(entity);

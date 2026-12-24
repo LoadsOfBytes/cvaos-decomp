@@ -46,7 +46,7 @@ enum {
 };
 
 /**
- * @brief 56828 | Object 0x22 init: deleted unless InputChallengePlatform_LoadGraphics accepts it;
+ * @brief Object 0x22 init: deleted unless InputChallengePlatform_LoadGraphics accepts it;
  * box 0x0C20FFF0 in slot 8 (HitBox_SetBody / HitBox_SetAttack, disabled),
  * animation 3, layer 0x12, attack = equipmentDefenseBonus / 2 + equipmentDefenseBonus / 4 +
  * maxHP / 16, fixed screen position (0x40, 0x9D) and gravity 0x2800.
@@ -67,7 +67,7 @@ void InputChallengePlatformCreate(struct Entity *entity)
     HitBox_SetAttack(entity, &box);
     entity->hit.flags |= HIT_NO_DAMAGE;
     entity->hit.flags |= HIT_NO_ATTACK;
-    Anim_StartIndexed(entity, 3, 0, 1);
+    Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     strength = ((gEwramData->playerState.equipmentDefenseBonus >> 1) + (gEwramData->playerState.equipmentDefenseBonus >> 2)) + (gEwramData->playerStatus.maxHP >> 4);
     entity->attack = strength;
@@ -316,7 +316,7 @@ void InputChallengePlatform_SpawnFallingPart(struct Entity *owner)
         graphics = ObjGfx_Find(sInputChallengePlatformGfx);
         child->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette, 1);
         Sprite_Attach(child, sInputChallengePlatformSpriteSheet, graphics, child->basePalette);
-        Anim_StartIndexed(child, 4, 0, 0);
+        Anim_StartIndexed(child, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(child);
         child->attack = owner->attack;
         box.x = -3;
@@ -375,7 +375,7 @@ void InputChallengePlatformFallingPart_Update(struct Entity *entity)
 }
 
 /**
- * @brief 56F14 | Object 0x22 update.
+ * @brief Object 0x22 update.
  */
 void InputChallengePlatformUpdate(struct Entity *entity)
 {
@@ -390,7 +390,7 @@ void InputChallengePlatformUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 56F50 | Spawn a short-lived effect (animation 2 of
+ * @brief Spawn a short-lived effect (animation 2 of
  * sInputChallengePlatformSpriteSheet) at (dx, dy) lasting param_3 frames.
  */
 void InputChallengePlatform_SpawnEffect(struct Entity *entity, s32 dx, s32 dy, u8 duration)
@@ -406,7 +406,7 @@ void InputChallengePlatform_SpawnEffect(struct Entity *entity, s32 dx, s32 dy, u
         gfx = ObjGfx_Find(sInputChallengePlatformGfx);
         child->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette, 1);
         Sprite_Attach(child, sInputChallengePlatformSpriteSheet, gfx, child->basePalette);
-        Anim_StartIndexed(child, 2, 0, 0);
+        Anim_StartIndexed(child, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(child);
         child->timer = duration;
         child->scrollWithBg = 1;
@@ -415,7 +415,7 @@ void InputChallengePlatform_SpawnEffect(struct Entity *entity, s32 dx, s32 dy, u
 }
 
 /**
- * @brief 56FE8 | Effect update: delete when the timer runs out.
+ * @brief Effect update: delete when the timer runs out.
  */
 void InputChallengePlatformEffect_Update(struct Entity *entity)
 {
@@ -424,7 +424,7 @@ void InputChallengePlatformEffect_Update(struct Entity *entity)
 }
 
 /**
- * @brief 57004 | Like GreatArmorShockwave_DamagePlayerOnContact, but attributes = 1.
+ * @brief Like GreatArmorShockwave_DamagePlayerOnContact, but attributes = 1.
  */
 void InputChallengePlatformFallingPart_OnPlayerContact(struct Entity *entity)
 {
@@ -440,7 +440,7 @@ void InputChallengePlatformFallingPart_OnPlayerContact(struct Entity *entity)
 }
 
 /**
- * @brief 57034 | Same as PopUpTrap_LoadGraphics.
+ * @brief Same as PopUpTrap_LoadGraphics.
  */
 u8 InputChallengePlatform_LoadGraphics(struct Entity *entity)
 {
@@ -468,7 +468,7 @@ void VerticalPlatformCreate(struct Entity *entity)
     HitBox_SetAttack(entity, &boxes.box[entity->spawnParam1]);
     entity->hit.flags |= HIT_NO_DAMAGE;
     entity->hit.flags |= HIT_NO_ATTACK;
-    Anim_StartIndexed(entity, sVerticalPlatformVariants[entity->spawnParam1].animation, 0, 1);
+    Anim_StartIndexed(entity, sVerticalPlatformVariants[entity->spawnParam1].animation, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->spriteLayer = 18;
     entity->state = 0;
@@ -604,7 +604,7 @@ void VerticalPlatform_UpdateMovement(struct Entity *entity)
 }
 
 /**
- * @brief 57380 | Object 0x29 update: Player_QueueEntity(entity, 1), state 0
+ * @brief Object 0x29 update: Player_QueueEntity(entity, 1), state 0
  * VerticalPlatform_UpdateMovement, animate and Hit_CheckWithPlayer.
  */
 void VerticalPlatformUpdate(struct Entity *entity)
@@ -619,7 +619,7 @@ void VerticalPlatformUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 573B0 | Load the graphics of variant spawnParam1 from
+ * @brief Load the graphics of variant spawnParam1 from
  * sVerticalPlatformVariants and draw with VerticalPlatform_Draw; 0 when no slot
  * is free.
  */
@@ -637,7 +637,7 @@ u8 VerticalPlatform_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 57418 | Same as PendulumPlatformPart_Draw.
+ * @brief Same as PendulumPlatformPart_Draw.
  */
 void VerticalPlatform_Draw(struct Entity *entity)
 {
@@ -665,7 +665,7 @@ void HorizontalPlatformCreate(struct Entity *entity)
     HitBox_SetAttack(entity, &boxes.box[entity->spawnParam1]);
     entity->hit.flags |= HIT_NO_DAMAGE;
     entity->hit.flags |= HIT_NO_ATTACK;
-    Anim_StartIndexed(entity, sHorizontalPlatformVariants[entity->spawnParam1].animation, 0, 1);
+    Anim_StartIndexed(entity, sHorizontalPlatformVariants[entity->spawnParam1].animation, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->spriteLayer = 18;
     entity->state = 0;
@@ -803,7 +803,7 @@ void HorizontalPlatform_UpdateMovement(struct Entity *entity)
 }
 
 /**
- * @brief 57744 | Same as VerticalPlatformUpdate.
+ * @brief Same as VerticalPlatformUpdate.
  */
 void HorizontalPlatformUpdate(struct Entity *entity)
 {
@@ -817,7 +817,7 @@ void HorizontalPlatformUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 57774 | Load the graphics of variant spawnParam1 from
+ * @brief Load the graphics of variant spawnParam1 from
  * sHorizontalPlatformVariants and draw with HorizontalPlatform_Draw; 0 when no
  * slot is free.
  */
@@ -835,7 +835,7 @@ u8 HorizontalPlatform_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 577DC | Same as PendulumPlatformPart_Draw.
+ * @brief Same as PendulumPlatformPart_Draw.
  */
 void HorizontalPlatform_Draw(struct Entity *entity)
 {

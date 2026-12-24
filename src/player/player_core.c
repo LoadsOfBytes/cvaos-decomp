@@ -251,7 +251,7 @@ s32 Player_TryStartAnimation(struct Entity *entity, u8 animationIndex, u8 flags)
     }
     if (entity->animScriptIndex != animationIndex)
     {
-        Anim_StartIndexed(entity, animationIndex, 1, flags);
+        Anim_StartIndexed(entity, animationIndex, ANIM_MODE_GFX_FRAME_0, flags);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
         return 1;
@@ -1108,7 +1108,7 @@ void WeaponMelee_Update(struct Entity *entity)
         gfx = ObjGfx_LoadResource((u8 *)sWeaponGfxTable[attackerInfo->graphicsIndex], 0x10000);
         ObjPalette_LoadRange(sWeaponPalettes, (u16)attackerInfo->paletteIndex, 1, paletteSlot);
         Sprite_Attach(entity, (u8 *)sWeaponSpriteSheetTable[attackerInfo->spriteSheetIndex], gfx, (s32)paletteSlot);
-        Anim_StartIndexed(entity, (u16)attackerInfo->animScriptIndex, 0, 0);
+        Anim_StartIndexed(entity, (u16)attackerInfo->animScriptIndex, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         gEwramData->playerState.cachedWeaponGraphicsIndices[spawner->ext.player.weaponSlot] = attackerInfo->graphicsIndex;
         if (spawner->ext.player.weaponSlot == 0)
         {
@@ -1251,7 +1251,7 @@ void WeaponHeavy_Update(struct Entity *entity)
         gfx = ObjGfx_LoadResource((u8 *)sWeaponGfxTable[attackerInfo->graphicsIndex], 0x10000);
         ObjPalette_LoadRange(sWeaponPalettes, attackerInfo->paletteIndex, 1, paletteSlot);
         Sprite_Attach(entity, (u8 *)sWeaponSpriteSheetTable[attackerInfo->spriteSheetIndex], gfx, paletteSlot);
-        Anim_StartIndexed(entity, attackerInfo->animScriptIndex, 0, 0);
+        Anim_StartIndexed(entity, attackerInfo->animScriptIndex, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         gEwramData->playerState.cachedWeaponGraphicsIndices[spawner->ext.player.weaponSlot] = attackerInfo->graphicsIndex;
         if (spawner->ext.player.weaponSlot == 0)
         {
@@ -1385,11 +1385,11 @@ void Effect_UpdateGunCasing(struct Entity *entity)
         spawnX = (s16)entity->posX.split.pixel;
         bg = &gEwramData->bgInfo[1];
         tile = Collision_GetTileOnScreen(spawnX + (s16)bg->xPos.split.pixel, entity->posY.split.pixel + (s16)bg->yPos.split.pixel);
-        if (tile != 0)
+        if (tile != COLLISION_TILE_EMPTY)
         {
-            if (tile & 8)
+            if (tile & COLLISION_TILE_PLATFORM)
             {
-                if (tile & 1)
+                if (tile & COLLISION_TILE_FLOOR)
                 {
                     solid = 1;
                 }
@@ -1514,7 +1514,7 @@ void WeaponGun_Update(struct Entity *entity)
         gfx = ObjGfx_LoadResource((u8 *)sWeaponGfxTable[attackerInfo->graphicsIndex], 0x10000);
         ObjPalette_LoadRange(sWeaponPalettes, (u16)attackerInfo->paletteIndex, 1U, paletteSlot);
         Sprite_Attach(entity, (u8 *)sWeaponSpriteSheetTable[attackerInfo->spriteSheetIndex], gfx, (s32)paletteSlot);
-        Anim_StartIndexed(entity, (u16)attackerInfo->animScriptIndex, 0U, 0U);
+        Anim_StartIndexed(entity, (u16)attackerInfo->animScriptIndex, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         gEwramData->playerState.cachedWeaponGraphicsIndices[spawner->ext.player.weaponSlot] = attackerInfo->graphicsIndex;
 
         if (spawner->ext.player.weaponSlot == 0)
@@ -1683,7 +1683,7 @@ void WeaponValmanway_Update(struct Entity *entity)
         gfx = ObjGfx_LoadResource((u8 *)sWeaponGfxTable[attackerInfo->graphicsIndex], 0x10000);
         ObjPalette_LoadRange(sWeaponPalettes, attackerInfo->paletteIndex, 1, paletteSlot);
         Sprite_Attach(entity, (u8 *)sWeaponSpriteSheetTable[attackerInfo->spriteSheetIndex], gfx, paletteSlot);
-        Anim_StartIndexed(entity, attackerInfo->animScriptIndex, 0, 0);
+        Anim_StartIndexed(entity, attackerInfo->animScriptIndex, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         gEwramData->playerState.cachedWeaponGraphicsIndices[spawner->ext.player.weaponSlot] = attackerInfo->graphicsIndex;
 
         if (spawner->ext.player.weaponSlot == 0)
@@ -2300,7 +2300,7 @@ void RedSoulAnchor_Update(struct Entity *entity)
 }
 
 /**
- * @brief 23A70 | To document
+ * @brief To document
  * 
  * @param entity To document
  */
@@ -2493,7 +2493,7 @@ void SkillBoomerangProjectileUpdate(struct Entity *entity)
     {
     case SKILL_STATE_INIT:
         Skill_AttachGraphics(entity, 0, sSkillGraphicsSets->graphics, sSkillGraphicsSets->palette, sSkillGraphicsSets->spriteSheet);
-        Anim_StartIndexed(entity, (u16)entity->ext.redSoul.param, 0, 1);
+        Anim_StartIndexed(entity, (u16)entity->ext.redSoul.param, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         if ((u16)entity->ext.redSoul.param == 0)
         {
             Hit_SetTimerOverride(1, 0xF);
@@ -2633,7 +2633,7 @@ void SkillAxeArmorTrailUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 24274 | To document
+ * @brief To document
  * 
  * @param entity To document
  */
@@ -2807,7 +2807,7 @@ void HomingSoulProjectile_Update(struct Entity *entity)
         graphicsTable = sSkillGraphicsSets;
         graphicsEntry = &graphicsTable[4];
         Skill_AttachGraphics(entity, 0, graphicsEntry->graphics, graphicsEntry->palette, graphicsEntry->spriteSheet);
-        Anim_StartIndexed(entity, entity->ext.redSoul.param, 0U, 1U);
+        Anim_StartIndexed(entity, entity->ext.redSoul.param, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         affineSlot = ObjAffine_Alloc(0);
         if ((s16)affineSlot < 0)
         {
@@ -2962,7 +2962,7 @@ enum {
 };
 
 /**
- * @brief 24950 | To document
+ * @brief To document
  * 
  * @param entity To document
  */
@@ -2990,7 +2990,7 @@ void SkillChronomageUse(struct Entity *entity)
         infos = sSkillGraphicsSets;
         info = &infos[1];
         Skill_AttachGraphics(entity, 0, info->graphics, info->palette, info->spriteSheet);
-        Anim_StartIndexed(entity, 0U, 0U, 0U);
+        Anim_StartIndexed(entity, 0U, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Soul_DrawWithPaletteInvert;
         entity->spriteLayer = 0xD;
         entity->affineIndex = affineIndex;
@@ -3117,7 +3117,7 @@ s32 Sprite_GetFirstBoxCenter(struct Entity *entity, u32 *outX, u32 *outY)
 }
 
 /**
- * @brief 24CBC | To document
+ * @brief To document
  * 
  * @param entity To document
  */
@@ -3142,7 +3142,7 @@ void SkillValkyrieUse(struct Entity *entity)
         infos = sSkillGraphicsSets;
         info = &infos[2];
         Skill_AttachGraphics(entity, 0, info->graphics, info->palette, info->spriteSheet);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
@@ -3227,7 +3227,7 @@ enum {
 };
 
 /**
- * @brief 24F38 | To document
+ * @brief To document
  * 
  * @param entity To document
  */
@@ -3253,7 +3253,7 @@ void SkillKillerDollUse(struct Entity *entity)
         infos = sSkillGraphicsSets;
         info = &infos[6];
         Skill_AttachGraphics(entity, 0, info->graphics, info->palette, info->spriteSheet);
-        Anim_StartIndexed(entity, RandomNumberGenerator() & 1, 0U, 1U);
+        Anim_StartIndexed(entity, RandomNumberGenerator() & 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
@@ -3381,7 +3381,7 @@ enum {
 };
 
 /**
- * @brief 251F0 | To document
+ * @brief To document
  * 
  * @param entity To document
  */
@@ -3399,7 +3399,7 @@ void SkillNemesisUse(struct Entity *entity)
         infos = sSkillGraphicsSets;
         info = &infos[21];
         Skill_AttachGraphics(entity, 0, info->graphics, info->palette, info->spriteSheet);
-        Anim_StartIndexed(entity, 2U, 0U, 1U);
+        Anim_StartIndexed(entity, 2U, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xF;
         entity->scrollWithBg = 1;

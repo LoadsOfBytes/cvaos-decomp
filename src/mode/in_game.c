@@ -289,7 +289,7 @@ enum {
 };
 
 /**
- * @brief B8D0 | Handle sound test menu game mode
+ * @brief Handle sound test menu game mode
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */
@@ -505,7 +505,7 @@ enum {
 };
 
 /**
- * @brief BEC0 | Handle the in-game mode
+ * @brief Handle the in-game mode
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */
@@ -882,7 +882,7 @@ s32 Game_SetMenusEnabled(s32 enabled)
 }
 
 /**
- * @brief C5D4 | Empty game mode 3
+ * @brief Empty game mode 3
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */
@@ -1183,7 +1183,7 @@ s32 InGame_EnterCredits(void)
 }
 
 /**
- * @brief CADC | To document
+ * @brief To document
  * 
  */
 void UpdateInGameTimer(void)

@@ -294,7 +294,7 @@ void EnemyChaosCreate(struct Entity *core)
         EntityDelete(core);
         return;
     }
-    Anim_StartIndexed(core, 0, 0, 1);
+    Anim_StartIndexed(core, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(core);
     core->hidden = 1;
     Enemy_ResetFromTemplate(core);
@@ -766,7 +766,7 @@ struct Entity *Chaos_CreateOrb(struct Entity *owner, u16 spin, s32 anim, s32 kin
         graphics = data->graphics;
         orb->basePalette = data->palette;
         Sprite_Attach(orb, sChaosSpriteSheet, graphics, orb->basePalette);
-        Anim_StartIndexed(orb, anim, 2, 0);
+        Anim_StartIndexed(orb, anim, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(orb);
         orb->ext.chaosRing.spinOffset = spin;
         orb->enemyId = owner->enemyId;
@@ -1107,7 +1107,7 @@ void ChaosOrb_SpawnSeedShot(struct Entity *orb, s32 x, s32 y, s32 delay)
         graphics = data->graphics;
         shot->basePalette = data->palette2;
         Sprite_Attach(shot, sChaosSpriteSheet, graphics, shot->basePalette);
-        Anim_StartIndexed(shot, 4, 2, 0);
+        Anim_StartIndexed(shot, 4, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(shot);
         Hit_Enable(shot, 8, ChaosSeedShot_DamagePlayerOnContact, ChaosSeedShot_OnHit);
         HitBox_SetBody(shot, &box);
@@ -1150,7 +1150,7 @@ void ChaosSeedShot_Update(struct Entity *entity)
                 {
                     entity->hidden = 0;
                     entity->stage++;
-                    Anim_StartIndexed(entity, 4, 2, 0);
+                    Anim_StartIndexed(entity, 4, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
                     PlaySong(0x144);
                 }
             }
@@ -1161,7 +1161,7 @@ void ChaosSeedShot_Update(struct Entity *entity)
                 target = ewram->playerState.enemyTarget;
                 Entity_AimVelocityAtPoint(entity, target->posX.whole + camera->xPos.whole,
                     target->posY.whole + camera->yPos.whole - 0x100000, 0x20000);
-                Anim_StartIndexed(entity, 5, 2, 1);
+                Anim_StartIndexed(entity, 5, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
                 entity->ext.chaosShot.reflected = 0;
                 PlaySong(0x143);
             }
@@ -1228,7 +1228,7 @@ void ChaosOrb_SpawnSpark(struct Entity *orb, s32 x, s32 y)
         graphics = data->graphics;
         spark->basePalette = data->palette2;
         Sprite_Attach(spark, sChaosSpriteSheet, graphics, spark->basePalette);
-        Anim_StartIndexed(spark, 6, 2, 0);
+        Anim_StartIndexed(spark, 6, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(spark);
         Hit_Enable(spark, 8, ChaosSpark_OnContact, 0);
         HitBox_SetAttack(spark, &box);
@@ -1436,7 +1436,7 @@ void ChaosOrb_SpawnSoulShot(struct Entity *orb, s32 x, s32 y)
         shot->basePalette = data->palette;
         Sprite_Attach(shot, sChaosSpriteSheet, graphics, shot->basePalette);
         shot->animMode = 2;
-        Anim_StartIndexed(shot, 1, 2, 0);
+        Anim_StartIndexed(shot, 1, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(shot);
         Hit_Enable(shot, 8, ChaosSoulShot_DamagePlayerOnContact, 0);
         HitBox_SetAttack(shot, &box);
@@ -1502,7 +1502,7 @@ void ChaosSoulShot_Update(struct Entity *entity)
             {
                 entity->stage++;
                 entity->timer = 30;
-                Anim_StartIndexed(entity, 3, 2, 1);
+                Anim_StartIndexed(entity, 3, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             }
         }
         else if (entity->stage == CHAOS_SOUL_SHOT_ATTACHED_WAIT)
@@ -1588,7 +1588,7 @@ void ChaosSoulShot_Update(struct Entity *entity)
             if (--entity->timer == 0)
             {
                 entity->subState++;
-                Anim_StartIndexed(entity, 2, 2, 0);
+                Anim_StartIndexed(entity, 2, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
                 PlaySong(0x78);
             }
         }
@@ -1768,7 +1768,7 @@ struct Entity *ChaosOrb_CreateAura(struct Entity *orb, s32 pal, s32 kind, s32 ti
         graphics = ObjGfx_Find(sCommonObjectGfx);
         aura->basePalette = pal + 6;
         Sprite_Attach(aura, sCommonObjectSpriteSheet, graphics, aura->basePalette);
-        Anim_StartIndexed(aura, 6, 0, 1);
+        Anim_StartIndexed(aura, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(aura);
         aura->animTimer = RandomNumberGenerator() % 8;
         aura->enemyId = orb->enemyId;
@@ -1832,7 +1832,7 @@ struct Entity *Chaos_CreateBackground(struct Entity *core)
 }
 
 /**
- * @brief A4274 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void ChaosSeedShot_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -1847,7 +1847,7 @@ void ChaosSpark_OnContact(struct Entity *entity)
 }
 
 /**
- * @brief A42A8 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void ChaosSoulShot_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -1910,14 +1910,14 @@ void EnemyChaosUpdate(struct Entity *entity)
 }
 
 /**
- * @brief A43E4 | Sub-state 0: start the animation (Anim_StartIndexed with
+ * @brief Sub-state 0: start the animation (Anim_StartIndexed with
  * 0, 0, 0) and advance the sub-state.
  */
 void Chaos_UpdateIdle(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
     }
 }
@@ -1937,7 +1937,7 @@ struct Chaos2Data {
 };
 
 /**
- * @brief A4408 | Turn the core into the second form of Chaos (3000 HP,
+ * @brief Turn the core into the second form of Chaos (3000 HP,
  * box 0x1010F8F8 = x -8, y -8, w 16, h 16, hit by Chaos2_OnHit). Returns
  * 1 when the core must be deleted.
  */
@@ -1953,7 +1953,7 @@ s32 Chaos_StartSecondForm(struct Entity *core)
     {
         if (EnemyChaos2Create(core))
         {
-            Anim_StartIndexed(core, 8, 2, 0);
+            Anim_StartIndexed(core, 8, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             Anim_Update(core);
             Enemy_ResetFromTemplate(core);
             Hit_Enable(core, 8, NULL, Chaos2_OnHit);
@@ -1986,7 +1986,7 @@ s32 Chaos_StartSecondForm(struct Entity *core)
 #define SPIN_SPEED(e) ((e)->accelX.whole)
 
 /**
- * @brief A4508 | Second form AI: after a random pause either fire a ring of
+ * @brief Second form AI: after a random pause either fire a ring of
  * 12 shots (Chaos2_SpawnShot) while turning, or once summon the four
  * Chaos2_SummonPart parts after the sequence sChaos2PaletteSequence3.
  */
@@ -2078,7 +2078,7 @@ void Chaos2_UpdateAttack(struct Entity *core)
 }
 
 /**
- * @brief A4728 | Chaos intro sequence (subState, player input frozen): fades
+ * @brief Chaos intro sequence (subState, player input frozen): fades
  * the screen (BgPalette_StartColorFade / ObjPalette_StartColorFade), plays the
  * sequence sChaos2PaletteSequence1 while Chaos2_StepPaletteSequence animates
  * the core for 60 + 120 frames, then fades back in, places the four parts
@@ -2203,7 +2203,7 @@ void Chaos2_UpdateDefeat(struct Entity *entity)
         if (!entity->ext.chaos2.defeatReady)
             break;
         entity->subState++;
-        Anim_StartIndexed(entity, 0x11, 2, 0);
+        Anim_StartIndexed(entity, 0x11, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         break;
     case CHAOS_DEFEAT2_COLLAPSE:
         if (!entity->animTimer)
@@ -2332,7 +2332,7 @@ void Chaos2_CreatePart(struct Entity *core, s32 x, s32 y, s32 mirror)
         graphics = data->graphics;
         part->basePalette = data->palette;
         Sprite_Attach(part, sChaos2SpriteSheet, graphics, part->basePalette);
-        Anim_StartIndexed(part, 0, 2, 1);
+        Anim_StartIndexed(part, 0, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         part->animMode = 2;
         part->animTimer = RandomNumberGenerator() % 6;
         part->enemyId = core->enemyId;
@@ -2366,7 +2366,7 @@ void Chaos2Part_Update(struct Entity *part)
         if (part->hitFlashTimer != 0)
             Enemy_UpdateHitFlash(part);
         if (part->animScriptIndex == 1 && (s16)part->ext.chaos2Part.flash-- <= 0)
-            Anim_StartIndexed(part, 0, 2, 1);
+            Anim_StartIndexed(part, 0, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         Hit_CheckWithPlayer(&result, part);
         if (core != NULL && core->updateFunc != NULL
             && core->enemyId == part->enemyId
@@ -2409,7 +2409,7 @@ void Chaos2Part_OnHit(struct Entity *part, struct Entity *attacker, u16 *hit)
     damage = (s16)damage;
     Entity_ShowDamage(part, damage, 0);
     part->hp -= damage;
-    Anim_StartIndexed(part, 1, 2, 0);
+    Anim_StartIndexed(part, 1, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
     if ((s16)part->hp <= 0)
     {
         PlaySong(SE_ENEMY_DEATH);
@@ -2533,7 +2533,7 @@ void Chaos2_SummonPart(struct Entity *core, s32 x, s32 y, s32 vx, s32 vy)
         graphics = data->graphics;
         part->basePalette = data->palette2;
         Sprite_Attach(part, sChaos2SpriteSheet, graphics, part->basePalette);
-        Anim_StartIndexed(part, 6, 2, 1);
+        Anim_StartIndexed(part, 6, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         part->animMode = 2;
         part->animTimer = RandomNumberGenerator() % 6;
         part->enemyId = core->enemyId;
@@ -2693,7 +2693,7 @@ void Chaos2_SpawnSpark(struct Entity *core)
         spark->spriteLayer = core->spriteLayer - 1;
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(spark, sCommonObjectSpriteSheet, graphics, 7);
-        Anim_Start(spark, (struct AnimScript *)sChaos2SparkAnimScript, 0, 0);
+        Anim_Start(spark, (struct AnimScript *)sChaos2SparkAnimScript, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         spark->hit.flags |= HIT_NO_DAMAGE;
         spark->hit.flags |= HIT_NO_ATTACK;
         spark->drawFunc = Sprite_DrawEntity;
@@ -3187,7 +3187,7 @@ void Chaos2SnakeHead_Update(struct Entity *e)
                 switch (e->stage)
                 {
                 case STEP_START:
-                    Anim_Start(e, (struct AnimScript *)sChaos2SnakeHeadFireAnimScript, 2, 0);
+                    Anim_Start(e, (struct AnimScript *)sChaos2SnakeHeadFireAnimScript, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
                     e->stage++;
                     PlaySong(0x77);
                 case STEP_RUN:
@@ -3367,7 +3367,7 @@ void Chaos2SnakeSegment_Update(struct Entity *seg)
 }
 
 /**
- * @brief A657C | Activate box slot 8 with Chaos2SnakeSegment_DamagePlayerOnContact and set both boxes to
+ * @brief Activate box slot 8 with Chaos2SnakeSegment_DamagePlayerOnContact and set both boxes to
  * HITBOX(-4, -4, 8, 8);
  * clear HIT_NO_ATTACK, set HIT_NO_DAMAGE.
  */
@@ -3420,7 +3420,7 @@ void Chaos2SnakeHead_FireShot(struct Entity *parent, s32 angle)
         child->basePalette = gfx->palette;
         child->palette = (u8)gfx->palette;
         Sprite_Attach(child, sChaos2SpriteSheet, tiles, child->basePalette);
-        Anim_StartIndexed(child, 7, 2, 1);
+        Anim_StartIndexed(child, 7, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         Anim_Update(child);
         child->animFrame = 0x1E;
         child->animMode = 2;
@@ -3691,7 +3691,7 @@ void Chaos2_SpawnEffect(struct Entity *parent, s32 frame)
         tiles = gfx->tiles;
         effect->basePalette = gfx->palette;
         Sprite_Attach(effect, sChaos2SpriteSheet, tiles, effect->basePalette);
-        Anim_StartIndexed(effect, (u16)frame, 2, 0);
+        Anim_StartIndexed(effect, (u16)frame, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(effect);
         effect->enemyId = parent->enemyId;
         effect->ext.chaosChild.link = parent;
@@ -3714,7 +3714,7 @@ void Chaos2_SpawnEffectAbove(struct Entity *parent, s32 frame)
         tiles = gfx->tiles;
         effect->basePalette = gfx->palette;
         Sprite_Attach(effect, sChaos2SpriteSheet, tiles, effect->basePalette);
-        Anim_StartIndexed(effect, (u16)frame, 2, 0);
+        Anim_StartIndexed(effect, (u16)frame, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(effect);
         effect->enemyId = parent->enemyId;
         effect->ext.chaosChild.link = parent;
@@ -3768,7 +3768,7 @@ struct ShardGfx {
 };
 
 /**
- * @brief A6D88 | Update of a spinning projectile: angle += accelX,
+ * @brief Update of a spinning projectile: angle += accelX,
  * move, rotate with its affine matrix affineIndex; once off screen release
  * the matrix (ObjAffine_Free) and delete.
  */
@@ -3787,7 +3787,7 @@ void Chaos2SpinningDebris_Update(struct Entity *entity)
 }
 
 /**
- * @brief A6DEC | Spawn a shard of parent (slots 0x49..0xCF, update
+ * @brief Spawn a shard of parent (slots 0x49..0xCF, update
  * Chaos2Shard_Update) at its position and layer with the parent's graphics
  * (data), a random frame 0x4B..0x4D, random spin accelX and flips,
  * moving at angle/speed; link = parent.
@@ -3820,7 +3820,7 @@ void Chaos2_SpawnShard(struct Entity *parent, s32 angle, s32 speed)
 }
 
 /**
- * @brief A6ED4 | Chaos (second form) update: outside state CHAOS2_STATE_DEFEAT react to the
+ * @brief Chaos (second form) update: outside state CHAOS2_STATE_DEFEAT react to the
  * player in range (Entity_IsInRect -> Player_TrackEntity) and
  * Enemy_UpdateHitFlash; then CHAOS2_STATE_INTRO .. _DEFEAT (Chaos2_UpdateIntro /
  * Chaos2_UpdateAttack / Chaos2_UpdateIdle / Chaos2_UpdateDefeat), animation and
@@ -3857,7 +3857,7 @@ void EnemyChaos2Update(struct Entity *entity)
 }
 
 /**
- * @brief A6F58 | Start a palette sequence of the second form: reset the step,
+ * @brief Start a palette sequence of the second form: reset the step,
  * frame time and done flag in its data block and store the sequence.
  */
 void Chaos_StartPaletteSequence(struct Entity *entity, u8 *sequence)
@@ -3871,7 +3871,7 @@ void Chaos_StartPaletteSequence(struct Entity *entity, u8 *sequence)
 }
 
 /**
- * @brief A6F68 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position.
  */
 void Chaos2Part_DamagePlayerOnContact(struct Entity *entity)
@@ -3880,7 +3880,7 @@ void Chaos2Part_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief A6F94 | Same as Chaos2Part_DamagePlayerOnContact.
+ * @brief Same as Chaos2Part_DamagePlayerOnContact.
  */
 void Chaos2Shot_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -3888,7 +3888,7 @@ void Chaos2Shot_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief A6FC0 | Switch to CHAOS2_PART_STATE_CONTACT with a 60 frame timer, set hidden
+ * @brief Switch to CHAOS2_PART_STATE_CONTACT with a 60 frame timer, set hidden
  * and play sound 0x67.
  */
 void Chaos2SummonedPart_OnContact(struct Entity *entity)
@@ -3901,7 +3901,7 @@ void Chaos2SummonedPart_OnContact(struct Entity *entity)
 }
 
 /**
- * @brief A6FE4 | Follow enemyTarget at the offset 0x4F8/0x4FC, which itself
+ * @brief Follow enemyTarget at the offset 0x4F8/0x4FC, which itself
  * moves with velocity and acceleration; delete when the timer ends.
  */
 void Chaos2Spark_Update(struct Entity *entity)
@@ -3920,7 +3920,7 @@ void Chaos2Spark_Update(struct Entity *entity)
 }
 
 /**
- * @brief A7044 | Same as Chaos2Part_DamagePlayerOnContact.
+ * @brief Same as Chaos2Part_DamagePlayerOnContact.
  */
 void Chaos2SnakeHead_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -3928,7 +3928,7 @@ void Chaos2SnakeHead_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief A7070 | Same as Chaos2Part_DamagePlayerOnContact.
+ * @brief Same as Chaos2Part_DamagePlayerOnContact.
  */
 void Chaos2SnakeSegment_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -3936,7 +3936,7 @@ void Chaos2SnakeSegment_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief A709C | Player_ApplyContactDamage with (attack, 0x10, 0, 1) at the
+ * @brief Player_ApplyContactDamage with (attack, 0x10, 0, 1) at the
  * entity position.
  */
 void Chaos2SnakeShot_DamagePlayerOnContact(struct Entity *entity)
@@ -3953,7 +3953,7 @@ void Chaos2SnakeShot_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief A70CC | Delete the entity when animDone is set, else animate it.
+ * @brief Delete the entity when animDone is set, else animate it.
  */
 void Chaos2Effect_Update(struct Entity *entity)
 {
@@ -3964,7 +3964,7 @@ void Chaos2Effect_Update(struct Entity *entity)
 }
 
 /**
- * @brief A70F0 | Move by the velocity; once outside the screen (margin set 2)
+ * @brief Move by the velocity; once outside the screen (margin set 2)
  * release the affine slot in affineIndex and delete the entity.
  */
 void Chaos2Shard_Update(struct Entity *entity)

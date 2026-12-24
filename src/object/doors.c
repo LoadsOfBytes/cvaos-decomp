@@ -123,7 +123,7 @@ void Gate_Draw(struct Entity *e)
 }
 
 /**
- * @brief 4D8F0 | Graphics setup of object 0: layer 0x11, facing left when right
+ * @brief Graphics setup of object 0: layer 0x11, facing left when right
  * of x 0x78, sprite sGateGfx / palette sGatePalette / sGateSpriteSheet
  * (Entity_LoadGraphics; palette slot 5 in basePalette when it fails), palette
  * slot kept in palette; frame 0 with palette data sGatePaletteAnim0 when opened
@@ -159,7 +159,7 @@ void Gate_SetupGraphics(struct Entity *entity, s32 opened)
 }
 
 /**
- * @brief 4D9DC | Object 0 init: Gate_SetupGraphics with spawnParam0; when the
+ * @brief Object 0 init: Gate_SetupGraphics with spawnParam0; when the
  * player is inside the 0x28 x 0x28 area 0x14 px to its left (Entity_IsInRect),
  * set bits 0 and 8 of stateFlags, call Game_SetMenusEnabled(0), set openAngle to
  * 0x4000, GATE_STATE_ENTER and force player input KEY_RIGHT (KEY_LEFT when flipped); otherwise
@@ -195,7 +195,7 @@ void GateCreate(struct Entity *entity)
 }
 
 /**
- * @brief 4DAB4 | Gate object (object 0x00): hidden off screen, GATE_STATE_DELETE
+ * @brief Gate object (object 0x00): hidden off screen, GATE_STATE_DELETE
  * once roomActive is clear (releases the player input, frees the two affine
  * slots affine0 / affine1). State 0 waits for the player to stand in the
  * 0x28 x 2 box facing it (not in bat form (SOUL_STATE_BAT_FORM) or while
@@ -304,7 +304,7 @@ void GateUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 4DD84 | Door step: once roomActive is clear, set deleteRequested and
+ * @brief Door step: once roomActive is clear, set deleteRequested and
  * free both affine slots (affine0 / affine1). Otherwise while flag spawnParam0
  * of the flag words at gameFlagsTail is set open (openAngle += 0x400 up to
  * 0x4000, Collision_ClearBlock on the three tiles above it), else close
@@ -362,7 +362,7 @@ void Gate_CreateFlagControlled(struct Entity *entity)
 }
 
 /**
- * @brief 4DEA0 | Draw; while openHeight (1..0x2F) is set also draw a copy as
+ * @brief Draw; while openHeight (1..0x2F) is set also draw a copy as
  * OBJ window 0x30 px higher and lower the entity by openHeight; above 0x2F
  * only switch the OBJ window off.
  */
@@ -391,7 +391,7 @@ void Door_Draw(struct Entity *entity)
 }
 
 /**
- * @brief 4DF3C | Set up the drawing: layer 0x16, facing right, onRight =
+ * @brief Set up the drawing: layer 0x16, facing right, onRight =
  * whether it is in the right half of the screen, animation set
  * sCommonObjectSpriteSheet with palette 6, frame 0x3F, OBJ window on, drawFunc
  * Door_Draw.
@@ -412,7 +412,7 @@ void Door_SetupGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 4DFAC | Object 2 init (door, as BarrierDoorCreate): deleted when
+ * @brief Object 2 init (door, as BarrierDoorCreate): deleted when
  * spawnParam0 <= 1 and bit spawnParam1 of bossEventFlags is set;
  * Door_SetupGraphics, window outside 0x3F / 0x2F, variant 7 uses palette 9
  * (palette, palette). When the player is inside the 0x38 x 0x22 area 0x1C px to
@@ -493,10 +493,8 @@ void BossDoorCreate(struct Entity *entity)
     }
 }
 
-#define BG &gEwramData->bgInfo[1]
-
 /**
- * @brief 4E0F8 | Shutter door (object 0x02): like OneWayBossDoorUpdate, but
+ * @brief Shutter door (object 0x02): like OneWayBossDoorUpdate, but
  * variant 7 throws sparks (Effect_SpawnShared) every fourth frame while closed,
  * BOSS_DOOR_STATE_ENTER closes once the player is out of the 0x38 x 0x22 box and BOSS_DOOR_STATE_CLOSE
  * also clears bit 15 of DISPCNT.
@@ -524,7 +522,7 @@ void BossDoorUpdate(struct Entity *entity)
         ex = (s16)entity->posX.split.pixel;
         if ((u32)(ex - (s16)player->posX.split.pixel + 0x28) <= 0x4F)
         {
-            struct BgLayerState *bg = BG;
+            struct BgLayerState *bg = &gEwramData->bgInfo[1];
             x = (s16)bg->xPos.split.pixel;
             x = ex - -x; /* "ex + x" with ex as the first operand */
             y = (s16)entity->posY.split.pixel;
@@ -542,7 +540,7 @@ void BossDoorUpdate(struct Entity *entity)
         t = entity->ext.door.openHeight;
         if (t <= 2)
         {
-            struct BgLayerState *bg2 = BG;
+            struct BgLayerState *bg2 = &gEwramData->bgInfo[1];
             x = ex + (s16)bg2->xPos.split.pixel;
             y = (s16)entity->posY.split.pixel + (s16)bg2->yPos.split.pixel;
             if (t != 0)
@@ -567,7 +565,7 @@ void BossDoorUpdate(struct Entity *entity)
         if (++entity->ext.door.openHeight <= 0x2F)
             break;
         x = (s16)entity->posX.split.pixel;
-        bg = BG;
+        bg = &gEwramData->bgInfo[1];
         x += (s16)bg->xPos.split.pixel;
         y = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
         Collision_ClearBlock(x, y - 8);
@@ -591,7 +589,7 @@ void BossDoorUpdate(struct Entity *entity)
         if (Entity_IsInRect(entity, (s16)(player->posX.split.pixel - 0x1C), (s16)player->posY.split.pixel, 0x38, 0x22))
             break;
         x = (s16)entity->posX.split.pixel;
-        bg = BG;
+        bg = &gEwramData->bgInfo[1];
         x += (s16)bg->xPos.split.pixel;
         y = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
         Collision_SetBlock(x, y - 8);
@@ -657,7 +655,7 @@ void LinkPlayDoorCreate(struct Entity *entity)
 }
 
 /**
- * @brief 4E52C | Door object (object 0x03): hidden off screen; in BARRIER_DOOR_STATE_WAIT it
+ * @brief Door object (object 0x03): hidden off screen; in BARRIER_DOOR_STATE_WAIT it
  * walks the player towards it (SetPlayerInput) when the event flag linkPlay is
  * set and the player (and both followers linkPartner / linkTargetProxy) stand
  * within 0x13 px, then waits 4 frames (BARRIER_DOOR_STATE_WALK_TO_DOOR) and opens (BARRIER_DOOR_STATE_OPEN): clears the
@@ -762,7 +760,7 @@ static inline s32 Door_PlayerPassed(struct Entity *entity)
 }
 
 /**
- * @brief 4E770 | Object 4 init (one-way door, as BossDoorCreate): deleted when
+ * @brief Object 4 init (one-way door, as BossDoorCreate): deleted when
  * spawnParam0 <= 1 and bit spawnParam1 of bossEventFlags is set;
  * Door_SetupGraphics, window outside 0x3F / 0x2F. The player counts as passing
  * when at most 0x18 px right of it (onRight == 0) or at most 0x18 px left of it
@@ -843,7 +841,7 @@ static inline s32 IsBeside(struct Entity *entity)
 }
 
 /**
- * @brief 4E8C4 | Shutter door (object 0x04): hidden off screen. State 0 opens
+ * @brief Shutter door (object 0x04): hidden off screen. State 0 opens
  * it while the player is within 0x28 px (tiles cleared with
  * Collision_ClearBlock, sound 0x113, counter openHeight up to 0x30) and closes it
  * again (Collision_SetBlock) when the player has left; states 10/11 close it
@@ -865,7 +863,7 @@ void OneWayBossDoorUpdate(struct Entity *entity)
         ex = (s16)entity->posX.split.pixel;
         if ((u32)(ex - (s16)player->posX.split.pixel + 0x28) <= 0x4F)
         {
-            struct BgLayerState *bg = BG;
+            struct BgLayerState *bg = &gEwramData->bgInfo[1];
             x = (s16)bg->xPos.split.pixel;
             x = ex - -x; /* "ex + x" with ex as the first operand */
             y = (s16)entity->posY.split.pixel;
@@ -883,7 +881,7 @@ void OneWayBossDoorUpdate(struct Entity *entity)
         t = entity->ext.door.openHeight;
         if (t <= 2)
         {
-            struct BgLayerState *bg2 = BG;
+            struct BgLayerState *bg2 = &gEwramData->bgInfo[1];
             x = ex + (s16)bg2->xPos.split.pixel;
             y = (s16)entity->posY.split.pixel + (s16)bg2->yPos.split.pixel;
             if (t != 0)
@@ -908,7 +906,7 @@ void OneWayBossDoorUpdate(struct Entity *entity)
         if (++entity->ext.door.openHeight <= 0x2F)
             break;
         x = (s16)entity->posX.split.pixel;
-        bg = BG;
+        bg = &gEwramData->bgInfo[1];
         x += (s16)bg->xPos.split.pixel;
         y = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
         Collision_ClearBlock(x, y - 8);
@@ -930,7 +928,7 @@ void OneWayBossDoorUpdate(struct Entity *entity)
         if (IsBeside(entity))
             break;
         x = (s16)entity->posX.split.pixel;
-        bg = BG;
+        bg = &gEwramData->bgInfo[1];
         x += (s16)bg->xPos.split.pixel;
         y = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
         Collision_SetBlock(x, y - 8);
@@ -964,7 +962,7 @@ void OneWayBossDoorUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 4EC3C | Object 6 init (as GateCreate): Door_SetupGraphics, palette
+ * @brief Object 6 init (as GateCreate): Door_SetupGraphics, palette
  * palette = 5, window outside 0x3F / 0x2F; when the player is inside the 0x38 x
  * 0x22 area 0x1C px to its left or BOSS_DEFEATED_JULIUS is set, set openHeight to
  * 0x30, BOSS_DOOR_STATE_ENTER and clear player input; otherwise mark three tiles above it
@@ -1098,7 +1096,7 @@ void BarrierDoorUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 4F00C | Object 0x05 create: drawing set up by Door_SetupGraphics,
+ * @brief Object 0x05 create: drawing set up by Door_SetupGraphics,
  * frame 0x7D, palette 7, window outside 0x3F / 0x2F; start open (openHeight =
  * 0x30) when the player is already in front of it.
  */
@@ -1117,7 +1115,7 @@ void ProximityDoorCreate(struct Entity *entity)
 }
 
 /**
- * @brief 4F084 | Object 0x05 update: hidden off screen; opens (openHeight up
+ * @brief Object 0x05 update: hidden off screen; opens (openHeight up
  * to 0x30 in steps of 2) while the player is within 0x28 px horizontally,
  * closes otherwise, with sound 0x113 when it starts moving on screen.
  */
@@ -1149,7 +1147,7 @@ void ProximityDoorUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 4F160 | Floating background particle: state 0 loads graphics and
+ * @brief Floating background particle: state 0 loads graphics and
  * palette for kind spawnParam0 (0 or 2; deleteRequested on failure) and starts
  * animation kind at a random frame; state 1 drifts on a sine path
  * (kind 3 uses a second angle angleY), scrolls against the camera
@@ -1194,7 +1192,7 @@ void BgParticle_Update(struct Entity *entity)
             }
             Sprite_Attach(entity, sBgParticleSpriteSheet, gfx, pal);
         }
-        Anim_StartIndexed(entity, entity->ext.bgParticle.kind, 0, 1);
+        Anim_StartIndexed(entity, entity->ext.bgParticle.kind, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->animStep = RandomNumberGenerator() & 1;
         Anim_Update(entity);
         entity->drawFunc = Sprite_DrawEntity;
@@ -1250,7 +1248,7 @@ void BgParticle_Update(struct Entity *entity)
 }
 
 /**
- * @brief 4F374 | Spawn sBgParticleCounts[spawnParam1] particles of four sizes
+ * @brief Spawn sBgParticleCounts[spawnParam1] particles of four sizes
  * with random positions and velocities (size 3 is placed relative to the
  * scroll). Returns no value; r0 is left as the original leaves it.
  */
@@ -1387,7 +1385,7 @@ void RoomEffect_SpawnParallaxSprites(struct Entity *entity)
 }
 
 /**
- * @brief 4F690 | Step the palette animation of variant spawnParam1: frame
+ * @brief Step the palette animation of variant spawnParam1: frame
  * frame, timer tick. (Non-void in the original, which returns nothing
  * explicitly: `pop {r1}` epilogue.)
  */
@@ -1406,7 +1404,7 @@ s32 BgPaletteAnim_Step(struct Entity *entity)
 }
 
 /**
- * @brief 4F6E4 | Object 0x07 create, by type spawnParam0 (ROOM_EFFECT_*).
+ * @brief Object 0x07 create, by type spawnParam0 (ROOM_EFFECT_*).
  */
 void RoomEffectCreate(struct Entity *entity)
 {
@@ -1435,7 +1433,7 @@ void RoomEffectCreate(struct Entity *entity)
 }
 
 /**
- * @brief 4F770 | Object 0x07 update: step the palette cycle; the particle types
+ * @brief Object 0x07 update: step the palette cycle; the particle types
  * keep the alpha blending on.
  */
 void RoomEffectUpdate(struct Entity *entity)

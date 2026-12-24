@@ -14,7 +14,7 @@
 #include "data/rooms.h"
 
 /**
- * @brief 1194 | Transfer data from BG Command Buffer to VRAM
+ * @brief Transfer data from BG Command Buffer to VRAM
  * 
  */
 void BgCmdBuffer_TransferToVram(void)
@@ -78,7 +78,7 @@ void BgCmdBuffer_TransferToVram(void)
 }
 
 /**
- * @brief 125C | Add string of characters to BG Command Buffer
+ * @brief Add string of characters to BG Command Buffer
  * 
  * @param tileIndex Tile index into VRAM
  * @param rowOffset Row offset from base
@@ -140,7 +140,7 @@ u16 *BgCmdBuffer_WriteString(u16 tileIndex, u16 rowOffset, u8 tileInfo, const u8
 }
 
 /**
- * @brief 1350 | Add signed integer to BG Command Buffer
+ * @brief Add signed integer to BG Command Buffer
  * 
  * @param tileIndex Tile index into VRAM
  * @param rowOffset Row offset from base
@@ -230,7 +230,7 @@ u16 *BgCmdBuffer_WriteNumber(u16 tileIndex, u16 rowOffset, u8 palNum, s32 numCha
 }
 
 /**
- * @brief 148C | (Duplicate of BgCmdBuffer_WriteString) Add string of characters to BG Command Buffer
+ * @brief (Duplicate of BgCmdBuffer_WriteString) Add string of characters to BG Command Buffer
  * 
  * @param tileIndex Tile index into VRAM
  * @param rowOffset Row offset from base
@@ -292,7 +292,7 @@ u16 *BgCmdBuffer_WriteString_Duplicate(u16 tileIndex, u16 rowOffset, u8 tileInfo
 }
 
 /**
- * @brief 1580 | Write data to BG Command Buffer
+ * @brief Write data to BG Command Buffer
  * 
  * @param bgCmd Low nybble is background number, high nybble is vertical flag
  * @param length Length of data in bytes
@@ -323,7 +323,7 @@ u16 *BgCmdBuffer_WriteData(u8 bgCmd, u8 length, u8 *src, u32 vramAddr)
 }
 
 /**
- * @brief 15E4 | Perform all DMA requests in queue
+ * @brief Perform all DMA requests in queue
  * 
  */
 void DmaQueue_Process(void)
@@ -354,7 +354,7 @@ void DmaQueue_Process(void)
 }
 
 /**
- * @brief 1668 | Add direct DMA to queue (data is copied into buffer)
+ * @brief Add direct DMA to queue (data is copied into buffer)
  * 
  * @param size Size in bytes
  * @param src Source
@@ -383,7 +383,7 @@ struct DmaQueueInfo *DmaQueue_DirectCopy(u16 size, u32 *src, u32 *dst)
 }
 
 /**
- * @brief 16D0 | Add indirect DMA to queue (data is pointed to)
+ * @brief Add indirect DMA to queue (data is pointed to)
  * 
  * @param size Size in bytes
  * @param src Source
@@ -412,7 +412,7 @@ struct DmaQueueInfo *DmaQueue_IndirectCopy(u32 size, u32 *src, u32 *dst)
 }
 
 /**
- * @brief 1718 | Setup H-Blank effect
+ * @brief Setup H-Blank effect
  * 
  * @param numEntries Number of entries to allocate for buffer
  * @param vcountSetting Target V-Counter value
@@ -437,7 +437,7 @@ void HBlankEffectSetup(u8 numEntries, u8 vcountSetting, u8 writeSize, void *dest
 }
 
 /**
- * @brief 1780 | Check if incoming room is a transition room
+ * @brief Check if incoming room is a transition room
  * 
  * @param xOffset X Offset
  * @param yOffset Y offset
@@ -514,7 +514,7 @@ s32 BgMap_GetBlockTileIndex(struct BgMapMetadata *metadata, u16 tileX, u16 tileY
 }
 
 /**
- * @brief 1894 | Get the area index from the current room on the map
+ * @brief Get the area index from the current room on the map
  * 
  * @param xOffset X offset
  * @param yOffset Y offset
@@ -529,7 +529,7 @@ s32 GetAreaFromMapPosition(s32 xOffset, s32 yOffset)
 }
 
 /**
- * @brief 18D0 | Get the room index from the current room on the map
+ * @brief Get the room index from the current room on the map
  * 
  * @param xOffset X offset
  * @param yOffset Y offset
@@ -544,7 +544,7 @@ s32 GetRoomFromMapPosition(s32 xOffset, s32 yOffset)
 }
 
 /**
- * @brief 190C | Get the save room flag from the current room on the map
+ * @brief Get the save room flag from the current room on the map
  * 
  * @param xOffset X offset
  * @param yOffset Y offset
@@ -559,7 +559,7 @@ s32 GetSaveRoomFlagFromMapPosition(s32 xOffset, s32 yOffset)
 }
 
 /**
- * @brief 1944 | Get the warp room flag from the current room on the map
+ * @brief Get the warp room flag from the current room on the map
  * 
  * @param xOffset X offset
  * @param yOffset Y offset
@@ -574,7 +574,7 @@ s32 GetWarpRoomFlagFromMapPosition(s32 xOffset, s32 yOffset)
 }
 
 /**
- * @brief 1980 | Get the pointer to the room
+ * @brief Get the pointer to the room
  * 
  * @param area Area
  * @param room Room
@@ -619,7 +619,7 @@ u32 BgMap_GetTileEntry(struct BgMapMetadata *metadata, u16 tileX, u16 tileY)
 }
 
 /**
- * @brief 1A00 | Collision flags of the BG1 tile at a room position
+ * @brief Collision flags of the BG1 tile at a room position
  *
  * Flags: bit 1 solid, bit 3 (with bit 0) platform-like, bits 6-7 slope
  * steepness, bit 2 slope mirrored, bits 4-5 slope base; 0xFF = solid 16x16.
@@ -695,9 +695,9 @@ u8 Collision_GetTile(s32 x, s32 y)
         }
 
         tile = map[BgMap_GetBlockTileIndex(bg, tileX, tileY)];
-        if (tile & 0xC0)
+        if (tile & COLLISION_TILE_SLOPE_MASK)
         {
-            if (tile & 2)
+            if (tile & COLLISION_TILE_SOLID)
             {
                 flag = 1;
             }
@@ -715,26 +715,26 @@ u8 Collision_GetTile(s32 x, s32 y)
         {
             if (gIwramData.blockFlipFlags & 4)
             {
-                tile ^= 4;
+                tile ^= COLLISION_TILE_SLOPE_FLIP;
             }
             if (gIwramData.blockFlipFlags & 3)
             {
-                tile ^= 2;
+                tile ^= COLLISION_TILE_SOLID;
             }
         }
     }
 
     if (gEwramData->collisionBlocksActive)
     {
-        if (tile == 0)
+        if (tile == COLLISION_TILE_EMPTY)
         {
             flag = 1;
         }
         else
         {
-            if (tile & 8)
+            if (tile & COLLISION_TILE_PLATFORM)
             {
-                if (tile & 1)
+                if (tile & COLLISION_TILE_FLOOR)
                 {
                     flag = 1;
                 }
@@ -756,7 +756,7 @@ u8 Collision_GetTile(s32 x, s32 y)
             tileY = tileY >> 1;
             if (gEwramData->collisionBlocks[((tileY << 2) + ((tileX >> 5) << 9)) >> 2] & (1 << (tileX & 0x1F)))
             {
-                tile = 3;
+                tile = COLLISION_TILE_SOLID_MASK;
             }
         }
     }
@@ -765,7 +765,7 @@ u8 Collision_GetTile(s32 x, s32 y)
 }
 
 /**
- * @brief 1B40 | Height offset of a slope tile at a pixel column
+ * @brief Height offset of a slope tile at a pixel column
  *
  * @param tile Collision flags
  * @param x Pixel x (only the position inside the tile matters)
@@ -776,11 +776,11 @@ s16 Collision_GetSlopeHeight(u8 tile, s16 x)
     s32 isSlope;
     s16 height;
 
-    height = (tile & 0x30) >> 3;
+    height = (tile & COLLISION_TILE_SLOPE_BASE_MASK) >> 3;
 
-    if (tile & 0xC0)
+    if (tile & COLLISION_TILE_SLOPE_MASK)
     {
-        if (tile & 2)
+        if (tile & COLLISION_TILE_SOLID)
         {
             isSlope = 1;
         }
@@ -798,7 +798,7 @@ s16 Collision_GetSlopeHeight(u8 tile, s16 x)
     {
         // tmp = (tile >> 6) - 1;
         // unusedBase = height;
-        // if (tile & 4)
+        // if (tile & COLLISION_TILE_SLOPE_FLIP)
         // {
         //     unusedX = 7 - x;
         // }
@@ -807,13 +807,13 @@ s16 Collision_GetSlopeHeight(u8 tile, s16 x)
         //     unusedX = x;
         // }
         // height = unusedBase + ((unusedX & 7) >> tmp);
-        height = height + ((((tile & 4) ? (7 - x) : x) & 7) >> ((tile >> 6) - 1));
+        height = height + ((((tile & COLLISION_TILE_SLOPE_FLIP) ? (7 - x) : x) & 7) >> ((tile >> 6) - 1));
     }
     return height;
 }
 
 /**
- * @brief 1BA0 | Adjust tile flags for a collision mode (platform handling)
+ * @brief Adjust tile flags for a collision mode (platform handling)
  *
  * @param tile Collision flags
  * @param mode 1 or 2 (other values keep the flags)
@@ -826,7 +826,7 @@ u8 Collision_FilterTile(u8 tile, s16 mode)
     switch (mode)
     {
     case 1:
-        if (tile & 8)
+        if (tile & COLLISION_TILE_PLATFORM)
         {
             if (tile & mode)
             {
@@ -845,19 +845,19 @@ u8 Collision_FilterTile(u8 tile, s16 mode)
         switch (kind)
         {
         case 1:
-            tile = (tile & ~8) | 1;
+            tile = (tile & ~COLLISION_TILE_PLATFORM) | COLLISION_TILE_FLOOR;
             break;
 
         case 2:
-            tile = 9;
+            tile = COLLISION_TILE_PLATFORM | COLLISION_TILE_FLOOR;
             break;
         }
         break;
 
     case 2:
-        if (tile & 8)
+        if (tile & COLLISION_TILE_PLATFORM)
         {
-            if (tile & 1)
+            if (tile & COLLISION_TILE_FLOOR)
             {
                 kind = 2;
             }
@@ -874,15 +874,15 @@ u8 Collision_FilterTile(u8 tile, s16 mode)
         switch (kind)
         {
         case 1:
-            tile = (tile & ~8) | 1;
+            tile = (tile & ~COLLISION_TILE_PLATFORM) | COLLISION_TILE_FLOOR;
             break;
 
         case 2:
-            tile = tile ^ 10;
+            tile = tile ^ (COLLISION_TILE_PLATFORM | COLLISION_TILE_SOLID);
             break;
 
         case 0:
-            tile = 0;
+            tile = COLLISION_TILE_EMPTY;
             break;
         }
         break;
@@ -891,7 +891,7 @@ u8 Collision_FilterTile(u8 tile, s16 mode)
 }
 
 /**
- * @brief 1C1C | Pixels to move down until the point leaves solid tiles (max ~8)
+ * @brief Pixels to move down until the point leaves solid tiles (max ~8)
  *
  * Also stores the first tile's flags in gIwramData.collisionProbeFlags.
  *
@@ -915,10 +915,10 @@ s16 Collision_GetPushDown(s32 x, s32 y)
             gIwramData.collisionProbeFlags = tile;
         }
 
-        if ((tile & 2) == 0)
+        if ((tile & COLLISION_TILE_SOLID) == 0)
             break;
 
-        if (tile == 0xFF)
+        if (tile == COLLISION_TILE_FULL_BLOCK)
         {
             step = 0x10 - (y & 0xF);
             push += step;
@@ -926,9 +926,9 @@ s16 Collision_GetPushDown(s32 x, s32 y)
             continue;
         }
 
-        if (tile & 0xC0)
+        if (tile & COLLISION_TILE_SLOPE_MASK)
         {
-            if (tile & 2)
+            if (tile & COLLISION_TILE_SOLID)
             {
                 slope = 2;
             }
@@ -961,7 +961,7 @@ s16 Collision_GetPushDown(s32 x, s32 y)
 }
 
 /**
- * @brief 1CCC | Collision_GetPushDown with Collision_FilterTile(mode)
+ * @brief Collision_GetPushDown with Collision_FilterTile(mode)
  *
  * @return s16 Distance
  */
@@ -982,10 +982,10 @@ s16 Collision_GetPushDownFiltered(s32 x, s32 y, s32 mode)
         }
 
         tile = Collision_FilterTile(tile, mode);
-        if ((tile & 2) == 0)
+        if ((tile & COLLISION_TILE_SOLID) == 0)
             break;
 
-        if (tile == 0xFF)
+        if (tile == COLLISION_TILE_FULL_BLOCK)
         {
             step = 0x10 - (y & 0xF);
             push += step;
@@ -993,9 +993,9 @@ s16 Collision_GetPushDownFiltered(s32 x, s32 y, s32 mode)
             continue;
         }
 
-        if (tile & 0xC0)
+        if (tile & COLLISION_TILE_SLOPE_MASK)
         {
-            if (tile & 2)
+            if (tile & COLLISION_TILE_SOLID)
             {
                 slope = 2;
             }
@@ -1028,7 +1028,7 @@ s16 Collision_GetPushDownFiltered(s32 x, s32 y, s32 mode)
 }
 
 /**
- * @brief 1D94 | Pixels to move up (negative) until the point leaves solid tiles
+ * @brief Pixels to move up (negative) until the point leaves solid tiles
  *
  * @param x Room x
  * @param y Room y
@@ -1050,10 +1050,10 @@ s16 Collision_GetPushUp(s32 x, s32 y)
             gIwramData.collisionProbeFlags = tile;
         }
 
-        if ((tile & 1) == 0)
+        if ((tile & COLLISION_TILE_FLOOR) == 0)
             break;
 
-        if (tile == 0xFF)
+        if (tile == COLLISION_TILE_FULL_BLOCK)
         {
             step = -(y & 0xF) - 1;
             push += step;
@@ -1061,9 +1061,9 @@ s16 Collision_GetPushUp(s32 x, s32 y)
             continue;
         }
 
-        if (tile & 0xC0)
+        if (tile & COLLISION_TILE_SLOPE_MASK)
         {
-            if (tile & 2)
+            if (tile & COLLISION_TILE_SOLID)
             {
                 slope = 2;
             }
@@ -1096,7 +1096,7 @@ s16 Collision_GetPushUp(s32 x, s32 y)
 }
 
 /**
- * @brief 1E58 | Collision_GetPushUp with Collision_FilterTile(mode)
+ * @brief Collision_GetPushUp with Collision_FilterTile(mode)
  *
  * @return s16 Distance (<= 0)
  */
@@ -1117,10 +1117,10 @@ s16 Collision_GetPushUpFiltered(s32 x, s32 y, s32 mode)
         }
 
         tile = Collision_FilterTile(tile, mode);
-        if ((tile & 1) == 0)
+        if ((tile & COLLISION_TILE_FLOOR) == 0)
             break;
 
-        if (tile == 0xFF)
+        if (tile == COLLISION_TILE_FULL_BLOCK)
         {
             step = ~(y & 0xF);
             push += step;
@@ -1128,9 +1128,9 @@ s16 Collision_GetPushUpFiltered(s32 x, s32 y, s32 mode)
             continue;
         }
 
-        if (tile & 0xC0)
+        if (tile & COLLISION_TILE_SLOPE_MASK)
         {
-            if (tile & 2)
+            if (tile & COLLISION_TILE_SOLID)
             {
                 slope = 2;
             }
@@ -1180,9 +1180,9 @@ s32 Collision_IsPointSolid(s32 x, s32 y)
 
     tile = Collision_GetTile(x, y);
 
-    if (tile & 0xC0)
+    if (tile & COLLISION_TILE_SLOPE_MASK)
     {
-        if (tile & 2)
+        if (tile & COLLISION_TILE_SOLID)
         {
             kind = 2;
         }
@@ -1197,9 +1197,9 @@ s32 Collision_IsPointSolid(s32 x, s32 y)
     }
     slope = kind;
 
-    if (tile & 8)
+    if (tile & COLLISION_TILE_PLATFORM)
     {
-        if (tile & 1)
+        if (tile & COLLISION_TILE_FLOOR)
         {
             kind = 2;
         }
@@ -1254,7 +1254,7 @@ s32 Collision_IsPointSolid(s32 x, s32 y)
 }
 
 /**
- * @brief 1FE8 | Collision_GetTile at an offset from an entity (screen to room)
+ * @brief Collision_GetTile at an offset from an entity (screen to room)
  *
  * @param entity Entity
  * @param dx X offset in pixels
@@ -1270,7 +1270,7 @@ u8 Collision_GetTileAtEntity(struct Entity *entity, s32 dx, s32 dy)
 }
 
 /**
- * @brief 2028 | Collision_GetTile at a screen position
+ * @brief Collision_GetTile at a screen position
  *
  * @return u8 Tile collision flags
  */
@@ -1283,7 +1283,7 @@ u8 Collision_GetTileOnScreen(s32 x, s32 y)
 }
 
 /**
- * @brief 2058 | Pixels to move left (negative) out of a solid non-slope tile
+ * @brief Pixels to move left (negative) out of a solid non-slope tile
  *
  * @return s16 Distance (<= 0)
  */
@@ -1293,7 +1293,7 @@ s16 Collision_GetPushLeft(s32 x, s32 y)
 }
 
 /**
- * @brief 207C | Pixels to move right out of a solid non-slope tile
+ * @brief Pixels to move right out of a solid non-slope tile
  *
  * @return s16 Distance (>= 0)
  */
@@ -1315,9 +1315,9 @@ s16 Collision_GetGroundOffset(s32 x, s32 y)
     offset = 0;
 
     tile = Collision_GetTile(x, y);
-    if (tile & 1)
+    if (tile & COLLISION_TILE_FLOOR)
     {
-        if (tile == 0xFF)
+        if (tile == COLLISION_TILE_FULL_BLOCK)
         {
             offset = ~MOD_AND(y, 16);
         }
@@ -1331,7 +1331,7 @@ s16 Collision_GetGroundOffset(s32 x, s32 y)
 }
 
 /**
- * @brief 20D8 | Collision_GetPushLeft with Collision_FilterTile(mode)
+ * @brief Collision_GetPushLeft with Collision_FilterTile(mode)
  *
  * @return s16 Distance
  */
@@ -1341,7 +1341,7 @@ s16 Collision_GetPushLeftFiltered(s32 x, s32 y, s32 mode)
 }
 
 /**
- * @brief 210C | Collision_GetPushRight with Collision_FilterTile(mode)
+ * @brief Collision_GetPushRight with Collision_FilterTile(mode)
  *
  * @return s16 Distance
  */
@@ -1362,9 +1362,9 @@ s16 Collision_GetGroundOffsetFiltered(s32 x, s32 y, s32 mode)
     offset = 0;
 
     tile = Collision_FilterTile(Collision_GetTile(x, y), mode);
-    if (tile & 1)
+    if (tile & COLLISION_TILE_FLOOR)
     {
-        if (tile == 0xFF)
+        if (tile == COLLISION_TILE_FULL_BLOCK)
         {
             offset = ~MOD_AND(y, 16);
         }
@@ -1378,7 +1378,7 @@ s16 Collision_GetGroundOffsetFiltered(s32 x, s32 y, s32 mode)
 }
 
 /**
- * @brief 2188 | Calculate the integer X position of the entity in the room
+ * @brief Calculate the integer X position of the entity in the room
  * 
  * @param entity Entity
  * @return s16 Integer X Position of entity in room
@@ -1389,7 +1389,7 @@ s16 GetEntityRoomXPositionInteger(struct Entity *entity)
 }
 
 /**
- * @brief 21A8 | Calculate the integer Y position of the entity in the room
+ * @brief Calculate the integer Y position of the entity in the room
  * 
  * @param entity Entity
  * @return s16 Integer Y Position of entity in room
@@ -1400,7 +1400,7 @@ s16 GetEntityRoomYPositionInteger(struct Entity *entity)
 }
 
 /**
- * @brief 21C8 | Calculate the whole X position of the entity in the room
+ * @brief Calculate the whole X position of the entity in the room
  * 
  * @param entity Entity
  * @return u32 Whole X Position of entity in room
@@ -1411,7 +1411,7 @@ u32 GetEntityRoomXPositionWhole(struct Entity *entity)
 }
 
 /**
- * @brief 21E4 | Calculate the whole Y position of the entity in the room
+ * @brief Calculate the whole Y position of the entity in the room
  * 
  * @param entity Entity
  * @return u32 Whole Y Position of entity in room
@@ -1422,7 +1422,7 @@ u32 GetEntityRoomYPositionWhole(struct Entity *entity)
 }
 
 /**
- * @brief 2200 | Make the 16x16 cell at a room position solid (collisionBlocks)
+ * @brief Make the 16x16 cell at a room position solid (collisionBlocks)
  *
  * @param x Room x
  * @param y Room y
@@ -1437,7 +1437,7 @@ void Collision_SetBlock(s32 x, s32 y)
 }
 
 /**
- * @brief 2248 | Clear the solid 16x16 cell at a room position
+ * @brief Clear the solid 16x16 cell at a room position
  *
  * @param x Room x
  * @param y Room y
@@ -1451,7 +1451,7 @@ void Collision_ClearBlock(s32 x, s32 y)
 }
 
 /**
- * @brief 2278 | Clear all solid cells of collisionBlocks
+ * @brief Clear all solid cells of collisionBlocks
  */
 void Collision_ClearAllBlocks(void)
 {
@@ -1459,7 +1459,7 @@ void Collision_ClearAllBlocks(void)
 }
 
 /**
- * @brief 22A8 | Distance from x to the right edge of a solid tile (8 or 16 px grid)
+ * @brief Distance from x to the right edge of a solid tile (8 or 16 px grid)
  *
  * @param x Room x
  * @param y Room y (unused)
@@ -1472,13 +1472,13 @@ s16 Collision_TileEdgeRight(s32 x, s32 y, u8 tile)
 
     push = 0;
 
-    if (tile & 2)
+    if (tile & COLLISION_TILE_SOLID)
     {
-        if (tile == 0xFF)
+        if (tile == COLLISION_TILE_FULL_BLOCK)
         {
             push = 16 - MOD_AND(x, 16);
         }
-        else if (!(tile & 0xC0))
+        else if (!(tile & COLLISION_TILE_SLOPE_MASK))
         {
             push = 8 - MOD_AND(x, 8);
         }
@@ -1488,7 +1488,7 @@ s16 Collision_TileEdgeRight(s32 x, s32 y, u8 tile)
 }
 
 /**
- * @brief 22E8 | Negative distance from x to the left edge of a solid tile
+ * @brief Negative distance from x to the left edge of a solid tile
  *
  * @param x Room x
  * @param y Room y (unused)
@@ -1501,13 +1501,13 @@ s16 Collision_TileEdgeLeft(s32 x, s32 y, u8 tile)
 
     push = 0;
 
-    if (tile & 2)
+    if (tile & COLLISION_TILE_SOLID)
     {
-        if (tile == 0xFF)
+        if (tile == COLLISION_TILE_FULL_BLOCK)
         {
             push = ~MOD_AND(x, 16);
         }
-        else if (!(tile & 0xC0))
+        else if (!(tile & COLLISION_TILE_SLOPE_MASK))
         {
             push = ~MOD_AND(x, 8);
         }

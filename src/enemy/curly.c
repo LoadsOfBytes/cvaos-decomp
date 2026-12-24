@@ -39,7 +39,7 @@ void EnemyCurlyCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -65,7 +65,7 @@ enum {
 };
 
 /**
- * @brief 93218 | Patrol AI: walks at 0x8000 (Entity_AdjustSpeedForSlope) while
+ * @brief Patrol AI: walks at 0x8000 (Entity_AdjustSpeedForSlope) while
  * the animation is outside frames 4-7 (stands still in them unless animTimer),
  * plays sound 0x85 on frame 4 and turns around on walls, ledges
  * (Collision_IsWalkBlocked one pixel ahead) or Entity_GetHorizontalRoomEdge;
@@ -103,7 +103,7 @@ void Curly_UpdateWalk(struct Entity *entity)
                     entity->state = anim;
                     entity->subState = 0;
                     entity->timer = 0;
-                    Anim_StartIndexed(entity, 1, 0, 0);
+                    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                     break;
                 }
             }
@@ -149,7 +149,7 @@ void Curly_UpdateWalk(struct Entity *entity)
                     entity->state = anim;
                     entity->subState = 0;
                     entity->timer = 0;
-                    Anim_StartIndexed(entity, 1, 0, 0);
+                    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                     break;
                 }
             }
@@ -166,7 +166,7 @@ void Curly_UpdateWalk(struct Entity *entity)
 }
 
 /**
- * @brief 93460 | Enemy attack sub-state (Zombie / Medusa family, file
+ * @brief Enemy attack sub-state (Zombie / Medusa family, file
  * 0x08093218): for 8 frames it lunges at 0x10000 / frame in its facing
  * (Entity_AdjustSpeedForSlope), then stops; moves via Entity_MoveWithCollision;
  * at the end of the animation it returns to state CURLY_STATE_WALK walking at 0x8000;
@@ -191,7 +191,7 @@ void Curly_UpdateAttack(struct Entity *entity)
     Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
     if (entity->animDone)
     {
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state = CURLY_STATE_WALK;
         entity->subState = 0;
         if (entity->flipX)
@@ -240,7 +240,7 @@ void Curly_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         PlaySong(0x1C3);
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = CURLY_STATE_FRAGMENT_DEATH;
@@ -249,7 +249,7 @@ void Curly_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 }
 
 /**
- * @brief 93674 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void Curly_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -257,7 +257,7 @@ void Curly_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 936A0 | Same as EnemySkeletonKnightUpdate.
+ * @brief Same as EnemySkeletonKnightUpdate.
  */
 void EnemyCurlyUpdate(struct Entity *entity)
 {

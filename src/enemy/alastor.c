@@ -1257,7 +1257,7 @@ void AlastorPart_Update(struct Entity *entity)
 }
 
 /**
- * @brief CED90 | Same as Effect_FollowParentHitBox.
+ * @brief Same as Effect_FollowParentHitBox.
  */
 void Effect_FollowParentHitBoxCopy(struct Entity *entity)
 {
@@ -1273,7 +1273,7 @@ void Effect_FollowParentHitBoxCopy(struct Entity *entity)
         s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->state++;
     }

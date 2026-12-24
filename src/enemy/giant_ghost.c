@@ -98,7 +98,7 @@ void EnemyGiantGhostUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 7D12C | Giant Ghost create: three parts Entity_CreateObject
+ * @brief Giant Ghost create: three parts Entity_CreateObject
  * (GiantGhostAura_Update / GiantGhostHandA_Update / GiantGhostHandB_Update,
  * animations 6 / 8 / 7) sharing the graphics sGiantGhostSpriteSheet and the
  * palette, the first one in front with its own palette (ObjAffine_Alloc) and
@@ -117,7 +117,7 @@ void EnemyGiantGhostCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     for (i = 0; i <= 2; i++)
@@ -153,13 +153,13 @@ void EnemyGiantGhostCreate(struct Entity *entity)
             switch (i)
             {
             case 0:
-                Anim_StartIndexed(part, 6, 0, 1);
+                Anim_StartIndexed(part, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 break;
             case 1:
-                Anim_StartIndexed(part, 8, 0, 1);
+                Anim_StartIndexed(part, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 break;
             case 2:
-                Anim_StartIndexed(part, 7, 0, 1);
+                Anim_StartIndexed(part, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 break;
             }
             Anim_Update(part);
@@ -215,7 +215,7 @@ void EnemyGiantGhostCreate(struct Entity *entity)
     } while (0)
 
 /**
- * @brief 7D33C | Movement state machine (subState): 0 choose, 1 accelerate
+ * @brief Movement state machine (subState): 0 choose, 1 accelerate
  * towards the player, 2 coast, 3 brake; 10-13 the same sequence flying away
  * after a hit.  The sprite is hidden while it is vertically off screen.
  */
@@ -241,14 +241,14 @@ void GiantGhost_UpdateMove(struct Entity *entity)
             entity->state = GIANT_GHOST_STATE_ATTACK;
             entity->subState = x;
             entity->ext.giantGhost.speed = x;
-            Anim_StartIndexed(entity, 0, 0, 0);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         else
         {
             entity->timer = 0;
             entity->subState++;
             entity->ext.giantGhost.hitPlayer = 0;
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     case GIANT_GHOST_MOVE_APPROACH:
@@ -257,7 +257,7 @@ void GiantGhost_UpdateMove(struct Entity *entity)
         {
             entity->subState = GIANT_GHOST_MOVE_START_RETREAT;
             entity->ext.giantGhost.hitPlayer = 0;
-            Anim_StartIndexed(entity, 2, 0, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             break;
         }
         if (entity->ext.giantGhost.speed < 0xC000)
@@ -276,7 +276,7 @@ void GiantGhost_UpdateMove(struct Entity *entity)
         {
             entity->subState = GIANT_GHOST_MOVE_START_RETREAT;
             entity->ext.giantGhost.hitPlayer = 0;
-            Anim_StartIndexed(entity, 2, 0, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             break;
         }
         EntityMove(entity);
@@ -284,7 +284,7 @@ void GiantGhost_UpdateMove(struct Entity *entity)
         {
             entity->subState++;
             entity->timer = x;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case GIANT_GHOST_MOVE_BRAKE:
@@ -293,7 +293,7 @@ void GiantGhost_UpdateMove(struct Entity *entity)
         {
             entity->subState = GIANT_GHOST_MOVE_START_RETREAT;
             entity->ext.giantGhost.hitPlayer = 0;
-            Anim_StartIndexed(entity, 2, 0, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             break;
         }
         if (entity->ext.giantGhost.speed > 0x1000)
@@ -336,7 +336,7 @@ void GiantGhost_UpdateMove(struct Entity *entity)
         {
             entity->subState++;
             entity->timer = x;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case GIANT_GHOST_MOVE_RETREAT_BRAKE:
@@ -374,7 +374,7 @@ enum {
 };
 
 /**
- * @brief 7D65C | Swooping enemy attack (subState): backs away from the player
+ * @brief Swooping enemy attack (subState): backs away from the player
  * (Entity_AimVelocityAtPoint towards the player 0x10 px up, velocity negated)
  * accelerating speed up to 0xC000, coasts, backs away decelerating, turns to
  * the player, then (song 0x87, animation 3) dives at the stored player position
@@ -435,14 +435,14 @@ void GiantGhost_UpdateAttack(struct Entity *entity)
             PlaySong(SE_DASH);
             entity->ext.giantGhost.diveX = Target_GetX(entity) + bg->xPos.whole;
             entity->ext.giantGhost.diveY = Target_GetY(entity) + bg->yPos.whole - 0x100000;
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     case GIANT_GHOST_ATTACK_DIVE:
         if (Entity_AimVelocityAtPoint(entity, entity->ext.giantGhost.diveX, entity->ext.giantGhost.diveY - 0x200000, 0x20000))
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 4, 0, 1);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->timer = 0;
         }
         EntityMove(entity);
@@ -454,7 +454,7 @@ void GiantGhost_UpdateAttack(struct Entity *entity)
         if (entity->timer++ > 0x2C)
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 0, 0, 0);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->timer = 0;
         }
         break;
@@ -471,7 +471,7 @@ void GiantGhost_UpdateAttack(struct Entity *entity)
 }
 
 /**
- * @brief 7D88C | Hit callback: flash (hitFlashTimer = 8), subtract the damage
+ * @brief Hit callback: flash (hitFlashTimer = 8), subtract the damage
  * (Hit_ResolveDamage) from the HP and show it (Entity_ShowDamage); at 0
  * HP release the hit box, play song 0x6B, animation 5, palette from
  * basePalette, death GIANT_GHOST_STATE_DEATH (timer 0x5A) and burst into four random fragments
@@ -489,7 +489,7 @@ void GiantGhost_OnHit(struct Entity *entity, struct Entity *other, u16 *hit)
     {
         Enemy_DropRewards(entity);
         PlaySong(0x6B);
-        Anim_StartIndexed(entity, 5, 0, 0);
+        Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x5A;
         entity->state = GIANT_GHOST_STATE_DEATH;
@@ -587,7 +587,7 @@ void GiantGhostAura_Update(struct Entity *entity)
 }
 
 /**
- * @brief 7DBB4 | Giant Ghost hand (owner type 0x13 in enemyId): copies the
+ * @brief Giant Ghost hand (owner type 0x13 in enemyId): copies the
  * owner's visibility, palette and facing; while gEwramData bestiaryPreview is
  * set it sways a target point (pointX / pointY, direction swayDir flipped
  * every 60 frames) and moves towards it at 3x sine speed from the owner (1 /
@@ -681,7 +681,7 @@ void GiantGhostHandA_Update(struct Entity *entity)
 }
 
 /**
- * @brief 7DE14 | Second Giant Ghost hand: like GiantGhostHandA_Update but at 2x
+ * @brief Second Giant Ghost hand: like GiantGhostHandA_Update but at 2x
  * sine speed, swaying around 4 / 0x24 px from the owner and reaching for the
  * player from 4 px in front of / 4 px above the owner.
  */
@@ -804,7 +804,7 @@ void GiantGhost_SpawnAuraTrail(struct Entity *parent, s32 x, s32 y)
             part->hidden = 1;
         else
             part->hidden = 0;
-        Anim_StartIndexed(part, 6, 0, 1);
+        Anim_StartIndexed(part, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(part);
         ObjAffine_SetBiased(0, part->velX.whole, part->velY.whole, part->flipX, part->flipY, part->affineIndex);
         part->timer = 4;

@@ -68,7 +68,7 @@ void DeadWarrior_UpdateCharge(struct Entity *entity)
     case DEAD_WARRIOR_CHARGE_WAIT_FOR_TARGET:
         if (Target_IsNearEntity(entity, 0x64, 0x3C) && entity->animStep == 0 && entity->animTimer == 1)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = DEAD_WARRIOR_CHARGE_RUN;
         }
         /* fall through */
@@ -85,7 +85,7 @@ void DeadWarrior_UpdateCharge(struct Entity *entity)
         if (entity->ext.deadWarrior.chargeFrame > 0x64)
         {
             PlaySong(0x127);
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = DEAD_WARRIOR_CHARGE_BRAKE;
             entity->timer = 0;
         }
@@ -111,7 +111,7 @@ void DeadWarrior_UpdateCharge(struct Entity *entity)
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->ext.deadWarrior.chargeFrame = 0;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = DEAD_WARRIOR_CHARGE_START;
             entity->flipX ^= 1;
         }
@@ -131,7 +131,7 @@ s32 DeadWarrior_UpdateDeath(struct Entity *entity)
     switch (entity->subState)
     {
     case DEAD_WARRIOR_DEATH_START:
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = DEAD_WARRIOR_DEATH_FLY;
         entity->velX.whole = -Q16(2.5);
         if (entity->flipX)
@@ -175,7 +175,7 @@ void EnemyDeadWarriorCreate(struct Entity *entity)
     }
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 0x13;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
         entity->state = DEAD_WARRIOR_STATE_PREVIEW;

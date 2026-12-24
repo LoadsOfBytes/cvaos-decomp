@@ -180,7 +180,7 @@ void HudMap_FillTiles(s32 x, s32 y, u16 tile, s32 count)
 }
 
 /**
- * @brief 473F4 | Enter the menu: unless STATE_EVENT_RUNNING is set, reset the
+ * @brief Enter the menu: unless STATE_EVENT_RUNNING is set, reset the
  * game screen, set up blending / BG offsets and remember the equipped
  * blue and yellow souls in sharedScratchBuffer[0x14..0x15].
  */
@@ -218,7 +218,7 @@ void PauseMenu_Enter(struct GameState *gameState)
 }
 
 /**
- * @brief 47520 | Draw the status page of the menu: play time, level,
+ * @brief Draw the status page of the menu: play time, level,
  * gold, experience and next level, plus the static frame tiles.
  */
 void PauseMenu_DrawStatusPage(struct GameState *gameState)
@@ -257,7 +257,7 @@ void PauseMenu_DrawStatusPage(struct GameState *gameState)
 }
 
 /**
- * @brief 47684 | Load the menu background graphics for the current
+ * @brief Load the menu background graphics for the current
  * language (2 = French, 3 = German) and set up BG0/BG1.
  */
 void PauseMenu_LoadGraphics(void)
@@ -486,7 +486,7 @@ s32 PauseMenu_Update(struct GameState *gameState)
 }
 
 /**
- * @brief 47B44 | Leave the menu: delete the menu entity, restore the room
+ * @brief Leave the menu: delete the menu entity, restore the room
  * graphics and BG layers and refresh soul effects whose equipped blue /
  * yellow soul changed while the menu was open.
  */
@@ -527,7 +527,7 @@ void PauseMenu_Exit(void)
 }
 
 /**
- * @brief 47C1C | ObjAffine_SaveState, ObjGfx_SaveState, ItemIconCache_Save,
+ * @brief ObjAffine_SaveState, ObjGfx_SaveState, ItemIconCache_Save,
  * Palette_SaveState.
  */
 void Menu_SaveGraphicsState(void)
@@ -539,7 +539,7 @@ void Menu_SaveGraphicsState(void)
 }
 
 /**
- * @brief 47C34 | Palette_RestoreState, ItemIconCache_Restore,
+ * @brief Palette_RestoreState, ItemIconCache_Restore,
  * ObjGfx_RestoreState, ObjAffine_RestoreState (counterpart of
  * Menu_SaveGraphicsState).
  */
@@ -552,7 +552,7 @@ void Menu_RestoreGraphicsState(void)
 }
 
 /**
- * @brief 47C4C | Draw the seven 6-tile rows of a list at (2, 12..18) from
+ * @brief Draw the seven 6-tile rows of a list at (2, 12..18) from
  * tile 0x340 on, palette 3 for the row pauseMenuPage and 7 for the others, then
  * the description of that page.
  */
@@ -579,7 +579,7 @@ void PauseMenu_DrawPageList(void)
 }
 
 /**
- * @brief 47CC8 | Draw the list scroll arrows of entity at x 8 (frame 0x18):
+ * @brief Draw the list scroll arrows of entity at x 8 (frame 0x18):
  * the up arrow at y 0x54 when top (the first shown row) is
  * not 0, the down arrow (flipped) at y 0x6C when bytes (row count?)
  * > top + 8.
@@ -603,7 +603,7 @@ void MenuCursor_DrawScrollArrows(struct Entity *entity)
 }
 
 /**
- * @brief 47D24 | Draw the cursor of entity on the two-column grid at slot
+ * @brief Draw the cursor of entity on the two-column grid at slot
  * cursor - top, bobbing 3 px with frameCounter, then the scroll arrows
  * and at (0x80, 0x38) the frame chosen by STATUS_EFFECT_PETRIFY / CURSE / POISON.
  */
@@ -641,7 +641,7 @@ void ItemMenu_DrawCursor(struct PlayerStatus *menu, struct Entity *entity)
 }
 
 /**
- * @brief 47DD4 | Draw entity as the cursor at (0x18 +- 3, 0x24 + 16 * cursor),
+ * @brief Draw entity as the cursor at (0x18 +- 3, 0x24 + 16 * cursor),
  * then at x 0xAC the four frames sButtonConfigCursorFrames[pageButtons[0..3]] at y
  * 0x24 + 16 * i.
  */
@@ -676,7 +676,7 @@ enum {
 };
 
 /**
- * @brief 47E6C | Draw entity as the cursor for mode subState: 1 = two
+ * @brief Draw entity as the cursor for mode subState: 1 = two
  * columns 128 px apart by bit 0 of top, row cursor; 2 = as
  * ItemMenu_DrawCursor with the scroll arrows.
  */
@@ -720,7 +720,7 @@ void BestiaryMenu_DrawCursor(struct PlayerStatus *menu, struct Entity *entity)
 }
 
 /**
- * @brief 47F34 | Load the language dependent graphics set into gfxSlot and set
+ * @brief Load the language dependent graphics set into gfxSlot and set
  * up five ObjPalette_LoadRange entries (1, k) = 10..14 of sMenuCursorPalette.
  */
 void MenuCursor_LoadGraphics(struct Entity *entity)
@@ -774,7 +774,7 @@ void Shop_DrawListCursor(struct Entity *entity)
 }
 
 /**
- * @brief 48018 | Draw the cursor entityData[18] (frame 0x1E) at its stored
+ * @brief Draw the cursor entityData[18] (frame 0x1E) at its stored
  * position MENU_CURSOR_X / MENU_CURSOR_Y, bobbing horizontally.
  */
 void Cursor_Draw(void)
@@ -796,7 +796,7 @@ void Cursor_Draw(void)
 }
 
 /**
- * @brief 48084 | As Cursor_Draw; the bobbing only when bob != 0.
+ * @brief As Cursor_Draw; the bobbing only when bob != 0.
  */
 void Cursor_DrawWithOptionalBob(s32 bob)
 {
@@ -877,7 +877,7 @@ static inline void Icon_MoveLeftUp(struct SoulTypeIcons *icon, s32 x, s32 y, s32
     icon->posY = y - icon->step * dy;
 }
 /**
- * @brief 48108 | Soul type selector (three rotating icons for the red,
+ * @brief Soul type selector (three rotating icons for the red,
  * blue and yellow soul): set up, rotate by one position per 16 frames in
  * SOUL_TYPE_SELECTOR_STATE_ROTATE (direction from dir), mark the icon of an equipped type.
  */
@@ -892,7 +892,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
     {
     case SOUL_TYPE_SELECTOR_STATE_INIT:
         Sprite_Attach((struct Entity *)e, sMenuSpriteSheet, (&ew->entityData[18])->ext.menu.gfxSlot, 0xD);
-        Anim_StartIndexed((struct Entity *)e, 0, 0, 1);
+        Anim_StartIndexed((struct Entity *)e, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         e->matrix[0] = ObjAffine_Alloc(2);
         e->matrix[1] = ObjAffine_Alloc(2);
         e->matrix[2] = ObjAffine_Alloc(2);
@@ -1170,7 +1170,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
 #define ENTITY_DIR_BYTE(e) ((e)->enemyStatus.bytes[1])
 
 /**
- * @brief 486E0 | Set the direction byte 0x51D to dir (-1 or 1) and
+ * @brief Set the direction byte 0x51D to dir (-1 or 1) and
  * point unusedSpin and the rotation step that way (negative for -1); in SOUL_TYPE_SELECTOR_STATE_ROTATE a
  * change of a set direction marks byte 0x51C. Next state.
  */

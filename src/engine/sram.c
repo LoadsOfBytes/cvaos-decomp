@@ -12,7 +12,7 @@
 static u8 sSramSignature[0x10] = "CASTLEVANIA2-010";
 
 /**
- * @brief 1004 | Clears SRAM and writes SRAM header
+ * @brief Clears SRAM and writes SRAM header
  * 
  * @return u32 0 if SRAM operations successful, otherwise the address it failed at
  */
@@ -43,7 +43,7 @@ u32 SramInitialize(void)
 }
 
 /**
- * @brief 1094 | Check SRAM header to determine if SRAM is initialized
+ * @brief Check SRAM header to determine if SRAM is initialized
  * 
  * @return bool, SRAM is initialized
  */
@@ -73,7 +73,7 @@ s32 SramCheckInitialized(void)
 }
 
 /**
- * @brief 10E4 | Set SRAM save slot as locked (i.e. being operated on)
+ * @brief Set SRAM save slot as locked (i.e. being operated on)
  * 
  * @param saveSlot Save slot index to SRAM
  * @return u32 0 if the SRAM verified, otherwise the address it failed at
@@ -90,7 +90,7 @@ u32 SramLockSaveSlot(u32 saveSlot)
 }
 
 /**
- * @brief 1124 | Set SRAM save slot as unlocked (i.e. not being operated on)
+ * @brief Set SRAM save slot as unlocked (i.e. not being operated on)
  * 
  * @param saveSlot Save slot index to SRAM
  * @return u32 0 if the SRAM verified, otherwise the address it failed at
@@ -107,7 +107,7 @@ u32 SramUnlockSaveSlot(u32 saveSlot)
 }
 
 /**
- * @brief 1164 | Check if SRAM save slot is unlocked (something has gone wrong if it's locked)
+ * @brief Check if SRAM save slot is unlocked (something has gone wrong if it's locked)
  * 
  * @param saveSlot Save slot index to SRAM
  * @return bool, save slot is unlocked

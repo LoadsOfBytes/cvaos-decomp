@@ -123,7 +123,7 @@ void MenuPageTitle_Update(struct Entity *entity)
 }
 
 /**
- * @brief 48804 | Show the icon of item (type, item) as entityData[19] at
+ * @brief Show the icon of item (type, item) as entityData[19] at
  * (x, y); type 0xFF looks the item up by number alone. An icon already
  * shown there is released first, with ItemIcon_Free(.., 0) when one of the
  * three slot icons entityData[208..210] shows the same item, else (.., 1).
@@ -175,7 +175,7 @@ void MenuItemIcon_Show(s32 x, s32 y, s32 type, s32 item)
 }
 
 /**
- * @brief 488FC | As MenuItemIcon_Show for the slot icon entityData[208 + slot],
+ * @brief As MenuItemIcon_Show for the slot icon entityData[208 + slot],
  * compared against entityData[19]; also stores the first u16 of the item
  * info in spawnParam0.
  */
@@ -286,7 +286,7 @@ void Cursor_StartAnimation(void)
 }
 
 /**
- * @brief 48AD8 | Set the 0x518/0x51A values of entity slot 18 from tile
+ * @brief Set the 0x518/0x51A values of entity slot 18 from tile
  * coordinates (param * 8 plus offsets 6 and 3).
  */
 void Cursor_SetTilePosition(s32 column, s32 row)
@@ -462,7 +462,7 @@ void SoulMenu_DrawSelectedSoulValue(struct SoulMenu *menu);
 void SoulMenu_EquipSelected(struct SoulMenu *menu);
 
 /**
- * @brief 48CF8 | Delete entity and release the language dependent
+ * @brief Delete entity and release the language dependent
  * animation set loaded by CursorSprite_Create.
  */
 void CursorSprite_Delete(struct Entity *entity)
@@ -486,7 +486,7 @@ void CursorSprite_Delete(struct Entity *entity)
 }
 
 /**
- * @brief 48D3C | Update: draw entity shifted horizontally by a
+ * @brief Update: draw entity shifted horizontally by a
  * triangle wave of the frame counter (-3..4), then restore posX.
  */
 void CursorSprite_Update(struct Entity *entity)
@@ -506,7 +506,7 @@ void CursorSprite_Update(struct Entity *entity)
 }
 
 /**
- * @brief 48D84 | Set up the soul/equipment menu screen for entity: reset
+ * @brief Set up the soul/equipment menu screen for entity: reset
  * entityData[21] and [20], clear 0x2000 bytes at 0x3200 and 0x3300 (as
  * written in the original), reset the cursor state (count = 3, cursor =
  * category), draw the headers, frames and the eight 10-tile rows, then the
@@ -704,7 +704,7 @@ s32 SoulMenu_Update(struct Entity *entity)
 }
 
 /**
- * @brief 49148 | Rebuild the soul list of category kind (0 red, 1 blue,
+ * @brief Rebuild the soul list of category kind (0 red, 1 blue,
  * 2 yellow) for the menu entity: the equipped souls first, then every
  * other owned soul; counts the rows into count and stores the soul under
  * the cursor row cursor in item, at most eight rows from the list top
@@ -828,7 +828,7 @@ void SoulMenu_CountList(struct Entity *entity, s32 kind)
 }
 
 /**
- * @brief 4933C | Draw the category icon entityData[21] at (0x15, 0x20):
+ * @brief Draw the category icon entityData[21] at (0x15, 0x20):
  * frame 0x1B/0x1C/0x1D with palette 10/11/12 for the red/blue/yellow soul
  * category (category while a list is open, else the cursor row cursor).
  */
@@ -929,7 +929,7 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
 }
 
 /**
- * @brief 494F8 | Draw the soul list of soul type slot (red, blue, yellow):
+ * @brief Draw the soul list of soul type slot (red, blue, yellow):
  * an optional "none" row on the first page, the equipped souls, then the
  * owned souls with their counts (8 rows); store the number of entries and
  * the soul under the cursor in page.
@@ -1458,7 +1458,7 @@ void SoulMenu_PrintEquippedDescription(struct Entity *entity)
 }
 
 /**
- * @brief 49E4C | Menu_PrintSoulDescription(category, item), then
+ * @brief Menu_PrintSoulDescription(category, item), then
  * SoulMenu_DrawStatPreview.
  */
 void SoulMenu_ShowSelection(struct Entity *entity)

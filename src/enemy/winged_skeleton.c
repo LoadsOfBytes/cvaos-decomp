@@ -74,7 +74,7 @@ enum {
 };
 
 /**
- * @brief 74910 | Winged Skeleton update (as EnemyMedusaHeadUpdate): a skeleton
+ * @brief Winged Skeleton update (as EnemyMedusaHeadUpdate): a skeleton
  * (WINGED_SKELETON_STATE_FLY / _ATTACK, WingedSkeleton_UpdateFly / WingedSkeleton_UpdateAttack) dies
  * off screen (WINGED_SKELETON_STATE_DEATH, WingedSkeleton_SpawnDeathPieces when HP is gone) and
  * then decrements the count of its spawner (ENEMY_ID_WINGED_SKELETON); the spawner
@@ -178,7 +178,7 @@ void EnemyWingedSkeletonCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 2, 0, 1);
+    Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -214,116 +214,63 @@ void EnemyWingedSkeletonCreate(struct Entity *entity)
     { \
         if (entity->animStep == 0 && entity->animTimer == 0 && RandomNumberGenerator() % 3 == 0) \
         { \
-            Anim_StartIndexed(entity, 0, 0, 0); \
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE); \
             entity->animDone = 0; \
         } \
     } \
     else if (entity->animScriptIndex == 0 && entity->animDone) \
-        Anim_StartIndexed(entity, 2, 0, 1);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
 
-#define TRACK0() \
-    { \
-        s32 a, b, t; \
-        if (Abs((s16)Entity_GetTargetDistanceYWide(entity)) <= 0x10) \
-            break; \
-        a = Entity_GetTargetDistanceXWide(entity); \
-        b = Entity_GetTargetDistanceYWide(entity); \
-        t = Abs((s16)a) + 8; \
-        if (Abs(t - Abs((s16)b)) > 0x1F) \
-            break; \
-        if (entity->flipX) \
-        { \
-            if ((s16)Entity_GetTargetDistanceXWide(entity) >= 0) \
-                break; \
-            if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel + 0x15, bg->yPos.split.pixel + entity->posY.split.pixel - 9) != 2) \
-                entity->ext.wingedSkeleton.blocked = 1; \
-        } \
-        else \
-        { \
-            if ((s16)Entity_GetTargetDistanceXWide(entity) <= 0) \
-                break; \
-            if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel - 0x15, bg->yPos.split.pixel + entity->posY.split.pixel - 9) != 2) \
-                entity->ext.wingedSkeleton.blocked = 1; \
-        } \
+static inline void WingedSkeleton_CheckDiagonalTrack(struct Entity *entity, struct BgLayerState *bg)
+{
+    s32 a, b, t;
+
+    if (Abs((s16)Entity_GetTargetDistanceYWide(entity)) <= 0x10)
+        return;
+    a = Entity_GetTargetDistanceXWide(entity);
+    b = Entity_GetTargetDistanceYWide(entity);
+    t = Abs((s16)a) + 8;
+    if (Abs(t - Abs((s16)b)) > 0x1F)
+        return;
+    if (entity->flipX)
+    {
+        if ((s16)Entity_GetTargetDistanceXWide(entity) >= 0)
+            return;
+        if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel + 0x15, bg->yPos.split.pixel + entity->posY.split.pixel - 9) != 2)
+            entity->ext.wingedSkeleton.blocked = 1;
     }
-
-#define TRACK1() \
-    { \
-        s32 a, b, t; \
-        if (Abs((s16)Entity_GetTargetDistanceYWide(entity)) <= 0x10) \
-            break; \
-        a = Entity_GetTargetDistanceXWide(entity); \
-        b = Entity_GetTargetDistanceYWide(entity); \
-        t = Abs((s16)a) + 8; \
-        if (Abs(t - Abs((s16)b)) > 0x1F) \
-            break; \
-        if (entity->flipX) \
-        { \
-            if ((s16)Entity_GetTargetDistanceXWide(entity) >= 0) \
-                break; \
-            if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel + 0x15, bg->yPos.split.pixel + entity->posY.split.pixel - 9) != 2) \
-                entity->ext.wingedSkeleton.blocked = 1; \
-        } \
-        else \
-        { \
-            if ((s16)Entity_GetTargetDistanceXWide(entity) <= 0) \
-                break; \
-            if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel - 0x15, bg->yPos.split.pixel + entity->posY.split.pixel - 9) != 2) \
-                entity->ext.wingedSkeleton.blocked = 1; \
-        } \
+    else
+    {
+        if ((s16)Entity_GetTargetDistanceXWide(entity) <= 0)
+            return;
+        if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel - 0x15, bg->yPos.split.pixel + entity->posY.split.pixel - 9) != 2)
+            entity->ext.wingedSkeleton.blocked = 1;
     }
+}
 
-#define TRACK2() \
+/* At the start of the flap animation: attack (from subState ATTACK_START) when the player is behind, else clear blocked. */
+#define ATTACK_IF_PLAYER_BEHIND(entity, ATTACK_START) \
+    if ((entity)->animStep == 0 && (entity)->animTimer == 0) \
     { \
-        s32 a, b, t; \
-        if (Abs((s16)Entity_GetTargetDistanceYWide(entity)) <= 0x10) \
-            break; \
-        a = Entity_GetTargetDistanceXWide(entity); \
-        b = Entity_GetTargetDistanceYWide(entity); \
-        t = Abs((s16)a) + 8; \
-        if (Abs(t - Abs((s16)b)) > 0x1F) \
-            break; \
-        if (entity->flipX) \
-        { \
-            if ((s16)Entity_GetTargetDistanceXWide(entity) >= 0) \
-                break; \
-            if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel + 0x15, bg->yPos.split.pixel + entity->posY.split.pixel - 9) != 2) \
-                entity->ext.wingedSkeleton.blocked = 1; \
-        } \
-        else \
-        { \
-            if ((s16)Entity_GetTargetDistanceXWide(entity) <= 0) \
-                break; \
-            if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel - 0x15, bg->yPos.split.pixel + entity->posY.split.pixel - 9) != 2) \
-                entity->ext.wingedSkeleton.blocked = 1; \
-        } \
-    }
-
-#define TURN(next) \
-    { \
-        u8 f; \
-        if (entity->animStep != 0 || entity->animTimer != 0) \
-            break; \
-        f = *(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & ENTITY_RENDER_FLIP_X; \
-        if (f) \
+        if ((entity)->flipX) \
         { \
             if ((s16)Entity_GetTargetDistanceXWide(entity) < 0) \
             { \
-                entity->state = WINGED_SKELETON_STATE_ATTACK; \
-                entity->subState = next; \
-                break; \
+                (entity)->state = WINGED_SKELETON_STATE_ATTACK; \
+                (entity)->subState = ATTACK_START; \
             } \
-            entity->ext.wingedSkeleton.blocked = 0; \
+            else \
+                (entity)->ext.wingedSkeleton.blocked = 0; \
         } \
         else \
         { \
             if ((s16)Entity_GetTargetDistanceXWide(entity) > 0) \
             { \
-                entity->state = WINGED_SKELETON_STATE_ATTACK; \
-                entity->subState = next; \
-                break; \
+                (entity)->state = WINGED_SKELETON_STATE_ATTACK; \
+                (entity)->subState = ATTACK_START; \
             } \
-            entity->ext.wingedSkeleton.blocked = 0; \
+            else \
+                (entity)->ext.wingedSkeleton.blocked = 0; \
         } \
     }
 
@@ -343,19 +290,21 @@ void WingedSkeleton_UpdateFly(struct Entity *entity)
         if (entity->animStep == 0 && entity->animTimer == 0 && Abs((s16)Entity_GetTargetDistanceXWide(entity)) <= Abs((s16)Entity_GetTargetDistanceYWide(entity)) + 0x20)
         {
             entity->subState = WINGED_SKELETON_FLY_TURN_START;
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->animDone = 0;
             break;
         }
         if (entity->ext.wingedSkeleton.blocked == 0)
-            TRACK0()
+            WingedSkeleton_CheckDiagonalTrack(entity, bg);
         else
-            TURN(10)
+        {
+            ATTACK_IF_PLAYER_BEHIND(entity, WINGED_SKELETON_ATTACK_THROW_2_START)
+        }
         break;
     case WINGED_SKELETON_FLY_TURN_START:
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 4, 0, 1);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState++;
         }
         EntityMove(entity);
@@ -369,7 +318,7 @@ void WingedSkeleton_UpdateFly(struct Entity *entity)
                 if ((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel < -0x10)
                 {
                     entity->subState = WINGED_SKELETON_FLY_TRACK;
-                    Anim_StartIndexed(entity, 2, 0, 1);
+                    Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                     entity->animDone = 0;
                     break;
                 }
@@ -377,23 +326,27 @@ void WingedSkeleton_UpdateFly(struct Entity *entity)
             else if ((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel > 0x10)
             {
                 entity->subState = WINGED_SKELETON_FLY_TRACK;
-                Anim_StartIndexed(entity, 2, 0, 1);
+                Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->animDone = 0;
                 break;
             }
         }
         if (entity->ext.wingedSkeleton.blocked == 0)
-            TRACK1()
+            WingedSkeleton_CheckDiagonalTrack(entity, bg);
         else
-            TURN(0)
+        {
+            ATTACK_IF_PLAYER_BEHIND(entity, WINGED_SKELETON_ATTACK_CHOOSE)
+        }
         break;
     case WINGED_SKELETON_FLY_TRACK:
         EntityMove(entity);
         ANIMATE()
         if (entity->ext.wingedSkeleton.blocked == 0)
-            TRACK2()
+            WingedSkeleton_CheckDiagonalTrack(entity, bg);
         else
-            TURN(10)
+        {
+            ATTACK_IF_PLAYER_BEHIND(entity, WINGED_SKELETON_ATTACK_THROW_2_START)
+        }
         break;
     case WINGED_SKELETON_FLY_LEAVE:
         EntityMove(entity);
@@ -402,7 +355,7 @@ void WingedSkeleton_UpdateFly(struct Entity *entity)
 }
 
 /**
- * @brief 75078 | Winged Skeleton attack sub-state machine (subState): animation
+ * @brief Winged Skeleton attack sub-state machine (subState): animation
  * 5 (player farther than 0x50) or 6, then on frame 3 of the throw animation
  * spawn the projectile WingedSkeleton_ThrowShot (song 0x85); WINGED_SKELETON_ATTACK_THROW_2_START .. do
  * the same with animation 7. When the animation ends (animDone) animation 1 is
@@ -416,13 +369,13 @@ void WingedSkeleton_UpdateAttack(struct Entity *entity)
         if (Entity_GetTargetDistance(entity) > 0x50)
         {
             entity->subState = WINGED_SKELETON_ATTACK_RAISE;
-            Anim_StartIndexed(entity, 5, 0, 0);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->animDone = 0;
         }
         else
         {
             entity->subState = WINGED_SKELETON_ATTACK_THROW;
-            Anim_StartIndexed(entity, 6, 0, 0);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->animDone = 0;
         }
         break;
@@ -430,7 +383,7 @@ void WingedSkeleton_UpdateAttack(struct Entity *entity)
         if (entity->animDone)
         {
             entity->subState = WINGED_SKELETON_ATTACK_THROW;
-            Anim_StartIndexed(entity, 6, 0, 0);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->animDone = 0;
         }
         break;
@@ -444,7 +397,7 @@ void WingedSkeleton_UpdateAttack(struct Entity *entity)
         }
         break;
     case WINGED_SKELETON_ATTACK_THROW_2_START:
-        Anim_StartIndexed(entity, 7, 0, 1);
+        Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState = WINGED_SKELETON_ATTACK_THROW_2;
         break;
     case WINGED_SKELETON_ATTACK_THROW_2:
@@ -460,7 +413,7 @@ void WingedSkeleton_UpdateAttack(struct Entity *entity)
     case WINGED_SKELETON_ATTACK_THROW_2_END:
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = WINGED_SKELETON_STATE_FLY;
             entity->subState = WINGED_SKELETON_FLY_LEAVE;
         }
@@ -469,7 +422,7 @@ void WingedSkeleton_UpdateAttack(struct Entity *entity)
 }
 
 /**
- * @brief 751B4 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
+ * @brief Hit: flash (hitFlashTimer = 8), subtract the damage from the
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x6B, set palette,
  * timer 40, WINGED_SKELETON_STATE_DEATH).
  */
@@ -492,7 +445,7 @@ void WingedSkeleton_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 75230 | Spawn a WingedSkeletonShot_Update projectile (Winged Skeleton graphics) from entity (its owner in
+ * @brief Spawn a WingedSkeletonShot_Update projectile (Winged Skeleton graphics) from entity (its owner in
  * ENTITY_CREATOR): graphics via WingedSkeletonShot_LoadGraphics (deleted if that fails, though setup
  * continues), WingedSkeletonShot_EnableHitBoxes, layer + 1, facing of the owner, 0x15 px in
  * front and 9 px above it, velX +-0x20000, velY 0x20000, no acceleration;
@@ -531,7 +484,7 @@ void WingedSkeleton_ThrowShot(struct Entity *entity)
 }
 
 /**
- * @brief 75314 | Projectile spawned by WingedSkeleton_ThrowShot: while flying
+ * @brief Projectile spawned by WingedSkeleton_ThrowShot: while flying
  * the hit box cycles through three boxes (0x0404FC00 / 0x0404F00C / 0x0404E418)
  * and it moves with Entity_MoveWithPointCollision (0x10000, -0x20000), testing
  * contact (Hit_CheckWithPlayer); on landing (bits 0-2) it lies 60 frames with
@@ -621,7 +574,7 @@ void WingedSkeleton_SpawnDeathPieces(struct Entity *owner)
 }
 
 /**
- * @brief 754E0 | Load the graphics of the Winged Skeleton; 0 when no slot is
+ * @brief Load the graphics of the Winged Skeleton; 0 when no slot is
  * free.
  */
 u8 WingedSkeleton_LoadGraphics(struct Entity *entity)
@@ -637,7 +590,7 @@ u8 WingedSkeleton_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 7552C | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void WingedSkeleton_DamagePlayerOnContact(struct Entity *entity)
@@ -646,7 +599,7 @@ void WingedSkeleton_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 75558 | Give child the Winged Skeleton graphics (palette row of
+ * @brief Give child the Winged Skeleton graphics (palette row of
  * entity), animation 8; 0 when no graphics slot is free.
  */
 s32 WingedSkeletonShot_LoadGraphics(struct Entity *entity, struct Entity *child)
@@ -656,14 +609,14 @@ s32 WingedSkeletonShot_LoadGraphics(struct Entity *entity, struct Entity *child)
     if (gfx < 0)
         return 0;
     Sprite_Attach(child, sWingedSkeletonSpriteSheet, gfx, entity->basePalette);
-    Anim_StartIndexed(child, 8, 0, 1);
+    Anim_StartIndexed(child, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(child);
     child->drawFunc = Sprite_DrawEntity;
     return 1;
 }
 
 /**
- * @brief 755A8 | Register the hit box 0x0404FC00 (contact
+ * @brief Register the hit box 0x0404FC00 (contact
  * WingedSkeletonShot_DamagePlayerOnContact).
  */
 void WingedSkeletonShot_EnableHitBoxes(struct Entity *entity)
@@ -677,7 +630,7 @@ void WingedSkeletonShot_EnableHitBoxes(struct Entity *entity)
 }
 
 /**
- * @brief 755E4 | Contact: Player_ApplyContactDamage with (attack, 0, 0, 1).
+ * @brief Contact: Player_ApplyContactDamage with (attack, 0, 0, 1).
  */
 void WingedSkeletonShot_DamagePlayerOnContact(struct Entity *entity)
 {

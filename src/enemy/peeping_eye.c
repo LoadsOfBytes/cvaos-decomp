@@ -152,7 +152,7 @@ void EnemyPeepingEyeUpdate(struct Entity *entity)
         PeepingEye_UpdatePreview(entity);
         if (entity->ext.peepingEyeBody.animFlags & ANIM_FLAG_LOOP)
         {
-            Anim_Start(entity, (struct AnimScript *)&animation, 0, 1);
+            Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             animation.frame = entity->ext.peepingEyeBody.animFrame;
         }
         Anim_Update(entity);
@@ -160,7 +160,7 @@ void EnemyPeepingEyeUpdate(struct Entity *entity)
     }
     if (entity->ext.peepingEyeBody.animFlags & ANIM_FLAG_LOOP)
     {
-        Anim_Start(entity, (struct AnimScript *)&animation, 0, 1);
+        Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         animation.frame = entity->ext.peepingEyeBody.animFrame;
         Anim_Update(entity);
     }
@@ -184,7 +184,7 @@ void EnemyPeepingEyeCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 3;
@@ -779,7 +779,7 @@ void PeepingEyeChainLink_Update(struct Entity *entity)
 }
 
 /**
- * @brief 88D28 | Like EnemyPeepingEyeCreateEyeball, but frame 0x10.
+ * @brief Like EnemyPeepingEyeCreateEyeball, but frame 0x10.
  */
 struct Entity *PeepingEye_CreatePupil(struct Entity *entity)
 {
@@ -803,7 +803,7 @@ struct Entity *PeepingEye_CreatePupil(struct Entity *entity)
 }
 
 /**
- * @brief 88D98 | Create the eyeball (PeepingEyeEyeball_Update) at the Peeping
+ * @brief Create the eyeball (PeepingEyeEyeball_Update) at the Peeping
  * Eye's position, one layer above, with its palette, frame 0xF and the parent
  * in owner; returns it (NULL when no slot is free).
  */
@@ -829,7 +829,7 @@ struct Entity *EnemyPeepingEyeCreateEyeball(struct Entity *entity)
 }
 
 /**
- * @brief 88E08 | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 PeepingEye_LoadGraphics(struct Entity *entity)
 {
@@ -844,20 +844,20 @@ u8 PeepingEye_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 88E54 | Sub-state 0: start the animation (Anim_StartIndexed with
+ * @brief Sub-state 0: start the animation (Anim_StartIndexed with
  * 0, 0, 0) and advance the sub-state.
  */
 void PeepingEye_UpdateIdle(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
     }
 }
 
 /**
- * @brief 88E78 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void PeepingEye_DamagePlayerOnContact(struct Entity *entity)
 {

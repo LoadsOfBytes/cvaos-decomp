@@ -29,7 +29,7 @@ extern struct Rect16 gPlayerAttackRect;
 extern struct Rect16 gPlayerHurtRect;
 
 /**
- * @brief 41474 | Test whether the hitboxes of two entities overlap
+ * @brief Test whether the hitboxes of two entities overlap
  *
  * @return 1 on overlap, 0 otherwise (also when either hitbox is 1 pixel wide or high)
  */
@@ -123,7 +123,7 @@ u32 HitBox_Overlap(struct Entity *e1, struct SpriteBox *hb1, struct Entity *e2, 
 }
 
 /**
- * @brief 415A8 | Same as HitBox_SetHitRect.
+ * @brief Same as HitBox_SetHitRect.
  */
 void HitBox_SetHitRect2(struct Entity *entity, struct SpriteBox *box)
 {
@@ -157,7 +157,7 @@ void HitBox_SetHitRect2(struct Entity *entity, struct SpriteBox *box)
 }
 
 /**
- * @brief 41688 | Test whether an entity's hitbox overlaps the rectangle at EWRAM 0x13074
+ * @brief Test whether an entity's hitbox overlaps the rectangle at EWRAM 0x13074
  *
  * @param entity Entity (position and flip flags)
  * @param box Hitbox (signed offset, width, height)
@@ -384,7 +384,7 @@ u32 Hit_CheckPlayerHurt(struct Entity *entity)
 }
 
 /**
- * @brief 42030 | Copy the entity's attack and body boxes
+ * @brief Copy the entity's attack and body boxes
  *
  * @param attack Destination of the attack box
  * @param body Destination of the body box
@@ -414,7 +414,7 @@ s32 HitBox_GetBoxes(struct SpriteBox *attack, struct SpriteBox *body, struct Ent
 }
 
 /**
- * @brief 42088 | Mutual collision check of entities a and b (each direction
+ * @brief Mutual collision check of entities a and b (each direction
  * via Hit_Check); fills res and calls the onHit / onHurt callbacks.
  *
  * @return res->flags (bit 0: a was hit by b, bit 1: b was hit by a)
@@ -475,7 +475,7 @@ u32 Hit_CheckPair(struct HitResult *res, struct Entity *a, struct Entity *b)
 }
 
 /**
- * @brief 421AC | Collision checks of entity b against the player (both
+ * @brief Collision checks of entity b against the player (both
  * directions), the entity in weaponEntities and the active red / blue soul
  * entities; fills res and calls the onHit / onHurt callbacks.
  *
@@ -690,7 +690,7 @@ void HitBox_UpdatePlayerRects(void)
 }
 
 /**
- * @brief 426B0 | Count down the three hit timers of an entity
+ * @brief Count down the three hit timers of an entity
  *
  * A recent hit (hitBy[i]) is forgotten when its timer reaches zero. Only
  * while the entity's hit block is active (HIT_ACTIVE).
@@ -722,7 +722,7 @@ void Hit_UpdateTimers(struct Entity *entity)
 }
 
 /**
- * @brief 42700 | Record an attack type in hitBy[] (or restart its entry)
+ * @brief Record an attack type in hitBy[] (or restart its entry)
  *
  * @param entity Entity that was hit
  * @param type Attack type
@@ -767,7 +767,7 @@ s32 Hit_AddHitBy(struct Entity *entity, s32 type)
 }
 
 /**
- * @brief 42754 | Clear all entity boxes (gEntityBoxes)
+ * @brief Clear all entity boxes (gEntityBoxes)
  */
 void HitBox_ClearAll(void)
 {
@@ -775,7 +775,7 @@ void HitBox_ClearAll(void)
 }
 
 /**
- * @brief 4277C | Activate the entity's hit block; only its attack box hurts
+ * @brief Activate the entity's hit block; only its attack box hurts
  *
  * @param entity Entity
  * @param type Attack type
@@ -803,7 +803,7 @@ s32 Hit_Enable(struct Entity *entity, s32 type, void *onHit, void *onHurt)
 }
 
 /**
- * @brief 427B8 | Activate the entity's hit block; its body also hurts (contact damage)
+ * @brief Activate the entity's hit block; its body also hurts (contact damage)
  *
  * @param entity Entity
  * @param type Attack type
@@ -831,7 +831,7 @@ s32 Hit_EnableContact(struct Entity *entity, s32 type, void *onHit, void *onHurt
 }
 
 /**
- * @brief 427F4 | Like Hit_EnableContact with an extra unused argument
+ * @brief Like Hit_EnableContact with an extra unused argument
  *
  * @param entity Entity
  * @param type Attack type
@@ -860,7 +860,7 @@ s32 Hit_EnableContactEx(struct Entity *entity, s32 type, s32 unused, void *onHit
 }
 
 /**
- * @brief 42828 | Deactivate the entity's hit block
+ * @brief Deactivate the entity's hit block
  *
  * @param entity Entity
  */
@@ -882,7 +882,7 @@ void Hit_Disable(struct Entity *entity)
 }
 
 /**
- * @brief 42848 | Set the entity's attack box
+ * @brief Set the entity's attack box
  *
  * @param entity Entity
  * @param box SpriteBox (byte aligned, copied byte by byte)
@@ -908,7 +908,7 @@ s32 HitBox_SetAttack(struct Entity *entity, const void *box)
 }
 
 /**
- * @brief 42884 | Set the entity's attack box from a packed 32-bit SpriteBox
+ * @brief Set the entity's attack box from a packed 32-bit SpriteBox
  *
  * @param entity Entity
  * @param box Packed box (x, y, width, height bytes)
@@ -928,7 +928,7 @@ s32 HitBox_SetAttackRaw(struct Entity *entity, s32 box)
 }
 
 /**
- * @brief 428B4 | Set the entity's body box
+ * @brief Set the entity's body box
  *
  * @param entity Entity
  * @param box SpriteBox (byte aligned, copied byte by byte)
@@ -953,7 +953,7 @@ s32 HitBox_SetBody(struct Entity *entity, void *box)
 }
 
 /**
- * @brief 428F0 | Set the entity's body box from a packed 32-bit SpriteBox
+ * @brief Set the entity's body box from a packed 32-bit SpriteBox
  *
  * @param entity Entity
  * @param box Packed box (x, y, width, height bytes)

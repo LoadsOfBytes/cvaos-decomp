@@ -72,7 +72,7 @@ enum {
 };
 
 /**
- * @brief C9A6C | Blue Crow create: load the graphics (delete the enemy when
+ * @brief Blue Crow create: load the graphics (delete the enemy when
  * that fails), start the animation, layer 3, BLUE_CROW_STATE_FLIGHT, hit boxes; BLUE_CROW_STATE_PREVIEW
  * instead when bestiaryPreview is set.
  */
@@ -86,7 +86,7 @@ void EnemyBlueCrowCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 3;
     entity->state = BLUE_CROW_STATE_FLIGHT;
@@ -108,7 +108,7 @@ void EnemyBlueCrowCreate(struct Entity *entity)
     do \
     { \
         if ((e)->animScriptIndex != (n)) \
-            Anim_StartIndexed((e), (n), 0, (loop)); \
+            Anim_StartIndexed((e), (n), ANIM_MODE_SCRIPT, (loop)); \
     } while (0)
 
 /* Steps of BlueCrow_UpdateMovement. */
@@ -192,14 +192,14 @@ void BlueCrow_UpdateMovement(struct Entity *entity)
             break;
         case CROW_REST_CLIMB:
             if (entity->animScriptIndex != 1)
-                Anim_StartIndexed(entity, 1, 0, 1);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             zero = -0x200000;
             if (gEwramData->playerState.player->flipX)
                 zero = -zero;
             if (Entity_AimVelocityAtPoint(entity, targetX + zero, targetY, 0x1A000))
             {
                 if (entity->animScriptIndex != 2)
-                    Anim_StartIndexed(entity, 2, 0, 1);
+                    Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 entity->accelX.whole = 0;
                 entity->velX.whole = 0;
                 entity->accelY.whole = 0;
@@ -228,7 +228,7 @@ void BlueCrow_UpdateDeath(struct Entity *entity)
         PlaySong(0x72);
         BlueCrow_SpawnDeathParts(entity);
         if (entity->animScriptIndex != 3)
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->accelX.whole = 0;
         entity->velX.whole = 0;
         entity->accelY.whole = 0;
@@ -331,7 +331,7 @@ void BlueCrowDeathPart_Update(struct Entity *entity)
 }
 
 /**
- * @brief C9FA4 | Blue Crow update: BLUE_CROW_STATE_PREVIEW -> BlueCrow_UpdateBestiaryPreview,
+ * @brief Blue Crow update: BLUE_CROW_STATE_PREVIEW -> BlueCrow_UpdateBestiaryPreview,
  * BLUE_CROW_STATE_DEATH -> BlueCrow_UpdateDeath, otherwise the normal behaviour
  * (BlueCrow_UpdateMovement) unless Enemy_IsStunned says otherwise.
  */
@@ -371,7 +371,7 @@ void BlueCrow_UpdateBestiaryPreview(struct Entity *entity)
     if (entity->subState == 0)
     {
         if (entity->animScriptIndex != 0)
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
     }
     Anim_Update(entity);
@@ -392,7 +392,7 @@ void BlueCrow_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief CA04C | Red Crow create: like EnemyBlueCrowCreate, but palette
+ * @brief Red Crow create: like EnemyBlueCrowCreate, but palette
  * argument 1 for Entity_LoadGraphics.
  */
 void EnemyRedCrowCreate(struct Entity *entity)
@@ -405,7 +405,7 @@ void EnemyRedCrowCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 3;
     entity->state = RED_CROW_STATE_FLIGHT;
@@ -553,7 +553,7 @@ void RedCrow_UpdateDeath(struct Entity *entity)
         PlaySong(0x72);
         RedCrow_SpawnDeathParts(entity);
         if (entity->animScriptIndex != 3)
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->accelX.whole = 0;
         entity->velX.whole = 0;
         entity->accelY.whole = 0;
@@ -649,7 +649,7 @@ void RedCrowDeathPart_Update(struct Entity *entity)
 }
 
 /**
- * @brief CA544 | Same as EnemyBlueCrowUpdate.
+ * @brief Same as EnemyBlueCrowUpdate.
  */
 void EnemyRedCrowUpdate(struct Entity *entity)
 {
@@ -687,7 +687,7 @@ void RedCrow_UpdateBestiaryPreview(struct Entity *entity)
     if (entity->subState == 0)
     {
         if (entity->animScriptIndex != 0)
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
     }
     Anim_Update(entity);

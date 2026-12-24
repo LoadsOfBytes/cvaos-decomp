@@ -72,7 +72,7 @@ static inline void SetAmount(u8 group, s32 soulType, s32 soulIndex, s32 amount)
 }
 
 /**
- * @brief 32444 | Get the total for the specified soul in group 1 (checks soulIndex + 1, what does this do?)
+ * @brief Get the total for the specified soul in group 1 (checks soulIndex + 1, what does this do?)
  * 
  * @param soulType Soul type (red, blue, yellow, or ability)
  * @param soulIndex Soul index (into soul inventory)
@@ -127,7 +127,7 @@ u8 SoulInventory_GetFirstGroupSoulTotalDifferent(s32 soulType, s32 soulIndex)
 }
 
 /**
- * @brief 324D0 | Add an additional amount to the first group total for the specified soul
+ * @brief Add an additional amount to the first group total for the specified soul
  * 
  * @param soulType Soul type (red, blue, yellow, or ability)
  * @param soulIndex Soul index (into soul inventory)
@@ -202,7 +202,7 @@ void SoulInventory_AddAmountToFirstGroupTotal(s32 soulType, s32 soulIndex, s32 a
 }
 
 /**
- * @brief 32588 | Add an additional amount to the group total for the specified soul
+ * @brief Add an additional amount to the group total for the specified soul
  * 
  * @param soulGroupOffset Soul group offset (0 for first, 1 for second)
  * @param soulType Soul type (red, blue, yellow, or ability)
@@ -222,7 +222,7 @@ void SoulInventory_AddAmountToGroupTotal(u8 soulGroupOffset, s32 soulType, s32 s
 }
 
 /**
- * @brief 326B8 | Get the total for the specified soul (sum of group 1 and group 2 totals)
+ * @brief Get the total for the specified soul (sum of group 1 and group 2 totals)
  * 
  * @param soulType Soul type (red, blue, yellow, or ability)
  * @param soulIndex Soul index (into soul inventory)
@@ -234,7 +234,7 @@ u8 SoulInventory_GetSoulTotal(s32 soulType, s32 soulIndex)
 }
 
 /**
- * @brief 3278C | Add an additional amount to the total for the specified soul
+ * @brief Add an additional amount to the total for the specified soul
  * 
  * @param soulType Soul type (red, blue, yellow, or ability)
  * @param soulIndex Soul index (into soul inventory)
@@ -259,7 +259,7 @@ void SoulInventory_AddAmountToSoulTotal(s32 soulType, s32 soulIndex, s32 additio
 }
 
 /**
- * @brief 32844 | Set the second group total to the first group total, and clear the first group total
+ * @brief Set the second group total to the first group total, and clear the first group total
  * 
  * @param soulType Soul type (red, blue, yellow, or ability)
  * @param soulIndex Soul index (into soul inventory)
@@ -276,7 +276,7 @@ void SoulInventory_TransferFirstGroupTotalToSecondGroupTotal(s32 soulType, s32 s
 }
 
 /**
- * @brief 32938 | Set the first group total to the second group total, and clear the second group total
+ * @brief Set the first group total to the second group total, and clear the second group total
  * 
  * @param soulType Soul type (red, blue, yellow, or ability)
  * @param soulIndex Soul index (into soul inventory)
@@ -293,7 +293,7 @@ void SoulInventory_TransferSecondGroupTotalToFirstGroupTotal(s32 soulType, s32 s
 }
 
 /**
- * @brief 32A2C | Get the total for the specified soul in group 1
+ * @brief Get the total for the specified soul in group 1
  * 
  * @param soulType Soul type (red, blue, yellow, or ability)
  * @param soulIndex Soul index (into soul inventory)
@@ -323,7 +323,7 @@ u32 SoulInventory_GetFirstGroupSoulTotal(s32 soulType, s32 soulIndex)
 }
 
 /**
- * @brief 32A5C | Get the pointer to the first group soul type inventory
+ * @brief Get the pointer to the first group soul type inventory
  * 
  * @param soulType Soul type (red, blue, yellow, or ability)
  * @return u8* Pointer to first group soul type inventory
@@ -334,7 +334,7 @@ u8 *SoulInventory_GetInventoryFirstGroupPointer(s32 soulType)
 }
 
 /**
- * @brief 32A6C | Set the new amount for the soul in the first group
+ * @brief Set the new amount for the soul in the first group
  * 
  * @param soulType Soul type (red, blue, yellow, or ability)
  * @param soulIndex Soul index (into soul inventory)
@@ -415,7 +415,7 @@ u8 Soul_GetPickupPalette(s32 soulType)
 }
 
 /**
- * @brief 32B20 | Get the pointer to the group soul type inventory
+ * @brief Get the pointer to the group soul type inventory
  * 
  * @param soulGroupOffset Soul group offset (0 for first, 1 for second)
  * @param soulType Soul type (red, blue, yellow, or ability)
@@ -427,7 +427,7 @@ u8 *SoulInventory_GetInventoryPointer(u8 soulGroupOffset, s32 soulType)
 }
 
 /**
- * @brief 32B88 | Get the total for the specified soul and group
+ * @brief Get the total for the specified soul and group
  * 
  * @param soulGroupOffset Soul group offset (0 for first, 1 for second)
  * @param soulType Soul type (red, blue, yellow, or ability)
@@ -451,7 +451,7 @@ u8 SoulInventory_GetGroupSoulTotal(u8 soulGroupOffset, s32 soulType, s32 soulInd
 }
 
 /**
- * @brief 32C10 | To document
+ * @brief To document
  * 
  * @param soulGroupOffset Soul group offset (0 for first, 1 for second)
  * @param soulType Soul type (red, blue, yellow, or ability)

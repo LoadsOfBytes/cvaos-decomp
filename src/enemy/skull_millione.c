@@ -265,7 +265,7 @@ void SkullMillioneFamily_UpdateWait(struct Entity *entity)
                 entity->stage = 0;
                 entity->subState = 0;
                 if ((info->behaviorFlags & 1) && !(info->behaviorFlags & 2))
-                    Anim_StartIndexed(entity, 3, 0, 1);
+                    Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             }
             entity->posY.split.pixel -= 0x28;
         }
@@ -325,14 +325,14 @@ void SkullMillioneFamily_UpdateAttack(struct Entity *entity)
     case SKULL_MILLIONE_FAMILY_ATTACK_START:
         if (info->behaviorFlags & 2)
         {
-            Anim_StartIndexed(entity, 3, 0, 1);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->timer = 0x40;
             entity->subState = SKULL_MILLIONE_FAMILY_ATTACK_TRACK;
             break;
         }
         /* fall through */
     case SKULL_MILLIONE_FAMILY_ATTACK_WIND_UP:
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->velY.whole = -Q16(2);
         entity->accelY.whole = 0x1000;
         entity->accelX.whole = -entity->velX.whole / 16;
@@ -376,7 +376,7 @@ void SkullMillioneFamily_UpdateAttack(struct Entity *entity)
             entity->state = SKULL_MILLIONE_FAMILY_STATE_WAIT;
             entity->stage = 0;
             entity->subState = 0;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case SKULL_MILLIONE_FAMILY_ATTACK_TRACK:
@@ -416,7 +416,7 @@ s32 SkullMillioneFamily_UpdateDeath(struct Entity *entity)
     {
     case SKULL_MILLIONE_FAMILY_DEATH_START:
         PlaySong(0x1BC);
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = SKULL_MILLIONE_FAMILY_DEATH_BURN;
         entity->timer = 0x20;
         /* fall through */
@@ -463,7 +463,7 @@ s32 SkullMillioneFamily_Init(struct Entity *entity, u8 variant)
         return 1;
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 4;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->ext.skullMillione.variant = variant;
     if (gEwramData->gameState.bestiaryPreview)
@@ -547,7 +547,7 @@ void SkullMillioneFamily_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief B8044 | Skull Millione create: SkullMillioneFamily_Init variant 0,
+ * @brief Skull Millione create: SkullMillioneFamily_Init variant 0,
  * delete the entity when that fails.
  */
 void EnemySkullMillioneCreate(struct Entity *entity)
@@ -557,7 +557,7 @@ void EnemySkullMillioneCreate(struct Entity *entity)
 }
 
 /**
- * @brief B8060 | Skull Millione update.
+ * @brief Skull Millione update.
  */
 void EnemySkullMillioneUpdate(struct Entity *entity)
 {
@@ -565,7 +565,7 @@ void EnemySkullMillioneUpdate(struct Entity *entity)
 }
 
 /**
- * @brief B806C | Cagnazzo create: variant 1.
+ * @brief Cagnazzo create: variant 1.
  */
 void EnemyCagnazzoCreate(struct Entity *entity)
 {
@@ -574,7 +574,7 @@ void EnemyCagnazzoCreate(struct Entity *entity)
 }
 
 /**
- * @brief B8088 | Cagnazzo update: same as Skull Millione.
+ * @brief Cagnazzo update: same as Skull Millione.
  */
 void EnemyCagnazzoUpdate(struct Entity *entity)
 {
@@ -582,7 +582,7 @@ void EnemyCagnazzoUpdate(struct Entity *entity)
 }
 
 /**
- * @brief B8094 | Lubicant create: variant 2.
+ * @brief Lubicant create: variant 2.
  */
 void EnemyLubicantCreate(struct Entity *entity)
 {
@@ -591,7 +591,7 @@ void EnemyLubicantCreate(struct Entity *entity)
 }
 
 /**
- * @brief B80B0 | Lubicant update: same as Skull Millione.
+ * @brief Lubicant update: same as Skull Millione.
  */
 void EnemyLubicantUpdate(struct Entity *entity)
 {

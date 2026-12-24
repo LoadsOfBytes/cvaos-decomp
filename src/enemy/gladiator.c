@@ -66,7 +66,7 @@ enum {
 };
 
 /**
- * @brief A07FC | Gladiator create: animation 12 and three parts
+ * @brief Gladiator create: animation 12 and three parts
  * Entity_CreateObject (GladiatorBody_Update / GladiatorArm_Update in front,
  * GladiatorSpinner_Update behind with its own palette and identity affine
  * matrix) sharing graphics sGladiatorSpriteSheet, palettes from palette /
@@ -87,7 +87,7 @@ void EnemyGladiatorCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 12, 0, 1);
+    Anim_StartIndexed(entity, 12, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     for (i = 0; i <= 2; i++)
@@ -126,19 +126,19 @@ void EnemyGladiatorCreate(struct Entity *entity)
             switch (i)
             {
             case 0:
-                Anim_StartIndexed(part, 4, 0, 1);
+                Anim_StartIndexed(part, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 part->ext.gladiatorSpinner.offsetX = 0x24;
                 part->ext.gladiatorSpinner.offsetY = -0x11;
                 break;
             case 1:
-                Anim_StartIndexed(part, 0, 0, 1);
+                Anim_StartIndexed(part, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 part->ext.gladiatorSpinner.offsetX = -0x38;
                 part->ext.gladiatorSpinner.offsetY = -0x11;
                 r = RandomNumberGenerator() & 0x3F;
                 part->ext.gladiatorSpinner.angle = r;
                 break;
             case 2:
-                Anim_StartIndexed(part, 0x10, 0, 1);
+                Anim_StartIndexed(part, 0x10, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 part->ext.gladiatorSpinner.offsetX = 0x3C;
                 part->ext.gladiatorSpinner.offsetY = -0xF;
                 if (gEwramData->gameState.bestiaryPreview)
@@ -187,7 +187,7 @@ enum {
 };
 
 /**
- * @brief A0A8C | Charging part: state 0 accelerates (accelX = +-0x1000) along
+ * @brief Charging part: state 0 accelerates (accelX = +-0x1000) along
  * the floor until it hits a wall on the facing side
  * (Entity_GetHorizontalRoomEdge), with sound 0x7D every 32 frames, then crashes
  * (animation 0xD, sound 0x127); state 1 brakes and throws debris
@@ -231,7 +231,7 @@ void Gladiator_UpdateCharge(struct Entity *entity)
         if (!hit)
             break;
         entity->subState++;
-        Anim_StartIndexed(entity, 0xD, 0, 0);
+        Anim_StartIndexed(entity, 0xD, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->timer = 0;
         if (!EntityIsOutsideScreen(entity, 6))
             PlaySong(0x127);
@@ -243,7 +243,7 @@ void Gladiator_UpdateCharge(struct Entity *entity)
         {
             entity->subState = GLADIATOR_CHARGE_RUN;
             entity->timer = 0;
-            Anim_StartIndexed(entity, 0xC, 0, 1);
+            Anim_StartIndexed(entity, 0xC, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->flipX ^= 1;
             if (entity->flipX)
             {
@@ -291,7 +291,7 @@ void Gladiator_UpdateCharge(struct Entity *entity)
 }
 
 /**
- * @brief A0D7C | Hit callback: flash (hitFlashTimer = 8), subtract damage from
+ * @brief Hit callback: flash (hitFlashTimer = 8), subtract damage from
  * the HP and Link_MarkEnemyDamaged; at 0 HP play song 0x71, release the
  * hit box (Enemy_DropRewards) and enter the death state GLADIATOR_STATE_DEATH (timer 0x3C, palette
  * from basePalette, gravity 0x1000).
@@ -318,7 +318,7 @@ void Gladiator_OnDamaged(struct Entity *entity, s32 unused1, u16 *unused2, s32 d
 }
 
 /**
- * @brief A0DEC | Gladiator body part (owner type 0x5D in enemyId): follows the
+ * @brief Gladiator body part (owner type 0x5D in enemyId): follows the
  * owner at offset offsetX / offsetY with its facing, palette (4 while the owner
  * flashes) and hidden; during the owner's animation 0xC the vertical offset
  * comes from sGladiatorBodyDy per frame. When the owner dies (GLADIATOR_STATE_DEATH) it bursts
@@ -383,12 +383,12 @@ void GladiatorBody_Update(struct Entity *entity)
             if (owner->animScriptIndex == 0xC)
             {
                 if (entity->animScriptIndex != 4)
-                    Anim_StartIndexed(entity, 4, 0, 1);
+                    Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             }
             else
             {
                 if (entity->animScriptIndex != 0x11)
-                    Anim_StartIndexed(entity, 0x11, 0, 0);
+                    Anim_StartIndexed(entity, 0x11, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->posX.split.pixel = owner->posX.split.pixel;
                 entity->posY.split.pixel = owner->posY.split.pixel;
             }
@@ -414,7 +414,7 @@ void GladiatorBody_Update(struct Entity *entity)
 }
 
 /**
- * @brief A1060 | Gladiator arm part: like GladiatorBody_Update but facing away from
+ * @brief Gladiator arm part: like GladiatorBody_Update but facing away from
  * the owner and with the burst offsets in sGladiatorArmDx. During the owner's
  * animation 0xC it idles with random pauses (timer, animation 3 or 1) and
  * throws shots via GladiatorArm_FireShot (8 px ahead, 0x15 px up, song 0x89 when on
@@ -485,15 +485,15 @@ void GladiatorArm_Update(struct Entity *entity)
                         {
                             entity->ext.gladiatorArm.timer = (u32)RandomNumberGenerator() % 64;
                             if ((RandomNumberGenerator() & 0x7F) < 0x20)
-                                Anim_StartIndexed(entity, 3, 0, 0);
+                                Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                             else
-                                Anim_StartIndexed(entity, 1, 0, 0);
+                                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                         }
                     }
                     else if (entity->animScriptIndex == 1)
                     {
                         if (entity->animDone)
-                            Anim_StartIndexed(entity, 0, 0, 1);
+                            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                         if (entity->animStep == 3 && entity->animTimer == 0)
                         {
                             GladiatorArm_FireShot(entity, entity->flipX ? 0x80000 : -0x80000, -0x150000, 0, 0);
@@ -504,7 +504,7 @@ void GladiatorArm_Update(struct Entity *entity)
                     else if (entity->animScriptIndex == 3)
                     {
                         if (entity->animDone)
-                            Anim_StartIndexed(entity, 0, 0, 1);
+                            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                         if (entity->animTimer == 0 && (entity->animStep == 3 || entity->animStep == 9 || entity->animStep == 0xF))
                         {
                             GladiatorArm_FireShot(entity, entity->flipX ? 0x80000 : -0x80000, -0x150000, 0, 0);
@@ -517,7 +517,7 @@ void GladiatorArm_Update(struct Entity *entity)
                 {
                     entity->hidden = 1;
                     if (entity->animScriptIndex != 0)
-                        Anim_StartIndexed(entity, 0, 0, 1);
+                        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 }
             }
             if (!gEwramData->gameState.bestiaryPreview)
@@ -542,7 +542,7 @@ void GladiatorArm_Update(struct Entity *entity)
 }
 
 /**
- * @brief A13D0 | Gladiator spinning part: follows the owner like
+ * @brief Gladiator spinning part: follows the owner like
  * GladiatorBody_Update, spins its affine matrix by spin (accelerating by
  * 0x18 up to 0x800), visible only during the owner's animation 0xC. When the
  * owner dies it falls (velY -0xC000, gravity 0x1000) still spinning, blinks for
@@ -622,7 +622,7 @@ void GladiatorSpinner_Update(struct Entity *entity)
 }
 
 /**
- * @brief A15CC | Gladiator shot: entity GladiatorShot_Update at (dx, dy) from
+ * @brief Gladiator shot: entity GladiatorShot_Update at (dx, dy) from
  * the owner with velocity (vx, vy), graphics sGladiatorSpriteSheet /
  * sGladiatorGfx with the owner's palette, animation 0xE, box slot 8
  * (GladiatorShot_OnHit) with box 0x0404FEFE (boxes off), layer one below, owner
@@ -647,7 +647,7 @@ void GladiatorArm_FireShot(struct Entity *entity, s32 dx, s32 dy, s32 vx, s32 vy
         return;
     }
     Sprite_Attach(shot, sGladiatorSpriteSheet, tiles, entity->basePalette);
-    Anim_StartIndexed(shot, 0xE, 0, 0);
+    Anim_StartIndexed(shot, 0xE, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(entity);
     shot->drawFunc = Sprite_DrawEntity;
     Hit_Enable(shot, 8, NULL, GladiatorShot_OnHit);
@@ -682,7 +682,7 @@ void GladiatorArm_FireShot(struct Entity *entity, s32 dx, s32 dy, s32 vx, s32 vy
 }
 
 /**
- * @brief A1740 | Homing projectile: turn the angle by 0x100 per frame
+ * @brief Homing projectile: turn the angle by 0x100 per frame
  * towards 0x4000 (straight down), fly at 0x30000; it leaves a debris state
  * (10) when the probe 8 px ahead hits a wall, and expires after 0xF0 frames.
  * Drawn rotated by the angle (affine slot affineIndex).
@@ -760,7 +760,7 @@ void GladiatorShot_CreateTip(struct Entity *owner)
         return;
     }
     Sprite_Attach(child, sGladiatorSpriteSheet, graphics, owner->basePalette);
-    Anim_StartIndexed(child, 0xF, 0, 1);
+    Anim_StartIndexed(child, 0xF, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(owner);
     child->drawFunc = Sprite_DrawEntity;
     Hit_Enable(child, 10, GladiatorShotTip_DamagePlayerOnContact, GladiatorShotTip_OnHit);
@@ -818,7 +818,7 @@ void Gladiator_SpawnFragments(struct Entity *entity, s32 x, s32 y)
             effect->accelY.whole = 0x1000;
             effect->spriteLayer = entity->spriteLayer;
             Sprite_Attach(effect, sGladiatorSpriteSheet, ObjGfx_Find(sGladiatorGfx), entity->basePalette);
-            Anim_StartIndexed(effect, (u16)(i + 5), 0, 0);
+            Anim_StartIndexed(effect, (u16)(i + 5), ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             effect->flipX = entity->flipX;
             effect->scrollWithBg = 1;
             effect->drawFunc = Sprite_DrawEntity;
@@ -828,7 +828,7 @@ void Gladiator_SpawnFragments(struct Entity *entity, s32 x, s32 y)
 }
 
 /**
- * @brief A1B3C | Hit callback: Player_CalculateAttackPower(hit[2]) and GLADIATOR_SHOT_STATE_DELETE.
+ * @brief Hit callback: Player_CalculateAttackPower(hit[2]) and GLADIATOR_SHOT_STATE_DELETE.
  */
 void GladiatorShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
@@ -837,7 +837,7 @@ void GladiatorShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief A1B50 | Same as GreatArmorShockwave_DamagePlayerOnContact.
+ * @brief Same as GreatArmorShockwave_DamagePlayerOnContact.
  */
 void GladiatorShotTip_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -853,7 +853,7 @@ void GladiatorShotTip_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief A1B80 | Hit callback: Player_CalculateAttackPower(hit[2]) and put the
+ * @brief Hit callback: Player_CalculateAttackPower(hit[2]) and put the
  * parent (ENTITY_OWNER) into state 1.
  */
 void GladiatorShotTip_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
@@ -863,7 +863,7 @@ void GladiatorShotTip_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief A1B98 | Slow down and fall; blink (hidden) during the
+ * @brief Slow down and fall; blink (hidden) during the
  * last 0x28 frames of the timer and delete when it runs out.
  */
 void GladiatorFragment_Update(struct Entity *entity)
@@ -895,7 +895,7 @@ s32 Gladiator_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief A1C50 | Same as PopUpTrapSmall_OnPlayerContact.
+ * @brief Same as PopUpTrapSmall_OnPlayerContact.
  */
 void Gladiator_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -911,7 +911,7 @@ void Gladiator_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief A1C80 | Same as Manticore_OnHit.
+ * @brief Same as Manticore_OnHit.
  */
 void Gladiator_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
@@ -922,7 +922,7 @@ void Gladiator_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief A1CC8 | Same as PopUpTrapSmall_OnPlayerContact.
+ * @brief Same as PopUpTrapSmall_OnPlayerContact.
  */
 void GladiatorPart_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -938,7 +938,7 @@ void GladiatorPart_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief A1CF8 | Same as ManticoreTail_OnHit.
+ * @brief Same as ManticoreTail_OnHit.
  */
 void GladiatorPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {

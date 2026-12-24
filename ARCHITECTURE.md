@@ -315,6 +315,7 @@ damage *to the player* through `Player_ApplyContactDamage`.
 ObjGfx_LoadResource / ObjGfx_Find    the tiles, loaded once and shared by users
 Sprite_Attach                        gives the entity tiles, a sprite sheet and a palette
 Anim_StartIndexed(entity, n, mode, flags)    starts script n of that sheet
+                                     (ANIM_MODE_*, ANIM_FLAG_*: constants/anim_flags.h)
 ```
 
 `Anim_Update` then advances the script and sets `animFrame`. `animDone` is set at the
@@ -379,7 +380,7 @@ A rewrite that looks cleaner often changes the ROM. Typical traces:
 | the same statements in both branches of an `if` | the compiler merges them; written once, the result differs |
 | `ELEMENT_AT(array, i)` instead of `&array[i]` | the original adds the operands in the other order |
 | a declaration with `asm("Name")` at the end | the same function under a second prototype, because callers pass different types |
-| `J(3, 2, 0x1C00, 0)`, `COUNTDOWN()` in boss files | local shorthand macros, defined just above the function; some contain a `break` |
+| `POSE(…)`, `STOMP(…)`, `ATTACH_PART(…)` in boss files | local shorthand macros, defined just above the function; many use `entity` and other locals of that function |
 | `/* FAKEMATCH: … */` | a real compiler trick that the original surely did not have; only a few are left |
 
 Some files (`*_arm.c`) are compiled to ARM instead of Thumb code. They run from fast

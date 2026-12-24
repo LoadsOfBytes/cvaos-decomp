@@ -316,7 +316,7 @@ s32 Shop_Update(struct GameState *context)
 }
 
 /**
- * @brief 5B42C | Object 0x20 create. Deleted unless (HP > 0 or stateFlags bit
+ * @brief Object 0x20 create. Deleted unless (HP > 0 or stateFlags bit
  * 0x200000), eventScenesDisabled clear and (Soma or STATE_ENDING_JULIUS); runs the
  * create of its variant, then (unless deleteRequested is set) sets stateFlags bit
  * 0x200, stores itself in sceneController and releases the player input.
@@ -352,7 +352,7 @@ void EventSceneControllerCreate(struct Entity *entity)
 }
 
 /**
- * @brief 5B510 | Object 0x20 update: run the update of its variant and feed
+ * @brief Object 0x20 update: run the update of its variant and feed
  * its result to SetPlayerInput while STATE_EVENT_RUNNING is set.
  */
 void EventSceneControllerUpdate(struct Entity *entity)
@@ -385,7 +385,7 @@ void EventSceneControllerUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 5B5E8 | Create an entity running ObjectTable_UpdateAnimation, set up
+ * @brief Create an entity running ObjectTable_UpdateAnimation, set up
  * from entry kind of sObjectTableGraphics (layer 0x11, scrollWithBg); NULL on
  * failure (the entity is then deleted twice, as in the original).
  */
@@ -469,7 +469,7 @@ void ObjectTable_UpdateAnimation(struct Entity *entity)
 }
 
 /**
- * @brief 5B754 | Set up entity from entry kind of sObjectTableGraphics
+ * @brief Set up entity from entry kind of sObjectTableGraphics
  * (layer 0x11, scrollWithBg); delete it and return 0 on failure.
  */
 s32 Entity_SetupFromObjectTable(struct Entity *entity, s32 kind)
@@ -488,7 +488,7 @@ s32 Entity_SetupFromObjectTable(struct Entity *entity, s32 kind)
 }
 
 /**
- * @brief 5B7BC | 1 when the player (playerState.player) faces target: the
+ * @brief 1 when the player (playerState.player) faces target: the
  * player is left of it and not flipped, or right of/level with it and flipped.
  */
 u8 Player_IsFacingEntity(struct Entity *target)
@@ -510,7 +510,7 @@ u8 Player_IsFacingEntity(struct Entity *target)
 }
 
 /**
- * @brief 5B814 | Horizontal position of the player relative to the window
+ * @brief Horizontal position of the player relative to the window
  * [centerX - outerWidth / 2, +outerWidth): 1 outside it; inside it -1 when
  * within innerWidth / 2 of centerX's left side, else 0. (Hypothesis from the
  * arithmetic.)
@@ -538,7 +538,7 @@ u32 GameFlag_IsSomaAwakened(void)
 }
 
 /**
- * @brief 5B878 | PlaySong(song).
+ * @brief PlaySong(song).
  */
 void Sound_Play(u16 song)
 {

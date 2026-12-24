@@ -59,7 +59,7 @@ enum {
 };
 
 /**
- * @brief 5A18C | Object 0x35 create (floor switch and its gate): the gate is deleted when
+ * @brief Object 0x35 create (floor switch and its gate): the gate is deleted when
  * its flag spawnParam1 is set. The switch (state 0) gets a hit box and is raised by
  * 6 px when its flag is set; the gate (state 10) sets up the window
  * (winOut 0x3F / 0x2F) and three Collision_SetBlock calls at its screen
@@ -133,7 +133,7 @@ void FloorSwitchGateCreate(struct Entity *entity)
 #define FLAG(e) ((e)->spawnParam1)
 
 /**
- * @brief 5A30C | Update of a floor switch entity (presumably). State 0: after
+ * @brief Update of a floor switch entity (presumably). State 0: after
  * the player (standingPlatform) has stood on it for 8 frames set event flag
  * spawnParam1 (gameState.gameFlagsTail bit set), song 0x133; 1: sink for 5
  * frames. State 10: wait for the flag, song 0x113; 11: rise with OBJ window on
@@ -215,7 +215,7 @@ void FloorSwitchGate_UpdateState(struct Entity *entity)
 }
 
 /**
- * @brief 5A50C | Spawn the child part of parent (slots 0x49..0xCF, update
+ * @brief Spawn the child part of parent (slots 0x49..0xCF, update
  * FloorSwitchGateChild_Update): same position, one layer below, graphics
  * sFloorSwitchGateGfx with palette sFloorSwitchGateSpriteSheet and parent's
  * palette slot, frame 3, linked to parent through owner.
@@ -243,7 +243,7 @@ void FloorSwitchGate_SpawnChild(struct Entity *parent)
 }
 
 /**
- * @brief 5A590 | Object 0x35 update: Player_QueueEntity(.., 1) for the
+ * @brief Object 0x35 update: Player_QueueEntity(.., 1) for the
  * switch, FloorSwitchGate_UpdateState in state 0.
  */
 void FloorSwitchGateUpdate(struct Entity *entity)
@@ -257,14 +257,14 @@ void FloorSwitchGateUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 5A5BC | Nothing.
+ * @brief Nothing.
  */
 void FloorSwitchGateChild_Update(struct Entity *entity)
 {
 }
 
 /**
- * @brief 5A5C0 | Draw; when pressed is set first draw a copy as OBJ window
+ * @brief Draw; when pressed is set first draw a copy as OBJ window
  * (0x53E mode 2) at y = homeY + 0x30.
  */
 void FloorSwitchGate_Draw(struct Entity *entity)
@@ -284,7 +284,7 @@ void FloorSwitchGate_Draw(struct Entity *entity)
 }
 
 /**
- * @brief 5A618 | Load the graphics (sFloorSwitchGateGfx), palette and animation
+ * @brief Load the graphics (sFloorSwitchGateGfx), palette and animation
  * set sFloorSwitchGateSpriteSheet; drawFunc FloorSwitchGate_Draw for
  * the gate.
  */
@@ -305,7 +305,7 @@ u8 FloorSwitchGate_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 5A678 | Object 0x36 update: rotate BG2 (angle, scale
+ * @brief Object 0x36 update: rotate BG2 (angle, scale
  * scale) around the entity position, then advance the angle by spin.
  */
 void RotatingPlatformUpdate(struct Entity *entity)
@@ -324,7 +324,7 @@ void RotatingPlatformUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 5A6C8 | Object 0x36 create: rotation speed and scale from the
+ * @brief Object 0x36 create: rotation speed and scale from the
  * sRotatingPlatformShapes entry selected by spawnParam0, then
  * Player_RegisterSolidObject.
  */
@@ -483,17 +483,17 @@ s32 RotatingPlatform_CeilingCorrection(struct Entity *entity)
 }
 
 /* Room x of the entity: its screen x plus the scroll of BG layer 1. */
-static inline s32 EntityRoomX(struct Entity *entity, struct EwramData **ram)
+static inline s32 EntityRoomX(struct Entity *entity)
 {
     s32 x = (s16)entity->posX.split.pixel;
-    struct BgLayerState *bg = &(*ram)->bgInfo[1];
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
     return x + (s16)bg->xPos.split.pixel;
 }
 
-static inline s32 EntityRoomY(struct Entity *entity, struct EwramData **ram)
+static inline s32 EntityRoomY(struct Entity *entity)
 {
     s32 y = (s16)entity->posY.split.pixel;
-    struct BgLayerState *bg = &(*ram)->bgInfo[1];
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
     return y + (s16)bg->yPos.split.pixel;
 }
 
@@ -534,8 +534,8 @@ void SwingDoorCreate(struct Entity *entity)
     else
     {
         entity->ext.swingDoor.closed = 1;
-        x = EntityRoomX(entity, ewram);
-        y = EntityRoomY(entity, ewram);
+        x = EntityRoomX(entity);
+        y = EntityRoomY(entity);
         x -= 0x10;
         Collision_SetBlock(x, y + 8);
         Collision_SetBlock(x, y - 8);
@@ -585,8 +585,8 @@ void SwingDoor_UpdateState(struct Entity *entity)
         else if (entity->ext.swingDoor.closed != 0)
         {
             entity->ext.swingDoor.closed = 0;
-            x = EntityRoomX(entity, &gEwramData);
-            y = EntityRoomY(entity, &gEwramData);
+            x = EntityRoomX(entity);
+            y = EntityRoomY(entity);
             x -= 0x10;
             Collision_ClearBlock(x, y + 8);
             Collision_ClearBlock(x, y - 8);
@@ -667,7 +667,7 @@ enum {
 };
 
 /**
- * @brief 5AD9C | Copy subState from the parent (owner); move angle toward
+ * @brief Copy subState from the parent (owner); move angle toward
  * 0 (subState 0) or -0x2000 (subState 1) by 0xAA per frame and use it as the
  * rotation of ObjAffine_Set.
  */
@@ -697,7 +697,7 @@ void SwingDoorChild_Update(struct Entity *entity)
 }
 
 /**
- * @brief 5AE00 | Object 0x37 update.
+ * @brief Object 0x37 update.
  */
 void SwingDoorUpdate(struct Entity *entity)
 {
@@ -708,7 +708,7 @@ void SwingDoorUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 5AE18 | Load the graphics of object 0x37; 0 when no slot is free.
+ * @brief Load the graphics of object 0x37; 0 when no slot is free.
  */
 u8 SwingDoor_LoadGraphics(struct Entity *entity)
 {

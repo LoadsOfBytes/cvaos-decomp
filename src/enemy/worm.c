@@ -151,9 +151,9 @@ void Worm_Init(struct Entity *root, s32 variant)
     root->basePalette = ObjPalette_FindOrLoadVariant(sWormPalette, (u8)variant);
     Sprite_Attach(root, sWormSpriteSheet, tiles, root->basePalette);
     if (variant == 0)
-        Anim_StartIndexed(root, 3, 0, 1);
+        Anim_StartIndexed(root, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     else
-        Anim_StartIndexed(root, 0, 0, 1);
+        Anim_StartIndexed(root, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(root);
     ObjAffine_Set(0, 0x10000, 0x10000, root->flipX, 0, root->affineIndex);
     root->ext.worm.variant = variant;
@@ -313,9 +313,9 @@ void WormSegment_Update(struct Entity *entity)
         entity->basePalette = owner->basePalette;
         entity->flipX = owner->flipX;
         if (entity->ext.worm.segmentIndex != 4)
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         else
-            Anim_StartIndexed(entity, 2, 0, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->spriteLayer = 0x11;
         if (gEwramData->gameState.bestiaryPreview)
@@ -530,7 +530,7 @@ void Worm_Update(struct Entity *entity)
 }
 
 /**
- * @brief AE334 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void Worm_DamagePlayerOnContact(struct Entity *entity)
@@ -539,7 +539,7 @@ void Worm_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief AE360 | Giant Worm create: Worm_Init variant 0.
+ * @brief Giant Worm create: Worm_Init variant 0.
  */
 void EnemyGiantWormCreate(struct Entity *entity)
 {
@@ -547,7 +547,7 @@ void EnemyGiantWormCreate(struct Entity *entity)
 }
 
 /**
- * @brief AE36C | Giant Worm update.
+ * @brief Giant Worm update.
  */
 void EnemyGiantWormUpdate(struct Entity *entity)
 {
@@ -555,7 +555,7 @@ void EnemyGiantWormUpdate(struct Entity *entity)
 }
 
 /**
- * @brief AE378 | Poison Worm create: Worm_Init variant 1.
+ * @brief Poison Worm create: Worm_Init variant 1.
  */
 void EnemyPoisonWormCreate(struct Entity *entity)
 {
@@ -563,7 +563,7 @@ void EnemyPoisonWormCreate(struct Entity *entity)
 }
 
 /**
- * @brief AE384 | Poison Worm update: same as Giant Worm.
+ * @brief Poison Worm update: same as Giant Worm.
  */
 void EnemyPoisonWormUpdate(struct Entity *entity)
 {
@@ -571,7 +571,7 @@ void EnemyPoisonWormUpdate(struct Entity *entity)
 }
 
 /**
- * @brief AE390 | Draw up to 5 body segments, following the chain of slots
+ * @brief Draw up to 5 body segments, following the chain of slots
  * in nextIndex until an empty entity.
  */
 void Worm_Draw(struct Entity *entity)
@@ -588,7 +588,7 @@ void Worm_Draw(struct Entity *entity)
 }
 
 /**
- * @brief AE3CC | Player_ApplyContactDamage with (attack, 0x40, 0, 0) at the
+ * @brief Player_ApplyContactDamage with (attack, 0x40, 0, 0) at the
  * entity position.
  */
 void PoisonWorm_DamagePlayerOnContact(struct Entity *entity)

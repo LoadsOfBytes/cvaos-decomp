@@ -278,7 +278,7 @@ void EquipmentMenu_DrawStatPreview(struct Entity *page)
 }
 
 /**
- * @brief 4A2A4 | Draw the item list of an equipment slot (0 weapon,
+ * @brief Draw the item list of an equipment slot (0 weapon,
  * 1 armor, 2 accessory): an optional "none" row on the first page, the
  * equipped items, then the owned items with their counts (8 rows), and
  * store the number of entries and the item under the cursor in page.
@@ -447,7 +447,7 @@ void EquipmentMenu_DrawList(struct PlayerStatus *stats, struct Entity *page, s32
 }
 
 /**
- * @brief 4A700 | Recount the item list of an equipment slot like
+ * @brief Recount the item list of an equipment slot like
  * EquipmentMenu_DrawList without drawing: number of entries and the item under
  * the cursor.
  */
@@ -569,7 +569,7 @@ void EquipmentMenu_CountList(struct PlayerStatus *stats, struct Entity *page, s3
 }
 
 /**
- * @brief 4A95C | Open the equipment page for slot subState (0 weapon,
+ * @brief Open the equipment page for slot subState (0 weapon,
  * 1 armor, 2 accessory): draw the frame and labels, the item list and the
  * stat preview.
  */
@@ -620,7 +620,7 @@ void EquipmentMenu_Open(struct Entity *page)
 }
 
 /**
- * @brief 4AAF0 | Equipment page update: A opens the item list of the
+ * @brief Equipment page update: A opens the item list of the
  * current slot (EquipmentMenu_UpdateList while state == EQUIPMENT_MENU_STATE_LIST), up/down switches the
  * slot (weapon / armor / accessory), B leaves.
  *

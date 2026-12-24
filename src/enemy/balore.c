@@ -259,7 +259,7 @@ enum {
 };
 
 /**
- * @brief B3F4C | Damage request at the entity's position: strength 90 / type 3
+ * @brief Damage request at the entity's position: strength 90 / type 3
  * with enemyStatus byte 1 bit 0, else 80 or 55 / type 1 (bit 1).  Type 3 also
  * pushes the player (Player_SetKnockbackVelocity) by +-0x60000 along the entity's velX
  * direction and -0x20000 vertically.
@@ -298,7 +298,7 @@ void BaloreHandHitBox_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief B3FC4 | Sprite-data setup used by BaloreOverlay_Update: allocates three
+ * @brief Sprite-data setup used by BaloreOverlay_Update: allocates three
  * blocks (sheet 4 words, frame 4 words, parts 0x20 words), links them
  * (A -> B -> C) and registers them with Sprite_Attach using byte 0x17 and
  * 0x2C of the template info; then animation 0, draw callback
@@ -333,7 +333,7 @@ s32 BaloreOverlay_SetupSprite(struct Entity *entity)
     b->boxes = 0;
     b->parts = c;
     Sprite_Attach(entity, a, (s8)info[0x17], info[0x2C]);
-    Anim_StartIndexed(entity, 0, 2, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     entity->drawFunc = Sprite_DrawEntity;
     Anim_Update(entity);
     return 0;
@@ -396,7 +396,7 @@ void BaloreOverlay_UpdateSprite(struct Entity *entity)
 }
 
 /**
- * @brief B4114 | Overlay that follows its owner.  State 0 sets up
+ * @brief Overlay that follows its owner.  State 0 sets up
  * the sprite data (BaloreOverlay_SetupSprite) and an affine matrix (affineIndex, flag
  * affine); on failure the entity is deleted.  State 1 runs BaloreOverlay_UpdateSprite,
  * copies the parent's position and palette bits palette.  Bit 2 of the
@@ -450,7 +450,7 @@ void BaloreOverlay_Update(struct Entity *entity)
 /* called with int arguments here (no re-extension of the s16 values) */
 
 /**
- * @brief B41E0 | Balore part that follows the player: graphics
+ * @brief Balore part that follows the player: graphics
  * sBaloreSpriteSheet with the owner's tiles and palette, palette slot 0x1F
  * (BALORE_EYE_STATE_PREVIEW when time is frozen); in BALORE_EYE_STATE_FOLLOW_TARGET it points from the owner
  * towards the player (ArcTan2 of the pixel distance, 32 / 16 px offset)
@@ -504,7 +504,7 @@ void BaloreEye_Update(struct Entity *entity)
     }
     entity->posX.whole = owner->posX.whole + dx;
     entity->posY.whole = owner->posY.whole + dy;
-    Anim_StartIndexed(entity, sBaloreEyeAnimOffsets[owner->ext.balore.eyeAnim] + 0x24, 2, 0);
+    Anim_StartIndexed(entity, sBaloreEyeAnimOffsets[owner->ext.balore.eyeAnim] + 0x24, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
     Anim_Update(entity);
 }
 
@@ -566,12 +566,12 @@ void BalorePart_Update(struct Entity *entity)
     entity->posX.whole = owner->posX.whole;
     entity->posY.whole = owner->posY.whole;
     entity->palette = owner->palette;
-    Anim_StartIndexed(entity, entity->ext.balorePart.anim + sBalorePartAnimOffsets[owner->ext.balore.eyeAnim], 2, 0);
+    Anim_StartIndexed(entity, entity->ext.balorePart.anim + sBalorePartAnimOffsets[owner->ext.balore.eyeAnim], ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
     Anim_Update(entity);
 }
 
 /**
- * @brief B44C4 | Balore part (created by EnemyBaloreCreate, owner in
+ * @brief Balore part (created by EnemyBaloreCreate, owner in
  * body): graphics sBaloreSpriteSheet with the owner's tiles and palette,
  * palette slot 0x1C; shown while the owner is not in BALORE_STATE_ATTACK, hidden for
  * 16 frames when the owner's BALORE_FLAG_HIT is set, deleted with BALORE_FLAG_KILLED;
@@ -619,12 +619,12 @@ void BaloreBodyPart_Update(struct Entity *entity)
     entity->posX.whole = owner->posX.whole;
     entity->posY.whole = owner->posY.whole;
     entity->palette = owner->palette;
-    Anim_StartIndexed(entity, sBaloreEyeAnimOffsets[owner->ext.balore.eyeAnim] + 9, 2, 0);
+    Anim_StartIndexed(entity, sBaloreEyeAnimOffsets[owner->ext.balore.eyeAnim] + 9, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
     Anim_Update(entity);
 }
 
 /**
- * @brief B45C0 | Graphics setup: palette slot from ObjGfx_LoadResource (0 on
+ * @brief Graphics setup: palette slot from ObjGfx_LoadResource (0 on
  * failure), sprite set sBalorePalette variant 7 (0 with the bestiaryPreview
  * mode flag) into palette byte 0 and basePalette, slot into gfx, registers
  * sBaloreSpriteSheet with Sprite_Attach, draw callback Sprite_DrawEntity,
@@ -652,7 +652,7 @@ u8 Balore_LoadGraphics(struct Entity *entity)
 #define SPEED(e) (*(s32 *)&(e)->spawnParam0)
 
 /**
- * @brief B4640 | Step the speed spawnParam0 and the value armLength towards the
+ * @brief Step the speed spawnParam0 and the value armLength towards the
  * targets of @p p (clamped, never overshooting), turn the angle armAngle by
  * turnStep towards targetAngle and aim the velocity at the point
  * (homeX + offsetX, homeY + offsetY); offsetX and targetAngle are
@@ -719,7 +719,7 @@ s32 BaloreHand_SteerToPoint(struct Entity *entity, const struct BaloreFlightStee
 #define STEER_SPEED(e) ENTITY_PTR_514(e)
 
 /**
- * @brief B46FC | Palette fade-in step: state 0 sets spawnParam0 = 0x40000 and a
+ * @brief Palette fade-in step: state 0 sets spawnParam0 = 0x40000 and a
  * 0x40-frame counter in timer.  While the counter runs, palette basePalette
  * (slot basePalette - 10 in sharedObjPaletteVariants/sharedObjPaletteSources) gets brightness level
  * counter / 8 + 8 via ObjPalette_LoadRange whenever the level changes.  Every frame
@@ -759,7 +759,7 @@ s32 BaloreHand_FadeIn(struct Entity *entity)
 /* Flight state machine on BaloreHand_SteerToPoint. */
 
 /**
- * @brief B4780 | Flight phase built on BaloreHand_SteerToPoint.  State 0 sets speed
+ * @brief Flight phase built on BaloreHand_SteerToPoint.  State 0 sets speed
  * 0x30000 and a 0x20-frame counter (timer), whose value / 16 + 0x2E goes
  * to byte 0 of enemyStatus while it runs.  State 1 flies with sBaloreHandSteeringParams2;
  * on arrival speed 0x54000, sound 0x86, bit 0 of byte 1 of enemyStatus, and
@@ -931,7 +931,7 @@ void BaloreHandHitBox_Update(struct Entity *entity)
         entity->affine = 1;
         entity->spriteLayer = 0x19;
         Sprite_Attach(entity, &sBaloreSpriteSheet, body->ext.balore.gfx, hand->basePalette);
-        Anim_StartIndexed(entity, 0x30, 2, 0);
+        Anim_StartIndexed(entity, 0x30, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->drawFunc = Sprite_DrawEntity;
         Hit_Enable(entity, 8, BaloreHandHitBox_DamagePlayerOnContact, BaloreHandHitBox_OnHit);
@@ -981,7 +981,7 @@ void BaloreHandHitBox_Update(struct Entity *entity)
     Hit_CheckWithPlayer(&result, entity);
     ObjAffine_Set(hand->ext.baloreHand.armAngle, 0x10000, 0x10000, hand->flipX, 0, entity->affineIndex);
     if (entity->animScriptIndex != BALORE_HAND_ANIM(hand))
-        Anim_StartIndexed(entity, BALORE_HAND_ANIM(hand), 2, 0);
+        Anim_StartIndexed(entity, BALORE_HAND_ANIM(hand), ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
     Anim_Update(entity);
 }
 
@@ -1029,7 +1029,7 @@ void BaloreHand_Update(struct Entity *entity)
         entity->ext.baloreHand.steer = Heap_Alloc(7);
         entity->basePalette = ObjPalette_FindOrLoadVariant(sBalorePalette, 15);
         Sprite_Attach(entity, &sBaloreSpriteSheet, body->ext.balore.gfx, entity->basePalette);
-        Anim_StartIndexed(entity, 0x2D, 2, 0);
+        Anim_StartIndexed(entity, 0x2D, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->drawFunc = Sprite_DrawEntity;
         ANIM(entity) = 0x30;
@@ -1206,7 +1206,7 @@ void BaloreAffineEffect_Update(struct Entity *entity)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sBalorePalette, 0x10);
         Sprite_Attach(entity, &sBaloreSpriteSheet, owner->ext.balore.gfx, entity->basePalette);
         entity->drawFunc = Sprite_DrawEntity;
-        Anim_StartIndexed(entity, 0x31, 2, 0);
+        Anim_StartIndexed(entity, 0x31, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->drawSkip = 1;
         if (entity->subState != 0)
@@ -1251,7 +1251,7 @@ void BaloreAffineEffect_Update(struct Entity *entity)
 }
 
 /**
- * @brief B5224 | Boss part with a hit box (BaloreSpark_DamagePlayerOnContact):
+ * @brief Boss part with a hit box (BaloreSpark_DamagePlayerOnContact):
  * load its own palette, wait timer frames, then move sideways; when its
  * animation ends spawn falling sparks (Effect_SpawnShared) every fourth frame
  * and delete itself.
@@ -1269,7 +1269,7 @@ void BaloreSpark_Update(struct Entity *entity)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sBalorePalette, 0x10);
         Sprite_Attach(entity, (void *)&sBaloreSpriteSheet, parent->ext.balore.gfx, entity->basePalette);
         entity->drawFunc = Sprite_DrawEntity;
-        Anim_StartIndexed(entity, 0x33, 2, 0);
+        Anim_StartIndexed(entity, 0x33, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         entity->spriteLayer = 0x13;
         Hit_Enable(entity, 8, BaloreSpark_DamagePlayerOnContact, 0);
         HitBox_SetAttackRaw(entity, HITBOX(-8, -40, 16, 40));
@@ -1346,7 +1346,7 @@ static inline struct Entity *SpawnAtEntity(void *update, struct Entity *entity)
 }
 
 /**
- * @brief B53F8 | Emitter update (state: 0 init, 1 sweep and spawn, 2 fade, 3
+ * @brief Emitter update (state: 0 init, 1 sweep and spawn, 2 fade, 3
  * delete).
  */
 void BaloreEmitter_Update(struct Entity *entity)
@@ -1378,7 +1378,7 @@ void BaloreEmitter_Update(struct Entity *entity)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sBalorePalette, 0x10);
         Sprite_Attach(entity, (void *)&sBaloreSpriteSheet, parent->ext.balore.gfx, entity->basePalette);
         entity->drawFunc = BaloreEmitter_Draw;
-        Anim_StartIndexed(entity, 0x32, 2, 0);
+        Anim_StartIndexed(entity, 0x32, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->objMode = 1;
         entity->ext.baloreEmitter.size = 0x1000000;
@@ -1449,7 +1449,7 @@ void BaloreEmitter_Update(struct Entity *entity)
 }
 
 /**
- * @brief B569C | Phase of the entity whose hands Balore_CreateHand creates
+ * @brief Phase of the entity whose hands Balore_CreateHand creates
  * (code next to EnemyBaloreCreate).  State 0/1 counts 0x40 frames down in
  * timer and spawns a hand at (0x40, 0x80) flipped at 0x38 and one at
  * (0x1C0, 0x80) at 0x18; then sound 0x1D4 and state BALORE_STATE_HOVER.  State 2 sinks by
@@ -1508,7 +1508,7 @@ void Balore_UpdateEnter(struct Entity *entity)
 }
 
 /**
- * @brief B577C | Hover phase.  State 1 bobs vertically (sine of
+ * @brief Hover phase.  State 1 bobs vertically (sine of
  * timer << 8, / 8 per frame), leans 0..8 (eyeAnim) after the horizontal
  * distance to the target (Target_GetX) in 16-pixel steps and sets
  * handCommand = 5; at HP <= 1999 it moves on to BALORE_STATE_HOVER (handCommand = 7),
@@ -1771,7 +1771,7 @@ void EnemyBaloreCreate(struct Entity *entity)
     }
     if (!gEwramData->gameState.bestiaryPreview)
         entity->posY.split.pixel -= 0x10;
-    Anim_StartIndexed(entity, 0, 2, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 0x1E;
     entity->ext.balore.eyeAnim = 4;
@@ -1834,7 +1834,7 @@ void EnemyBaloreUpdate(struct Entity *entity)
     entity->ext.balore.flags &= ~BALORE_FLAG_HIT;
     if (entity->state != BALORE_STATE_DEATH && Entity_IsInRect(entity, -8, 0, 256, 176))
         Hit_CheckWithPlayer(&result, entity);
-    Anim_StartIndexed(entity, sBaloreEyeAnimOffsets[entity->ext.balore.eyeAnim], 2, 0);
+    Anim_StartIndexed(entity, sBaloreEyeAnimOffsets[entity->ext.balore.eyeAnim], ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
     Anim_Update(entity);
 }
 
@@ -1848,7 +1848,7 @@ void BaloreDebris_Update(struct Entity *entity)
     case BALORE_DEBRIS_STATE_INIT:
         Sprite_Attach(entity, sBaloreSpriteSheet2, parent->ext.balore.gfx,
             parent->basePalette);
-        Anim_StartIndexed(entity, entity->subState, 2, 0);
+        Anim_StartIndexed(entity, entity->subState, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->state = BALORE_DEBRIS_STATE_MOVE;
     case BALORE_DEBRIS_STATE_MOVE:
@@ -1870,7 +1870,7 @@ void BaloreDebris_Update(struct Entity *entity)
 #define ORBIT_SPEED_Y ((const s16 *)((const u8 *)sBaloreIntroPieceOrbitSpeeds + 2))
 
 /**
- * @brief B5F1C | Orbiting part of a boss (owner): spawn with the
+ * @brief Orbiting part of a boss (owner): spawn with the
  * parent graphics, fly out along angle index when the parent reaches state
  * 3, then circle it with a shrinking radius from state 4 and delete itself;
  * deleted at once when the parent enters BALORE_INTRO_STATE_HIDE.
@@ -1888,7 +1888,7 @@ void BaloreIntroPiece_Update(struct Entity *entity)
     {
     case BALORE_INTRO_PIECE_STATE_INIT:
         Sprite_Attach(entity, sBaloreSpriteSheet2, parent->ext.balore.gfx, parent->basePalette);
-        Anim_StartIndexed(entity, 1, 2, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         entity->animTimer = RandomNumberGenerator() & 7;
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 9;
@@ -1914,7 +1914,7 @@ void BaloreIntroPiece_Update(struct Entity *entity)
             entity->timer = timer - 1;
             break;
         }
-        Anim_StartIndexed(entity, 2, 2, 1);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         entity->timer = 0x50;
         entity->state = BALORE_INTRO_PIECE_STATE_FLY_OUT;
     case BALORE_INTRO_PIECE_STATE_FLY_OUT:
@@ -1976,7 +1976,7 @@ static inline void BaloreIntroPart_CyclePalette(struct Entity *entity, struct En
 }
 
 /**
- * @brief B60EC | Boss part next to BaloreIntroPiece_Update: appear with the
+ * @brief Boss part next to BaloreIntroPiece_Update: appear with the
  * parent graphics, flash its palette slot (sBaloreIntroFlashPalettes) while counting down,
  * then jump up, fly sideways and delete itself after the animation ends;
  * deleted at once when the parent enters BALORE_INTRO_STATE_HIDE.
@@ -1991,7 +1991,7 @@ void BaloreIntroPart_Update(struct Entity *entity)
     {
     case BALORE_INTRO_PART_STATE_INIT:
         Sprite_Attach(entity, sBaloreSpriteSheet2, parent->ext.balore.gfx, parent->basePalette);
-        Anim_StartIndexed(entity, 3, 2, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0x1A;
         entity->state = BALORE_INTRO_PART_STATE_APPEAR;
@@ -2003,7 +2003,7 @@ void BaloreIntroPart_Update(struct Entity *entity)
             BaloreIntroPart_CyclePalette(entity, parent);
             break;
         }
-        Anim_StartIndexed(entity, 4, 2, 0);
+        Anim_StartIndexed(entity, 4, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         entity->state = BALORE_INTRO_PART_STATE_FLASH;
         entity->timer = 0x30;
         PlaySong(0x102);
@@ -2015,7 +2015,7 @@ void BaloreIntroPart_Update(struct Entity *entity)
                 BaloreIntroPart_CyclePalette(entity, parent);
             break;
         }
-        Anim_StartIndexed(entity, 0xE, 2, 1);
+        Anim_StartIndexed(entity, 0xE, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         entity->state = BALORE_INTRO_PART_STATE_RISE;
         entity->timer = 0;
         entity->velY.whole = -0x1F000;
@@ -2031,7 +2031,7 @@ void BaloreIntroPart_Update(struct Entity *entity)
         }
         entity->velY.whole = 0;
         entity->accelY.whole = 0;
-        Anim_StartIndexed(entity, 6, 2, 0);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         entity->state = BALORE_INTRO_PART_STATE_LEAVE;
         entity->velX.whole = Q16(6);
         entity->accelX.whole = -Q16(0.5);
@@ -2072,7 +2072,7 @@ void BaloreHandBHitBox_Update(struct Entity *entity)
         entity->affine = 1;
         entity->spriteLayer = hand->spriteLayer;
         Sprite_Attach(entity, sBaloreSpriteSheet2, body->ext.balore.gfx, hand->basePalette);
-        Anim_StartIndexed(entity, 10, 2, 0);
+        Anim_StartIndexed(entity, 10, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->state = BALORE_HAND_B_HIT_BOX_STATE_WAIT_CLENCH;
         break;
@@ -2140,7 +2140,7 @@ void BaloreHandBHitBox_Update(struct Entity *entity)
     entity->posY.whole = hand->posY.whole + y * Sin(x);
     ObjAffine_Set(hand->ext.baloreHand.armAngle, 0x10000, 0x10000, hand->flipX, 0, entity->affineIndex);
     if (entity->animScriptIndex != BALORE_HAND_ANIM(hand))
-        Anim_StartIndexed(entity, BALORE_HAND_ANIM(hand), 2, 0);
+        Anim_StartIndexed(entity, BALORE_HAND_ANIM(hand), ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
     Anim_Update(entity);
 }
 
@@ -2192,7 +2192,7 @@ void BaloreHandB_Update(struct Entity *entity)
         entity->spriteLayer = 0x1A;
         entity->basePalette = ObjPalette_FindOrLoadVariant(sBalorePalette, 15);
         Sprite_Attach(entity, sBaloreSpriteSheet2, body->ext.balore.gfx, entity->basePalette);
-        Anim_StartIndexed(entity, 7, 2, 0);
+        Anim_StartIndexed(entity, 7, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         ANIM(entity) = 10;
         entity->ext.baloreHand.armLength = 0x260000;
@@ -2276,7 +2276,7 @@ static inline u8 LoadGfx(struct Entity *entity)
 }
 
 /**
- * @brief B67A8 | Create: update becomes BaloreIntro_Update, graphics
+ * @brief Create: update becomes BaloreIntro_Update, graphics
  * (sBaloreGfx2 / sBalorePalette variant 0x11 / sBaloreSpriteSheet2) or delete,
  * animation 4, priority 0x14, hidden.  Then up to 32 children
  * BaloreIntroPiece_Update (slots 0x49..0xCF) with owner owner, index i in index,
@@ -2285,8 +2285,7 @@ static inline u8 LoadGfx(struct Entity *entity)
 void Balore_CreateIntro(struct Entity *entity)
 {
     struct Entity *e;
-    s32 i, offset;
-    s16 *x;
+    s32 i;
 
     entity->updateFunc = BaloreIntro_Update;
     if (!LoadGfx(entity))
@@ -2294,27 +2293,25 @@ void Balore_CreateIntro(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 4, 2, 1);
+    Anim_StartIndexed(entity, 4, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->spriteLayer = 0x14;
     entity->hidden = 1;
-    i = 0;
-    x = &entity->posX.split.pixel;
-    for (offset = -0x80; i < 32; offset += 8, i++)
+    for (i = 0; i < 32; i++)
     {
         e = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BaloreIntroPiece_Update);
         if (e == NULL)
             return;
         e->ext.balorePiece.owner = entity;
         e->ext.balorePiece.index = i;
-        e->posX.split.pixel = *x + offset;
+        e->posX.split.pixel = entity->posX.split.pixel + (i - 16) * 8;
         e->posY.split.pixel = 0x20;
         e->scrollWithBg = 1;
     }
 }
 
 /**
- * @brief B6880 | Balore entrance cutscene: waits until the player is near
+ * @brief Balore entrance cutscene: waits until the player is near
  * (Entity_DistanceToPoint distance <= 0xBFFFFF: takes the input, stateFlags bit
  * 0, song 0x1010), then closer (<= 0x3FFFFF,
  * Music_SetCurrent(MUS_CONFRONTATION)); after a 0xA0-frame rumble (song 0xFF on
@@ -2455,7 +2452,7 @@ void BaloreIntro_Update(struct Entity *entity)
 }
 
 /**
- * @brief B6AE8 | Hit: set BALORE_FLAG_HIT; when killed (Enemy_TakeDamage)
+ * @brief Hit: set BALORE_FLAG_HIT; when killed (Enemy_TakeDamage)
  * also BALORE_FLAG_KILLED, Enemy_DropRewards, set palette, BALORE_STATE_DEATH and
  * Player_SetSelectedTarget(NULL).
  */
@@ -2474,7 +2471,7 @@ void Balore_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief B6B3C | Player_ApplyContactDamage with (0x4B, 2, 0, 1) at the entity
+ * @brief Player_ApplyContactDamage with (0x4B, 2, 0, 1) at the entity
  * position.
  */
 void BaloreSpark_DamagePlayerOnContact(struct Entity *entity)
@@ -2491,7 +2488,7 @@ void BaloreSpark_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief B6B68 | HitEffect_SpawnAtContact(attacker, entity, 0) and play sound
+ * @brief HitEffect_SpawnAtContact(attacker, entity, 0) and play sound
  * 0x6A.
  */
 void BaloreHandHitBox_OnHit(struct Entity *entity, s32 attacker)
@@ -2503,7 +2500,7 @@ void BaloreHandHitBox_OnHit(struct Entity *entity, s32 attacker)
 /* Integer part of a 16.16 value, rounded towards zero. */
 
 /**
- * @brief B6B80 | Angle from the entity (offset by 0x20, 0x10) to the
+ * @brief Angle from the entity (offset by 0x20, 0x10) to the
  * target position given by Target_GetX / Target_GetY.
  */
 u16 Balore_GetAngleToTarget(struct Entity *entity)
@@ -2518,7 +2515,7 @@ u16 Balore_GetAngleToTarget(struct Entity *entity)
 }
 
 /**
- * @brief B6BF4 | Like Entity_DrawWithVelocityCopies, but 8 copies with the step
+ * @brief Like Entity_DrawWithVelocityCopies, but 8 copies with the step
  * ext.baloreEmitter.stepX / _Y.
  */
 void BaloreEmitter_Draw(struct Entity *entity)

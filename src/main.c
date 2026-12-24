@@ -35,7 +35,7 @@
 extern void _intr_main(void);
 
 /**
- * @brief 1F4 | Main function
+ * @brief Main function
  * 
  */
 void AgbMain(void)
@@ -105,7 +105,7 @@ void AgbMain(void)
 }
 
 /**
- * @brief 384 | V-Blank interrupt
+ * @brief V-Blank interrupt
  * 
  */
 void VblankInterrupt(void)
@@ -177,7 +177,7 @@ void ScreenShake_RemoveBgOffsets(void)
 }
 
 /**
- * @brief 4BC | Empty interrupt function
+ * @brief Empty interrupt function
  * 
  */
 void EmptyInterrupt(void)
@@ -186,7 +186,7 @@ void EmptyInterrupt(void)
 }
 
 /**
- * @brief 4C0 | V-Count interrupt
+ * @brief V-Count interrupt
  * 
  */
 void VcountInterrupt(void)
@@ -199,7 +199,7 @@ void VcountInterrupt(void)
 }
 
 /**
- * @brief 500 | Handle current game mode update
+ * @brief Handle current game mode update
  * 
  */
 void GameModeUpdate(void)
@@ -307,7 +307,7 @@ void GameModeUpdate(void)
 }
 
 /**
- * @brief 62C | Set the game mode
+ * @brief Set the game mode
  * 
  * @param gameMode The game mode to set to
  */
@@ -318,7 +318,7 @@ void SetGameMode(s32 gameMode)
 }
 
 /**
- * @brief 640 | (Unused) Set game mode to the next mode
+ * @brief (Unused) Set game mode to the next mode
  * 
  */
 void IncrementGameMode(void)
@@ -391,7 +391,7 @@ void Game_ResetAll(void)
 }
 
 /**
- * @brief 804 | Initialize various systems
+ * @brief Initialize various systems
  * 
  */
 void InitializeGame(void)
@@ -415,7 +415,7 @@ void InitializeGame(void)
 }
 
 /**
- * @brief 8B0 | Update the input variables
+ * @brief Update the input variables
  * 
  */
 void UpdateInput(void)
@@ -458,7 +458,7 @@ void UpdateInput(void)
 }
 
 /**
- * @brief 950 | Check if the system should perform a soft reset
+ * @brief Check if the system should perform a soft reset
  * 
  * @return u32 bool, soft reset keys held
  */

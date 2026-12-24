@@ -53,7 +53,7 @@ static inline s32 SaveAllPaletteAnims(struct EwramData *e)
 }
 
 /**
- * @brief 3C294 | Back up the complete palette state
+ * @brief Back up the complete palette state
  *
  * Saves the fade states and base palettes of both buffers and all palette
  * animations, and suspends the invert effect. Used around menus and
@@ -86,7 +86,7 @@ static inline s32 RestoreFadeState(void *fade, void *savedFade, u8 *fadeSaved)
 }
 
 /**
- * @brief 3C3E0 | Restore the palette state backed up by Palette_SaveState
+ * @brief Restore the palette state backed up by Palette_SaveState
  */
 void Palette_RestoreState(void)
 {
@@ -103,7 +103,7 @@ void Palette_RestoreState(void)
 }
 
 /**
- * @brief 3C49C | Apply the invert effect to the output palettes
+ * @brief Apply the invert effect to the output palettes
  *
  * Moves colors 1-15 of BG palettes 0-9 and OBJ palettes 10-13 toward their
  * inverse (31 - c) by the 16.16 strength paletteInvert. A strength of 1
@@ -243,7 +243,7 @@ void Palette_ApplyInvert(void)
 }
 
 /**
- * @brief 3C674 | Convert BG palettes 0-9 to a tinted grayscale
+ * @brief Convert BG palettes 0-9 to a tinted grayscale
  *
  * Works on the base palettes (colors 1-15). The gray level is
  * (r + g + b) * 5 / 16, then scaled per channel by 10/6, 10/7 and 3/2.
@@ -305,7 +305,7 @@ void BgPalette_ApplyTintedGrayscale(void)
 }
 
 /**
- * @brief 3C74C | Load a whole palette resource into objPalette at its default slot
+ * @brief Load a whole palette resource into objPalette at its default slot
  *
  * @param palette Palette resource (see PALETTE_RESOURCE_COUNT/SLOT)
  */
@@ -332,7 +332,7 @@ void ObjPalette_Load(u8 *palette)
 }
 
 /**
- * @brief 3C7B4 | Copy palettes of a palette resource into objPalette
+ * @brief Copy palettes of a palette resource into objPalette
  *
  * @param palette Palette resource (byte 2 = number of palettes, data at +4)
  * @param first First palette of the resource to copy
@@ -372,7 +372,7 @@ void ObjPalette_LoadRange(u8 *palette, u16 first, u16 count, u16 slot)
 }
 
 /**
- * @brief 3C858 | Set one color of an objPalette base palette
+ * @brief Set one color of an objPalette base palette
  *
  * @param slot Palette (0-15)
  * @param index Color index (0-15)
@@ -389,7 +389,7 @@ void ObjPalette_SetColor(u16 slot, u16 index, u16 color)
 }
 
 /**
- * @brief 3C8B0 | Load a whole palette resource into bgPalette at its default slot
+ * @brief Load a whole palette resource into bgPalette at its default slot
  *
  * @param palette Palette resource (see PALETTE_RESOURCE_COUNT/SLOT)
  */
@@ -416,7 +416,7 @@ void BgPalette_Load(u8 *palette)
 }
 
 /**
- * @brief 3C918 | Copy palettes of a palette resource into bgPalette
+ * @brief Copy palettes of a palette resource into bgPalette
  *
  * @param palette Palette resource (byte 2 = number of palettes, data at +4)
  * @param first First palette of the resource to copy
@@ -456,7 +456,7 @@ void BgPalette_LoadRange(u8 *palette, u16 first, u16 count, u16 slot)
 }
 
 /**
- * @brief 3C9BC | Back up one objPalette base palette into 'saved'
+ * @brief Back up one objPalette base palette into 'saved'
  *
  * @param slot Palette (0-15)
  * @return s32 1 if saved, 0 if the slot already holds a backup
@@ -476,7 +476,7 @@ s32 ObjPalette_SaveSlot(u16 slot)
 }
 
 /**
- * @brief 3CA20 | Back up all objPalette base palettes into 'saved'
+ * @brief Back up all objPalette base palettes into 'saved'
  *
  * @return s32 1 if saved, 0 if any slot already holds a backup
  */
@@ -495,7 +495,7 @@ s32 ObjPalette_SaveAll(void)
 }
 
 /**
- * @brief 3CA70 | Back up one bgPalette base palette into 'saved'
+ * @brief Back up one bgPalette base palette into 'saved'
  *
  * @param slot Palette (0-15)
  * @return s32 1 if saved, 0 if the slot already holds a backup
@@ -515,7 +515,7 @@ s32 BgPalette_SaveSlot(u16 slot)
 }
 
 /**
- * @brief 3CAD4 | Back up all bgPalette base palettes into 'saved'
+ * @brief Back up all bgPalette base palettes into 'saved'
  *
  * @return s32 1 if saved, 0 if any slot already holds a backup
  */
@@ -534,7 +534,7 @@ s32 BgPalette_SaveAll(void)
 }
 
 /**
- * @brief 3CB24 | Restore one objPalette base palette from 'saved'
+ * @brief Restore one objPalette base palette from 'saved'
  *
  * @param slot Palette (0-15)
  * @return s32 1 if restored, 0 if the slot holds no backup
@@ -554,7 +554,7 @@ s32 ObjPalette_RestoreSlot(u16 slot)
 }
 
 /**
- * @brief 3CB94 | Restore every backed-up objPalette palette
+ * @brief Restore every backed-up objPalette palette
  *
  * @return s32 1 if anything was restored
  */
@@ -564,7 +564,7 @@ s32 ObjPalette_RestoreSaved(void)
 }
 
 /**
- * @brief 3CBB0 | Restore one bgPalette base palette from 'saved'
+ * @brief Restore one bgPalette base palette from 'saved'
  *
  * @param slot Palette (0-15)
  * @return s32 1 if restored, 0 if the slot holds no backup
@@ -584,7 +584,7 @@ s32 BgPalette_RestoreSlot(u16 slot)
 }
 
 /**
- * @brief 3CC20 | Restore every backed-up bgPalette palette
+ * @brief Restore every backed-up bgPalette palette
  *
  * @return s32 1 if anything was restored
  */
@@ -594,7 +594,7 @@ s32 BgPalette_RestoreSaved(void)
 }
 
 /**
- * @brief 3CC3C | Clear all palette animations and their backups
+ * @brief Clear all palette animations and their backups
  */
 void PaletteAnim_Init(void)
 {
@@ -602,7 +602,7 @@ void PaletteAnim_Init(void)
 }
 
 /**
- * @brief 3CC70 | Start a palette animation in an objPalette slot
+ * @brief Start a palette animation in an objPalette slot
  *
  * @param palette Palette resource providing the animation frames
  * @param script Animation script (see struct PaletteAnimSlot)
@@ -619,7 +619,7 @@ s32 PaletteAnim_Start(u8 *palette, u8 *script, u16 slot)
 }
 
 /**
- * @brief 3CCBC | Stop the palette animation of an objPalette slot
+ * @brief Stop the palette animation of an objPalette slot
  *
  * @param slot Palette (0-15)
  */
@@ -632,7 +632,7 @@ void PaletteAnim_Stop(u16 slot)
 }
 
 /**
- * @brief 3CD08 | Back up and stop all 16 palette animations, unless one is backed up
+ * @brief Back up and stop all 16 palette animations, unless one is backed up
  *
  * Bits 0-15 of savedMask are per-slot flags; afterwards all of them are set.
  *
@@ -652,7 +652,7 @@ s32 PaletteAnim_SaveAll(void)
 }
 
 /**
- * @brief 3CD74 | Restore one backed-up palette animation
+ * @brief Restore one backed-up palette animation
  *
  * @param slot Palette (0-15)
  * @return s32 1 if restored, 0 if the slot holds no backup
@@ -674,7 +674,7 @@ s32 PaletteAnim_RestoreSlot(u16 slot)
 }
 
 /**
- * @brief 3CDDC | Per-frame palette update (called from the main loop)
+ * @brief Per-frame palette update (called from the main loop)
  *
  * Runs the palette animations, computes the output palettes from the fade
  * state and applies the invert effect. The upload happens in VBlank
@@ -688,7 +688,7 @@ void Palette_Update(void)
 }
 
 /**
- * @brief 3CDF0 | Start fading all objPalette palettes toward a solid color
+ * @brief Start fading all objPalette palettes toward a solid color
  *
  * @param r Target color red (0-31)
  * @param g Target color green (0-31)
@@ -717,7 +717,7 @@ void ObjPalette_StartColorFade(u16 r, u16 g, u16 b, s32 from, s32 to, s32 frames
 }
 
 /**
- * @brief 3CE90 | Pause or resume the objPalette solid-color fade
+ * @brief Pause or resume the objPalette solid-color fade
  *
  * @param pause Nonzero to pause, 0 to resume
  */
@@ -734,7 +734,7 @@ void ObjPalette_PauseColorFade(s32 pause)
 }
 
 /**
- * @brief 3CED4 | Stop and reset the objPalette solid-color fade
+ * @brief Stop and reset the objPalette solid-color fade
  */
 void ObjPalette_StopColorFade(void)
 {
@@ -753,7 +753,7 @@ void ObjPalette_StopColorFade(void)
 }
 
 /**
- * @brief 3CF34 | Start blending one objPalette palette toward a resource palette
+ * @brief Start blending one objPalette palette toward a resource palette
  *
  * @param slot Palette to blend (0-15)
  * @param palette Palette resource holding the target palette
@@ -781,7 +781,7 @@ void ObjPalette_StartBlend(s32 slot, u16 *palette, s32 index, s32 from, s32 to, 
 }
 
 /**
- * @brief 3CFC0 | Pause or resume the blend of one objPalette palette
+ * @brief Pause or resume the blend of one objPalette palette
  *
  * @param slot Palette (0-15)
  * @param pause Nonzero to pause, 0 to resume
@@ -799,7 +799,7 @@ void ObjPalette_PauseBlend(s32 slot, s32 pause)
 }
 
 /**
- * @brief 3D004 | Stop and reset the blend of one objPalette palette
+ * @brief Stop and reset the blend of one objPalette palette
  *
  * @param slot Palette (0-15)
  */
@@ -821,7 +821,7 @@ void ObjPalette_StopBlend(s32 slot)
 }
 
 /**
- * @brief 3D06C | Get the objPalette fades that are still in progress
+ * @brief Get the objPalette fades that are still in progress
  *
  * @return s32 Bit N set: fade slot N has not reached its target (bit 16 = color fade)
  */
@@ -831,7 +831,7 @@ s32 ObjPalette_GetPendingFades(void)
 }
 
 /**
- * @brief 3D080 | Move the objPalette fade state to savedFade and clear it
+ * @brief Move the objPalette fade state to savedFade and clear it
  *
  * @return s32 1 if saved, 0 if a saved state already exists
  */
@@ -853,7 +853,7 @@ s32 ObjPalette_SaveFades(void)
 }
 
 /**
- * @brief 3D0E4 | Restore the objPalette fade state from savedFade
+ * @brief Restore the objPalette fade state from savedFade
  *
  * @return s32 1 if restored, 0 if no saved state exists
  */
@@ -877,7 +877,7 @@ s32 ObjPalette_RestoreFades(void)
 }
 
 /**
- * @brief 3D148 | Pause or resume all objPalette fades (slots 0-16)
+ * @brief Pause or resume all objPalette fades (slots 0-16)
  *
  * @param pause Nonzero to pause, 0 to resume
  */
@@ -894,7 +894,7 @@ void ObjPalette_PauseAllFades(s32 pause)
 }
 
 /**
- * @brief 3D18C | Start fading all bgPalette palettes toward a solid color
+ * @brief Start fading all bgPalette palettes toward a solid color
  *
  * @param r Target color red (0-31)
  * @param g Target color green (0-31)
@@ -923,7 +923,7 @@ void BgPalette_StartColorFade(u16 r, u16 g, u16 b, s32 from, s32 to, s32 frames)
 }
 
 /**
- * @brief 3D22C | Pause or resume the bgPalette solid-color fade
+ * @brief Pause or resume the bgPalette solid-color fade
  *
  * @param pause Nonzero to pause, 0 to resume
  */
@@ -940,7 +940,7 @@ void BgPalette_PauseColorFade(s32 pause)
 }
 
 /**
- * @brief 3D270 | Stop and reset the bgPalette solid-color fade
+ * @brief Stop and reset the bgPalette solid-color fade
  */
 void BgPalette_StopColorFade(void)
 {
@@ -959,7 +959,7 @@ void BgPalette_StopColorFade(void)
 }
 
 /**
- * @brief 3D2D0 | Start blending one bgPalette palette toward a resource palette
+ * @brief Start blending one bgPalette palette toward a resource palette
  *
  * @param slot Palette to blend (0-15)
  * @param palette Palette resource holding the target palette
@@ -987,7 +987,7 @@ void BgPalette_StartBlend(s32 slot, u16 *palette, s32 index, s32 from, s32 to, s
 }
 
 /**
- * @brief 3D35C | Pause or resume the blend of one bgPalette palette
+ * @brief Pause or resume the blend of one bgPalette palette
  *
  * @param slot Palette (0-15)
  * @param pause Nonzero to pause, 0 to resume
@@ -1005,7 +1005,7 @@ void BgPalette_PauseBlend(s32 slot, s32 pause)
 }
 
 /**
- * @brief 3D3A0 | Stop and reset the blend of one bgPalette palette
+ * @brief Stop and reset the blend of one bgPalette palette
  *
  * @param slot Palette (0-15)
  */
@@ -1027,7 +1027,7 @@ void BgPalette_StopBlend(s32 slot)
 }
 
 /**
- * @brief 3D408 | Get the bgPalette fades that are still in progress
+ * @brief Get the bgPalette fades that are still in progress
  *
  * @return s32 Bit N set: fade slot N has not reached its target (bit 16 = color fade)
  */
@@ -1037,7 +1037,7 @@ s32 BgPalette_GetPendingFades(void)
 }
 
 /**
- * @brief 3D41C | Move the bgPalette fade state to savedFade and clear it
+ * @brief Move the bgPalette fade state to savedFade and clear it
  *
  * @return s32 1 if saved, 0 if a saved state already exists
  */
@@ -1060,7 +1060,7 @@ s32 BgPalette_SaveFades(void)
 }
 
 /**
- * @brief 3D480 | Restore the bgPalette fade state from savedFade
+ * @brief Restore the bgPalette fade state from savedFade
  *
  * @return s32 1 if restored, 0 if no saved state exists
  */
@@ -1085,7 +1085,7 @@ s32 BgPalette_RestoreFades(void)
 }
 
 /**
- * @brief 3D4E4 | Pause or resume all bgPalette fades (slots 0-16)
+ * @brief Pause or resume all bgPalette fades (slots 0-16)
  *
  * @param pause Nonzero to pause, 0 to resume
  */
@@ -1102,7 +1102,7 @@ void BgPalette_PauseAllFades(s32 pause)
 }
 
 /**
- * @brief 3D528 | Make the next PaletteAnim_Update do nothing
+ * @brief Make the next PaletteAnim_Update do nothing
  */
 void PaletteAnim_SkipFrame(void)
 {
@@ -1110,7 +1110,7 @@ void PaletteAnim_SkipFrame(void)
 }
 
 /**
- * @brief 3D544 | Back up the invert strength and turn the effect off
+ * @brief Back up the invert strength and turn the effect off
  */
 void Palette_SuspendInvert(void)
 {
@@ -1119,7 +1119,7 @@ void Palette_SuspendInvert(void)
 }
 
 /**
- * @brief 3D564 | Restore the invert strength backed up by Palette_SuspendInvert
+ * @brief Restore the invert strength backed up by Palette_SuspendInvert
  */
 void Palette_ResumeInvert(void)
 {
@@ -1154,7 +1154,7 @@ static inline s32 LastAllocationSlot(s32 start, s32 length)
 }
 
 /**
- * @brief 3D580 | Reserve the first free run of slots, searching from slot 0
+ * @brief Reserve the first free run of slots, searching from slot 0
  *
  * Runs start at multiples of size. The bound check allows a last slot of 16,
  * one past the table.
@@ -1204,7 +1204,7 @@ s32 ObjTiles_AllocForward(s32 size, s32 count)
 }
 
 /**
- * @brief 3D640 | Reserve the last free run of slots, searching from the end
+ * @brief Reserve the last free run of slots, searching from the end
  *
  * @param size Slots per graphic; the run end moves back by size per try.
  * @param count Number of graphics to reserve.
@@ -1253,7 +1253,7 @@ s32 ObjTiles_AllocBackward(s32 size, s32 count)
 }
 
 /**
- * @brief 3D714 | Free all slots and compute their tiles for the current flags
+ * @brief Free all slots and compute their tiles for the current flags
  *
  * 16 slots (8 with OBJ_TILES_COLOR256), halved in OBJ_TILES_BITMAP mode; the
  * slots past objTileSlotCount are marked used so they are never allocated.
@@ -1291,7 +1291,7 @@ void ObjTiles_ResetSlots(void)
 }
 
 /**
- * @brief 3D808 | Reserve a run of slots at a given position
+ * @brief Reserve a run of slots at a given position
  *
  * @param start First slot of the run
  * @param size Slots per graphic
@@ -1328,7 +1328,7 @@ s32 ObjTiles_AllocAt(s32 start, s32 size, s32 count)
 }
 
 /**
- * @brief 3D8B4 | Map an allocation slot to its first OBJ tile number
+ * @brief Map an allocation slot to its first OBJ tile number
  *
  * @param slot Allocation-slot index.
  * @return OBJ tile number (in 32-byte units).
@@ -1363,7 +1363,7 @@ s32 ObjTiles_GetSlotTile(s32 slot)
 }
 
 /**
- * @brief 3D924 | Free the whole run that starts at a slot
+ * @brief Free the whole run that starts at a slot
  *
  * @param slot First slot of the run (its size * count slots are freed)
  * @return s32 1, or 0 for an invalid slot
@@ -1389,7 +1389,7 @@ s32 ObjTiles_Free(s32 slot)
 }
 
 /**
- * @brief 3D9A8 | Set the default layout (grid, 4bpp, full OBJ VRAM) and free
+ * @brief Set the default layout (grid, 4bpp, full OBJ VRAM) and free
  * all slots
  */
 void ObjTiles_Init(void)
@@ -1401,7 +1401,7 @@ void ObjTiles_Init(void)
 }
 
 /**
- * @brief 3D9C4 | Set or clear OBJ_TILES_GRID
+ * @brief Set or clear OBJ_TILES_GRID
  *
  * @param enable 1 = grid slot layout, 0 = linear
  */
@@ -1411,7 +1411,7 @@ void ObjTiles_SetGridLayout(u16 enable)
 }
 
 /**
- * @brief 3D9EC | Set or clear OBJ_TILES_COLOR256
+ * @brief Set or clear OBJ_TILES_COLOR256
  *
  * @param enable 1 = 8bpp graphics
  */
@@ -1421,7 +1421,7 @@ void ObjTiles_SetColor256(u16 enable)
 }
 
 /**
- * @brief 3DA14 | Set or clear OBJ_TILES_BITMAP
+ * @brief Set or clear OBJ_TILES_BITMAP
  *
  * @param enable 1 = only the upper half of OBJ VRAM is usable
  */
@@ -1431,7 +1431,7 @@ void ObjTiles_SetBitmapMode(u16 enable)
 }
 
 /**
- * @brief 3DA3C | Is OBJ_TILES_BITMAP set?
+ * @brief Is OBJ_TILES_BITMAP set?
  *
  * @return s32 1 or 0
  */
@@ -1441,7 +1441,7 @@ s32 ObjTiles_IsBitmapMode(void)
 }
 
 /**
- * @brief 3DA58 | Reserve slots; runs of 4 from the start, smaller ones from the end
+ * @brief Reserve slots; runs of 4 from the start, smaller ones from the end
  *
  * @param size Slots per graphic (1, 2 or 4)
  * @param count Number of graphics
@@ -1466,7 +1466,7 @@ s32 ObjTiles_AllocPreferEnd(s32 size, s32 count, s32 fallback)
 }
 
 /**
- * @brief 3DA7C | Get the OBJ tile number of a pixel position inside a slot
+ * @brief Get the OBJ tile number of a pixel position inside a slot
  *
  * Assumes the 2D mapping (32 tile units per row); in 8bpp a tile is two
  * units wide.
@@ -1491,7 +1491,7 @@ s32 ObjTiles_GetTile(s32 slot, u32 x, u32 y)
 }
 
 /**
- * @brief 3DAB4 | Reserve slots for graphics
+ * @brief Reserve slots for graphics
  *
  * @param size Slots per graphic (1, 2 or 4; runs of 4 always come from the start)
  * @param count Number of graphics
@@ -1526,7 +1526,7 @@ s32 ObjTiles_Alloc(s32 size, s32 count, s32 fromEnd)
 }
 
 /**
- * @brief 3DAE0 | Free size * count slots starting at a slot
+ * @brief Free size * count slots starting at a slot
  *
  * @param start First slot
  * @param size Slots per graphic

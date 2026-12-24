@@ -206,7 +206,7 @@ void EnemyHeadhunterUpdate(struct Entity *entity)
     frame = initial;
     if (override)
     {
-        Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
+        Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         animation.frame = entity->ext.headhunter.forcedFrame;
         Anim_Update(entity);
     }
@@ -239,21 +239,21 @@ static inline s32 Headhunter_SpawnTransformationParts(struct Entity *entity, str
         case 0:
             Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette0);
             part->basePalette = entity->ext.headhunter.palette0;
-            Anim_Start(part, (struct AnimScript *)sHeadhunterAnimScript0, 2, 1);
+            Anim_Start(part, (struct AnimScript *)sHeadhunterAnimScript0, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             part->posX.split.pixel = 0xF0 - camera->xPos.split.pixel;
             part->posY.split.pixel = 0x7C - camera->yPos.split.pixel;
             break;
         case 1:
             Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette1);
             part->basePalette = entity->ext.headhunter.palette1;
-            Anim_Start(part, (struct AnimScript *)sHeadhunterAnimScript1, 2, 1);
+            Anim_Start(part, (struct AnimScript *)sHeadhunterAnimScript1, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             part->posX.split.pixel = 0x110 - camera->xPos.split.pixel;
             part->posY.split.pixel = 0x80 - camera->yPos.split.pixel;
             break;
         case 2:
             Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette2);
             part->basePalette = entity->ext.headhunter.palette2;
-            Anim_Start(part, (struct AnimScript *)sHeadhunterAnimScript2, 2, 1);
+            Anim_Start(part, (struct AnimScript *)sHeadhunterAnimScript2, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             part->posX.split.pixel = 0x100 - camera->xPos.split.pixel;
             part->posY.split.pixel = 0x60 - camera->yPos.split.pixel;
             break;
@@ -288,7 +288,7 @@ void EnemyHeadhunterCreate(struct Entity *entity)
             if (gEwramData->gameState.bestiaryPreview)
             {
                 entity->state = HEADHUNTER_STATE_ANIM_ONLY;
-                Anim_StartIndexed(entity, 9, 2, 1);
+                Anim_StartIndexed(entity, 9, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
                 Anim_Update(entity);
                 entity->basePalette = entity->ext.headhunter.palette2;
                 entity->palette = entity->basePalette;
@@ -303,7 +303,7 @@ void EnemyHeadhunterCreate(struct Entity *entity)
             if (Headhunter_SpawnTransformationParts(entity, camera))
             {
                 entity->state = HEADHUNTER_STATE_MOVEMENT;
-                Anim_StartIndexed(entity, 0x17, 2, 1);
+                Anim_StartIndexed(entity, 0x17, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
                 Anim_Update(entity);
                 Player_SetSelectedTarget(entity);
                 ew = gEwramData;
@@ -357,7 +357,7 @@ void Headhunter_UpdateMovement(struct Entity *entity)
         entity->stage = 0;
         entity->ext.headhunter.formPhase = 1;
         entity->timer = 100;
-        Anim_StartIndexed(entity, 0x18, 2, 0);
+        Anim_StartIndexed(entity, 0x18, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         break;
     case HEADHUNTER_MOVE_FORM1_FLASH:
         if (entity->stage == 0)
@@ -377,7 +377,7 @@ void Headhunter_UpdateMovement(struct Entity *entity)
             break;
         if (!entity->animDone)
             break;
-        Anim_StartIndexed(entity, 0, 2, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         break;
     case HEADHUNTER_MOVE_FORM1_START:
         if (entity->stage == 1)
@@ -444,7 +444,7 @@ void Headhunter_UpdateMovement(struct Entity *entity)
     case HEADHUNTER_MOVE_FORM1_LAND:
         if (entity->timer++ > 17)
         {
-            Anim_StartIndexed(entity, 2, 2, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             entity->timer = 0;
             entity->subState++;
         }
@@ -472,7 +472,7 @@ void Headhunter_UpdateMovement(struct Entity *entity)
         {
             entity->subState++;
             entity->timer = 0;
-            Anim_StartIndexed(entity, 0x1A, 2, 0);
+            Anim_StartIndexed(entity, 0x1A, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         }
         break;
     case HEADHUNTER_MOVE_FORM2_FLASH:
@@ -517,7 +517,7 @@ void Headhunter_UpdateMovement(struct Entity *entity)
         if (entity->posY.whole + camera->yPos.whole <= 0x6FFFFF)
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 6, 2, 1);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         }
         break;
     case HEADHUNTER_MOVE_FORM2_HOVER:
@@ -611,14 +611,14 @@ void Headhunter_UpdateMovement(struct Entity *entity)
         if (entity->stage != 0)
             break;
         entity->stage++;
-        Anim_StartIndexed(entity, 0x1B, 2, 0);
+        Anim_StartIndexed(entity, 0x1B, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Headhunter_SpawnFallingPart(entity, entity->flipX ? 0xB0000 : -0xB0000, -0x1D0000, 1);
         break;
     case HEADHUNTER_MOVE_FORM3_WAIT:
         entity->ext.headhunter.flags |= HEADHUNTER_FLAG_NO_CONTACT;
         entity->stage = 0;
         if (entity->animScriptIndex == 0x1B && entity->animDone)
-            Anim_StartIndexed(entity, 0x1C, 2, 0);
+            Anim_StartIndexed(entity, 0x1C, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         if (entity->timer++ > 27)
         {
             entity->subState++;
@@ -662,7 +662,7 @@ void Headhunter_UpdateMovement(struct Entity *entity)
         if (entity->timer++ > 19)
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 10, 2, 1);
+            Anim_StartIndexed(entity, 10, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             entity->timer = 0;
         }
         break;
@@ -673,14 +673,14 @@ void Headhunter_UpdateMovement(struct Entity *entity)
         if (++entity->timer > 19 && IN_BOX(entity, 60, 150, 120, 150))
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 11, 2, 0);
+            Anim_StartIndexed(entity, 11, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             entity->timer = 0;
             entity->velX.whole = 0;
         }
         else if (entity->timer > 119)
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 11, 2, 0);
+            Anim_StartIndexed(entity, 11, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             entity->timer = 0;
             entity->velX.whole = 0;
         }
@@ -705,7 +705,7 @@ void Headhunter_UpdateMovement(struct Entity *entity)
         r = Entity_MoveWithCollisionDefault(entity, 0x40000, -0x380000);
         if (r & 8)
         {
-            Anim_StartIndexed(entity, 14, 2, 0);
+            Anim_StartIndexed(entity, 14, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             FLAGS(entity) &= ~HEADHUNTER_FLAG_FORCED_FRAME;
             entity->posY.whole = 0x400000 - camera->yPos.whole;
             entity->subState++;
@@ -723,7 +723,7 @@ void Headhunter_UpdateMovement(struct Entity *entity)
         r = RandomNumberGenerator() % 7;
         if (r <= 2)
         {
-            Anim_StartIndexed(entity, 12, 2, 1);
+            Anim_StartIndexed(entity, 12, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             entity->subState = HEADHUNTER_MOVE_CEILING_WALK;
             entity->accelX.whole = 0;
             entity->velY.whole = 0;
@@ -735,7 +735,7 @@ void Headhunter_UpdateMovement(struct Entity *entity)
         {
             entity->subState = HEADHUNTER_MOVE_CEILING_PAUSE;
             entity->timer = 30;
-            Anim_StartIndexed(entity, 14, 2, 0);
+            Anim_StartIndexed(entity, 14, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         }
         else if (r == 4)
         {
@@ -837,7 +837,7 @@ void Headhunter_UpdateMovement(struct Entity *entity)
                     break;
                 }
             }
-            Anim_StartIndexed(entity, 12, 2, 1);
+            Anim_StartIndexed(entity, 12, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             entity->subState = HEADHUNTER_MOVE_FLOOR_WALK;
             entity->flipX = Entity_IsTargetRight(entity);
             entity->accelX.whole = 0;
@@ -850,7 +850,7 @@ void Headhunter_UpdateMovement(struct Entity *entity)
         {
             entity->subState = HEADHUNTER_MOVE_FLOOR_PAUSE;
             entity->timer = 30;
-            Anim_StartIndexed(entity, 14, 2, 0);
+            Anim_StartIndexed(entity, 14, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         }
         else if (r == 5)
         {
@@ -911,7 +911,7 @@ void Headhunter_UpdateMovement(struct Entity *entity)
         else if (y <= 0x4F0000)
         {
             entity->posY.whole = 0x400000 - camera->yPos.whole;
-            Anim_StartIndexed(entity, 14, 2, 0);
+            Anim_StartIndexed(entity, 14, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             FLAGS(entity) &= ~HEADHUNTER_FLAG_FORCED_FRAME;
             entity->subState = HEADHUNTER_MOVE_CEILING_PAUSE;
             entity->flipY = 1;
@@ -954,7 +954,7 @@ void Headhunter_UpdateMovement(struct Entity *entity)
         r = RandomNumberGenerator() % 7;
         if (r <= 2)
         {
-            Anim_StartIndexed(entity, 0x11, 2, 1);
+            Anim_StartIndexed(entity, 0x11, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             FLAGS(entity) &= ~HEADHUNTER_FLAG_FORCED_FRAME;
             entity->subState = HEADHUNTER_MOVE_WALL_CLIMB;
             entity->accelX.whole = 0;
@@ -1111,7 +1111,7 @@ void Headhunter_UpdateAttack(struct Entity *entity)
     {
     case HEADHUNTER_ATTACK_JUMP_BACK:
         entity->flipX = Entity_IsTargetRight(entity);
-        Anim_StartIndexed(entity, 3, 2, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         entity->subState++;
         entity->velX.whole = 0;
     case HEADHUNTER_ATTACK_JUMP_BACK_AIR:
@@ -1135,20 +1135,20 @@ void Headhunter_UpdateAttack(struct Entity *entity)
             entity->state = HEADHUNTER_STATE_MOVEMENT;
             entity->subState = HEADHUNTER_MOVE_FORM1_WALK;
             entity->timer = 60;
-            Anim_StartIndexed(entity, 2, 2, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         }
         break;
     case HEADHUNTER_ATTACK_HOVER:
         if (RandomNumberGenerator() % 100 < 50)
         {
-            Anim_StartIndexed(entity, 7, 2, 0);
+            Anim_StartIndexed(entity, 7, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             entity->subState++;
             entity->accelX.whole = 0;
             entity->accelY.whole = 0;
         }
         else
         {
-            Anim_StartIndexed(entity, 7, 2, 0);
+            Anim_StartIndexed(entity, 7, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             entity->subState = HEADHUNTER_ATTACK_HOVER_LIGHTNING;
             entity->accelX.whole = 0;
             entity->accelY.whole = 0;
@@ -1195,19 +1195,19 @@ void Headhunter_UpdateAttack(struct Entity *entity)
             entity->velY.whole = 0;
             entity->accelX.whole = 0;
             entity->accelY.whole = 0;
-            Anim_StartIndexed(entity, 6, 2, 1);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         }
         break;
     case HEADHUNTER_ATTACK_FLOOR:
         if (RandomNumberGenerator() % 100 < 4)
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 13, 2, 0);
+            Anim_StartIndexed(entity, 13, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         }
         else
         {
             entity->subState = HEADHUNTER_ATTACK_FLOOR_HEAD;
-            Anim_StartIndexed(entity, 13, 2, 0);
+            Anim_StartIndexed(entity, 13, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         }
         break;
     case HEADHUNTER_ATTACK_FLOOR_OPEN:
@@ -1265,7 +1265,7 @@ void Headhunter_UpdateAttack(struct Entity *entity)
             entity->subState++;
         else
             entity->subState = HEADHUNTER_ATTACK_CEILING_HEAD;
-        Anim_StartIndexed(entity, 15, 2, 0);
+        Anim_StartIndexed(entity, 15, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         entity->flipY = 0;
         break;
     case HEADHUNTER_ATTACK_CEILING_OPEN:
@@ -1314,7 +1314,7 @@ void Headhunter_UpdateAttack(struct Entity *entity)
             entity->subState = HEADHUNTER_MOVE_CEILING_CHOOSE;
             entity->timer = 0;
             entity->flipY = 1;
-            Anim_StartIndexed(entity, 14, 2, 0);
+            Anim_StartIndexed(entity, 14, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         }
         break;
     case HEADHUNTER_ATTACK_CEILING_HEAD:
@@ -1346,14 +1346,14 @@ void Headhunter_UpdateAttack(struct Entity *entity)
         entity->subState = HEADHUNTER_MOVE_CEILING_CHOOSE;
         entity->timer = 0;
         entity->flipY = 1;
-        Anim_StartIndexed(entity, 14, 2, 0);
+        Anim_StartIndexed(entity, 14, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         break;
     case HEADHUNTER_ATTACK_WALL:
         if (RandomNumberGenerator() % 100 < 50)
             entity->subState++;
         else
             entity->subState = HEADHUNTER_ATTACK_WALL_HEAD;
-        Anim_StartIndexed(entity, 18, 2, 0);
+        Anim_StartIndexed(entity, 18, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         break;
     case HEADHUNTER_ATTACK_WALL_OPEN:
         if (entity->animStep > 1)
@@ -1485,7 +1485,7 @@ void Headhunter_UpdateDeath(struct Entity *entity)
         }
         break;
     case HEADHUNTER_DEATH_COLLAPSE:
-        Anim_StartIndexed(entity, 0x13, 2, 0);
+        Anim_StartIndexed(entity, 0x13, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         entity->timer = 90;
         entity->subState++;
         Headhunter_SpawnDefeatEffect(entity->posX.whole, entity->posY.whole);
@@ -1549,7 +1549,7 @@ void Headhunter_ApplyResolvedDamage(struct Entity *entity, s32 unused1, u16 *unu
             PlaySong(0x1C5);
             if (gEwramData->gameState.bossRushMode)
                 entity->attack += 20;
-            Anim_StartIndexed(entity, 0x19, 2, 0);
+            Anim_StartIndexed(entity, 0x19, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             Anim_Update(entity);
             Headhunter_SpawnFallingPart(entity, entity->flipX ? 0xE0000 : -0xE0000, -0x290000, 0);
             entity->state = HEADHUNTER_STATE_MOVEMENT;
@@ -1994,7 +1994,7 @@ void HeadhunterTransformationPart_Update(struct Entity *entity)
                 {
                 case 0:
                     owner->subState++;
-                    Anim_StartIndexed(owner, 1, 2, 1);
+                    Anim_StartIndexed(owner, 1, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
                     Anim_Update(owner);
                     EntityDelete(entity);
                     return;
@@ -2023,7 +2023,7 @@ void HeadhunterTransformationPart_Update(struct Entity *entity)
                         break;
                     owner->basePalette = owner->ext.headhunter.palette1;
                     owner->palette = owner->basePalette;
-                    Anim_StartIndexed(owner, 5, 2, 0);
+                    Anim_StartIndexed(owner, 5, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
                     Anim_Update(owner);
                     owner->subState++;
                     owner->posY.whole -= 0x130000;
@@ -2034,7 +2034,7 @@ void HeadhunterTransformationPart_Update(struct Entity *entity)
                         break;
                     owner->basePalette = owner->ext.headhunter.palette2;
                     owner->palette = owner->basePalette;
-                    Anim_StartIndexed(owner, 9, 2, 1);
+                    Anim_StartIndexed(owner, 9, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
                     Anim_Update(owner);
                     owner->subState++;
                     owner->posY.whole += 0xB0000;
@@ -2127,7 +2127,7 @@ void HeadhunterFallingPart_Update(struct Entity *entity)
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
     struct Entity *owner = ENTITY_OWNER(entity);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
-    Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
+    Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     animation.frame = entity->ext.headhunterEffect.frame;
     Anim_Update(entity);
     if (entity->subState == 0)
@@ -2285,7 +2285,7 @@ void HeadhunterWaveBurst_Update(struct Entity *entity)
             Headhunter_SpawnOrbitingParticle(entity, owner, 0, -0x20000, i << 13);
     }
     ObjAffine_SetBiased(0, SCALE_X(entity), SCALE_Y(entity), entity->flipX, entity->flipY, entity->affineIndex);
-    Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
+    Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     animation.frame = entity->ext.headhunterEffect.frame;
     Anim_Update(entity);
     if ((s8)entity->timer-- <= 0)
@@ -2410,7 +2410,7 @@ void HeadhunterLightningBurst_Update(struct Entity *entity)
         ROTATION(entity) += 0x800;
     }
     ObjAffine_SetBiased(ROTATION(entity), SCALE_X(entity), SCALE_Y(entity), entity->flipX, entity->flipY, entity->affineIndex);
-    Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
+    Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     animation.frame = entity->ext.headhunterEffect.frame;
     Anim_Update(entity);
     if ((s8)entity->timer < 0)
@@ -2540,7 +2540,7 @@ void HeadhunterWave_Update(struct Entity *entity)
     if (entity->timer <= 36 && (entity->timer & 3) == 0 && entity->ext.headhunterEffect.frame <= 47)
         entity->ext.headhunterEffect.frame++;
     EntityAccelerateAndMove(entity, 0x40000);
-    Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
+    Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     animation.frame = entity->ext.headhunterEffect.frame;
     Anim_Update(entity);
     if (entity->timer > 171)
@@ -2602,7 +2602,7 @@ void HeadhunterLightningBolt_Update(struct Entity *entity)
         Headhunter_SpawnLightningImpact(entity, owner, entity->posX.whole, 0xBF0000 - camera->yPos.whole);
         PlaySong(SE_LIGHTNING);
     }
-    Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
+    Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     animation.frame = RandomNumberGenerator() % 2 + entity->ext.headhunterEffect.frame;
     Anim_Update(entity);
     if ((s8)entity->timer++ > 34)
@@ -2672,7 +2672,7 @@ void HeadhunterLightningImpact_Update(struct Entity *entity)
         else
             entity->ext.headhunterEffect.frame = 30;
     }
-    Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
+    Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     animation.frame = entity->ext.headhunterEffect.frame;
     Anim_Update(entity);
     if (entity->timer > 15)
@@ -2776,7 +2776,7 @@ void Headhunter_SpawnAttackFollower(struct Entity *owner, s32 timer)
         graphics = owner->ext.headhunter.graphics;
         effect->basePalette = owner->ext.headhunter.palette3;
         Sprite_Attach(effect, sHeadhunterSpriteSheet, graphics, effect->basePalette);
-        Anim_StartIndexed(effect, 0x16, 2, 0);
+        Anim_StartIndexed(effect, 0x16, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         Anim_Update(effect);
         effect->timer = timer;
         ENTITY_OWNER(effect) = owner;
@@ -2842,7 +2842,7 @@ void HeadhunterBurstShot_Update(struct Entity *entity)
         entity->ext.headhunterEffect.frame = 0x56;
         HitBox_SetAttack(entity, &box2);
     }
-    Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
+    Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     animation.frame = entity->ext.headhunterEffect.frame;
     Anim_Update(entity);
     if (entity->timer++ > 59)
@@ -2878,7 +2878,7 @@ void Headhunter_SpawnExtendingAttack(struct Entity *owner, s32 x, s32 y, s32 ang
     graphics = owner->ext.headhunter.graphics;
     head->basePalette = owner->ext.headhunter.palette2;
     Sprite_Attach(head, sHeadhunterSpriteSheet, graphics, head->basePalette);
-    Anim_Start(head, (struct AnimScript *)&animation, 2, 1);
+    Anim_Start(head, (struct AnimScript *)&animation, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     Anim_Update(head);
     slot = ObjAffine_Alloc(1);
     if ((s16)slot < 0)
@@ -2997,7 +2997,7 @@ void HeadhunterAttackTip_Update(struct Entity *head)
         head->subState++;
         return;
     }
-    Anim_Start(head, (struct AnimScript *)&animation, 2, 1);
+    Anim_Start(head, (struct AnimScript *)&animation, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     Anim_Update(head);
     ObjAffine_SetBiased(ANGLE(head), 0x10000, 0x10000, head->flipX, head->flipY, head->affineIndex);
     Hit_CheckWithPlayerSharedHistory(&result, head, owner);
@@ -3024,7 +3024,7 @@ struct Entity *Headhunter_CreateAttackSegment(struct Entity *owner, struct Entit
     graphics = owner->ext.headhunter.graphics;
     segment->basePalette = owner->ext.headhunter.palette2;
     Sprite_Attach(segment, sHeadhunterSpriteSheet, graphics, segment->basePalette);
-    Anim_Start(segment, (struct AnimScript *)&animation, 2, 1);
+    Anim_Start(segment, (struct AnimScript *)&animation, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     Anim_Update(segment);
     slot = ObjAffine_Alloc(1);
     if ((s16)slot < 0)
@@ -3068,7 +3068,7 @@ void HeadhunterAttackSegment_Update(struct Entity *segment)
     }
     segment->posX.whole = parent->ext.headhunterWhip.baseX + parent->ext.headhunterWhip.offsetX * segment->ext.headhunterWhipSegment.index / 10 - camera->xPos.whole;
     segment->posY.whole = parent->ext.headhunterWhip.baseY + parent->ext.headhunterWhip.offsetY * segment->ext.headhunterWhipSegment.index / 10 - camera->yPos.whole;
-    Anim_Start(segment, (struct AnimScript *)&animation, 2, 1);
+    Anim_Start(segment, (struct AnimScript *)&animation, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     Anim_Update(segment);
     ObjAffine_SetBiased(parent->velX.whole, 0x10000, 0x10000, segment->flipX, segment->flipY, segment->affineIndex);
     Hit_CheckWithPlayerSharedHistory(&result, segment, owner);
@@ -3114,7 +3114,7 @@ void HeadhunterLightningBurstFlicker_Update(struct Entity *entity)
 {
     struct Entity *owner = ENTITY_OWNER(entity);
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
-    Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
+    Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     animation.frame = entity->ext.headhunterEffect.frame + RandomNumberGenerator() % 3;
     Anim_Update(entity);
     if ((s8)entity->timer++ > 49)
@@ -3151,7 +3151,7 @@ void HeadhunterLightningImpactFlicker_Update(struct Entity *entity)
 {
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
     struct Entity *owner = entity->ext.headhunterEffect.source;
-    Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
+    Anim_Start(entity, (struct AnimScript *)&animation, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     animation.frame = RandomNumberGenerator() % 2 + entity->ext.headhunterEffect.frame;
     Anim_Update(entity);
     if ((s8)entity->timer++ > 7)
@@ -3181,7 +3181,7 @@ void Headhunter_SpawnOrbitingParticle(struct Entity *owner, struct Entity *sourc
         effect->spriteLayer = owner->spriteLayer - 1;
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(effect, sCommonObjectSpriteSheet, graphics, 7);
-        Anim_StartIndexed(effect, 0, 0, 0);
+        Anim_StartIndexed(effect, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(effect);
         ENTITY_OWNER(effect) = owner;
         effect->ext.headhunterEffect.source = source;

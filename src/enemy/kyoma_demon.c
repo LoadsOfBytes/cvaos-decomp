@@ -96,7 +96,7 @@ void EnemyKyomaDemonCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 1, 0, 1);
+    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -149,7 +149,6 @@ void KyomaDemon_UpdateLurk(struct Entity *entity)
     struct BgLayerState *bg = &ew->bgInfo[1];
     s32 px;
     s32 x;
-    s16 *ppx;
 
     switch (entity->subState)
     {
@@ -157,8 +156,7 @@ void KyomaDemon_UpdateLurk(struct Entity *entity)
         entity->flipX = IsNotFlippedX(GetPlayer(ew));
         entity->posX.whole = GetPlayer(ew)->posX.whole + 0x100000;
         entity->posY.whole = GetPlayer(ew)->posY.whole;
-        ppx = &entity->posX.split.pixel;
-        px = *ppx + (s16)bg->xPos.split.pixel;
+        px = (s16)entity->posX.split.pixel + (s16)bg->xPos.split.pixel;
         x = entity->ext.kyomaDemon.homeX;
         if (px < x - 0x20 || px > x + 0x20)
         {
@@ -168,14 +166,14 @@ void KyomaDemon_UpdateLurk(struct Entity *entity)
         entity->hidden = 0;
         if (ew->playerState.player->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE)
         {
-            Anim_Start(entity, (struct AnimScript *)sKyomaDemonEmergeAnimScript, 0, 0);
+            Anim_Start(entity, (struct AnimScript *)sKyomaDemonEmergeAnimScript, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = KYOMA_DEMON_LURK_BEHIND_PLAYER;
             break;
         }
         if (entity->ext.kyomaDemon.lurkTimer <= 0)
         {
             entity->ext.kyomaDemon.lurkTimer = RandomNumberGenerator() % 64 + 64;
-            px = *ppx + (s16)bg->xPos.split.pixel;
+            px = (s16)entity->posX.split.pixel + (s16)bg->xPos.split.pixel;
             x = entity->ext.kyomaDemon.homeX;
             if (px > x - 10 && px < x + 10)
             {
@@ -192,11 +190,11 @@ void KyomaDemon_UpdateLurk(struct Entity *entity)
             && entity->posY.whole + bg->yPos.whole == entity->ext.kyomaDemon.roomY)
         {
             if (entity->animScriptIndex)
-                Anim_StartIndexed(entity, 0, 0, 1);
+                Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         else if (entity->animScriptIndex != 1)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             Anim_Update(entity);
             entity->animTimer = 0x7F;
             Anim_Update(entity);
@@ -214,7 +212,7 @@ void KyomaDemon_UpdateLurk(struct Entity *entity)
             entity->hidden = 0;
         if (!(gEwramData->playerState.player->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE))
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState = KYOMA_DEMON_LURK_HIDDEN;
         }
         break;
@@ -229,7 +227,7 @@ enum {
 };
 
 /**
- * @brief A04B0 | Enemy sub-state (file 0x080A02AC): animation 2 facing the
+ * @brief Enemy sub-state (file 0x080A02AC): animation 2 facing the
  * player, layer 0x11, 16 px higher; song 0x85 on frame 4, then animation 3 and
  * 40 frames of blinking (Entity_GetVisibilityPattern); then back to KYOMA_DEMON_STATE_LURK
  * hidden behind (layer 0x1D) with a random 64..127 timer in lurkTimer and hidden
@@ -242,7 +240,7 @@ void KyomaDemon_UpdateAttack(struct Entity *entity)
     switch (entity->subState)
     {
     case KYOMA_DEMON_ATTACK_START:
-        Anim_StartIndexed(entity, 2, 0, 0);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->flipX = Entity_IsTargetRight(entity);
         entity->ext.kyomaDemon.hidden = 0;
         entity->scrollWithBg = 1;
@@ -255,7 +253,7 @@ void KyomaDemon_UpdateAttack(struct Entity *entity)
             PlaySong(SE_SWING);
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState++;
             entity->timer = 0x28;
         }
@@ -288,7 +286,7 @@ void KyomaDemon_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         PlaySong(0x72);
-        Anim_Start(entity, (struct AnimScript *)sKyomaDemonHitAnimScript, 0, 0);
+        Anim_Start(entity, (struct AnimScript *)sKyomaDemonHitAnimScript, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x3C;
         entity->state = KYOMA_DEMON_STATE_DEATH;
@@ -339,7 +337,7 @@ void KyomaDemon_Draw(struct Entity *entity)
 }
 
 /**
- * @brief A0744 | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 KyomaDemon_LoadGraphics(struct Entity *entity)
 {
@@ -354,7 +352,7 @@ u8 KyomaDemon_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief A0790 | Substate 0: blink while the timer runs, then
+ * @brief Substate 0: blink while the timer runs, then
  * advance the substate.
  */
 void KyomaDemon_UpdateDeath(struct Entity *entity)
@@ -368,7 +366,7 @@ void KyomaDemon_UpdateDeath(struct Entity *entity)
 }
 
 /**
- * @brief A07D0 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void KyomaDemon_DamagePlayerOnContact(struct Entity *entity)
 {

@@ -177,7 +177,7 @@ void EnemyStolasUpdate(struct Entity *entity)
     HitBox_SetBody(entity, &box);
     if (entity->ext.stolas.flags & STOLAS_FLAG_HELD_FRAME)
     {
-        Anim_Start(entity, (struct AnimScript *)&anim, 0, 1);
+        Anim_Start(entity, (struct AnimScript *)&anim, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         anim.frame = entity->ext.stolas.heldFrame;
         Anim_Update(entity);
     }
@@ -219,7 +219,7 @@ void EnemyStolasCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->flipX = 0;
     entity->ext.joint.pose = STOLAS_POSE_STEP_B;
@@ -336,7 +336,7 @@ void Stolas_UpdateMove(struct Entity *entity)
         entity->subState = STOLAS_MOVE_STEP_A;
         entity->stage = 0;
         entity->timer = 36;
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->ext.joint.pose = STOLAS_POSE_STEP_A_START;
         Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);
         Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
@@ -382,7 +382,7 @@ void Stolas_UpdateMove(struct Entity *entity)
             break;
         entity->timer = 36;
         entity->subState++;
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->ext.joint.pose = STOLAS_POSE_STEP_B_START;
         Stolas_AttachJoint(entity, 1, 0, 0x13000, 0x80000);
         Stolas_AttachJoint(entity, 2, 1, 0x13800, 0xd0000);
@@ -483,7 +483,7 @@ void Stolas_UpdateMove(struct Entity *entity)
             }
             entity->timer = 36;
             entity->subState = STOLAS_MOVE_STEP_A;
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->ext.joint.pose = STOLAS_POSE_STEP_A_START;
             Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);
             Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
@@ -534,7 +534,7 @@ void Stolas_UpdateAttack(struct Entity *entity)
             entity->timer = 0;
             entity->subState++;
             entity->ext.stolas.flags = entity->ext.stolas.flags & ~STOLAS_FLAG_HELD_FRAME;
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             Stolas_SpawnBeamSegment(entity, entity->ext.stolas.beamLength, 1);
             Stolas_SpawnBeamSegment(entity, entity->ext.stolas.beamLength, -31);
             Stolas_SpawnBeamSegment(entity, entity->ext.stolas.beamLength, -63);
@@ -599,7 +599,7 @@ void Stolas_UpdateAttack(struct Entity *entity)
             entity->timer = 36;
             entity->subState = STOLAS_MOVE_STEP_A;
             entity->ext.stolas.flags = entity->ext.stolas.flags & ~STOLAS_FLAG_HELD_FRAME;
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->ext.joint.pose = STOLAS_POSE_STEP_A_START;
             Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);
             Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
@@ -941,7 +941,7 @@ void Stolas_OnDamaged(struct Entity *entity, s32 attacker, u16 *hit, s32 damage)
     {
         s32 i;
         Enemy_DropRewards(entity);
-        Anim_StartIndexed(entity, 3, 0, 1);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         PlaySong(SE_ENEMY_DEATH);
         entity->palette = entity->basePalette;
         entity->timer = 60;
@@ -1071,7 +1071,7 @@ void StolasPart_Update(struct Entity *entity)
 }
 
 /**
- * @brief 9BD5C | Create an effect StolasCastEffect_Update of the owner (file
+ * @brief Create an effect StolasCastEffect_Update of the owner (file
  * 0x0809B9D4) at (dx, dy) from it: graphics sStolasSpriteSheet / sStolasGfx
  * with the owner's palette, frame 0xC, boxes off, layer one below the
  * owner, owner set, its facing; own palette with blending and an
@@ -1117,7 +1117,7 @@ void Stolas_SpawnCastEffect(struct Entity *entity, s32 dx, s32 dy)
 }
 
 /**
- * @brief 9BE78 | Effect created by Stolas_SpawnCastEffect: freed (palette and
+ * @brief Effect created by Stolas_SpawnCastEffect: freed (palette and
  * entity) when its owner is gone or no longer entity 0x61; copies the
  * owner's blending 4 or uses its own palette index; after 15 frames the
  * affine angle castAngle turns by 0x800 per frame up to +-0x10000 depending
@@ -1162,7 +1162,7 @@ void StolasCastEffect_Update(struct Entity *entity)
 }
 
 /**
- * @brief 9BF7C | Spawn a StolasBeamSegment_Update child (slots 0x1B..0x48) at
+ * @brief Spawn a StolasBeamSegment_Update child (slots 0x1B..0x48) at
  * (offsetX, offsetY) px from entity (x mirrored by its facing) with the
  * already loaded graphics sStolasGfx (deleted when they are not loaded),
  * frame 0x1F, layer 9, entity's palette, type enemyId and facing; the
@@ -1200,7 +1200,7 @@ void Stolas_SpawnBeamSegment(struct Entity *entity, s32 offsetX, s32 offsetY)
 }
 
 /**
- * @brief 9C054 | Deleted when the parent (ext.stolasEffect.owner) is gone or no
+ * @brief Deleted when the parent (ext.stolasEffect.owner) is gone or no
  * longer of type 0x61; in STOLAS_STATE_MOVE switch the frame at 8 / 16 / 82 frames (0x20
  * .. 0x22) and delete after 90 frames or when the parent is in STOLAS_STATE_DEATH.
  */
@@ -1230,7 +1230,7 @@ void StolasBeamSegment_Update(struct Entity *entity)
 }
 
 /**
- * @brief 9C0C8 | Spawn a StolasBeamImpact_Update child (slots 0x1B..0x48) at
+ * @brief Spawn a StolasBeamImpact_Update child (slots 0x1B..0x48) at
  * (offsetX, offsetY) px from entity (x mirrored by its facing) with the
  * already loaded graphics sStolasGfx (deleted when they are not loaded),
  * frame 0x23, layer 0xA, entity's palette, type enemyId and facing; the
@@ -1268,7 +1268,7 @@ void Stolas_SpawnBeamImpact(struct Entity *entity, s32 offsetX, s32 offsetY)
 }
 
 /**
- * @brief 9C1A0 | Deleted when the parent (owner) is gone or no longer of
+ * @brief Deleted when the parent (owner) is gone or no longer of
  * type 0x61; in STOLAS_STATE_MOVE switch the frame at 8 / 16 / 24 / 40 frames (0x24
  * .. 0x27) and delete after 48 frames or when the parent is in STOLAS_STATE_DEATH.
  */
@@ -1300,7 +1300,7 @@ void StolasBeamImpact_Update(struct Entity *entity)
 }
 
 /**
- * @brief 9C224 | Spawn a StolasDebris_Update projectile (slots 0x1B..0x48) at
+ * @brief Spawn a StolasDebris_Update projectile (slots 0x1B..0x48) at
  * entity's position + (offsetX, offsetY) with velocity (velocityX, velocityY),
  * gravity 0x800, timer 40, the already loaded graphics sStolasGfx (deleted
  * when they are not loaded), frame 0x1E, one layer above, entity's palette,
@@ -1450,7 +1450,7 @@ void Stolas_OnContact(struct Entity *entity)
 }
 
 /**
- * @brief 9C41C | Hit on a part: compute the damage at the part's position
+ * @brief Hit on a part: compute the damage at the part's position
  * for the body (owner), show the number and pass it to Stolas_OnDamaged.
  */
 void StolasPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
@@ -1471,7 +1471,7 @@ void StolasPart_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 9C488 | Debris: slow down, fall, blink and delete after timer.
+ * @brief Debris: slow down, fall, blink and delete after timer.
  */
 void StolasDebris_Update(struct Entity *entity)
 {
@@ -1489,7 +1489,7 @@ void StolasDebris_Update(struct Entity *entity)
 }
 
 /**
- * @brief 9C4E4 | Load the graphics of Stolas (drawn by Stolas_Draw); 0 when
+ * @brief Load the graphics of Stolas (drawn by Stolas_Draw); 0 when
  * no slot is free.
  */
 u8 Stolas_LoadGraphics(struct Entity *entity)
@@ -1512,7 +1512,7 @@ void Stolas_UpdatePreview(struct Entity *entity)
 }
 
 /**
- * @brief 9C534 | Player_ApplyContactDamage with (attack, 0, 0, 1) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 0, 0, 1) at the entity
  * position.
  */
 void Stolas_DamagePlayerOnContact(struct Entity *entity)
@@ -1529,7 +1529,7 @@ void Stolas_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 9C564 | Hit on the body: damage from hit, damage number, then
+ * @brief Hit on the body: damage from hit, damage number, then
  * Stolas_OnDamaged.
  */
 void Stolas_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
@@ -1541,7 +1541,7 @@ void Stolas_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 9C5AC | Draw at the whole-pixel position offset by (drawOffsetX,
+ * @brief Draw at the whole-pixel position offset by (drawOffsetX,
  * drawOffsetY), then restore posX / posY.
  */
 void Stolas_Draw(struct Entity *entity)

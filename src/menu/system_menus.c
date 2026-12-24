@@ -59,7 +59,7 @@ enum {
 };
 
 /**
- * @brief 4BA18 | Open the ability soul page: frame, six rows of names
+ * @brief Open the ability soul page: frame, six rows of names
  * (owned ability souls by name, others as "-----") and the cursor.
  */
 void AbilityMenu_Open(struct Entity *page)
@@ -100,7 +100,7 @@ void AbilityMenu_Open(struct Entity *page)
 }
 
 /**
- * @brief 4BB40 | Ability soul page update: A toggles the selected ability
+ * @brief Ability soul page update: A toggles the selected ability
  * (when owned), cursor movement shows its name, B leaves; redraws the
  * on/off markers of all abilities.
  *
@@ -168,7 +168,7 @@ s32 AbilityMenu_Update(struct Entity *page)
 }
 
 /**
- * @brief 4BCA0 | Show the description of ability soul cursor when it is
+ * @brief Show the description of ability soul cursor when it is
  * owned, otherwise TEXT_NONE.
  *
  * Declared without the u16 tile parameter here: the original passes the tile
@@ -188,7 +188,7 @@ void AbilityMenu_PrintSelectedDescription(struct Entity *entity)
 }
 
 /**
- * @brief 4BCDC | Draw the on/off marker of every owned ability soul
+ * @brief Draw the on/off marker of every owned ability soul
  * (two columns, count entries).
  */
 void AbilityMenu_DrawMarkers(struct Entity *entity)
@@ -210,7 +210,7 @@ void AbilityMenu_DrawMarkers(struct Entity *entity)
 }
 
 /**
- * @brief 4BD38 | Menu save page: when saving is not possible show message
+ * @brief Menu save page: when saving is not possible show message
  * TEXT_CANNOT_PAUSE / TEXT_CANNOT_SAVE_YET and play the error sound, otherwise show the save prompt
  * (yes / no) and place the cursor.
  */
@@ -266,7 +266,7 @@ enum {
 };
 
 /**
- * @brief 4BE0C | Menu save page update: A saves to the current slot
+ * @brief Menu save page update: A saves to the current slot
  * (TEXT_GAME_SAVED or TEXT_SAVE_FAILED), left/right toggles the yes/no cursor,
  * after a successful save fades out and returns to the title.
  *
@@ -367,7 +367,7 @@ s32 SaveMenu_Update(struct Entity *page)
 }
 
 /**
- * @brief 4BF8C | Open the button configuration menu: find the choice index
+ * @brief Open the button configuration menu: find the choice index
  * of each of the four bindings, draw the frame and help text.
  */
 void ButtonConfigMenu_Open(struct Entity *menu)
@@ -532,7 +532,7 @@ s32 ButtonConfigMenu_Update(struct Entity *page)
 }
 
 /**
- * @brief 4C264 | Draw the button configuration page: the four action
+ * @brief Draw the button configuration page: the four action
  * labels (texts 0x80..0x87) and the button currently assigned to each.
  */
 void ButtonConfigMenu_Draw(struct Entity *page)
@@ -577,7 +577,7 @@ void ButtonConfigMenu_Draw(struct Entity *page)
 }
 
 /**
- * @brief 4C38C | Cursor_Draw, then MenuPageTitle_Update on entity slot 20.
+ * @brief Cursor_Draw, then MenuPageTitle_Update on entity slot 20.
  */
 void ButtonConfigMenu_DrawSprites(void *unusedMenu)
 {
@@ -586,7 +586,7 @@ void ButtonConfigMenu_DrawSprites(void *unusedMenu)
 }
 
 /**
- * @brief 4C3AC | ButtonConfigMenu_Draw and move the cursor (slot 18) to row
+ * @brief ButtonConfigMenu_Draw and move the cursor (slot 18) to row
  * ext.menuPage.cursor.
  */
 void ButtonConfigMenu_Redraw(struct Entity *entity)
@@ -596,7 +596,7 @@ void ButtonConfigMenu_Redraw(struct Entity *entity)
 }
 
 /**
- * @brief 4C3C8 | Reset the attack / jump / ability / guardian buttons.
+ * @brief Reset the attack / jump / ability / guardian buttons.
  */
 void ButtonConfig_ResetDefaults(void)
 {

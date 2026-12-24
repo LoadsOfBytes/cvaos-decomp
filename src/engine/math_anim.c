@@ -14,7 +14,7 @@
 #include "sprite_slot.h"
 
 /**
- * @brief 3E820 | Multiply two 8.8 fixed-point numbers
+ * @brief Multiply two 8.8 fixed-point numbers
  *
  * @return s16 a * b (8.8)
  */
@@ -28,7 +28,7 @@ s16 Fixed8Multiply(s16 a, s16 b)
 }
 
 /**
- * @brief 3E83C | Divide two 8.8 fixed-point numbers
+ * @brief Divide two 8.8 fixed-point numbers
  *
  * @return s16 a / den (8.8)
  */
@@ -39,7 +39,7 @@ s16 Fixed8Divide(s16 a, s16 den)
 }
 
 /**
- * @brief 3E854 | Reciprocal of an 8.8 fixed-point number
+ * @brief Reciprocal of an 8.8 fixed-point number
  *
  * @return s16 1 / x (8.8)
  */
@@ -50,7 +50,7 @@ s16 Fixed8Reciprocal(s16 x)
 }
 
 /**
- * @brief 3E86C | Multiply two 16.16 fixed-point numbers
+ * @brief Multiply two 16.16 fixed-point numbers
  *
  * Both operands are truncated to 8 fractional bits (toward zero); 0 and
  * 0x10000 (1.0) are handled exactly.
@@ -104,7 +104,7 @@ s32 FixedMultiply(s32 a, s32 b)
 }
 
 /**
- * @brief 3E8BC | Divide two 16.16 fixed-point numbers
+ * @brief Divide two 16.16 fixed-point numbers
  *
  * Both operands are truncated to 8 fractional bits (toward zero), so the
  * result has 8 fractional bits of precision.
@@ -152,7 +152,7 @@ s32 FixedDivide(s32 num, s32 den)
 }
 
 /**
- * @brief 3E8FC | Reciprocal of a 16.16 fixed-point number
+ * @brief Reciprocal of a 16.16 fixed-point number
  *
  * @param x Value (16.16); 0x10000 returns 0x10000
  * @return s32 1 / x (16.16, 8-bit precision)
@@ -186,7 +186,7 @@ s32 FixedReciprocal(s32 x)
 }
 
 /**
- * @brief 3E92C | Multiply two 16.16 numbers without rounding toward zero
+ * @brief Multiply two 16.16 numbers without rounding toward zero
  *
  * @return s32 (a >> 8) * (b >> 8)
  */
@@ -196,7 +196,7 @@ s32 FixedMultiplyFast(s32 a, s32 b)
 }
 
 /**
- * @brief 3E934 | Divide two 16.16 numbers without special cases
+ * @brief Divide two 16.16 numbers without special cases
  *
  * @return s32 (num / (den >> 8)) << 8
  */
@@ -206,7 +206,7 @@ s32 FixedDivideFast(s32 num, s32 den)
 }
 
 /**
- * @brief 3E944 | Reciprocal of a 16.16 number without special cases
+ * @brief Reciprocal of a 16.16 number without special cases
  *
  * @return s32 1 / x (16.16)
  */
@@ -217,7 +217,7 @@ s32 FixedReciprocalFast(s32 x)
 }
 
 /**
- * @brief 3E958 | Set a matrix to the identity
+ * @brief Set a matrix to the identity
  *
  * @param m Matrix
  */
@@ -230,7 +230,7 @@ void Matrix_SetIdentity(struct Matrix2 *m)
 }
 
 /**
- * @brief 3E968 | Set a matrix to rotate by an angle and scale
+ * @brief Set a matrix to rotate by an angle and scale
  *
  * Multiples of a quarter turn are built exactly; other angles use Sin.
  *
@@ -287,7 +287,7 @@ void Matrix_SetRotationScale(struct Matrix2 *m, s32 angle, s32 scaleX, s32 scale
 }
 
 /**
- * @brief 3EA1C | Copy the two 32-bit coordinates of a position into a vector
+ * @brief Copy the two 32-bit coordinates of a position into a vector
  *
  * @param v Destination vector (x, y)
  * @param pos Position
@@ -299,7 +299,7 @@ void Vec2_FromPosition(s32 *v, struct WhipChainNode *pos)
 }
 
 /**
- * @brief 3EA28 | Copy a matrix
+ * @brief Copy a matrix
  *
  * @param dst Destination
  * @param src Source
@@ -314,7 +314,7 @@ void Matrix_Copy(struct Matrix2 *dst, struct Matrix2 *src)
 }
 
 /**
- * @brief 3EA3C | Add two matrices (dst may alias an operand)
+ * @brief Add two matrices (dst may alias an operand)
  *
  * @param dst Result (4 words)
  * @param m1 Operand
@@ -336,7 +336,7 @@ void Matrix_Add(s32 *dst, s32 *m1, s32 *m2)
 }
 
 /**
- * @brief 3EA70 | Subtract two matrices (dst may alias an operand)
+ * @brief Subtract two matrices (dst may alias an operand)
  *
  * @param dst Result m1 - m2
  * @param m1 Operand
@@ -358,7 +358,7 @@ void Matrix_Subtract(s32 *dst, s32 *m1, s32 *m2)
 }
 
 /**
- * @brief 3EAA4 | Add two vectors
+ * @brief Add two vectors
  *
  * @param dst Result v1 + v2
  * @param v1 Operand
@@ -371,7 +371,7 @@ void Vec2_Add(s32 *dst, s32 *v1, s32 *v2)
 }
 
 /**
- * @brief 3EABC | Subtract two vectors
+ * @brief Subtract two vectors
  *
  * @param dst Result v1 - v2
  * @param v1 Operand
@@ -389,7 +389,7 @@ static inline s32 MulFast(s32 a, s32 b)
 }
 
 /**
- * @brief 3EAD4 | Scale a vector
+ * @brief Scale a vector
  *
  * @param dst Result v * s
  * @param v Vector (16.16)
@@ -402,7 +402,7 @@ void Vec2_Scale(s32 *dst, s32 *v, s32 s)
 }
 
 /**
- * @brief 3EAE8 | Multiply a matrix by a vector
+ * @brief Multiply a matrix by a vector
  *
  * @param dst Result m * v
  * @param m Matrix (4 words: a b / c d)
@@ -420,7 +420,7 @@ void Matrix_MultiplyVec2(s32 *dst, s32 *m, s32 *v)
 }
 
 /**
- * @brief 3EB24 | Multiply two matrices
+ * @brief Multiply two matrices
  *
  * @param dst Result m1 * m2
  * @param m1 Left matrix
@@ -442,7 +442,7 @@ void Matrix_Multiply(s32 *dst, s32 *m1, s32 *m2)
 }
 
 /**
- * @brief 3EBA8 | Advance an animation script of type 0 by one frame
+ * @brief Advance an animation script of type 0 by one frame
  *
  * Sets entity->animFrame from the current step; counts animTimer up to
  * the step duration, then moves to the next step. At the end the script loops
@@ -497,7 +497,7 @@ s32 Anim_StepList(struct AnimScript *script, struct Entity *entity)
 }
 
 /**
- * @brief 3EC34 | Advance an animation script of type 1 by one frame
+ * @brief Advance an animation script of type 1 by one frame
  *
  * Sets entity->animFrame from the current step; counts animTimer up to
  * the step duration, then moves to the next step. At the end the script loops
@@ -552,7 +552,7 @@ s32 Anim_StepInline(struct AnimScript *script, struct Entity *entity)
 }
 
 /**
- * @brief 3ECC0 | Advance an animation script of type 2 by one frame
+ * @brief Advance an animation script of type 2 by one frame
  *
  * The step also sets the entity's attack box (HitBox_SetAttackRaw).
  * Sets entity->animFrame from the current step; counts animTimer up to
@@ -609,7 +609,7 @@ s32 Anim_StepInlineBox(struct AnimScript *script, struct Entity *entity)
 }
 
 /**
- * @brief 3ED6C | Advance an animation script of type 3 by one frame
+ * @brief Advance an animation script of type 3 by one frame
  *
  * The step also sets the attack and body boxes (HitBox_SetAttackRaw, HitBox_SetBodyRaw).
  * Sets entity->animFrame from the current step; counts animTimer up to
@@ -685,7 +685,7 @@ static inline s32 RunAnimationScript(struct Entity *entity)
 }
 
 /**
- * @brief 3EE24 | Animation mode 1: run the script and stream graphics frame 0
+ * @brief Animation mode 1: run the script and stream graphics frame 0
  *
  * When the frame changes, the gfxFrame of its first part is loaded into
  * loaded frame 0 of the entity's graphics (ObjGfx_SetFrame).
@@ -718,7 +718,7 @@ s32 Anim_UpdateGfxFrame0(struct Entity *entity)
 }
 
 /**
- * @brief 3EEFC | Animation mode 2: run the script and stream graphics frame 1
+ * @brief Animation mode 2: run the script and stream graphics frame 1
  *
  * When the frame changes, the first nonzero gfxFrame of its parts is loaded
  * into loaded frame 1 (parts with gfxFrame use the second frame).
@@ -762,7 +762,7 @@ s32 Anim_UpdateGfxFrame1(struct Entity *entity)
 }
 
 /**
- * @brief 3EFF0 | Animation step that also streams the tile graphics of the current frame
+ * @brief Animation step that also streams the tile graphics of the current frame
  *
  * @param entity Entity
  * @return s32 Script command result
@@ -796,7 +796,7 @@ s32 Anim_UpdateStreamed(struct Entity *entity)
 }
 
 /**
- * @brief 3F0E4 | Start an animation script and run its first command
+ * @brief Start an animation script and run its first command
  *
  * @param entity Entity
  * @param script Animation script
@@ -811,12 +811,12 @@ s32 Anim_Start(struct Entity *entity, struct AnimScript *script, u8 mode, u8 fla
         return 0;
 
     entity->animScript = script;
-    entity->animFlags = flags | 8;
+    entity->animFlags = flags | ANIM_FLAG_DIRECT_SCRIPT;
     entity->animScriptIndex = 0;
     entity->animStep = 0;
     entity->animTimer = 0;
     Anim_Update(entity);
-    entity->animFlags = flags | 8;
+    entity->animFlags = flags | ANIM_FLAG_DIRECT_SCRIPT;
     entity->animScriptIndex = 0;
     entity->animStep = 0;
     entity->animTimer = 0;
@@ -825,7 +825,7 @@ s32 Anim_Start(struct Entity *entity, struct AnimScript *script, u8 mode, u8 fla
 }
 
 /**
- * @brief 3F17C | Advance the entity animation according to its mode
+ * @brief Advance the entity animation according to its mode
  *
  * @param entity Entity
  * @return s32 Script command result
@@ -836,19 +836,19 @@ s32 Anim_Update(struct Entity *entity)
 
     switch (entity->animMode)
     {
-    case 0:
+    case ANIM_MODE_SCRIPT:
         result = RunAnimationScript(entity);
         break;
 
-    case 1:
+    case ANIM_MODE_GFX_FRAME_0:
         result = Anim_UpdateGfxFrame0(entity);
         break;
 
-    case 2:
+    case ANIM_MODE_GFX_FRAME_1:
         result = Anim_UpdateGfxFrame1(entity);
         break;
 
-    case 3:
+    case ANIM_MODE_STREAMED:
         result = Anim_UpdateStreamed(entity);
         break;
     }
@@ -857,7 +857,7 @@ s32 Anim_Update(struct Entity *entity)
 }
 
 /**
- * @brief 3F224 | Value of the current command of the animation script
+ * @brief Value of the current command of the animation script
  *
  * @param entity Entity
  * @return s32 Command value (depends on the script type)
@@ -917,7 +917,7 @@ s32 Anim_StartIndexed(struct Entity *entity, u16 script, u8 mode, u8 flags)
 
     entity->animMode = mode;
     entity->animScript = graphics->scriptTable[script];
-    entity->animFlags = flags | 8;
+    entity->animFlags = flags | ANIM_FLAG_DIRECT_SCRIPT;
     entity->animScriptIndex = script;
     entity->animStep = 0;
     entity->animTimer = 0;
@@ -926,7 +926,7 @@ s32 Anim_StartIndexed(struct Entity *entity, u16 script, u8 mode, u8 flags)
 }
 
 /**
- * @brief 3F348 | Select another script of the current graphics set
+ * @brief Select another script of the current graphics set
  *
  * @param entity Entity
  * @param script Script index
@@ -949,7 +949,7 @@ s32 Anim_SelectScript(struct Entity *entity, u8 script, u8 flags)
 }
 
 /**
- * @brief 3F39C | Switch to another animation script, keeping the current position
+ * @brief Switch to another animation script, keeping the current position
  *
  * @param entity Entity
  * @param script Animation script
@@ -963,7 +963,7 @@ s32 Anim_SwitchScript(struct Entity *entity, struct AnimScript *script, u8 flags
 
     entity->animScript = script;
     entity->animFlags &= ~(ANIM_FLAG_FINISHED | ANIM_FLAG_LOOP);
-    entity->animFlags |= flags | 8;
+    entity->animFlags |= flags | ANIM_FLAG_DIRECT_SCRIPT;
     entity->animDone = 0;
     return 1;
 }

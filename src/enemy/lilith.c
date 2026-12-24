@@ -117,13 +117,13 @@ void EnemyLilithCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 4, 0, 1);
+    Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = LILITH_STATE_ANIM_ONLY;
-        Anim_StartIndexed(entity, 5, 0, 1);
+        Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         return;
     }
@@ -141,7 +141,7 @@ void EnemyLilithCreate(struct Entity *entity)
 }
 
 /**
- * @brief 948DC | Enemy AI like Succubus_UpdateWalk driven by acceleration:
+ * @brief Enemy AI like Succubus_UpdateWalk driven by acceleration:
  * wakes (animation 4, visible, song 0x1C8) on the player box 0x64 x 0x50, then
  * walks towards (LILITH_STATE_FRAGMENT_DEATH) / away from (LILITH_STATE_ANIM_ONLY) the player with accelX +-0x800,
  * lunging after a landing like Succubus_UpdateWalk; every 60 frames of walking
@@ -160,7 +160,7 @@ void Lilith_UpdateWalk(struct Entity *entity)
         if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x32), (s16)(entity->posY.split.pixel - 0x28), 0x64, 0x50))
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 4, 0, 0);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->hidden = 0;
             PlaySong(0x1C8);
         }
@@ -168,7 +168,7 @@ void Lilith_UpdateWalk(struct Entity *entity)
     case LILITH_WALK_APPEAR:
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 5, 0, 1);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState++;
             entity->timer = 0;
             entity->ext.lilith.hidden = 0;
@@ -348,7 +348,7 @@ void Lilith_UpdateWalk(struct Entity *entity)
 }
 
 /**
- * @brief 94D28 | Enemy attack AI (state != 0 branch), all states damp velX and
+ * @brief Enemy attack AI (state != 0 branch), all states damp velX and
  * apply gravity (Entity_MoveWithCollision): LILITH_ATTACK_LUNGE .. _LUNGE_HIT lunge in animation 7
  * (dust via Afterimage_Create, sound 0x85; ext.lilithLunge.hit chains a second
  * lunge), LILITH_ATTACK_LUNGE_RECOVER recovers for 30 frames; LILITH_ATTACK_SHOOT .. _SHOOT_END fire a projectile
@@ -360,7 +360,7 @@ void Lilith_UpdateAttack(struct Entity *entity)
     switch (entity->subState)
     {
     case LILITH_ATTACK_LUNGE:
-        Anim_StartIndexed(entity, 7, 0, 0);
+        Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         entity->accelX.whole = 0;
         entity->timer = 0;
@@ -409,7 +409,7 @@ void Lilith_UpdateAttack(struct Entity *entity)
         entity->accelX.whole = 0;
         entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x1800;
-        Anim_StartIndexed(entity, 5, 0, 1);
+        Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         break;
     case LILITH_ATTACK_LUNGE_RECOVER:
         EntityDampVelocityX(entity, 0x18);
@@ -425,11 +425,11 @@ void Lilith_UpdateAttack(struct Entity *entity)
             entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x1800;
             entity->ext.lilith.dodgeChecked = 0;
-            Anim_StartIndexed(entity, 5, 0, 1);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case LILITH_ATTACK_SHOOT:
-        Anim_StartIndexed(entity, 6, 0, 0);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         entity->accelX.whole = 0;
         entity->timer = 0;
@@ -458,7 +458,7 @@ void Lilith_UpdateAttack(struct Entity *entity)
             entity->accelX.whole = 0;
             entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x1800;
-            Anim_StartIndexed(entity, 5, 0, 1);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     }
@@ -475,7 +475,7 @@ void Lilith_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         PlaySong(0x1CC);
-        Anim_StartIndexed(entity, 9, 0, 0);
+        Anim_StartIndexed(entity, 9, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = LILITH_STATE_FRAGMENT_DEATH;
@@ -563,7 +563,7 @@ void LilithShot_Update(struct Entity *entity)
 }
 
 /**
- * @brief 95250 | Player_ApplyContactDamage with (attack, 0x80, 0, 0) and state
+ * @brief Player_ApplyContactDamage with (attack, 0x80, 0, 0) and state
  * 2.
  */
 void LilithShot_DamagePlayerOnContact(struct Entity *entity)
@@ -582,7 +582,7 @@ void LilithShot_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 95288 | Hit: call Player_CalculateAttackPower on the damage value
+ * @brief Hit: call Player_CalculateAttackPower on the damage value
  * (result unused) and go to LILITH_SHOT_STATE_HIT.
  */
 void LilithShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
@@ -593,7 +593,7 @@ void LilithShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 952A0 | Same as CrumblingPlatform_LoadGraphics.
+ * @brief Same as CrumblingPlatform_LoadGraphics.
  */
 u8 Lilith_LoadGraphics(struct Entity *entity)
 {
@@ -608,7 +608,7 @@ u8 Lilith_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 952EC | Set ext.lilithLunge.hit and Player_ApplyContactDamage with
+ * @brief Set ext.lilithLunge.hit and Player_ApplyContactDamage with
  * (attack, 0, 0, 1) at the entity position.
  */
 void Lilith_DamagePlayerOnContact(struct Entity *entity)

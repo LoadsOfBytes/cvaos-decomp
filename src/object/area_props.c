@@ -114,7 +114,7 @@ enum {
 };
 
 /**
- * @brief 577FC | Object 0x23 update: animate.
+ * @brief Object 0x23 update: animate.
  */
 void ArenaAnimatedPropUpdate(struct Entity *entity)
 {
@@ -124,7 +124,7 @@ void ArenaAnimatedPropUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 5780C | Object 0x23 create: load the graphics (delete the object
+ * @brief Object 0x23 create: load the graphics (delete the object
  * when that fails), set animation 1 and layer 0x14.
  */
 void ArenaAnimatedPropCreate(struct Entity *entity)
@@ -134,7 +134,7 @@ void ArenaAnimatedPropCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 1, 0, 1);
+    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->spriteLayer = 0x14;
     entity->objMode = 1;
@@ -142,7 +142,7 @@ void ArenaAnimatedPropCreate(struct Entity *entity)
 }
 
 /**
- * @brief 57858 | Load the graphics of object 0x23; 0 when no slot is free.
+ * @brief Load the graphics of object 0x23; 0 when no slot is free.
  */
 u8 ArenaAnimatedProp_LoadGraphics(struct Entity *entity)
 {
@@ -157,7 +157,7 @@ u8 ArenaAnimatedProp_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 578A4 | Object 0x24 create: load the graphics (delete the object
+ * @brief Object 0x24 create: load the graphics (delete the object
  * when that fails), set animation 2 with random animTimer (0..15) and
  * animStep (0..2), layer 0x13.
  */
@@ -168,7 +168,7 @@ void FlickeringFlameCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 2, 0, 1);
+    Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     entity->animTimer = RandomNumberGenerator() % 16;
     entity->animStep = RandomNumberGenerator() % 3;
     Anim_Update(entity);
@@ -178,7 +178,7 @@ void FlickeringFlameCreate(struct Entity *entity)
 }
 
 /**
- * @brief 5790C | Object 0x24 update: animate on 7 of 8 frames at random and
+ * @brief Object 0x24 update: animate on 7 of 8 frames at random and
  * toggle hidden every frame (flicker).
  */
 void FlickeringFlameUpdate(struct Entity *entity)
@@ -194,7 +194,7 @@ void FlickeringFlameUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 57958 | Load the graphics of object 0x24; 0 when no slot is free.
+ * @brief Load the graphics of object 0x24; 0 when no slot is free.
  */
 u8 FlickeringFlame_LoadGraphics(struct Entity *entity)
 {
@@ -209,7 +209,7 @@ u8 FlickeringFlame_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 579A4 | Object 0x25 update: WALKING_CORPSE_STATE_CORPSE ->
+ * @brief Object 0x25 update: WALKING_CORPSE_STATE_CORPSE ->
  * LegionWalkingCorpse_UpdateState; WALKING_CORPSE_STATE_SPAWNER is a spawner that every 0x78 frames
  * (50 %) creates up to 10 copies of itself at a random point of its variant's
  * list (screen relative to BG 1).
@@ -258,7 +258,7 @@ void LegionWalkingCorpseUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 57AA0 | Object 0x25 create. LEGION_CORPSE_SPAWNER becomes the
+ * @brief Object 0x25 create. LEGION_CORPSE_SPAWNER becomes the
  * spawner (WALKING_CORPSE_STATE_SPAWNER); otherwise load graphics and set up; LEGION_CORPSE_WALKING
  * starts moving at once. Deleted when bossRushMode == 0 and bossEventFlags bit
  * 5.
@@ -288,7 +288,7 @@ void LegionWalkingCorpseCreate(struct Entity *entity)
     entity->flipX = 0;
     entity->hit.flags |= HIT_NO_DAMAGE;
     entity->hit.flags |= HIT_NO_ATTACK;
-    Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript0, 0, 0);
+    Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(entity);
     entity->enemyFlags |= ENEMY_FLAG_NAME_SHOWN;
     entity->attack = 0x28;
@@ -299,7 +299,7 @@ void LegionWalkingCorpseCreate(struct Entity *entity)
     if (entity->spawnParam1 == LEGION_CORPSE_WALKING)
     {
         entity->subState = WALKING_CORPSE_WALK;
-        Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript1, 0, 1);
+        Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->velX.whole = Q16(0.25);
         entity->velY.whole = Q16(4);
@@ -308,7 +308,7 @@ void LegionWalkingCorpseCreate(struct Entity *entity)
 }
 
 /**
- * @brief 57BAC | Object 0x25, state 0: wait for animDone, then walk
+ * @brief Object 0x25, state 0: wait for animDone, then walk
  * right (falling, Entity_MoveWithCollisionDefault) until the variant's end x (world, BG 1);
  * substate 10 blinks with Effect_SpawnRandom effects and finally ends the object,
  * decrementing the spawner's counter (spawner -> childCount).
@@ -325,7 +325,7 @@ void LegionWalkingCorpse_UpdateState(struct Entity *entity)
         if (!entity->animDone)
             break;
         entity->subState = WALKING_CORPSE_WALK;
-        Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript1, 0, 1);
+        Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->velX.whole = Q16(0.25);
         entity->velY.whole = Q16(4);
         entity->spriteLayer--;
@@ -382,7 +382,7 @@ void LegionWalkingCorpse_UpdateState(struct Entity *entity)
 }
 
 /**
- * @brief 57D38 | Object 0x25 hit: apply the damage of hit to the HP; at 0
+ * @brief Object 0x25 hit: apply the damage of hit to the HP; at 0
  * switch to substate 10 (dying) with animation sLegionWalkingCorpseAnimScript2.
  */
 void LegionWalkingCorpse_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
@@ -399,12 +399,12 @@ void LegionWalkingCorpse_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
         entity->timer = 0x28;
         entity->hitFlashTimer = 0;
         entity->subState = WALKING_CORPSE_DYING;
-        Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript2, 2, 1);
+        Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript2, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     }
 }
 
 /**
- * @brief 57DB8 | Load the graphics of object 0x25; 0 when no slot is free.
+ * @brief Load the graphics of object 0x25; 0 when no slot is free.
  * The same code exists 28 times in the ROM with other data.
  */
 u8 LegionWalkingCorpse_LoadGraphics(struct Entity *entity)
@@ -420,7 +420,7 @@ u8 LegionWalkingCorpse_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 57E04 | Object 0x26 create: load the graphics (delete the object
+ * @brief Object 0x26 create: load the graphics (delete the object
  * when that fails), set up and spawn objects 0x28 (-0x15, +0x44) and 0x27
  * (+0x12, +0x2C) linked back through their owner.
  */
@@ -435,7 +435,7 @@ void PopUpTrapCreate(struct Entity *entity)
     }
     entity->hit.flags |= HIT_NO_DAMAGE;
     entity->hit.flags |= HIT_NO_ATTACK;
-    Anim_StartIndexed(entity, 3, 0, 1);
+    Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->spriteLayer = 0x12;
     entity->flipX = 0;
@@ -463,7 +463,7 @@ void PopUpTrapCreate(struct Entity *entity)
 }
 
 /**
- * @brief 57EE0 | Object 0x26 update.
+ * @brief Object 0x26 update.
  */
 void PopUpTrapUpdate(struct Entity *entity)
 {
@@ -475,7 +475,7 @@ void PopUpTrapUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 57F00 | Load the graphics of object 0x26; 0 when no slot is free.
+ * @brief Load the graphics of object 0x26; 0 when no slot is free.
  */
 u8 PopUpTrap_LoadGraphics(struct Entity *entity)
 {
@@ -490,7 +490,7 @@ u8 PopUpTrap_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 57F4C | Object 0x26, state 0: while Target_IsInRect sees the area
+ * @brief Object 0x26, state 0: while Target_IsInRect sees the area
  * (x-0x46, y-0x64, 0x8C x 0xC8) count up clock27 / clock28; hidden
  * is set either way.
  */
@@ -511,7 +511,7 @@ void PopUpTrap_UpdateState(struct Entity *entity)
 }
 
 /**
- * @brief 57FA8 | Object 0x28 create: load the graphics, register the hit box
+ * @brief Object 0x28 create: load the graphics, register the hit box
  * (PopUpTrapSmall_OnPlayerContact on contact), damage from the player's stats,
  * allocate an affine slot (delete the object when anything fails).
  */
@@ -529,7 +529,7 @@ void PopUpTrapSmallCreate(struct Entity *entity)
     Hit_Enable(entity, 8, PopUpTrapSmall_OnPlayerContact, 0);
     entity->hit.flags |= HIT_NO_DAMAGE;
     entity->hit.flags |= HIT_NO_ATTACK;
-    Anim_StartIndexed(entity, 4, 0, 1);
+    Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     // Same contact damage formula as in Player_ApplyContactDamage.
     attack = (gEwramData->playerState.equipmentDefenseBonus >> 1) + (gEwramData->playerState.equipmentDefenseBonus >> 2)
@@ -560,7 +560,7 @@ enum {
 };
 
 /**
- * @brief 58094 | Object 0x28, state 0: once the parent (owner) counted
+ * @brief Object 0x28, state 0: once the parent (owner) counted
  * 0x78 frames in clock28, appear and grow (affine scale in velX) from
  * 0xC000 to 0x10000, stay with an active hit box for 30 frames, shrink back
  * and hide again.
@@ -617,7 +617,7 @@ void PopUpTrapSmall_UpdateState(struct Entity *entity)
 }
 
 /**
- * @brief 581B4 | Object 0x28 update.
+ * @brief Object 0x28 update.
  */
 void PopUpTrapSmallUpdate(struct Entity *entity)
 {
@@ -630,7 +630,7 @@ void PopUpTrapSmallUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 581DC | Same as PopUpTrap_LoadGraphics.
+ * @brief Same as PopUpTrap_LoadGraphics.
  */
 u8 PopUpTrapSmall_LoadGraphics(struct Entity *entity)
 {
@@ -645,7 +645,7 @@ u8 PopUpTrapSmall_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 58228 | Contact callback: Player_ApplyContactDamage with (attack, 0,
+ * @brief Contact callback: Player_ApplyContactDamage with (attack, 0,
  * 0, 1) at the object position.
  */
 void PopUpTrapSmall_OnPlayerContact(struct Entity *entity)
@@ -662,7 +662,7 @@ void PopUpTrapSmall_OnPlayerContact(struct Entity *entity)
 }
 
 /**
- * @brief 58258 | Object 0x27 create: same as PopUpTrapSmallCreate with
+ * @brief Object 0x27 create: same as PopUpTrapSmallCreate with
  * animation 2.
  */
 void PopUpTrapLargeCreate(struct Entity *entity)
@@ -679,7 +679,7 @@ void PopUpTrapLargeCreate(struct Entity *entity)
     Hit_Enable(entity, 8, PopUpTrapLarge_OnPlayerContact, 0);
     entity->hit.flags |= HIT_NO_DAMAGE;
     entity->hit.flags |= HIT_NO_ATTACK;
-    Anim_StartIndexed(entity, 2, 0, 1);
+    Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     // Same contact damage formula as in Player_ApplyContactDamage.
     attack = (gEwramData->playerState.equipmentDefenseBonus >> 1) + (gEwramData->playerState.equipmentDefenseBonus >> 2)
@@ -702,7 +702,7 @@ void PopUpTrapLargeCreate(struct Entity *entity)
 }
 
 /**
- * @brief 58344 | Object 0x27, state 0: same as PopUpTrapSmall_UpdateState with
+ * @brief Object 0x27, state 0: same as PopUpTrapSmall_UpdateState with
  * the parent counter clock27 and a bigger hit box.
  */
 void PopUpTrapLarge_UpdateState(struct Entity *entity)
@@ -757,7 +757,7 @@ void PopUpTrapLarge_UpdateState(struct Entity *entity)
 }
 
 /**
- * @brief 58464 | Object 0x27 update.
+ * @brief Object 0x27 update.
  */
 void PopUpTrapLargeUpdate(struct Entity *entity)
 {
@@ -770,7 +770,7 @@ void PopUpTrapLargeUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 5848C | Same as PopUpTrap_LoadGraphics.
+ * @brief Same as PopUpTrap_LoadGraphics.
  */
 u8 PopUpTrapLarge_LoadGraphics(struct Entity *entity)
 {
@@ -785,7 +785,7 @@ u8 PopUpTrapLarge_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 584D8 | Same as PopUpTrapSmall_OnPlayerContact.
+ * @brief Same as PopUpTrapSmall_OnPlayerContact.
  */
 void PopUpTrapLarge_OnPlayerContact(struct Entity *entity)
 {
@@ -801,7 +801,7 @@ void PopUpTrapLarge_OnPlayerContact(struct Entity *entity)
 }
 
 /**
- * @brief 58508 | Object 0x2B create: load the graphics (delete the object
+ * @brief Object 0x2B create: load the graphics (delete the object
  * when that fails), animation 1, layer 0x12.
  */
 void GardenAnimatedPropCreate(struct Entity *entity)
@@ -811,14 +811,14 @@ void GardenAnimatedPropCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 1, 0, 1);
+    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->spriteLayer = 0x12;
     entity->state = 0;
 }
 
 /**
- * @brief 58544 | Object 0x2B update: animate.
+ * @brief Object 0x2B update: animate.
  */
 void GardenAnimatedPropUpdate(struct Entity *entity)
 {
@@ -828,7 +828,7 @@ void GardenAnimatedPropUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 58554 | Load the graphics of object 0x2B (with palette data
+ * @brief Load the graphics of object 0x2B (with palette data
  * sGardenAnimatedPropPaletteAnim); 0 when no slot is free.
  */
 u8 GardenAnimatedProp_LoadGraphics(struct Entity *entity)
@@ -845,7 +845,7 @@ u8 GardenAnimatedProp_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 585B0 | Object 0x2C create: spawn four DriftingCloudsLayer_Update
+ * @brief Object 0x2C create: spawn four DriftingCloudsLayer_Update
  * layers at a random x, y 0x1E/0x3E/0x56/0x66, moving right with speeds
  * 0x4000..0x1000.
  */
@@ -891,7 +891,7 @@ void DriftingCloudsCreate(struct Entity *entity)
 }
 
 /**
- * @brief 58664 | Object 0x2C update: nothing.
+ * @brief Object 0x2C update: nothing.
  */
 void DriftingCloudsUpdate(struct Entity *entity)
 {
@@ -899,7 +899,7 @@ void DriftingCloudsUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 5866C | Object 0x2C layer: move right and wrap to x -0x3C after
+ * @brief Object 0x2C layer: move right and wrap to x -0x3C after
  * leaving the screen.
  */
 void DriftingCloudsLayer_Update(struct Entity *entity)
@@ -913,7 +913,7 @@ void DriftingCloudsLayer_Update(struct Entity *entity)
 }
 
 /**
- * @brief 5869C | Set up an object 0x2C layer: load the graphics (delete it
+ * @brief Set up an object 0x2C layer: load the graphics (delete it
  * when that fails), layer 0x1D.
  */
 void DriftingClouds_SetupLayer(struct Entity *entity)
@@ -931,7 +931,7 @@ void DriftingClouds_SetupLayer(struct Entity *entity)
 }
 
 /**
- * @brief 586E0 | Load the graphics of object 0x2C; 0 when no slot is free.
+ * @brief Load the graphics of object 0x2C; 0 when no slot is free.
  */
 u8 DriftingClouds_LoadGraphics(struct Entity *entity)
 {
@@ -948,7 +948,7 @@ u8 DriftingClouds_LoadGraphics(struct Entity *entity)
 #define PLAYER_ENTITY (gEwramData->playerState.player)
 
 /**
- * @brief 5872C | Object 0x2D, state 0: substate 10 = idle animations 0 -> 1
+ * @brief Object 0x2D, state 0: substate 10 = idle animations 0 -> 1
  * -> 2 / 3, 4 -> 0 (each on animation end, animDone); go to substate 12
  * when the player is within 0x50 x 0x60 px, where animations 3, 4 -> 0,
  * 2 -> 4, 1 -> 3, and back to 10 when the player leaves. Hidden while
@@ -965,13 +965,13 @@ void ReactiveProp_UpdateState(struct Entity *entity)
     {
     case REACTIVE_PROP_IDLE:
         if (entity->animScriptIndex == 0 && entity->animDone)
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         if (entity->animScriptIndex == 1 && entity->animDone)
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         if (entity->animScriptIndex == 3 && entity->animDone)
-            Anim_StartIndexed(entity, 0, 0, 0);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         if (entity->animScriptIndex == 4 && entity->animDone)
-            Anim_StartIndexed(entity, 0, 0, 0);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         if ((dx < 0 ? -dx : dx) > 0x4FFFFF)
             break;
         if ((dy < 0 ? -dy : dy) > 0x5FFFFF)
@@ -980,13 +980,13 @@ void ReactiveProp_UpdateState(struct Entity *entity)
         break;
     case REACTIVE_PROP_REACT:
         if (entity->animScriptIndex == 3 && entity->animDone)
-            Anim_StartIndexed(entity, 0, 0, 0);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         if (entity->animScriptIndex == 4 && entity->animDone)
-            Anim_StartIndexed(entity, 0, 0, 0);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         if (entity->animScriptIndex == 2 && entity->animDone)
-            Anim_StartIndexed(entity, 4, 0, 0);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         if (entity->animScriptIndex == 1 && entity->animDone)
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         dist = dx;
         if (dist < 0)
             dist = -dist;
@@ -1017,7 +1017,7 @@ void ReactiveProp_UpdateState(struct Entity *entity)
 }
 
 /**
- * @brief 588EC | Object 0x2D create: load the graphics (delete the object
+ * @brief Object 0x2D create: load the graphics (delete the object
  * when that fails), animation 2, start in substate 10.
  */
 void ReactivePropCreate(struct Entity *entity)
@@ -1027,7 +1027,7 @@ void ReactivePropCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 2, 0, 0);
+    Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     entity->animTimer = 0;
     entity->animStep = 6;
     Anim_Update(entity);
@@ -1037,7 +1037,7 @@ void ReactivePropCreate(struct Entity *entity)
 }
 
 /**
- * @brief 58938 | Object 0x2D update.
+ * @brief Object 0x2D update.
  */
 void ReactivePropUpdate(struct Entity *entity)
 {
@@ -1049,7 +1049,7 @@ void ReactivePropUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 58958 | Load the graphics of object 0x2D; 0 when no slot is free.
+ * @brief Load the graphics of object 0x2D; 0 when no slot is free.
  */
 u8 ReactiveProp_LoadGraphics(struct Entity *entity)
 {
@@ -1064,7 +1064,7 @@ u8 ReactiveProp_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 589A4 | Spawn a ProximityBurstPiece_Update piece of object 0x2E at
+ * @brief Spawn a ProximityBurstPiece_Update piece of object 0x2E at
  * offset (offsetX, offsetY) with random frame and facing, plus a
  * ProximityBurst_SpawnRisingParticle effect 8 px below it.
  */
@@ -1081,7 +1081,7 @@ void ProximityBurst_SpawnPiece(struct Entity *entity, s32 offsetX, s32 offsetY)
     gfx = ObjGfx_Find(sProximityBurstGfx);
     child->basePalette = entity->basePalette;
     Sprite_Attach(child, sProximityBurstSpriteSheet, gfx, child->basePalette);
-    Anim_StartIndexed(child, 0, 0, 1);
+    Anim_StartIndexed(child, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(child);
     child->animTimer = RandomNumberGenerator() % 8;
     child->hit.flags |= HIT_NO_DAMAGE;
@@ -1093,7 +1093,7 @@ void ProximityBurst_SpawnPiece(struct Entity *entity, s32 offsetX, s32 offsetY)
 }
 
 /**
- * @brief 58A70 | Object 0x2E create: load the graphics (delete the object
+ * @brief Object 0x2E create: load the graphics (delete the object
  * when that fails), hidden until triggered.
  */
 void ProximityBurstCreate(struct Entity *entity)
@@ -1103,7 +1103,7 @@ void ProximityBurstCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->spriteLayer = 0x12;
     entity->state = 0;
@@ -1111,7 +1111,7 @@ void ProximityBurstCreate(struct Entity *entity)
 }
 
 /**
- * @brief 58AB8 | Object 0x2E update.
+ * @brief Object 0x2E update.
  */
 void ProximityBurstUpdate(struct Entity *entity)
 {
@@ -1122,7 +1122,7 @@ void ProximityBurstUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 58AD0 | Load the graphics of object 0x2E; 0 when no slot is free.
+ * @brief Load the graphics of object 0x2E; 0 when no slot is free.
  */
 u8 ProximityBurst_LoadGraphics(struct Entity *entity)
 {
@@ -1137,7 +1137,7 @@ u8 ProximityBurst_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 58B1C | Object 0x2E, state 0: when the area (x-0x20, y-0x20,
+ * @brief Object 0x2E, state 0: when the area (x-0x20, y-0x20,
  * 0x40 x 0x70) is entered, spawn three pieces (left, above, right) and
  * play sound 0x78.
  */
@@ -1155,7 +1155,7 @@ void ProximityBurst_UpdateState(struct Entity *entity)
 }
 
 /**
- * @brief 58B84 | Object 0x2E piece update: animate.
+ * @brief Object 0x2E piece update: animate.
  */
 void ProximityBurstPiece_Update(struct Entity *entity)
 {
@@ -1165,7 +1165,7 @@ void ProximityBurstPiece_Update(struct Entity *entity)
 }
 
 /**
- * @brief 58B94 | Spawn a rising Effect_UpdateParticle effect at (x, y)
+ * @brief Spawn a rising Effect_UpdateParticle effect at (x, y)
  * one layer below the entity.
  */
 void ProximityBurst_SpawnRisingParticle(struct Entity *entity, s32 x, s32 y)
@@ -1183,14 +1183,14 @@ void ProximityBurst_SpawnRisingParticle(struct Entity *entity, s32 x, s32 y)
     child->ext.particle.flags = PARTICLE_FLAG_DAMP_Y;
     gfx = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(child, sCommonObjectSpriteSheet, gfx, 7);
-    Anim_Start(child, (struct AnimScript *)sProximityBurstAnimScript, 0, 0);
+    Anim_Start(child, (struct AnimScript *)sProximityBurstAnimScript, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(child);
     child->scrollWithBg = 1;
     child->drawFunc = Sprite_DrawEntity;
 }
 
 /**
- * @brief 58C1C | Object 0x2F create: deleted when BOSS_DEFEATED_JULIUS is set
+ * @brief Object 0x2F create: deleted when BOSS_DEFEATED_JULIUS is set
  * or the graphics fail; random frame, start position by variant (spawnParam0).
  */
 void JuliusArenaPropCreate(struct Entity *entity)
@@ -1206,7 +1206,7 @@ void JuliusArenaPropCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 6, 0, 1);
+    Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->animTimer = RandomNumberGenerator() % 6;
     entity->spriteLayer = 0x1A;
@@ -1217,7 +1217,7 @@ void JuliusArenaPropCreate(struct Entity *entity)
 }
 
 /**
- * @brief 58CD8 | Object 0x2F update.
+ * @brief Object 0x2F update.
  */
 void JuliusArenaPropUpdate(struct Entity *entity)
 {
@@ -1229,7 +1229,7 @@ void JuliusArenaPropUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 58CF8 | Load the graphics of object 0x2F; 0 when no slot is free.
+ * @brief Load the graphics of object 0x2F; 0 when no slot is free.
  */
 u8 JuliusArenaProp_LoadGraphics(struct Entity *entity)
 {
@@ -1244,7 +1244,7 @@ u8 JuliusArenaProp_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 58D44 | Object 0x2F, state 0: appear once STATE_JULIUS_ARENA is set.
+ * @brief Object 0x2F, state 0: appear once STATE_JULIUS_ARENA is set.
  */
 void JuliusArenaProp_UpdateState(struct Entity *entity)
 {
@@ -1258,7 +1258,7 @@ void JuliusArenaProp_UpdateState(struct Entity *entity)
 }
 
 /**
- * @brief 58D7C | Spawn a falling leaf (FallingLeaf_Update) at a random x at the
+ * @brief Spawn a falling leaf (FallingLeaf_Update) at a random x at the
  * top of the screen: kind 0..2 (kind) picks animation, fall speed and
  * parallax; random spin acceleration (accelY) and facing.
  */
@@ -1278,7 +1278,7 @@ void LeafSpawner_SpawnFallingLeaf(struct Entity *entity)
     gfx = ObjGfx_Find(sGardenPropGfx);
     child->basePalette = entity->basePalette;
     Sprite_Attach(child, sGardenPropSpriteSheet, gfx, child->basePalette);
-    Anim_StartIndexed(child, child->ext.fallingLeaf.kind + 2, 0, 1);
+    Anim_StartIndexed(child, child->ext.fallingLeaf.kind + 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(child);
     affineIndex = ObjAffine_Alloc(1);
     if ((s16)affineIndex < 0)
@@ -1305,7 +1305,7 @@ void LeafSpawner_SpawnFallingLeaf(struct Entity *entity)
 }
 
 /**
- * @brief 58EDC | Falling leaf: fall, spin (affine angle in accelX), follow
+ * @brief Falling leaf: fall, spin (affine angle in accelX), follow
  * the BG 1 scroll with parallax 1/4, 1/8 or 3/8 by kind; deleted (with its
  * affine slot) when outside the screen.
  */
@@ -1338,7 +1338,7 @@ void FallingLeaf_Update(struct Entity *entity)
 }
 
 /**
- * @brief 58F88 | Object 0x30 create (leaf spawner): load the graphics
+ * @brief Object 0x30 create (leaf spawner): load the graphics
  * (delete the object when that fails), hidden, layer 0x19.
  */
 void LeafSpawnerCreate(struct Entity *entity)
@@ -1348,7 +1348,7 @@ void LeafSpawnerCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->spriteLayer = 0x19;
     entity->state = 0;
@@ -1356,7 +1356,7 @@ void LeafSpawnerCreate(struct Entity *entity)
 }
 
 /**
- * @brief 58FD0 | Object 0x30 update.
+ * @brief Object 0x30 update.
  */
 void LeafSpawnerUpdate(struct Entity *entity)
 {
@@ -1367,7 +1367,7 @@ void LeafSpawnerUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 58FE8 | Same as JuliusArenaProp_LoadGraphics.
+ * @brief Same as JuliusArenaProp_LoadGraphics.
  */
 u8 LeafSpawner_LoadGraphics(struct Entity *entity)
 {
@@ -1382,7 +1382,7 @@ u8 LeafSpawner_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 59034 | Object 0x30, state 0: once STATE_JULIUS_ARENA is set, spawn a
+ * @brief Object 0x30, state 0: once STATE_JULIUS_ARENA is set, spawn a
  * leaf every 0x20..0x9F frames.
  */
 void LeafSpawner_UpdateState(struct Entity *entity)
@@ -1405,7 +1405,7 @@ void LeafSpawner_UpdateState(struct Entity *entity)
 }
 
 /**
- * @brief 59090 | Object 0x31 create: deleted when BOSS_DEFEATED_JULIUS is set or
+ * @brief Object 0x31 create: deleted when BOSS_DEFEATED_JULIUS is set or
  * the graphics fail; position, animation and delay by variant (spawnParam0);
  * variants 0 and 2 get an affine slot.
  */
@@ -1427,7 +1427,7 @@ void JuliusArenaDebrisCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, anims[entity->spawnParam0], 0, 1);
+    Anim_StartIndexed(entity, anims[entity->spawnParam0], ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->animTimer = RandomNumberGenerator() % 6;
     entity->spriteLayer = 0x1A;
@@ -1451,7 +1451,7 @@ void JuliusArenaDebrisCreate(struct Entity *entity)
 }
 
 /**
- * @brief 591EC | Object 0x31, state 0: once STATE_JULIUS_ARENA is set, wait
+ * @brief Object 0x31, state 0: once STATE_JULIUS_ARENA is set, wait
  * delay frames, then fall (variants 1, 3) or - variants 0, 2 - jump up
  * sideways with a dust effect and fall spinning (affine angle in angle,
  * spin speed up to 0x60); deleted after leaving the screen.
@@ -1521,7 +1521,7 @@ void JuliusArenaDebris_UpdateState(struct Entity *entity)
 }
 
 /**
- * @brief 593A8 | Object 0x31 update.
+ * @brief Object 0x31 update.
  */
 void JuliusArenaDebrisUpdate(struct Entity *entity)
 {
@@ -1532,7 +1532,7 @@ void JuliusArenaDebrisUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 593C0 | Same as JuliusArenaProp_LoadGraphics.
+ * @brief Same as JuliusArenaProp_LoadGraphics.
  */
 u8 JuliusArenaDebris_LoadGraphics(struct Entity *entity)
 {
@@ -1547,7 +1547,7 @@ u8 JuliusArenaDebris_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 5940C | Spawn a Effect_UpdateParticle dust effect (animation 5) at
+ * @brief Spawn a Effect_UpdateParticle dust effect (animation 5) at
  * offset (offsetX, offsetY), one layer below the entity.
  */
 void JuliusArenaDebris_SpawnDust(struct Entity *entity, s32 offsetX, s32 offsetY)
@@ -1564,14 +1564,14 @@ void JuliusArenaDebris_SpawnDust(struct Entity *entity, s32 offsetX, s32 offsetY
     child->ext.particle.flags = 0;
     gfx = ObjGfx_Find(sGardenPropGfx);
     Sprite_Attach(child, sGardenPropSpriteSheet, gfx, entity->basePalette);
-    Anim_StartIndexed(child, 5, 0, 0);
+    Anim_StartIndexed(child, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(child);
     child->scrollWithBg = 0;
     child->drawFunc = Sprite_DrawEntity;
 }
 
 /**
- * @brief 59494 | Object 0x32 create: load the graphics (delete the object when
+ * @brief Object 0x32 create: load the graphics (delete the object when
  * that fails), hit box by spawnParam1, remember the world position (BG 1
  * relative) in ext.layerObject.x/Y and the shuttle fields (unused by 0x32).
  */
@@ -1624,7 +1624,7 @@ enum {
 };
 
 /**
- * @brief 59580 | Object 0x32, state 0: keep the world position
+ * @brief Object 0x32, state 0: keep the world position
  * (ext.layerObject.x / ext.layerObject.y) on screen; when it becomes
  * standingPlatform crumble in four timed steps (frames animFrame + 1, sounds
  * 0x152, 0x151, 0x150) and break into debris.
@@ -1686,7 +1686,7 @@ void CrumblingPlatform_UpdateState(struct Entity *entity)
 }
 
 /**
- * @brief 596E0 | Spawn debris piece `index` (frame `frame`) of object 0x32:
+ * @brief Spawn debris piece `index` (frame `frame`) of object 0x32:
  * x offset (index * 6 - 12) px, flying sideways by its index with random
  * upward speed and flips, gravity 0x1800.
  */
@@ -1716,7 +1716,7 @@ void CrumblingPlatform_SpawnDebris(struct Entity *entity, s32 frame, s32 index)
 }
 
 /**
- * @brief 597DC | Object 0x32 update: Player_QueueEntity(1) while the player is
+ * @brief Object 0x32 update: Player_QueueEntity(1) while the player is
  * within 0x20 px.
  */
 void CrumblingPlatformUpdate(struct Entity *entity)
@@ -1743,7 +1743,7 @@ void CrumblingPlatformUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 59840 | Debris piece: fall with gravity 0x40000 max, deleted when
+ * @brief Debris piece: fall with gravity 0x40000 max, deleted when
  * outside the screen.
  */
 void CrumblingPlatformDebris_Update(struct Entity *entity)
@@ -1754,7 +1754,7 @@ void CrumblingPlatformDebris_Update(struct Entity *entity)
 }
 
 /**
- * @brief 59864 | Load the graphics of object 0x32; 0 when no slot is free.
+ * @brief Load the graphics of object 0x32; 0 when no slot is free.
  */
 u8 CrumblingPlatform_LoadGraphics(struct Entity *entity)
 {
@@ -1769,7 +1769,7 @@ u8 CrumblingPlatform_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 598B0 | Object 0x33 create (spark source): load the graphics
+ * @brief Object 0x33 create (spark source): load the graphics
  * (delete the object when that fails), animation 1 for variant 1, else 0;
  * variant 0 is hidden.
  */
@@ -1786,7 +1786,7 @@ void SparkEmitterCreate(struct Entity *entity)
         script = 0;
     else
         script = 1;
-    Anim_StartIndexed(entity, script, 0, 1);
+    Anim_StartIndexed(entity, script, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->objMode = 1;
     entity->spriteLayer = 9;
@@ -1798,7 +1798,7 @@ void SparkEmitterCreate(struct Entity *entity)
 }
 
 /**
- * @brief 59928 | Spawn a spark (SparkEmitterFlyingSpark_Update) flying up-left
+ * @brief Spawn a spark (SparkEmitterFlyingSpark_Update) flying up-left
  * (variant 2: random left/right) with random frame and flips, gravity 0x2800,
  * 0x32 frames.
  */
@@ -1838,7 +1838,7 @@ void SparkEmitter_SpawnFlyingSpark(struct Entity *entity)
 }
 
 /**
- * @brief 59A8C | Spawn a spark (SparkEmitterFallingSpark_Update) within +-16 px
+ * @brief Spawn a spark (SparkEmitterFallingSpark_Update) within +-16 px
  * with random frame 6..10, flips and a small upward speed.
  */
 void SparkEmitter_SpawnFallingSpark(struct Entity *entity)
@@ -1868,7 +1868,7 @@ void SparkEmitter_SpawnFallingSpark(struct Entity *entity)
 }
 
 /**
- * @brief 59B9C | Object 0x33 update.
+ * @brief Object 0x33 update.
  */
 void SparkEmitterUpdate(struct Entity *entity)
 {
@@ -1880,7 +1880,7 @@ void SparkEmitterUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 59BBC | Spark (SparkEmitter_SpawnFallingSpark): fall, blink, end after
+ * @brief Spark (SparkEmitter_SpawnFallingSpark): fall, blink, end after
  * timer.
  */
 void SparkEmitterFallingSpark_Update(struct Entity *entity)
@@ -1892,7 +1892,7 @@ void SparkEmitterFallingSpark_Update(struct Entity *entity)
 }
 
 /**
- * @brief 59C04 | Load the graphics of object 0x33; 0 when no slot is free.
+ * @brief Load the graphics of object 0x33; 0 when no slot is free.
  */
 u8 SparkEmitter_LoadGraphics(struct Entity *entity)
 {
@@ -1907,7 +1907,7 @@ u8 SparkEmitter_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 59C50 | Object 0x33, state 0: every 0x10..0x1F frames spawn a spark
+ * @brief Object 0x33, state 0: every 0x10..0x1F frames spawn a spark
  * (and for variants != 0 a second kind).
  */
 void SparkEmitter_UpdateState(struct Entity *entity)
@@ -1923,7 +1923,7 @@ void SparkEmitter_UpdateState(struct Entity *entity)
 }
 
 /**
- * @brief 59C90 | Spark (SparkEmitter_SpawnFlyingSpark): slow down sideways,
+ * @brief Spark (SparkEmitter_SpawnFlyingSpark): slow down sideways,
  * fall, blink, end after timer.
  */
 void SparkEmitterFlyingSpark_Update(struct Entity *entity)
@@ -1936,7 +1936,7 @@ void SparkEmitterFlyingSpark_Update(struct Entity *entity)
 }
 
 /**
- * @brief 59CE0 | Object 0x34 create (swinging platform): load the graphics
+ * @brief Object 0x34 create (swinging platform): load the graphics
  * (delete the object when that fails), angle = ANGLE_90, swing
  * acceleration accel = spawnParam1, start direction by variant, world
  * position in x/y; spawn its three parts.
@@ -1982,7 +1982,7 @@ void PendulumPlatformCreate(struct Entity *entity)
 }
 
 /**
- * @brief 59D98 | Object 0x34, state 0: swing the angle
+ * @brief Object 0x34, state 0: swing the angle
  * ext.pendulumPlatform.angle by the speed (+-0x100, accelerated by
  * ext.pendulumPlatform.accel)->ext.pendulumPlatform.speed between 0x3FFF and
  * 0x4000 turning points; keep the world position on screen.
@@ -2030,7 +2030,7 @@ void PendulumPlatform_UpdateSwing(struct Entity *entity)
 }
 
 /**
- * @brief 59E4C | Spawn part `part` (0, 1: chain links, 2: the platform with a hit
+ * @brief Spawn part `part` (0, 1: chain links, 2: the platform with a hit
  * box) of object 0x34 at its position; the links get an affine slot rotated by
  * the parent's angle. ext.pendulumPlatformPart.pivot = parent,
  * ext.pendulumPlatformPart.index = index.
@@ -2092,7 +2092,7 @@ void PendulumPlatform_SpawnPart(struct Entity *entity, s32 part)
 }
 
 /**
- * @brief 59FB4 | Object 0x34 part: hang at distance (index * 30 + 16) px
+ * @brief Object 0x34 part: hang at distance (index * 30 + 16) px
  * from the parent along its swing angle (moving by the difference so that
  * riders follow); links rotate with the parent; the platform (index 2)
  * calls Player_QueueEntity(1) near the player and carries the player
@@ -2150,7 +2150,7 @@ void PendulumPlatformPart_Update(struct Entity *entity)
 }
 
 /**
- * @brief 5A108 | Object 0x34 update.
+ * @brief Object 0x34 update.
  */
 void PendulumPlatformUpdate(struct Entity *entity)
 {
@@ -2161,7 +2161,7 @@ void PendulumPlatformUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 5A120 | Load the graphics of object 0x34; 0 when no slot is free.
+ * @brief Load the graphics of object 0x34; 0 when no slot is free.
  */
 u8 PendulumPlatform_LoadGraphics(struct Entity *entity)
 {
@@ -2176,7 +2176,7 @@ u8 PendulumPlatform_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 5A16C | Object 0x34 part draw: draw (Sprite_Draw) at the
+ * @brief Object 0x34 part draw: draw (Sprite_Draw) at the
  * position saved in ext.layerObject.drawX / _Y, then restore posX / posY.
  */
 void PendulumPlatformPart_Draw(struct Entity *entity)

@@ -327,13 +327,13 @@ s32 EventSceneOpening_Update(struct Entity *entity)
             entity->flipX = 0;
             break;
         case OPENING_START_WALK:
-            Anim_StartIndexed(entity, 2, 2, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             entity->subState++;
             break;
         case OPENING_WALK:
             if (entity->animDone)
             {
-                Anim_StartIndexed(entity, 3, 2, 0);
+                Anim_StartIndexed(entity, 3, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
                 entity->subState++;
                 entity->velX.whole = -Q16(2);
                 entity->accelX.whole = 0x800;
@@ -352,7 +352,7 @@ s32 EventSceneOpening_Update(struct Entity *entity)
             }
             break;
         case OPENING_STAND:
-            Anim_StartIndexed(entity, 2, 2, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             break;
         case OPENING_LEAVE:
             entity->posX.whole += 0x40000;
@@ -454,7 +454,7 @@ void EventSceneJuliusModeEnding_Init(struct Entity *entity)
         entity->deleteRequested = 1;
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     ewram = gEwramData;
     bg = &ewram->bgInfo[1];
@@ -558,7 +558,7 @@ s32 EventSceneJuliusModeEnding_Update(struct Entity *entity)
     }
 
 /**
- * @brief 5C218 | Spawn the 12 debris pieces of
+ * @brief Spawn the 12 debris pieces of
  * sEventSceneJuliusKeepsPromiseDebrisDefinitions around (x, y): offset,
  * velocity (y up), frame and gravity 0x2000, updated by
  * EventSceneJuliusKeepsPromiseDebris_Update.
@@ -587,7 +587,7 @@ s32 EventSceneJuliusKeepsPromise_SpawnBlockDebris(s16 x, s16 y)
 }
 
 /**
- * @brief 5C284 | Update of a falling block: move with acceleration until it
+ * @brief Update of a falling block: move with acceleration until it
  * hits the terrain (Collision_GetGroundOffset at its map position), then burst
  * into debris (EventSceneJuliusKeepsPromise_SpawnBlockDebris, song 0xAA) and
  * switch to frame 8.
@@ -632,7 +632,7 @@ s32 EventSceneJuliusKeepsPromiseFallingBlock_Update(struct Entity *entity)
 }
 
 /**
- * @brief 5C328 | Step the four-step palette animation
+ * @brief Step the four-step palette animation
  * sEventSceneJuliusKeepsPromisePaletteSteps of entity (ext.event31.paletteTick
  * / _STEP): returns 0 after the last step, else 1.
  */
@@ -656,7 +656,7 @@ s32 EventSceneJuliusKeepsPromise_StepPaletteAnim(struct Entity *entity)
 }
 
 /**
- * @brief 5C39C | Update of the block holder: BLOCK_HOLDER_STATE_RELEASE waits for animDone, state
+ * @brief Update of the block holder: BLOCK_HOLDER_STATE_RELEASE waits for animDone, state
  * 2 drops the block (EventSceneJuliusKeepsPromiseFallingBlock_Update) and waits
  * 0x20 frames, BLOCK_HOLDER_STATE_FADE_PALETTE runs the palette animation
  * (EventSceneJuliusKeepsPromise_StepPaletteAnim), then BLOCK_HOLDER_STATE_DONE. States 0 and
@@ -719,7 +719,7 @@ s32 EventSceneJuliusKeepsPromiseBlockHolder_Update(struct Entity *entity)
 }
 
 /**
- * @brief 5C49C | Scene setup (needs Entity_SetupFromObjectTable(entity, 7)):
+ * @brief Scene setup (needs Entity_SetupFromObjectTable(entity, 7)):
  * place the object at room (0xFF, 0xBF) facing left, create helper 0xB at
  * (0x78, 0xB0) with update EventSceneJuliusKeepsPromiseBlockHolder_Update, move
  * the player to (0xA0, 0xBF), set STATE_EVENT_RUNNING and STATE_ENDING_SEQUENCE, fade palettes,
@@ -738,7 +738,7 @@ void EventSceneJuliusKeepsPromise_Init(struct Entity *entity)
         entity->deleteRequested = 1;
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     bg1 = &gEwramData->bgInfo[1];
     entity->posX.split.pixel = 0xFF - bg1->xPos.split.pixel;
@@ -754,7 +754,7 @@ void EventSceneJuliusKeepsPromise_Init(struct Entity *entity)
     bg2 = &gEwramData->bgInfo[1];
     child->posX.split.pixel = 0x78 - bg2->xPos.split.pixel;
     entity->ext.event31.blockHolder->posY.split.pixel = 0xB0 - bg2->yPos.split.pixel;
-    Anim_StartIndexed(entity->ext.event31.blockHolder, 0, 0, 1);
+    Anim_StartIndexed(entity->ext.event31.blockHolder, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->ext.event31.blockHolder->updateFunc = (EntityFunc)EventSceneJuliusKeepsPromiseBlockHolder_Update;
     gEwramData->playerState.player->hidden = 1;
@@ -869,7 +869,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct Entity *entity)
             if (entity->stage == 0)
             {
                 if (entity->animScriptIndex != 1)
-                    Anim_StartIndexed(entity, 1, 1, 1);
+                    Anim_StartIndexed(entity, 1, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
                 entity->stage++;
             }
             x = (s16)entity->posX.split.pixel;
@@ -894,7 +894,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct Entity *entity)
             if (entity->stage == 0)
             {
                 if (entity->animScriptIndex != 2)
-                    Anim_StartIndexed(entity, 2, 1, 0);
+                    Anim_StartIndexed(entity, 2, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
                 entity->stage++;
             }
             if ((s16)entity->posX.split.pixel + ((struct SignedCamera *)&gEwramData->bgInfo[1])->x > 176)
@@ -905,7 +905,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct Entity *entity)
             if (entity->animDone)
             {
                 if (entity->animScriptIndex != 0)
-                    Anim_StartIndexed(entity, 0, 1, 1);
+                    Anim_StartIndexed(entity, 0, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
                 entity->subState += 2;
                 entity->stage = 0;
             }
@@ -914,7 +914,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct Entity *entity)
             if (entity->stage == 0)
             {
                 if (entity->animScriptIndex != 5)
-                    Anim_StartIndexed(entity, 5, 1, 0);
+                    Anim_StartIndexed(entity, 5, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_NONE);
                 entity->stage++;
             }
             if ((s16)entity->posX.split.pixel + ((struct SignedCamera *)&gEwramData->bgInfo[1])->x > 176)
@@ -929,7 +929,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct Entity *entity)
             if (entity->animDone)
             {
                 if (entity->animScriptIndex != 0)
-                    Anim_StartIndexed(entity, 0, 1, 1);
+                    Anim_StartIndexed(entity, 0, ANIM_MODE_GFX_FRAME_0, ANIM_FLAG_LOOP);
                 entity->subState++;
                 entity->stage = 0;
             }
@@ -1010,7 +1010,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct Entity *entity)
 }
 
 /**
- * @brief 5CB08 | Update of a debris piece: fall with gravity accelY until
+ * @brief Update of a debris piece: fall with gravity accelY until
  * it touches the terrain, then set deleteRequested.
  */
 s32 EventSceneJuliusKeepsPromiseDebris_Update(struct Entity *entity)

@@ -54,7 +54,7 @@ enum {
 };
 
 /**
- * @brief C7B9C | Killer Doll create: load the graphics (delete the enemy when
+ * @brief Killer Doll create: load the graphics (delete the enemy when
  * that fails), layer 9, hit boxes and KillerDoll_ResetActive; KILLER_DOLL_STATE_PREVIEW instead
  * when bestiaryPreview is set.
  */
@@ -105,7 +105,7 @@ s32 KillerDoll_LoadGraphics(struct Entity *entity)
     entity->basePalette = paletteIndex;
     if (!Sprite_Attach(entity, sprite, gfx, entity->basePalette))
         return 0;
-    if (!Anim_StartIndexed(entity, 0, 0, 1))
+    if (!Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP))
         return 0;
     Anim_Update(entity);
     entity->drawFunc = Sprite_DrawEntity;
@@ -137,7 +137,7 @@ void KillerDoll_ResetActive(struct Entity *entity)
     do \
     { \
         if ((e)->animScriptIndex != (n)) \
-            Anim_StartIndexed((e), (n), 0, (loop)); \
+            Anim_StartIndexed((e), (n), ANIM_MODE_SCRIPT, (loop)); \
     } while (0)
 
 /* Steps of KillerDoll_UpdateActive. */
@@ -410,7 +410,7 @@ void KillerDollPartEffect_Update(struct Entity *entity)
         s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->scrollWithBg = 1;
         entity->drawFunc = Sprite_DrawEntity;
         entity->state++;
@@ -713,7 +713,7 @@ void KillerDoll_UpdateBestiaryPreview(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
     }
     Anim_Update(entity);

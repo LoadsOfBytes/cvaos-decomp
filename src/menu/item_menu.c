@@ -323,7 +323,7 @@ s32 ItemMenu_UseItem(struct PlayerStatus *stats, struct Entity *menu)
 }
 
 /**
- * @brief 4B494 | Draw the item list page (32 items, 8 rows): name and count
+ * @brief Draw the item list page (32 items, 8 rows): name and count
  * of each owned item from the page top, blank rows, store the number of
  * entries and the item under the cursor. Declaration order i, idx, row
  * gives the original stack slot order of the loop temporaries.
@@ -405,7 +405,7 @@ void ItemMenu_DrawList(struct PlayerStatus *stats, struct Entity *page)
 }
 
 /**
- * @brief 4B648 | Count the owned item kinds (itemInventory, 32 entries)
+ * @brief Count the owned item kinds (itemInventory, 32 entries)
  * into count of the item menu entity and store the item under the cursor
  * row cursor in item, at most eight rows from the list top (top)
  * (same scheme as SoulMenu_CountList; plain while loops keep the entry tests).
@@ -445,7 +445,7 @@ void ItemMenu_CountList(struct PlayerStatus *menu, struct Entity *entity)
 }
 
 /**
- * @brief 4B6C4 | Set up the item menu screen for entity: reset the cursor
+ * @brief Set up the item menu screen for entity: reset the cursor
  * state, draw the frames and the two columns of four 10-tile rows, list
  * the items (ItemMenu_DrawList), show the icon and name of the item under the
  * cursor (or the empty indicator) and the cursor itself.
@@ -521,7 +521,7 @@ static inline void ShowItemInfo(struct Entity *page)
 }
 
 /**
- * @brief 4B808 | Item page update: A uses the selected item (one fewer in
+ * @brief Item page update: A uses the selected item (one fewer in
  * itemInventory, cursor moves up when the last entry ran out), cursor
  * movement updates the item info, B leaves.
  *

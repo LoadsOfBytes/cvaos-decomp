@@ -220,7 +220,7 @@ static inline void flashAt(s16 x, s16 y)
             effect->posX.split.pixel = x;
             effect->posY.split.pixel = y;
             effect->spriteLayer = 0;
-            Anim_StartIndexed(effect, 1, 0, 0);
+            Anim_StartIndexed(effect, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             Anim_Update(effect);
         }
     }
@@ -495,7 +495,7 @@ static inline void flashAt2(s16 x, s16 y)
             effect->posX.split.pixel = x;
             effect->posY.split.pixel = y;
             effect->spriteLayer = 0;
-            Anim_StartIndexed(effect, 0, 0, 0);
+            Anim_StartIndexed(effect, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             Anim_Update(effect);
         }
     }
@@ -542,7 +542,7 @@ static inline void flashAt3(s16 x, s16 y, s32 animation)
             effect->posX.split.pixel = x;
             effect->posY.split.pixel = y;
             effect->spriteLayer = 0;
-            Anim_StartIndexed(effect, animation, 0, 0);
+            Anim_StartIndexed(effect, animation, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             Anim_Update(effect);
         }
     }
@@ -591,7 +591,7 @@ static inline void flashAt4(s16 x, s16 y, s32 animation)
             effect->posX.split.pixel = x;
             effect->posY.split.pixel = y;
             effect->spriteLayer = 0;
-            Anim_StartIndexed(effect, animation, 0, 0);
+            Anim_StartIndexed(effect, animation, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             Anim_Update(effect);
         }
     }
@@ -774,7 +774,7 @@ void EventSceneEndingEmitterE_Update(struct Entity *entity)
                 effect->posX.split.pixel = x;
                 effect->posY.split.pixel = y;
                 effect->spriteLayer = 0;
-                Anim_StartIndexed(effect, animation, 0, 0);
+                Anim_StartIndexed(effect, animation, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 Anim_Update(effect);
             }
         }

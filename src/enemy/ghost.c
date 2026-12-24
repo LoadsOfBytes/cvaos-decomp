@@ -172,7 +172,7 @@ void EnemyGhostCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 0);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -219,7 +219,7 @@ void Ghost_UpdateFloat(struct Entity *entity)
         if (entity->animDone)
         {
             entity->subState = GHOST_FLOAT_DRIFT;
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->hit.flags &= ~HIT_NO_ATTACK;
             entity->hit.flags &= ~HIT_NO_DAMAGE;
             entity->ext.ghost.aimOffsetY = -(RandomNumberGenerator() & 0xFFFFF);
@@ -321,7 +321,7 @@ void Ghost_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 }
 
 /**
- * @brief 8A1AC | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 Ghost_LoadGraphics(struct Entity *entity)
 {
@@ -344,6 +344,6 @@ void Ghost_UpdatePreview(struct Entity *entity)
     if (entity->subState == GHOST_PREVIEW_APPEAR && entity->animDone)
     {
         entity->subState = GHOST_PREVIEW_LOOP;
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     }
 }

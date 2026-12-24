@@ -224,7 +224,7 @@ void DebugHitTestCursor_Update(struct Entity *entity)
         gfx = ObjGfx_LoadResource(sDebugJitterSpriteGfx, 0);
         ObjPalette_LoadRange(sDebugJitterSpritePalette, 0, 1, 1);
         Sprite_Attach(entity, sDebugJitterSpriteSheet, gfx, 1);
-        Anim_SelectScript(entity, 0, 1);
+        Anim_SelectScript(entity, 0, ANIM_FLAG_LOOP);
         entity->posX.split.pixel = 0x64;
         entity->posY.split.pixel = 0x90;
         entity->scrollWithBg = 1;
@@ -418,9 +418,9 @@ void DebugLinkTestWalker_Update(struct Entity *entity)
     solid = 0;
     if (DebugWalker_TestBit1(tile) || DebugWalker_TestSlopeBits(tile))
     {
-        if (tile & 8)
+        if (tile & COLLISION_TILE_PLATFORM)
         {
-            if (tile & 1)
+            if (tile & COLLISION_TILE_FLOOR)
             {
                 blockKind = 2;
             }
@@ -440,9 +440,9 @@ void DebugLinkTestWalker_Update(struct Entity *entity)
         }
     }
 
-    if (tile & 0xC0)
+    if (tile & COLLISION_TILE_SLOPE_MASK)
     {
-        if (tile & 2)
+        if (tile & COLLISION_TILE_SOLID)
         {
             sloped = 1;
         }
@@ -458,7 +458,7 @@ void DebugLinkTestWalker_Update(struct Entity *entity)
 
     if (sloped != 0)
     {
-        if (tile & 4)
+        if (tile & COLLISION_TILE_SLOPE_FLIP)
         {
             slopeDir = 3;
         }
@@ -482,7 +482,7 @@ void DebugLinkTestWalker_Update(struct Entity *entity)
         gfx = ObjGfx_LoadResource(sDebugLinkTestWalkerGfx, 0x10000);
         ObjPalette_LoadRange(sDebugLinkTestWalkerPalette, 0, 1, 1);
         Sprite_Attach(entity, sDebugLinkTestWalkerSpriteSheet, gfx, 1);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
 
         entity->posX.split.pixel = 0x64;
         entity->posY.split.pixel = 0x90;
@@ -496,6 +496,7 @@ void DebugLinkTestWalker_Update(struct Entity *entity)
 
     case OBJ_STATE_ACTIVE:
         e = gEwramData;
+        // Dead store: the compiler removes it, but it changes the code around it.
         if (e)
             slopeType = 0;
         entity->accelX.whole = 0;
@@ -753,9 +754,9 @@ void DebugTestWalkerUnused_Update(struct Entity *entity)
     solid = 0;
     if (DebugWalker_TestBit1(tile) || DebugWalker_TestSlopeBits(tile))
     {
-        if (tile & 8)
+        if (tile & COLLISION_TILE_PLATFORM)
         {
-            if (tile & 1)
+            if (tile & COLLISION_TILE_FLOOR)
             {
                 blockKind = 2;
             }
@@ -775,9 +776,9 @@ void DebugTestWalkerUnused_Update(struct Entity *entity)
         }
     }
 
-    if (tile & 0xC0)
+    if (tile & COLLISION_TILE_SLOPE_MASK)
     {
-        if (tile & 2)
+        if (tile & COLLISION_TILE_SOLID)
         {
             sloped = 1;
         }
@@ -793,7 +794,7 @@ void DebugTestWalkerUnused_Update(struct Entity *entity)
 
     if (sloped != 0)
     {
-        if (tile & 4)
+        if (tile & COLLISION_TILE_SLOPE_FLIP)
         {
             slopeDir = 3;
         }
@@ -817,7 +818,7 @@ void DebugTestWalkerUnused_Update(struct Entity *entity)
         gfx = ObjGfx_LoadResource(sDebugLinkTestWalkerGfx, 0x10000);
         ObjPalette_LoadRange(sDebugLinkTestWalkerPalette, 0, 1, 1);
         Sprite_Attach(entity, sDebugLinkTestWalkerSpriteSheet, gfx, 1);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
 
         entity->posX.split.pixel = 0x64;
         entity->posY.split.pixel = 0x80;

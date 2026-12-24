@@ -249,7 +249,7 @@ enum {
 };
 
 /**
- * @brief 2454 | Handle debug game mode
+ * @brief Handle debug game mode
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */
@@ -331,7 +331,7 @@ enum {
 };
 
 /**
- * @brief 2588 | Handle exit debug game mode
+ * @brief Handle exit debug game mode
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */
@@ -472,7 +472,7 @@ const u16 sKonamiCodeInputs[] = {
 };
 
 /**
- * @brief 2944 | Check and update konami code logic
+ * @brief Check and update konami code logic
  * 
  */
 void KonamiCodeCheck(void)
@@ -503,7 +503,7 @@ enum {
 };
 
 /**
- * @brief 2990 | Handle Konami logo game mode
+ * @brief Handle Konami logo game mode
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */
@@ -601,7 +601,7 @@ enum {
 };
 
 /**
- * @brief 2B54 | Handle Licensed by Nintendo game mode
+ * @brief Handle Licensed by Nintendo game mode
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */
@@ -679,7 +679,7 @@ enum {
 };
 
 /**
- * @brief 2C88 | Handle reset game mode
+ * @brief Handle reset game mode
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */
@@ -823,7 +823,7 @@ s32 GameModeResetUpdate(void)
 }
 
 /**
- * @brief 2F44 | Fill the back H-blank buffer with BG1 horizontal offsets
+ * @brief Fill the back H-blank buffer with BG1 horizontal offsets
  * for the top 3/4 of the screen: a sine wave of the given amplitude that
  * advances with the frame counter, odd lines mirrored (logo ripple; 0 = flat).
  *
@@ -935,7 +935,7 @@ struct TitlePaletteBlendStep sTitlePaletteBlendSteps[12] = {
 };
 
 /**
- * @brief 2FF8 | Title palette cycle: after the current step's duration load
+ * @brief Title palette cycle: after the current step's duration load
  * its palette and start the blend towards the next entry of
  * sTitlePaletteBlendSteps (wrapping), timer and step kept in the logo entity.
  */
@@ -964,7 +964,7 @@ void TitleScreen_StepPaletteCycle(void)
 }
 
 /**
- * @brief 3080 | Leave the title screen: stop the H-blank effect and palette
+ * @brief Leave the title screen: stop the H-blank effect and palette
  * blend, free the logo graphics, delete all entities, reset the sprite,
  * palette, text and hit-box systems, clear two BG maps and set all BGCNTs.
  */
@@ -1429,7 +1429,7 @@ void TitleScreenParticle_Init(struct Entity *entity)
         return;
     }
 
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->animStep = RandomNumberGenerator() & 3;
     entity->animTimer = RandomNumberGenerator() & 3;
@@ -1544,7 +1544,7 @@ void TitleScreenSpiralSprite_Init(struct Entity *entity)
     entity->doubleSize = 1;
     entity->affineIndex = affineIndex;
     entity->affine = 1;
-    Anim_StartIndexed(entity, 4, 0, 1);
+    Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->hidden = 1;
     entity->scrollWithBg = 1;
@@ -1646,7 +1646,7 @@ void TitleScreen_SpawnFlash(s32 skipBlend, s32 scale, u16 spin)
     child->doubleSize = 1;
     child->affineIndex = affineIndex;
     child->affine = 1;
-    Anim_StartIndexed(child, 4, 0, 0);
+    Anim_StartIndexed(child, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(child);
     child->scrollWithBg = 1;
     child->spriteLayer = 6;
@@ -2401,7 +2401,7 @@ enum {
 };
 
 /**
- * @brief 4A48 | Handle main menu game mode
+ * @brief Handle main menu game mode
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */

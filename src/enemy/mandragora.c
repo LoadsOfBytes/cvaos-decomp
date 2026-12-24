@@ -79,7 +79,7 @@ void EnemyMandragoraCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -133,7 +133,7 @@ s32 Mandragora_CreateLinkedPart(struct Entity *entity)
         sprite = sMandragoraSpriteSheet;
         graphics = Sprite_GetTileSlot(entity);
         Sprite_Attach(part, sprite, graphics, part->basePalette);
-        Anim_StartIndexed(part, 3, 0, 1);
+        Anim_StartIndexed(part, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(part);
         Entity_EnableBoxes(part, Enemy_OnContact, MandragoraPart_OnHit);
         if (Mandragora_CreateTerminalPart(part))
@@ -170,7 +170,7 @@ void MandragoraPart_Update(struct Entity *entity)
             owner->ext.mandragora.flags |= MANDRAGORA_FLAG_APPEARED;
             entity->hp = owner->hp;
             if (entity->animScriptIndex != 3)
-                Anim_StartIndexed(entity, 3, 0, 1);
+                Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state++;
             entity->stage = 0;
             entity->subState = 0;
@@ -268,7 +268,7 @@ s32 Mandragora_CreateTerminalPart(struct Entity *entity)
     sprite = sMandragoraSpriteSheet;
     graphics = Sprite_GetTileSlot(entity);
     Sprite_Attach(part, sprite, graphics, part->basePalette);
-    Anim_StartIndexed(part, 4, 0, 1);
+    Anim_StartIndexed(part, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(part);
     Hit_Enable(part, 8, Enemy_OnContact, 0);
     HitBox_SetAttackRaw(part, sMandragoraAttackBox[0]);
@@ -317,7 +317,7 @@ void MandragoraTerminalPart_Update(struct Entity *entity)
         {
             entity->hidden = 0;
             if (entity->animScriptIndex != 4)
-                Anim_StartIndexed(entity, 4, 0, 0);
+                Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState++;
             entity->stage = state;
         }
@@ -355,7 +355,7 @@ void MandragoraTerminalPart_Update(struct Entity *entity)
         if (state == 0)
         {
             if (entity->animScriptIndex != 5)
-                Anim_StartIndexed(entity, 5, 0, 1);
+                Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             HitBox_SetAttackRaw(entity, sMandragoraTerminalPartAttackBox[0]);
             entity->subState++;
             entity->stage = state;
@@ -409,7 +409,7 @@ void Mandragora_UpdateWait(struct Entity *entity)
     {
     case MANDRAGORA_WAIT_START:
         if (entity->animScriptIndex != 0)
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState = MANDRAGORA_WAIT_WAIT_FOR_TARGET;
         entity->stage = state;
     case MANDRAGORA_WAIT_WAIT_FOR_TARGET:
@@ -450,7 +450,7 @@ void Mandragora_UpdateScream(struct Entity *entity)
         case STEP_START:
             entity->timer = 80;
             if (entity->animScriptIndex != 1)
-                Anim_StartIndexed(entity, 1, 0, 0);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->stage++;
         case STEP_RUN:
             if (entity->timer == 1)
@@ -473,7 +473,7 @@ void Mandragora_UpdateScream(struct Entity *entity)
         {
         case MANDRAGORA_SCREAM_START:
             if (entity->animScriptIndex != 2)
-                Anim_StartIndexed(entity, 2, 0, 0);
+                Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             part->state++;
             part->stage = state;
             part->subState = state;
@@ -613,7 +613,7 @@ void MandragoraDeathPart_Update(struct Entity *entity)
 }
 
 /**
- * @brief CF99C | Mandragora update: MANDRAGORA_STATE_PREVIEW ->
+ * @brief Mandragora update: MANDRAGORA_STATE_PREVIEW ->
  * Mandragora_UpdateBestiaryPreview, MANDRAGORA_STATE_DEATH -> Mandragora_UpdateDeath;
  * otherwise (unless Enemy_PreUpdate intervenes while animation is not 2) run
  * state MANDRAGORA_STATE_WAIT / 2 and animate.
@@ -666,7 +666,7 @@ void Mandragora_UpdateBestiaryPreview(struct Entity *entity)
     if (entity->subState == 0)
     {
         if (entity->animScriptIndex != 0)
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
     }
     Anim_Update(entity);

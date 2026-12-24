@@ -102,7 +102,7 @@ void ChronomageCastEffect_Update(struct Entity *entity)
         entity->affineIndex = affine;
         entity->affine = 1;
         entity->spriteLayer = 0x12;
-        Anim_StartIndexed(entity, 6, 0, 0);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->state = CHRONOMAGE_CAST_EFFECT_STATE_GROW;
         /* fall through */
@@ -184,7 +184,7 @@ void Chronomage_UpdateCast(struct Entity *entity)
             entity->subState = CHRONOMAGE_CAST_START_STOP;
             break;
         }
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = CHRONOMAGE_CAST_RAISE;
         /* fall through */
     case CHRONOMAGE_CAST_RAISE:
@@ -192,7 +192,7 @@ void Chronomage_UpdateCast(struct Entity *entity)
             entity->subState = CHRONOMAGE_CAST_START_STOP;
         break;
     case CHRONOMAGE_CAST_START_STOP:
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = CHRONOMAGE_CAST_CHARGE;
         entity->timer = 0x18;
         break;
@@ -276,7 +276,7 @@ void Chronomage_UpdateEscape(struct Entity *entity)
     {
     case CHRONOMAGE_ESCAPE_START:
         entity->hit.flags &= ~HIT_NO_DAMAGE;
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = CHRONOMAGE_ESCAPE_TURN;
         /* fall through */
     case CHRONOMAGE_ESCAPE_TURN:
@@ -287,9 +287,9 @@ void Chronomage_UpdateEscape(struct Entity *entity)
         entity->flipX = 0;
         entity->accelY.whole = Q16(0.125);
         if (Target_GetX(entity) > entity->posX.whole)
-            Anim_StartIndexed(entity, 4, 0, 1);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         else
-            Anim_StartIndexed(entity, 5, 0, 1);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState = CHRONOMAGE_ESCAPE_RUN;
         /* fall through */
     case CHRONOMAGE_ESCAPE_RUN:
@@ -320,7 +320,7 @@ void Chronomage_UpdateBestiaryPreview(struct Entity *entity)
     switch (entity->subState)
     {
     case CHRONOMAGE_PREVIEW_START:
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState = CHRONOMAGE_PREVIEW_WAIT;
         entity->timer = 0x80;
         break;
@@ -329,14 +329,14 @@ void Chronomage_UpdateBestiaryPreview(struct Entity *entity)
             entity->timer--;
         else
         {
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = CHRONOMAGE_PREVIEW_RAISE;
         }
         break;
     case CHRONOMAGE_PREVIEW_RAISE:
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = CHRONOMAGE_PREVIEW_HOLD;
         }
         break;
@@ -353,7 +353,7 @@ void EnemyChronomageCreate(struct Entity *entity)
     }
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 0x13;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
         entity->state = CHRONOMAGE_STATE_BESTIARY_PREVIEW;
@@ -376,7 +376,7 @@ static inline s32 Chronomage_UpdateDeath(struct Entity *entity)
     switch (entity->subState)
     {
     case STEP_START:
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = STEP_RUN;
         entity->timer = 0x28;
         break;

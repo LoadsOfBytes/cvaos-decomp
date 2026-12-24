@@ -90,7 +90,7 @@ static inline s32 SaveSlot_ReadHeader(s32 saveSlot, s32 bufferIndex)
 }
 
 /**
- * @brief 12744 | To document
+ * @brief To document
  * 
  * @param saveSlot Save slot index into SRAM
  * @return s32 To document
@@ -521,7 +521,7 @@ void SaveData_UpdateSlotSummary(struct GameState *gameState)
 }
 
 /**
- * @brief 13620 | To document
+ * @brief To document
  * 
  * @param saveSlot Save slot index into SRAM
  * @return s32 To document
@@ -549,7 +549,7 @@ u32 SaveData_SaveSlotToSram(s32 saveSlot)
 }
 
 /**
- * @brief 13698 | Clear the save slot in SRAM
+ * @brief Clear the save slot in SRAM
  * 
  * @param saveSlot Save slot index into SRAM
  * @return s32 To document
@@ -713,7 +713,7 @@ s32 SaveData_IsSlotUsed(s32 saveSlot, s32 headerIndex)
 }
 
 /**
- * @brief 138E8 | Save the language to SRAM
+ * @brief Save the language to SRAM
  * 
  * @return u32 To document
  */
@@ -731,7 +731,7 @@ u32 SaveData_SaveLanguage(void)
 }
 
 /**
- * @brief 1391C | Load the language from SRAM
+ * @brief Load the language from SRAM
  * 
  * @return u32 To document
  */

@@ -94,13 +94,13 @@ void KickerSkeleton_UpdateKick(struct Entity *entity)
         entity->subState = KICKER_SKELETON_KICK_CROUCH;
         /* fall through */
     case KICKER_SKELETON_KICK_CROUCH:
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = KICKER_SKELETON_KICK_LEAP;
         break;
     case KICKER_SKELETON_KICK_LEAP:
         if (!(entity->animFlags & ANIM_FLAG_FINISHED))
             break;
-        Anim_StartIndexed(entity, 4, 0, 0);
+        Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->ext.kickerSkeleton.speed = 0x8000;
         entity->velY.whole = -Q16(3);
         entity->accelY.whole = 0x1000;
@@ -113,7 +113,7 @@ void KickerSkeleton_UpdateKick(struct Entity *entity)
         else if (entity->velY.whole >= -Q16(1.5))
         {
             Entity_FaceTarget(entity);
-            Anim_StartIndexed(entity, 6, 0, 0);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = KICKER_SKELETON_KICK_WIND_UP;
         }
         break;
@@ -122,7 +122,7 @@ void KickerSkeleton_UpdateKick(struct Entity *entity)
         /* The ROM tests the frame and its adjacent byte as one halfword. */
         if (entity->animStep != 5 || entity->animTimer != 0)
             break;
-        Anim_StartIndexed(entity, 5, 0, 0);
+        Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Afterimage_Create(entity, 0x30, 0xC, 0x11);
         Afterimage_Create(entity, 0x30, 6, 0x10);
         entity->ext.kickerSkeleton.speed = 0x28000;
@@ -135,7 +135,7 @@ void KickerSkeleton_UpdateKick(struct Entity *entity)
         flags = Entity_Walk(entity, entity->ext.kickerSkeleton.speed, sKickerSkeletonWalkProfile, 0);
         if (flags & 8)
         {
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->ext.kickerSkeleton.flags &= ~KICKER_SKELETON_FLAG_KICKING;
             PlaySong(0x127);
             entity->subState = KICKER_SKELETON_KICK_BRAKE;
@@ -151,7 +151,7 @@ void KickerSkeleton_UpdateKick(struct Entity *entity)
 
         if (entity->ext.kickerSkeleton.speed <= 0x7FFF)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = KICKER_SKELETON_STATE_IDLE;
             entity->stage = 0;
             entity->subState = 0;
@@ -182,7 +182,7 @@ void KickerSkeleton_UpdateKick(struct Entity *entity)
         flags = Entity_Walk(entity, entity->ext.kickerSkeleton.speed, sKickerSkeletonWalkProfile, 0);
         if (flags & 8)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = KICKER_SKELETON_STATE_IDLE;
             entity->stage = 0;
             entity->subState = 0;
@@ -233,7 +233,7 @@ void EnemyKickerSkeletonCreate(struct Entity *entity)
     }
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 0x13;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
         entity->state = KICKER_SKELETON_STATE_PREVIEW;
@@ -258,7 +258,7 @@ void EnemyKickerSkeletonUpdate(struct Entity *entity)
         if (entity->subState == 0)
         {
             if (!(RandomNumberGenerator() & 0x3F))
-                Anim_StartIndexed(entity, RandomNumberGenerator() & 1, 0, 1);
+                Anim_StartIndexed(entity, RandomNumberGenerator() & 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             if (Target_IsNearEntity(entity, 0xC8, 0x50) || Enemy_IsDamaged(entity))
             {
                 entity->state = KICKER_SKELETON_STATE_KICK;

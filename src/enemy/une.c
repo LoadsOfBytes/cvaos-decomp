@@ -49,7 +49,7 @@ enum {
 };
 
 /**
- * @brief 74130 | Une update: unless UNE_STATE_SPAWNER (waiting for its parent), the on-
+ * @brief Une update: unless UNE_STATE_SPAWNER (waiting for its parent), the on-
  * screen test (except while dying), hidden off screen (hidden) and
  * Entity_IsOutsideRoomMap starting the dying UNE_STATE_DEATH; UNE_STATE_GROW / _IDLE
  * (Une_UpdateGrow / Une_UpdateIdle), UNE_STATE_DEATH blinks one frame then sets
@@ -114,7 +114,7 @@ void EnemyUneUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 7427C | Une create: deleted when Une_LoadGraphics fails; frozen time
+ * @brief Une create: deleted when Une_LoadGraphics fails; frozen time
  * (bestiaryPreview) gives state UNE_STATE_ANIM_ONLY with animation 3; otherwise
  * Entity_EnableBoxes callbacks, and when spawnParam1 is set (also after
  * Entity_SnapToGround) it becomes the waiting UNE_STATE_SPAWNER hidden and without boxes,
@@ -130,13 +130,13 @@ void EnemyUneCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = UNE_STATE_ANIM_ONLY;
-        Anim_StartIndexed(entity, 3, 0, 1);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         return;
     }
@@ -180,7 +180,7 @@ void EnemyUneCreate(struct Entity *entity)
 }
 
 /**
- * @brief 743B4 | Une spawner AI: falls/bounces until it lands
+ * @brief Une spawner AI: falls/bounces until it lands
  * (Entity_MoveWithPointCollision), wakes on the player box 0xC8 x 0x140 (state
  * 10 = spawned child, straight to UNE_STATE_IDLE), opens (animations 1-3) and waits;
  * when the timer spreadTimer runs out it checks the parent enemy 0x3D's child count
@@ -221,12 +221,12 @@ void Une_UpdateGrow(struct Entity *entity)
         if (entity->subState == UNE_GROW_FALL_CHILD)
         {
             entity->subState = UNE_GROW_SPROUT;
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->animDone = 0;
         }
         else if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x64), (s16)(entity->posY.split.pixel - 0xA0), 0xC8, 0x140))
         {
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState++;
             entity->animDone = 0;
         }
@@ -235,7 +235,7 @@ void Une_UpdateGrow(struct Entity *entity)
     case UNE_GROW_SPROUT:
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState++;
             entity->animDone = 0;
         }
@@ -243,7 +243,7 @@ void Une_UpdateGrow(struct Entity *entity)
     case UNE_GROW_GROW:
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 3, 0, 1);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState++;
             entity->animDone = 0;
             entity->timer = RandomNumberGenerator() % 40 + 100;
@@ -273,7 +273,7 @@ void Une_UpdateGrow(struct Entity *entity)
         if (parent->ext.uneSpawner.count >= parent->spawnParam0)
         {
             entity->subState = UNE_GROW_WITHER;
-            Anim_StartIndexed(entity, 5, 0, 0);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->animDone = 0;
         }
         else
@@ -373,7 +373,7 @@ void Une_SpawnDebris(s32 x, s32 y, s32 velocityX, s32 velocityY, s32 layer)
         effect->spriteLayer = layer;
         slot = ObjGfx_Find(sUneGfx);
         Sprite_Attach(effect, sUneSpriteSheet, slot, 6);
-        Anim_StartIndexed(effect, 4, 0, 1);
+        Anim_StartIndexed(effect, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(effect);
         effect->scrollWithBg = 1;
         effect->drawFunc = Sprite_DrawEntity;
@@ -394,7 +394,7 @@ void UneDebris_Update(struct Entity *entity)
 }
 
 /**
- * @brief 74874 | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 Une_LoadGraphics(struct Entity *entity)
 {
@@ -409,20 +409,20 @@ u8 Une_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 748C0 | Sub-state 0: start the animation (Anim_StartIndexed with
+ * @brief Sub-state 0: start the animation (Anim_StartIndexed with
  * 0, 0, 0) and advance the sub-state.
  */
 void Une_UpdateIdle(struct Entity *entity)
 {
     if (entity->subState == 0)
     {
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
     }
 }
 
 /**
- * @brief 748E4 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void Une_DamagePlayerOnContact(struct Entity *entity)
 {

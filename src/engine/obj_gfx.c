@@ -37,7 +37,7 @@ extern void (*gObjAffineGetMatrixFunc)(struct Matrix2 *, s32);
 extern void (*gMatrixMultiplyVec2Func)(s32 *, struct Matrix2 *, s32 *);
 
 /**
- * @brief 39340 | Reset the graphics cache
+ * @brief Reset the graphics cache
  *
  * All 16 entries go to the free list (tileSlot -1); the frame-set list
  * objGfxSetFrames points at the six objGfxFrameBuffers buffers.
@@ -69,7 +69,7 @@ void ObjGfx_Init(void)
 }
 
 /**
- * @brief 3943C | Move the entry that owns a tile slot back to the free list
+ * @brief Move the entry that owns a tile slot back to the free list
  *
  * Only the cache entry is cleared; the tile slots are freed by the caller
  * (see ObjGfx_Unload).
@@ -141,7 +141,7 @@ void ObjGfx_Release(s16 tileSlot)
 }
 
 /**
- * @brief 39614 | Take a sprite slot from the free list
+ * @brief Take a sprite slot from the free list
  *
  * @param sheet Sprite sheet (animation data)
  * @param tileSlot First tile slot of the loaded graphics
@@ -180,7 +180,7 @@ u8 Sprite_AllocSlot(void *sheet, s32 tileSlot)
 }
 
 /**
- * @brief 39748 | Unpack the frames of a type 3 frame set into objGfxFrameBuffers
+ * @brief Unpack the frames of a type 3 frame set into objGfxFrameBuffers
  *
  * Frames stored raw are copied, LZ77 frames are decompressed; the set's
  * header bytes 1-3 are copied to objGfxSetListHeader.
@@ -243,7 +243,7 @@ static inline void Mirror(s32 *dst, s32 *src, s32 *origin, s32 shape, s32 size, 
 }
 
 /**
- * @brief 39820 | Draw a multi-part sprite (Thumb version)
+ * @brief Draw a multi-part sprite (Thumb version)
  *
  * Builds one OAM object per part of the current frame (entity->animFrame) with
  * the entity's flips, palette, OBJ mode and mosaic, and links them into layer
@@ -346,7 +346,7 @@ static inline void Rotate(s32 *dst, s32 *src, s32 *origin, struct Matrix2 *matri
 }
 
 /**
- * @brief 39A6C | Draw a multi-part sprite through an affine set (Thumb version)
+ * @brief Draw a multi-part sprite through an affine set (Thumb version)
  *
  * Builds one OAM object per part of the current frame (entity->animFrame) with
  * the entity's flips, palette, OBJ mode and mosaic, and links them into layer
@@ -440,7 +440,7 @@ s32 Sprite_DrawPartsAffine(struct Entity *entity)
 }
 
 /**
- * @brief 39DC0 | Reset the graphics cache and all sprite slots
+ * @brief Reset the graphics cache and all sprite slots
  *
  * Also copies the ARM sprite drawers to IWRAM (gSpriteDrawArmCode,
  * gSpriteDrawAffineArmCode) and points gSpriteDrawFunc /
@@ -620,7 +620,7 @@ static inline void LoadFrameList(u8 *list, s32 size, s32 count, u32 queued, s32 
 }
 
 /**
- * @brief 39E90 | Load a type 0/1 graphics resource (one frame)
+ * @brief Load a type 0/1 graphics resource (one frame)
  *
  * Returns the slot of the cached copy if the resource is already loaded.
  * Height 16/8/4 tile rows needs 4/2/1 slots.
@@ -659,7 +659,7 @@ s32 ObjGfx_Load(u8 *resource, s32 flags)
 }
 
 /**
- * @brief 3A1E8 | Load the first frames of a type 2 frame list
+ * @brief Load the first frames of a type 2 frame list
  *
  * @param list Frame list resource (frame pointers at +4)
  * @param size Slots per frame
@@ -693,7 +693,7 @@ s32 ObjGfx_LoadFrames(u8 *list, s32 size, s32 count, s32 flags)
 }
 
 /**
- * @brief 3A544 | Decompress a type 3 frame set and load its first frames
+ * @brief Decompress a type 3 frame set and load its first frames
  *
  * Only one set can be loaded at a time (objGfxSet).
  *
@@ -737,7 +737,7 @@ s32 ObjGfx_LoadSet(u8 *set, s32 size, s32 count, s32 flags)
 }
 
 /**
- * @brief 3A8C8 | Copy slots of a type 0/1 resource into an existing run
+ * @brief Copy slots of a type 0/1 resource into an existing run
  *
  * @param tileSlot First slot of the run
  * @param resource Graphics resource (one slot = 0x800 bytes, 0x1000 in 8bpp)
@@ -785,7 +785,7 @@ s32 ObjGfx_LoadTilesAt(s32 tileSlot, u8 *resource, s32 offset, s32 first, u32 co
 }
 
 /**
- * @brief 3AA20 | Show another source frame in one loaded frame of an entry
+ * @brief Show another source frame in one loaded frame of an entry
  *
  * For kind 1 (frame list) and kind 2 (frame set) entries: copies source frame
  * 'frame' into loaded frame 'index' and records it in frames[index].
@@ -831,7 +831,7 @@ static inline s32 SpriteSlotPrev(u32 slot)
 }
 
 /**
- * @brief 3AAEC | Release the entity's sprite slot
+ * @brief Release the entity's sprite slot
  *
  * @param entity Entity
  * @param freeGfx Nonzero: also unload the graphics (ObjGfx_Release + ObjTiles_Free)
@@ -895,7 +895,7 @@ void Sprite_Free(struct Entity *entity, u32 freeGfx)
 }
 
 /**
- * @brief 3AC40 | Draw the entity's sprite for this frame
+ * @brief Draw the entity's sprite for this frame
  *
  * Hidden entities count as drawn. drawSkip > 0 draws only every
  * (drawSkip + 1)-th frame. Entities outside the screen (x -64..304,
@@ -961,7 +961,7 @@ s32 Sprite_Draw(struct Entity *entity)
 }
 
 /**
- * @brief 3ACE0 | Build the OAM template of a one-part sprite
+ * @brief Build the OAM template of a one-part sprite
  *
  * Stores the attributes of the first part of the current frame in
  * singleSpriteOam and its offset in singleSpriteX/Y for Sprite_DrawSingle.
@@ -1035,7 +1035,7 @@ struct SingleSpriteOamView {
 };
 
 /**
- * @brief 3AEFC | Draw the entity as one OAM sprite at its screen position
+ * @brief Draw the entity as one OAM sprite at its screen position
  *
  * @param entity Entity
  * @return s32 1 if drawn, 0 if off screen or no OAM entry is free
@@ -1086,7 +1086,7 @@ s32 Sprite_DrawSingle(struct Entity *entity)
 }
 
 /**
- * @brief 3AFB8 | Find the tile slot of an already loaded resource
+ * @brief Find the tile slot of an already loaded resource
  *
  * sCommonObjectGfx is replaced by its language 2/3 variant first.
  *
@@ -1123,7 +1123,7 @@ s32 ObjGfx_Find(u8 *resource)
 }
 
 /**
- * @brief 3B04C | Back up the graphics cache and drop entries with lifetime 0
+ * @brief Back up the graphics cache and drop entries with lifetime 0
  *
  * Used before menus/cutscenes; the dropped entries are reloaded by
  * ObjGfx_RestoreState.
@@ -1367,7 +1367,7 @@ s32 ObjTiles_LoadFrame(s32 firstSlot, struct ObjTileFrameSource *src, u32 varian
 }
 
 /**
- * @brief 3B800 | Load a graphics resource of any type
+ * @brief Load a graphics resource of any type
  *
  * @param resource Graphics resource (type in byte 0, see ObjGfxEntry)
  * @param flags As for ObjGfx_Load
@@ -1397,7 +1397,7 @@ s32 ObjGfx_LoadResource(u8 *resource, s32 flags)
 }
 
 /**
- * @brief 3B840 | Get the source frame shown in a loaded frame of an entry
+ * @brief Get the source frame shown in a loaded frame of an entry
  *
  * @param tileSlot First tile slot of the entry
  * @param index Loaded frame
@@ -1419,7 +1419,7 @@ s32 ObjGfx_GetFrame(s32 tileSlot, s32 index)
 }
 
 /**
- * @brief 3B8C4 | Give an entity a sprite with the default one-frame sheet
+ * @brief Give an entity a sprite with the default one-frame sheet
  *
  * The sheet is chosen by the size of the tile slot run (1, 2 or 4 slots).
  *
@@ -1454,7 +1454,7 @@ s32 Sprite_AttachDefault(struct Entity *entity, s32 tileSlot, s32 palette)
 }
 
 /**
- * @brief 3B924 | Give an entity a sprite slot
+ * @brief Give an entity a sprite slot
  *
  * @param entity Entity without a sprite (spriteSlot 0xFF)
  * @param sheet Sprite sheet
@@ -1485,7 +1485,7 @@ s32 Sprite_Attach(struct Entity *entity, void *sheet, s32 tileSlot, u32 palette)
 }
 
 /**
- * @brief 3B980 | Remove a cache entry and free its tile slots
+ * @brief Remove a cache entry and free its tile slots
  *
  * @param tileSlot First tile slot of the entry
  */
@@ -1496,7 +1496,7 @@ void ObjGfx_Unload(s32 tileSlot)
 }
 
 /**
- * @brief 3B998 | Get the tile slot of the entity's graphics
+ * @brief Get the tile slot of the entity's graphics
  *
  * @param entity Entity with a sprite
  * @return s32 First tile slot
@@ -1507,7 +1507,7 @@ s32 Sprite_GetTileSlot(struct Entity *entity)
 }
 
 /**
- * @brief 3B9B4 | LZ77-decompress a type 1 resource into gfxDecompBuffer
+ * @brief LZ77-decompress a type 1 resource into gfxDecompBuffer
  *
  * @param resource Type 1 graphics resource (data pointer at +4)
  */
@@ -1520,7 +1520,7 @@ void ObjGfx_Decompress(void *resource)
 }
 
 /**
- * @brief 3B9D0 | Entity draw callback: Sprite_Draw
+ * @brief Entity draw callback: Sprite_Draw
  *
  * @param entity Entity
  */
@@ -1530,7 +1530,7 @@ void Sprite_DrawEntity(struct Entity *entity)
 }
 
 /**
- * @brief 3B9DC | Restore every backed-up base palette of a buffer from 'saved'
+ * @brief Restore every backed-up base palette of a buffer from 'saved'
  *
  * @param buffer objPalette or bgPalette
  * @return s32 1 if anything was restored, 0 if no backup exists
@@ -1570,7 +1570,7 @@ s32 Palette_RestoreSaved(struct PaletteBuffer *buffer)
 }
 
 /**
- * @brief 3BA88 | Compute the output palettes with the per-palette blends
+ * @brief Compute the output palettes with the per-palette blends
  *
  * Palettes with an active blend slot are mixed with their target palette
  * (base * weight + target * (1 - weight)); the others are copied unchanged.
@@ -1638,7 +1638,7 @@ void Palette_BlendSlots(struct PaletteBuffer *buffer)
 }
 
 /**
- * @brief 3BBA4 | Compute the output palettes with the blends and the color fade
+ * @brief Compute the output palettes with the blends and the color fade
  *
  * Like Palette_BlendSlots, then every palette is additionally mixed with the
  * solid fade color (colorR/G/B) by weight[PALETTE_FADE_COLOR].
@@ -1735,7 +1735,7 @@ void Palette_BlendSlotsAndColor(struct PaletteBuffer *buffer)
 }
 
 /**
- * @brief 3BD5C | Advance the weights of all running fades of a buffer
+ * @brief Advance the weights of all running fades of a buffer
  *
  * Slots that are active, running and pending move by 'step'; a slot that
  * reaches targetWeight is clamped and leaves pendingMask. Does nothing while
@@ -1783,7 +1783,7 @@ void Palette_StepFades(struct PaletteBuffer *buffer)
 }
 
 /**
- * @brief 3BE04 | Compute the output palettes of both buffers
+ * @brief Compute the output palettes of both buffers
  *
  * Without active fades the base palettes are copied to output; otherwise
  * the fades are stepped and blended.
@@ -1831,7 +1831,7 @@ void Palette_UpdateFades(void)
 }
 
 /**
- * @brief 3BEEC | Clear both palette buffers, palette animations and the invert
+ * @brief Clear both palette buffers, palette animations and the invert
  * effect
  */
 void Palette_Init(void)
@@ -1845,7 +1845,7 @@ void Palette_Init(void)
 }
 
 /**
- * @brief 3BF60 | Upload changed output palettes to palette RAM (called in
+ * @brief Upload changed output palettes to palette RAM (called in
  * VBlank)
  */
 void Palette_TransferToPalram(void)
@@ -1866,7 +1866,7 @@ void Palette_TransferToPalram(void)
 }
 
 /**
- * @brief 3BFF0 | Back up and stop one palette animation
+ * @brief Back up and stop one palette animation
  *
  * @param slot Palette (0-15)
  * @return s32 1 if saved, 0 if the slot already holds a backup
@@ -1888,7 +1888,7 @@ s32 PaletteAnim_SaveSlot(u16 slot)
 }
 
 /**
- * @brief 3C06C | Restore every backed-up palette animation
+ * @brief Restore every backed-up palette animation
  *
  * @return s32 1 if anything was restored, 0 if no backup exists
  */
@@ -1963,7 +1963,7 @@ static inline void LoadPaletteRange(u8 *palette, u16 first, u16 count, u16 slot)
 }
 
 /**
- * @brief 3C150 | Advance all palette animations by one frame
+ * @brief Advance all palette animations by one frame
  *
  * On the first frame of each animation step the step's palette is copied
  * from the resource into the animation's objPalette slot (LoadPaletteRange

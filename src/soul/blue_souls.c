@@ -223,7 +223,7 @@ void BlueSoul_ReleaseActiveResources(struct Entity *entity)
 }
 
 /**
- * @brief 2DE5C | Whether an active blue soul ends this frame: every mpInterval
+ * @brief Whether an active blue soul ends this frame: every mpInterval
  * frames (counter mpCounter) it costs 1 MP and ends at 0 MP; a hold-type soul
  * (info activationFlags bit 1 clear) ends when the guardian button is released, a
  * toggle-type one when it is pressed again after the first state; also ends
@@ -313,7 +313,7 @@ s32 BlueSoul_CheckEndCondition(struct Entity *entity)
 }
 
 /**
- * @brief 2DFF0 | For Soma (currentCharacter 0): delete all active blue soul
+ * @brief For Soma (currentCharacter 0): delete all active blue soul
  * entities (releasing their affine slots as BlueSoul_DeleteEntity), then
  * Sound_StopTracked(0x9C), clear SOUL_STATE_BLUE_SOUL_MASK and the player's
  * PLAYER_ACTION_BLUE_SOUL, and free the blue soul graphics blueSoulGfx.
@@ -453,7 +453,7 @@ void SkillFlyingArmorUse(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
         BlueSoul_AttachGraphics(entity, 0, sSkillFlyingArmorGfx, sSkillFlyingArmorPalette, sSkillFlyingArmorSpriteSheet);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 13;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -549,7 +549,7 @@ void SkillCagnazzoUse(struct Entity *entity)
     case SKILL_STATE_INIT:
     {
         BlueSoul_AttachGraphics(entity, 0, sSkillCagnazzoGfx, sSkillCagnazzoPalette, sSkillCagnazzoSpriteSheet);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 0xF;
         entity->drawFunc = Sprite_DrawEntity;
         Skill_SetAttack(0xC, 0);
@@ -590,7 +590,7 @@ void SkillBonePillarProjectileUpdate(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
         Sprite_Attach(entity, sSkillBonePillarProjectileSpriteSheet, gEwramData->playerState.blueSoulGfx, 3);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
         Hit_Enable(entity, 6, NULL, 0);
@@ -624,7 +624,7 @@ static inline void Follow(struct Entity *entity, struct Entity *anchor, u16 offs
 }
 
 /**
- * @brief 2E730 | Bone Pillar blue soul (ends via BlueSoul_ShouldEnd or when the
+ * @brief Bone Pillar blue soul (ends via BlueSoul_ShouldEnd or when the
  * caster leaves the ground, attacks or is hurt): graphics
  * sSkillBonePillarGfx / sSkillBonePillarPalette /
  * sSkillBonePillarProjectileSpriteSheet (slot 3), hidden,
@@ -665,7 +665,7 @@ void SkillBonePillarUse(struct Entity *entity)
         Hit_SetTimerOverride(2, 0xF);
         Skill_SetAttack(0x14, ATTACK_ATTR_FIRE);
         gEwramData->playerState.player->state = PLAYER_STATE_BLUE_SOUL;
-        Anim_StartIndexed(gEwramData->playerState.player, 0x35, 3, 1);
+        Anim_StartIndexed(gEwramData->playerState.player, 0x35, ANIM_MODE_STREAMED, ANIM_FLAG_LOOP);
         parent->ext.player.actionFlags &= ~(PLAYER_ACTION_CROUCHING | PLAYER_ACTION_BACKDASHING);
         entity->state++;
     case OBJ_STATE_ACTIVE:
@@ -718,7 +718,7 @@ static inline void EndBlueSoul(struct Entity *entity)
 }
 
 /**
- * @brief 2E960 | Alura Une blue soul: ends (BlueSoul_ReleaseActiveResources)
+ * @brief Alura Une blue soul: ends (BlueSoul_ReleaseActiveResources)
  * when HP is full or via BlueSoul_ShouldEnd; graphics sSkillAluraUneGfx /
  * sSkillAluraUnePalette / sSkillAluraUneSpriteSheet in an affine slot
  * (ObjAffine_Alloc, freed like BlueSoul_DeleteEntity when none is free), held
@@ -752,7 +752,7 @@ void SkillAluraUneUse(struct Entity *entity)
         u8 *sprite = sSkillAluraUneSpriteSheet;
         BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
     }
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -793,7 +793,7 @@ void SkillAluraUneUse(struct Entity *entity)
 #define PLAYER (gEwramData->playerState.player)
 
 /**
- * @brief 2EB84 | Giant Bat blue soul (bat transformation; ends via
+ * @brief Giant Bat blue soul (bat transformation; ends via
  * BlueSoul_ShouldEnd, or BlueSoul_ReleaseActiveResources while the player has
  * attack, red soul, damage or water): on start clamps the player's speed to +-0x40000, stops
  * its acceleration, song 0x8F; for 16 frames spawns Effect_CreateFromTable bats
@@ -873,7 +873,7 @@ void SkillDevilManticoreSparkUpdate(struct Entity *entity)
     if (entity->state == OBJ_STATE_INIT)
     {
         BlueSoul_AttachGraphics(entity, 0, sSkillDevilManticoreSparkGfx, sSkillDevilManticoreSparkPalette, sSkillDevilManticoreSparkSpriteSheet);
-        Anim_StartIndexed(entity, RandomNumberGenerator() & 3, 0, 0);
+        Anim_StartIndexed(entity, RandomNumberGenerator() & 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 13;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -922,7 +922,7 @@ void SkillBlueSoulForm2Update(struct Entity *entity)
     case OBJ_STATE_INIT:
     {
         BlueSoul_AttachGraphics(entity, 0, sBlueSoulSkillGfx, sBlueSoulSkillPalette, sBlueSoulSkillSpriteSheet);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 14;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -946,7 +946,7 @@ void SkillBlueSoulForm2Update(struct Entity *entity)
 }
 
 /**
- * @brief 2EF28 | Update via Sprite_DrawEntity; every subState + 1 frames
+ * @brief Update via Sprite_DrawEntity; every subState + 1 frames
  * (counter timer) run the player's draw function with the player moved to the
  * entity's position (afterimage), then restore the player's position.
  */
@@ -970,7 +970,7 @@ void PlayerAfterimage_Update(struct Entity *entity)
 }
 
 /**
- * @brief 2EFB0 | Devil / Manticore / Curly blue soul (transformation; ends via
+ * @brief Devil / Manticore / Curly blue soul (transformation; ends via
  * BlueSoul_ShouldEnd, or BlueSoul_ReleaseActiveResources while the player has
  * airborne, attack, red soul, damage or low ceiling): follows the caster, keeps the player in PLAYER_STATE_TRANSFORMATION_DASH and
  * SOUL_STATE_TRANSFORMED. State 0 stops the player and selects form
@@ -1058,7 +1058,7 @@ static inline void SpawnBubble(struct Entity *entity, s32 type)
 }
 
 /**
- * @brief 2F1A4 | Sky Fish blue soul (ends via BlueSoul_CheckEndCondition or
+ * @brief Sky Fish blue soul (ends via BlueSoul_CheckEndCondition or
  * caster airborne, attacking or hurt; not started while airborne or hurt): graphics
  * sSkillSkyFishGfx / sSkillSkyFishPalette / sSkillSkyFishSpriteSheet, song
  * 0x99. For 16 frames two Effect_CreateFromTable bubbles per frame at random
@@ -1092,7 +1092,7 @@ void SkillSkyFishUse(struct Entity *entity)
             return;
         }
         BlueSoul_AttachGraphics(entity, 0, sSkillSkyFishGfx, sSkillSkyFishPalette, sSkillSkyFishSpriteSheet);
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 0xF;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -1106,11 +1106,11 @@ void SkillSkyFishUse(struct Entity *entity)
         SpawnBubble(entity, 8);
         if (entity->timer == 0)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = SKY_FISH_SKILL_STATE_RUN;
             entity->spawnParam0 = 1;
             gEwramData->playerState.actionLockFlags |= ACTION_LOCK_ANIMATION;
-            Anim_StartIndexed(gEwramData->playerState.player, 0x34, 3, 0);
+            Anim_StartIndexed(gEwramData->playerState.player, 0x34, ANIM_MODE_STREAMED, ANIM_FLAG_NONE);
             PlaySong(0x1A8);
             break;
         }
@@ -1161,7 +1161,7 @@ void SkillSkyFishUse(struct Entity *entity)
 }
 
 /**
- * @brief 2F548 | Shadow Knight blue soul (ends via BlueSoul_ShouldEnd):
+ * @brief Shadow Knight blue soul (ends via BlueSoul_ShouldEnd):
  * graphics sSkillShadowKnightGfx / sSkillShadowKnightPalette /
  * sSkillShadowKnightSpriteSheet, an affine slot growing for 32 frames (x by
  * 0x1000, y by 0x800 up to 0x10000), box slot 6, Hit_SetTimerOverride(2, 60),
@@ -1189,7 +1189,7 @@ void SkillShadowKnightUse(struct Entity *entity)
         u8 *sprite = sSkillShadowKnightSpriteSheet;
         BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
     }
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         slot = ObjAffine_Alloc(0);
         if ((s16)slot < 0)
         {
@@ -1228,7 +1228,7 @@ void SkillShadowKnightUse(struct Entity *entity)
     case SHADOW_KNIGHT_SKILL_STATE_FOLLOW:
         if (gEwramData->playerState.weaponEntities[parent->ext.player.weaponSlot] != NULL)
         {
-            Anim_StartIndexed(entity, 0, 0, 0);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->state = SHADOW_KNIGHT_SKILL_STATE_ATTACK;
         }
         break;
@@ -1236,7 +1236,7 @@ void SkillShadowKnightUse(struct Entity *entity)
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->state = SHADOW_KNIGHT_SKILL_STATE_FOLLOW;
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     }
@@ -1301,7 +1301,7 @@ void SkillWitchGiantGhost_OnContact(struct Entity *entity, struct Entity *target
 }
 
 /**
- * @brief 2F96C | Witch / Giant Ghost blue soul (value = 0 / 1, ends via
+ * @brief Witch / Giant Ghost blue soul (value = 0 / 1, ends via
  * BlueSoul_CheckEndCondition): affine slot, box slot 7 with callback
  * SkillWitchGiantGhost_OnContact, Hit_SetTimerOverride(2, 10),
  * skillBaseAttack/skillAttackAttributes = 0x1E / 0x20. Witch: graphics
@@ -1345,7 +1345,7 @@ void Skill_Witch_GiantGhost_Use(struct Entity *entity)
             BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
             entity->drawFunc = Sprite_DrawEntity;
             entity->spriteLayer = 0xD;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             HitBox_SetAttackRaw(entity, HITBOX(16, -32, 16, 32));
             PlaySong(0x97);
         }
@@ -1357,7 +1357,7 @@ void Skill_Witch_GiantGhost_Use(struct Entity *entity)
             BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
             entity->drawFunc = BlueSoul_DrawAlternatingLayer;
             entity->spriteLayer = 0xE;
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             HitBox_SetAttackRaw(entity, HITBOX(-24, -40, 48, 40));
             PlaySong(0x8D);
         }
@@ -1433,12 +1433,12 @@ void SkillFinalGuardUse(struct Entity *entity)
             return;
         }
         BlueSoul_AttachGraphics(entity, 0, sSkillFinalGuardGfx, sSkillFinalGuardPalette, sSkillFinalGuardSpriteSheet);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
         gEwramData->playerState.player->state = PLAYER_STATE_BLUE_SOUL;
-        Anim_StartIndexed(gEwramData->playerState.player, 0x35, 3, 1);
+        Anim_StartIndexed(gEwramData->playerState.player, 0x35, ANIM_MODE_STREAMED, ANIM_FLAG_LOOP);
         parent->ext.player.actionFlags &= ~(PLAYER_ACTION_CROUCHING | PLAYER_ACTION_BACKDASHING);
         PlaySong(0x1A7);
         entity->state++;
@@ -1475,7 +1475,7 @@ void SkillBuerOrbitUpdate(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
         BlueSoul_AttachGraphics(entity, 0, sSkillBuerOrbitGfx, sSkillBuerOrbitPalette, sSkillBuerOrbitSpriteSheet);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 0xC;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -1509,7 +1509,7 @@ void SkillBuerOrbitUpdate(struct Entity *entity)
 #define SIZE(e) (*(s32 *)&(e)->spawnParam0)
 
 /**
- * @brief 2FF40 | Buer blue soul (ends via BlueSoul_CheckEndCondition):
+ * @brief Buer blue soul (ends via BlueSoul_CheckEndCondition):
  * Hit_SetTimerOverride(2, 0x18), skillBaseAttack/skillAttackAttributes = 12 /
  * 2, two orbiting children SkillBuerOrbitUpdate (angles 0 and 0x8000, speed
  * 0x200 against the caster's facing), songs 0x1A5 and 0x92; follows the caster
@@ -1579,7 +1579,7 @@ void SkillBuerUse(struct Entity *entity)
 }
 
 /**
- * @brief 300A4 | Persephone blue soul (ends via BlueSoul_CheckEndCondition:
+ * @brief Persephone blue soul (ends via BlueSoul_CheckEndCondition:
  * song 0x9C stopped, 16 frames, then BlueSoul_ReleaseActiveResources): graphics
  * sSkillGiantGhostGfx / sSkillGiantGhostPalette / sSkillGiantGhostSpriteSheet,
  * box slot 6 with callback PersephoneSoul_OnHit (disabled),
@@ -1607,7 +1607,7 @@ void SkillPersephoneUse(struct Entity *entity)
         entity->scrollWithBg = 1;
         graphics = sSkillGiantGhostGfx;
         BlueSoul_AttachGraphics(entity, 0, graphics, sSkillGiantGhostPalette, sSkillGiantGhostSpriteSheet);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
         Hit_Enable(entity, 6, PersephoneSoul_OnHit, 0);
@@ -1666,7 +1666,7 @@ void SkillDeathSickleUpdate(struct Entity *entity)
         entity->affineIndex = slot;
         entity->affine = 1;
         BlueSoul_AttachGraphics(entity, 0, sSkillDeathGfx, sSkillDeathPalette, sSkillDeathSpriteSheet);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0xF;
         entity->drawFunc = Sprite_DrawEntity;
         {
@@ -1735,7 +1735,7 @@ void SkillDeathSickleUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 30518 | Death blue soul (ends via BlueSoul_ShouldEnd): load its
+ * @brief Death blue soul (ends via BlueSoul_ShouldEnd): load its
  * graphics, hidden, Hit_SetTimerOverride(2, 0x14),
  * skillBaseAttack/skillAttackAttributes = 0x14/1; follow 0x20 px above the
  * caster and every 0x38 frames (first after 8) spawn a SkillDeathSickleUpdate
@@ -1936,7 +1936,7 @@ struct SkullFrame {
 };
 
 /**
- * @brief 30A24 | Creaking Skull blue soul (ends via BlueSoul_ShouldEnd): graphics
+ * @brief Creaking Skull blue soul (ends via BlueSoul_ShouldEnd): graphics
  * sSkillCreakingSkullGfx / sSkillCreakingSkullPalette / sSkillCreakingSkullSpriteSheet, hidden, a chain of four children
  * (three SkillCreakingSkullSegmentUpdate segments and the SkillCreakingSkullHitBoxUpdate head, each spawned from
  * the previous one, spawnParam0 = caster byte / index), Hit_SetTimerOverride(2, 30),
@@ -2089,7 +2089,7 @@ void SkillCatoblepasProjectileUpdate(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
         Sprite_Attach(entity, sSkillCatoblepasProjectileSpriteSheet, gEwramData->playerState.blueSoulGfx, 3);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
         Hit_Enable(entity, 6, NULL, 0);
@@ -2112,7 +2112,7 @@ void SkillCatoblepasProjectileUpdate(struct Entity *entity)
 }
 
 /**
- * @brief 30E64 | Catoblepas blue soul, same frame as SkillBonePillarUse:
+ * @brief Catoblepas blue soul, same frame as SkillBonePillarUse:
  * graphics sSkillCatoblepasGfx / sSkillCatoblepasPalette /
  * sSkillCatoblepasProjectileSpriteSheet, Hit_SetTimerOverride(2, 30),
  * skillBaseAttack/skillAttackAttributes = 10 / 0x100. Every 5 frames breathes a
@@ -2150,7 +2150,7 @@ void SkillCatoblepasUse(struct Entity *entity)
         Hit_SetTimerOverride(2, 0x1E);
         Skill_SetAttack(0xA, ATTACK_ATTR_PETRIFY);
         gEwramData->playerState.player->state = PLAYER_STATE_BLUE_SOUL;
-        Anim_StartIndexed(gEwramData->playerState.player, 0x35, 3, 1);
+        Anim_StartIndexed(gEwramData->playerState.player, 0x35, ANIM_MODE_STREAMED, ANIM_FLAG_LOOP);
         parent->ext.player.actionFlags &= ~(PLAYER_ACTION_CROUCHING | PLAYER_ACTION_BACKDASHING);
         entity->state++;
     case OBJ_STATE_ACTIVE:
@@ -2185,7 +2185,7 @@ void SkillCatoblepasUse(struct Entity *entity)
 }
 
 /**
- * @brief 310AC | Imp blue soul (familiar, ends via BlueSoul_CheckEndCondition):
+ * @brief Imp blue soul (familiar, ends via BlueSoul_CheckEndCondition):
  * graphics sSkillImpGfx / palette sSkillImpPalette / sprite
  * sSkillImpSpriteSheet (slot 3), layer 0xF, box slot 6, Hit_SetTimerOverride(2,
  * 60), skillBaseAttack/skillAttackAttributes = 15 / 0x11, song 0x19E. Rises
@@ -2220,7 +2220,7 @@ void SkillImpUse(struct Entity *entity)
         u8 *sprite = sSkillImpSpriteSheet;
         BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
     }
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 0xF;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -2542,7 +2542,7 @@ void SkillGreatArmorUse(struct Entity *entity)
     {
     case OBJ_STATE_INIT:
         BlueSoul_AttachGraphics(entity, 0, sBlueSoulSkillGfx, sBlueSoulSkillPalette, sBlueSoulSkillSpriteSheet);
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -2570,7 +2570,7 @@ void SkillGreatArmorUse(struct Entity *entity)
 }
 
 /**
- * @brief 31ACC | Big Golem blue soul, same frame as SkillShadowKnightUse:
+ * @brief Big Golem blue soul, same frame as SkillShadowKnightUse:
  * graphics sSkillBigGolemGfx / sSkillBigGolemPalette /
  * sSkillBigGolemSpriteSheet, skillBaseAttack/skillAttackAttributes = 0x1E / 0,
  * song 0x1A6; animation 1 while the caster's weaponEntities[weaponSlot] slot is
@@ -2597,7 +2597,7 @@ void SkillBigGolemUse(struct Entity *entity)
         u8 *sprite = sSkillBigGolemSpriteSheet;
         BlueSoul_AttachGraphics(entity, 0, graphics, palette, sprite);
     }
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         slot = ObjAffine_Alloc(0);
         if ((s16)slot < 0)
         {
@@ -2636,7 +2636,7 @@ void SkillBigGolemUse(struct Entity *entity)
     case BIG_GOLEM_SKILL_STATE_FOLLOW:
         if (gEwramData->playerState.weaponEntities[parent->ext.player.weaponSlot] != NULL)
         {
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->state = BIG_GOLEM_SKILL_STATE_ATTACK;
         }
         break;
@@ -2646,7 +2646,7 @@ void SkillBigGolemUse(struct Entity *entity)
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->state = BIG_GOLEM_SKILL_STATE_FOLLOW;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     }
@@ -2723,7 +2723,7 @@ s32 BlueSoul_TryAdvanceEndingState(struct Entity *entity, u8 endState)
 }
 
 /**
- * @brief 31EA4 | Place the entity at (offsetX, offsetY) px from anchor,
+ * @brief Place the entity at (offsetX, offsetY) px from anchor,
  * mirrored and facing like anchor.
  */
 void Entity_PlaceRelativeTo(struct Entity *entity, struct Entity *anchor, u16 offsetX, u16 offsetY)
@@ -2769,7 +2769,7 @@ void PersephoneSoul_OnHit(struct Entity *entity, struct Entity *attacker)
 }
 
 /**
- * @brief 31F3C | Create the entity of the equipped yellow soul (slot 0x11,
+ * @brief Create the entity of the equipped yellow soul (slot 0x11,
  * linked to param_0) unless one exists, ACTION_LOCK_YELLOW_SOUL is set, or the
  * flag FLAG_NAME_NOSOUL is set and the soul is > 2.
  */
@@ -2849,7 +2849,7 @@ void YellowSoul_Restart(u8 soul, s32 force)
 }
 
 /**
- * @brief 320D8 | Giant Worm soul: regenerate (Player_RestoreHP(5)) every 0x3D
+ * @brief Giant Worm soul: regenerate (Player_RestoreHP(5)) every 0x3D
  * frames while HP < max and the player stands still.
  */
 void SkillGiantWormUse(struct Entity *entity)
@@ -2872,7 +2872,7 @@ void SkillGiantWormUse(struct Entity *entity)
 }
 
 /**
- * @brief 32154 | Basilisk soul: DEF + DEF / 4, ATK - ATK / 2.
+ * @brief Basilisk soul: DEF + DEF / 4, ATK - ATK / 2.
  */
 void SkillBasiliskUse(struct Entity *entity)
 {
@@ -2899,7 +2899,7 @@ void YellowSoul_Stop(void)
 }
 
 /**
- * @brief 32204 | Souls setting effect bits: soulStateFlags |= value.
+ * @brief Souls setting effect bits: soulStateFlags |= value.
  */
 void Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use(struct Entity *entity)
 {
@@ -2921,7 +2921,7 @@ void YellowSoul_DoubleAttackOrDefense(struct Entity *entity)
 }
 
 /**
- * @brief 3226C | Souls raising a stat: currentStats[param] += value.
+ * @brief Souls raising a stat: currentStats[param] += value.
  */
 void Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use(struct Entity *entity)
 {
@@ -2934,7 +2934,7 @@ void Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_De
 }
 
 /**
- * @brief 322A0 | Souls giving resistances: resistances |= value (and
+ * @brief Souls giving resistances: resistances |= value (and
  * Player_ClearStatusEffects(value >> 6) when statusEffects is set).
  */
 void Skill_PoisonWorm_Ectoplasm_Gargoyle_Use(struct Entity *entity)
@@ -2951,7 +2951,7 @@ void Skill_PoisonWorm_Ectoplasm_Gargoyle_Use(struct Entity *entity)
 }
 
 /**
- * @brief 322E8 | Wooden Golem soul: Player_RestoreMP(1) every 32 frames.
+ * @brief Wooden Golem soul: Player_RestoreMP(1) every 32 frames.
  */
 void SkillWoodenGolemUse(struct Entity *entity)
 {
@@ -2965,7 +2965,7 @@ void SkillWoodenGolemUse(struct Entity *entity)
 }
 
 /**
- * @brief 32310 | Zombie soul: STR, CON, INT * 5.5 when poisoned (STATUS_EFFECT_POISON).
+ * @brief Zombie soul: STR, CON, INT * 5.5 when poisoned (STATUS_EFFECT_POISON).
  */
 void SkillZombieUse(struct Entity *entity)
 {
@@ -2982,7 +2982,7 @@ void SkillZombieUse(struct Entity *entity)
 }
 
 /**
- * @brief 32360 | Lubicant soul: STR, CON (/ 8) and INT grow with the
+ * @brief Lubicant soul: STR, CON (/ 8) and INT grow with the
  * missing HP fraction.
  */
 void SkillLubicantUse(struct Entity *entity)
@@ -3000,7 +3000,7 @@ void SkillLubicantUse(struct Entity *entity)
 }
 
 /**
- * @brief 323DC | Headhunter soul: STR, CON, INT + 1 + souls / 16 (max 32).
+ * @brief Headhunter soul: STR, CON, INT + 1 + souls / 16 (max 32).
  */
 void SkillHeadhunterUse(struct Entity *entity)
 {

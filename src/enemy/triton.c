@@ -142,7 +142,7 @@ void EnemyTritonCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 1, 0, 1);
+    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     spear = Triton_CreateSpear(entity);
@@ -234,7 +234,7 @@ void Triton_UpdateMove(struct Entity *entity)
             entity->accelY.whole = Q16(0.125);
         break;
     case TRITON_MOVE_DIVE_START_TURN:
-        Anim_StartIndexed(entity, 5, 0, 0);
+        Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         entity->accelX.whole = 0;
         entity->accelY.whole = 0;
@@ -255,7 +255,7 @@ void Triton_UpdateMove(struct Entity *entity)
         Entity_MoveWithCollision(entity, 0x10000, 0, 0x8000, 32);
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->flipX = ~entity->flipX;
             entity->subState = TRITON_MOVE_DIVE_SWIM;
         }
@@ -314,7 +314,7 @@ void Triton_UpdateAttack(struct Entity *entity)
         Entity_MoveWithCollision(entity, 0x10000, 0, 0x8000, 32);
         if (entity->animStep == 0 && entity->animTimer == 0)
         {
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->timer = 0;
             entity->subState++;
         }
@@ -325,7 +325,7 @@ void Triton_UpdateAttack(struct Entity *entity)
         Entity_MoveWithCollision(entity, 0x10000, 0, 0x8000, 32);
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 2, 0, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->timer = 0;
             entity->subState++;
             PlaySong(0x8A);
@@ -358,7 +358,7 @@ void Triton_UpdateAttack(struct Entity *entity)
         if (spear->ext.triton.thrust)
         {
             entity->ext.triton.thrust = 0;
-            Anim_StartIndexed(entity, 4, 0, 0);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState++;
         }
         break;
@@ -368,7 +368,7 @@ void Triton_UpdateAttack(struct Entity *entity)
         Entity_MoveWithCollision(entity, 0x10000, 0, 0x8000, 32);
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->state = TRITON_STATE_MOVE;
             entity->subState = entity->ext.triton.nextState;
             entity->timer = 0;
@@ -378,7 +378,7 @@ void Triton_UpdateAttack(struct Entity *entity)
 }
 
 /**
- * @brief 87138 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
+ * @brief Hit: flash (hitFlashTimer = 8), subtract the damage from the
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x6d, animation 0,
  * set palette, timer 0x28, TRITON_STATE_DEATH). Same template as
  * WingedSkeleton_OnHit.
@@ -394,7 +394,7 @@ void Triton_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         PlaySong(0x6D);
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = TRITON_STATE_DEATH;
@@ -418,7 +418,7 @@ struct Entity *Triton_CreateSpear(struct Entity *owner)
         part->spriteLayer = owner->spriteLayer - 1;
         graphics = ObjGfx_Find(sTritonGfx);
         Sprite_Attach(part, sTritonSpriteSheet, graphics, owner->basePalette);
-        Anim_StartIndexed(part, 10, 0, 0);
+        Anim_StartIndexed(part, 10, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(part);
         slot = ObjAffine_Alloc(1);
         if ((s16)slot < 0)
@@ -722,7 +722,7 @@ void Triton_SpawnHomingShot(struct Entity *owner, s32 x, s32 y)
         graphics = ObjGfx_Find(sTritonGfx);
         shot->basePalette = 7;
         Sprite_Attach(shot, sTritonSpriteSheet, graphics, 7);
-        Anim_StartIndexed(shot, 7, 0, 0);
+        Anim_StartIndexed(shot, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(shot);
         Hit_Enable(shot, 8, TritonHomingShot_DamagePlayerOnContact, TritonHomingShot_OnHit);
         HitBox_SetAttack(shot, &box);
@@ -742,7 +742,7 @@ void TritonHomingShot_Update(struct Entity *entity)
 {
     struct HitResult result;
     if (entity->animScriptIndex == 7 && entity->animDone)
-        Anim_StartIndexed(entity, 8, 0, 1);
+        Anim_StartIndexed(entity, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     if (entity->timer > 49)
     {
         s32 x = Target_GetX(entity) - entity->posX.whole;
@@ -796,7 +796,7 @@ void Triton_SpawnWaveParticle(struct Entity *owner, s32 x, s32 y)
         effect->spriteLayer = owner->spriteLayer - 1;
         graphics = ObjGfx_Find(sTritonGfx);
         Sprite_Attach(effect, sTritonSpriteSheet, graphics, 6);
-        Anim_StartIndexed(effect, 6, 0, 1);
+        Anim_StartIndexed(effect, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(effect);
         effect->flipX = 0;
         effect->scrollWithBg = 1;
@@ -840,7 +840,7 @@ void TritonWaveParticle_Update(struct Entity *entity)
 }
 
 /**
- * @brief 87C24 | Same as DevilPart_DamagePlayerOnContact.
+ * @brief Same as DevilPart_DamagePlayerOnContact.
  */
 void TritonSpear_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -888,7 +888,7 @@ void TritonSpear_SpawnEffect(struct Entity *owner, s32 x, s32 y)
         effect->spriteLayer = owner->spriteLayer - 1;
         graphics = ObjGfx_Find(sTritonGfx);
         Sprite_Attach(effect, sTritonSpriteSheet, graphics, 6);
-        Anim_StartIndexed(effect, 9, 0, 0);
+        Anim_StartIndexed(effect, 9, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(effect);
         effect->flipX = owner->flipX;
         effect->scrollWithBg = 1;
@@ -897,7 +897,7 @@ void TritonSpear_SpawnEffect(struct Entity *owner, s32 x, s32 y)
 }
 
 /**
- * @brief 87D24 | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 Triton_LoadGraphics(struct Entity *entity)
 {
@@ -912,7 +912,7 @@ u8 Triton_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 87D70 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void Triton_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -920,7 +920,7 @@ void Triton_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 87D9C | Same as GolemIdleEffect_Update.
+ * @brief Same as GolemIdleEffect_Update.
  */
 void TritonEffect_Update(struct Entity *entity)
 {

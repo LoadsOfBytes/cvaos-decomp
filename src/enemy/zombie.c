@@ -158,12 +158,12 @@ void EnemyZombieCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 0);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
-        Anim_StartIndexed(entity, 0, 0, 0);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->state = ZOMBIE_STATE_STATIONARY_ANIMATION;
         return;
     }
@@ -224,9 +224,9 @@ void Zombie_UpdateEmergingWalkingSinking(struct Entity *entity)
         {
             entity->subState = ZOMBIE_WALK_WALK;
             if (RandomNumberGenerator() & 1)
-                Anim_StartIndexed(entity, 1, 0, 1);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             else
-                Anim_StartIndexed(entity, 4, 0, 1);
+                Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             WalkVelocity(entity);
             entity->ext.zombie.timer = (RandomNumberGenerator() & 511) + 600;
         }
@@ -311,7 +311,7 @@ void Zombie_UpdateEmergingWalkingSinking(struct Entity *entity)
         entity->animFlags |= ANIM_FLAG_PAUSED;
         if (entity->timer++ > 59)
         {
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->timer = 0;
             entity->subState++;
         }
@@ -340,9 +340,9 @@ void Zombie_UpdateStationaryAnimation(struct Entity *entity)
         {
             entity->subState = ZOMBIE_STATIONARY_ANIMATE;
             if (RandomNumberGenerator() & 1)
-                Anim_StartIndexed(entity, 1, 0, 1);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             else
-                Anim_StartIndexed(entity, 4, 0, 1);
+                Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case ZOMBIE_STATIONARY_ANIMATE:
@@ -397,7 +397,7 @@ void Zombie_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 
         Enemy_DropRewards(entity);
         PlaySong(SE_ENEMY_DEATH_SOFT);
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = ZOMBIE_STATE_FRAGMENT_DEATH;
@@ -511,7 +511,7 @@ void ZombieTemporarySprite_Update(struct Entity *entity)
 }
 
 /**
- * @brief 7B3E4 | Same as ZombieSoldierPiece_Update.
+ * @brief Same as ZombieSoldierPiece_Update.
  */
 void ZombiePiece_Update(struct Entity *entity)
 {
@@ -521,7 +521,7 @@ void ZombiePiece_Update(struct Entity *entity)
 }
 
 /**
- * @brief 7B404 | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 Zombie_LoadGraphics(struct Entity *entity)
 {
@@ -536,7 +536,7 @@ u8 Zombie_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 7B450 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void Zombie_DamagePlayerOnContact(struct Entity *entity)
 {

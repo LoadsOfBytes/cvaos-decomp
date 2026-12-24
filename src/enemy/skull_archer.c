@@ -130,7 +130,7 @@ void SkullArcher_UpdateIdle(struct Entity *entity)
         entity->stage = 0;
         entity->subState = 0;
         entity->ext.skullArcher.pattern = (s32)sSkullArcherPatterns[index];
-        Anim_StartIndexed(entity, index + 2, 0, 0);
+        Anim_StartIndexed(entity, index + 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     }
 }
 
@@ -182,21 +182,21 @@ void SkullArcher_UpdateShoot(struct Entity *entity)
             entity->state = SKULL_ARCHER_STATE_IDLE;
             entity->stage = 0;
             entity->subState = 0;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         else
         {
             entity->state = SKULL_ARCHER_STATE_PATROL;
             entity->stage = 0;
             entity->subState = 0;
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     }
 }
 
 /**
- * @brief AFA9C | Skull Archer patrol: substate 0 walks (Entity_Walk,
+ * @brief Skull Archer patrol: substate 0 walks (Entity_Walk,
  * turning every 128 frames) until the target is in front (Entity_GetTargetDirection
  * 1 when facing right, -1 when facing left) and closer than 80 pixels;
  * substate 1 backs off until 100 pixels away and then shoots (SKULL_ARCHER_STATE_SHOOT,
@@ -231,7 +231,7 @@ void SkullArcher_UpdatePatrol(struct Entity *entity)
             entity->stage = 0;
             entity->subState = 0;
             entity->ext.skullArcher.pattern = (s32)sSkullArcherPatterns[index];
-            Anim_StartIndexed(entity, index + 2, 0, 0);
+            Anim_StartIndexed(entity, index + 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     }
@@ -260,7 +260,7 @@ void SkullArcher_SpawnDeathPieces(struct Entity *entity)
             fragment->drawFunc = Sprite_DrawEntity;
             fragment->scrollWithBg = 1;
             fragment->timer = (RandomNumberGenerator() & 15) + 40;
-            Anim_StartIndexed(fragment, i, 0, 1);
+            Anim_StartIndexed(fragment, i, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             Anim_Update(fragment);
         }
     }
@@ -273,7 +273,7 @@ void EnemySkullArcherCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -293,12 +293,12 @@ void EnemySkullArcherCreate(struct Entity *entity)
         entity->state = SKULL_ARCHER_STATE_PATROL;
         entity->stage = 0;
         entity->subState = 0;
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     }
 }
 
 /**
- * @brief AFD3C | Hit by attacker: when killed (Enemy_TakeDamage), hitSide is
+ * @brief Hit by attacker: when killed (Enemy_TakeDamage), hitSide is
  * the direction away from attacker (1 / -1), set palette,
  * state SKULL_ARCHER_STATE_SPAWN_DEATH_PIECES.
  */

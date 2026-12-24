@@ -147,7 +147,7 @@ enum {
 };
 
 /**
- * @brief 3681C | Nested debug test menu (debug menu entry "2739"): BG, OBJ and ETC tests
+ * @brief Nested debug test menu (debug menu entry "2739"): BG, OBJ and ETC tests
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */

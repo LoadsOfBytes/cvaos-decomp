@@ -66,7 +66,7 @@ struct Entity *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 soulId, s32 stat
         entity->spriteLayer = 3;
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, Soul_GetPickupPalette(palette));
-        Anim_StartIndexed(entity, 6, 0, 1);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->stage = 1;
         entity->drawFunc = Sprite_DrawEntity;
@@ -237,7 +237,7 @@ struct Entity *SoulPickup_CreateContainer(s32 x, s32 y, s32 variant, s32 index)
         entity->spawnParam1 = index;
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, 8);
-        Anim_StartIndexed(entity, 0x13, 0, 1);
+        Anim_StartIndexed(entity, 0x13, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->drawFunc = Sprite_DrawEntity;
         Hit_Enable(entity, 0, NULL, 0);
@@ -256,7 +256,7 @@ struct Entity *SoulPickup_CreateContainer(s32 x, s32 y, s32 variant, s32 index)
             child->posY.whole = entity->posY.whole;
             graphics = ObjGfx_Find(sCommonObjectGfx);
             Sprite_Attach(child, sCommonObjectSpriteSheet, graphics, entity->ext.soulContainer.palette);
-            Anim_StartIndexed(child, 0x12, 0, 1);
+            Anim_StartIndexed(child, 0x12, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             Anim_Update(child);
             child->drawFunc = Sprite_DrawEntity;
             entity->ext.soulContainer.soul = child;
@@ -279,7 +279,7 @@ struct Entity *Effect_CreateHomingOrb(struct Entity *owner, s32 x, s32 y, s32 dy
         entity->spriteLayer = 3;
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, Soul_GetPickupPalette(palette));
-        Anim_StartIndexed(entity, 6, 0, 1);
+        Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->stage = 1;
         entity->drawFunc = Sprite_DrawEntity;
@@ -363,6 +363,19 @@ void Effect_UpdateHomingOrb(struct Entity *entity)
     }
 }
 
+/* Room coordinates of a screen position (the scroll of BG layer 1 added). */
+static inline s16 PickupRoomX(const u16 *screenX)
+{
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
+    return *screenX + bg->xPos.split.pixel;
+}
+
+static inline s16 PickupRoomY(const u16 *screenY)
+{
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
+    return *screenY + bg->yPos.split.pixel;
+}
+
 /**
  * @brief Check collection, move with acceleration, damp horizontal speed and
  * bounce against room walls/floor while stopping at the ceiling.
@@ -370,51 +383,43 @@ void Effect_UpdateHomingOrb(struct Entity *entity)
 void Pickup_UpdateBouncing(struct Entity *e)
 {
     struct HitResult res;
-    u16 *px;
-    u16 x;
+    s16 x;
+    s16 y;
     s32 r;
-    u16 y;
-    struct BgLayerState *bg;
-    u16 *p;
-    struct BgLayerState *bg2;
 
     Hit_CheckWithPlayer(&res, e);
     EntityAccelerateAndMove(e, 0x40000);
-    px = &e->posX.split.pixel;
-    bg = &gEwramData->bgInfo[1];
-    x = *px + bg->xPos.split.pixel;
-    y = e->posY.split.pixel + bg->yPos.split.pixel;
+    x = PickupRoomX(&e->posX.split.pixel);
+    y = PickupRoomY(&e->posY.split.pixel);
     EntityDampVelocityX(e, 0x40);
     if (e->velX.whole > 0)
     {
-        r = Collision_GetPushLeft((s16)x, (s16)y - 4);
+        r = Collision_GetPushLeft(x, y - 4);
         x = r;
         if ((s16)r)
         {
-            s32 dx = (s16)x;
+            s32 dx = x;
 
-            *px = dx + *px;
+            e->posX.split.pixel = dx + e->posX.split.pixel;
             e->velX.whole = -e->velX.whole / 2;
         }
     }
     else if (e->velX.whole < 0)
     {
-        r = Collision_GetPushRight((s16)x, (s16)y - 4);
+        r = Collision_GetPushRight(x, y - 4);
         x = r;
         if ((s16)r)
         {
-            s32 dx = (s16)x;
+            s32 dx = x;
 
-            *px = dx + *px;
+            e->posX.split.pixel = dx + e->posX.split.pixel;
             e->velX.whole = -e->velX.whole / 2;
         }
     }
-    p = &e->posX.split.pixel;
-    bg2 = &gEwramData->bgInfo[1];
-    x = *p + bg2->xPos.split.pixel;
+    x = PickupRoomX(&e->posX.split.pixel);
     if (e->velY.whole > 0)
     {
-        r = Collision_GetPushUp((s16)x, (s16)y);
+        r = Collision_GetPushUp(x, y);
         x = r;
         if ((s16)r)
         {
@@ -433,7 +438,7 @@ void Pickup_UpdateBouncing(struct Entity *e)
     }
     else if (e->velY.whole < 0)
     {
-        r = Collision_GetPushDown((s16)x, (s16)y - 4);
+        r = Collision_GetPushDown(x, y - 4);
         x = r;
         if ((s16)r)
         {

@@ -91,7 +91,7 @@ void EnemyEctoplasmCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -222,7 +222,7 @@ void Ectoplasm_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         PlaySong(0x6D);
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = ECTOPLASM_STATE_DEATH;
@@ -236,7 +236,7 @@ void Ectoplasm_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 }
 
 /**
- * @brief 999F0 | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 Ectoplasm_LoadGraphics(struct Entity *entity)
 {
@@ -251,7 +251,7 @@ u8 Ectoplasm_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 99A3C | Substate 0: follow the room position (pointX, pointY)
+ * @brief Substate 0: follow the room position (pointX, pointY)
  * relative to background 1, bobbing vertically by 3 * cos(bobPhase).
  */
 void Ectoplasm_UpdatePreview(struct Entity *entity)
@@ -270,7 +270,7 @@ void Ectoplasm_UpdatePreview(struct Entity *entity)
 }
 
 /**
- * @brief 99A90 | Draw; while visible (and unless paused) spawn a particle
+ * @brief Draw; while visible (and unless paused) spawn a particle
  * of type 3 or 9 at a random offset every 8 frames.
  */
 void Ectoplasm_Draw(struct Entity *entity)
@@ -293,7 +293,7 @@ void Ectoplasm_Draw(struct Entity *entity)
 }
 
 /**
- * @brief 99B30 | Player_ApplyContactDamage with (attack, 0x80, 0, 0) at the
+ * @brief Player_ApplyContactDamage with (attack, 0x80, 0, 0) at the
  * entity position.
  */
 void Ectoplasm_DamagePlayerOnContact(struct Entity *entity)
@@ -310,7 +310,7 @@ void Ectoplasm_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 99B60 | Spawn a rising particle (update EctoplasmParticle_Update) at
+ * @brief Spawn a rising particle (update EctoplasmParticle_Update) at
  * the entity position plus (offsetX, offsetY) with the given frame.
  */
 void Ectoplasm_SpawnParticle(struct Entity *entity, s32 offsetX, s32 offsetY, s32 frame)
@@ -335,7 +335,7 @@ void Ectoplasm_SpawnParticle(struct Entity *entity, s32 offsetX, s32 offsetY, s3
 }
 
 /**
- * @brief 99C08 | Particle update: rise, advance the frame every 3 frames
+ * @brief Particle update: rise, advance the frame every 3 frames
  * and delete at frame 9 or 13 or when off screen.
  */
 void EctoplasmParticle_Update(struct Entity *entity)

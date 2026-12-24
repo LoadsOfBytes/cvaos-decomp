@@ -138,7 +138,7 @@ void EnemyKillerFishCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 1, 0, 1);
+    Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -319,7 +319,7 @@ void KillerFish_UpdateAttack(struct Entity *entity)
         {
             entity->timer = 0;
             entity->subState++;
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     case KILLER_FISH_ATTACK_SPLASH:
@@ -362,13 +362,13 @@ void KillerFish_UpdateAttack(struct Entity *entity)
         {
             entity->subState++;
             entity->timer = 0;
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         if (entity->timer++ > 59)
         {
             entity->subState++;
             entity->timer = 0;
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         CorrectSurface(entity, Entity_MoveAndCollide(entity, 0x80000, -0x70000, 1, 0x40000));
         break;
@@ -380,7 +380,7 @@ void KillerFish_UpdateAttack(struct Entity *entity)
         {
             entity->state = KILLER_FISH_STATE_SWIMMING;
             entity->subState = 0;
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     }
@@ -460,7 +460,7 @@ void KillerFish_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
     if ((s16)entity->hp <= 0)
     {
         Enemy_DropRewards(entity);
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->palette = entity->basePalette;
         entity->timer = 40;
@@ -724,7 +724,7 @@ restart:
 }
 
 /**
- * @brief 70774 | Activate box slot 8 with KillerFishSwarm_DamagePlayerOnContact
+ * @brief Activate box slot 8 with KillerFishSwarm_DamagePlayerOnContact
  * / KillerFishSwarm_OnHit and set both boxes to HITBOX(-4, -4, 8, 8); clear HIT_NO_DAMAGE and HIT_NO_ATTACK.
  */
 void KillerFishSwarm_EnableHitBoxes(struct Entity *entity)
@@ -839,7 +839,7 @@ u8 KillerFishSwarm_LoadGraphics(struct Entity *parent, struct Entity *part)
     if (graphics < 0)
         return 0;
     Sprite_Attach(part, sKillerFishSpriteSheet, graphics, parent->basePalette);
-    Anim_StartIndexed(part, 0, 0, 1);
+    Anim_StartIndexed(part, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(part);
     part->drawFunc = Sprite_DrawEntity;
     return 1;
@@ -897,7 +897,7 @@ void KillerFish_SpawnRisingSprite(struct Entity *parent, s32 x, s32 y, s32 frame
 }
 
 /**
- * @brief 70AC4 | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 KillerFish_LoadGraphics(struct Entity *entity)
 {
@@ -912,7 +912,7 @@ u8 KillerFish_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 70B10 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void KillerFish_DamagePlayerOnContact(struct Entity *entity)
 {

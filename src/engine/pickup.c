@@ -328,7 +328,7 @@ struct Entity *Pickup_CreateGold(s32 x, s32 y, s32 index)
         {
             entity->accelY.part16.integer = -8;
             entity->stage = 1;
-            Anim_StartIndexed(entity, info->frame, 0, 1);
+            Anim_StartIndexed(entity, info->frame, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             Anim_Update(entity);
         }
         else

@@ -72,7 +72,7 @@ void Nightmare_UpdateRun(struct Entity *entity)
             entity->ext.nightmare.runSpeed += 0x4000;
         if (++entity->ext.nightmare.runTimer > 0x50)
         {
-            Anim_StartIndexed(entity, (u16)(entity->spawnParam0 + 2), 0, 0);
+            Anim_StartIndexed(entity, (u16)(entity->spawnParam0 + 2), ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             if (entity->spawnParam0 == NIGHTMARE_RIDERLESS)
             {
                 HitBox_SetBodyRaw(entity, HITBOX(-8, -32, 16, 24));
@@ -105,7 +105,7 @@ void Nightmare_UpdateRun(struct Entity *entity)
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->ext.nightmare.runTimer = 0;
-            Anim_StartIndexed(entity, (u16)entity->spawnParam0, 0, 1);
+            Anim_StartIndexed(entity, (u16)entity->spawnParam0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             if (entity->spawnParam0 == NIGHTMARE_RIDERLESS)
             {
                 HitBox_SetBodyRaw(entity, HITBOX(-16, -32, 56, 24));
@@ -141,7 +141,7 @@ s32 Nightmare_UpdateDeath(struct Entity *entity)
             Entity_EndIfActive(&gEwramData->entityData[entity->ext.nightmareEffect.index1]);
             entity->ext.nightmareEffect.index1 = 0;
         }
-        Anim_StartIndexed(entity, (u16)(entity->spawnParam0 + 2), 0, 0);
+        Anim_StartIndexed(entity, (u16)(entity->spawnParam0 + 2), ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = NIGHTMARE_DEATH_FLY;
         entity->velX.whole = -Q16(2.5);
         if (entity->flipX)
@@ -196,12 +196,12 @@ void EnemyNightmareCreate(struct Entity *entity)
     if (gEwramData->gameState.bestiaryPreview)
     {
         entity->spawnParam0 = NIGHTMARE_WITH_RIDER;
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->state = NIGHTMARE_STATE_PREVIEW;
         return;
     }
-    Anim_StartIndexed(entity, (u16)entity->spawnParam0, 0, 1);
+    Anim_StartIndexed(entity, (u16)entity->spawnParam0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->drawFunc = Nightmare_Draw;
     if (entity->spawnParam0 == NIGHTMARE_RIDERLESS)

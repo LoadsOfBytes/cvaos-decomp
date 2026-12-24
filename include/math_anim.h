@@ -6,6 +6,7 @@
 #include "types.h"
 #include "structs/ewram.h"
 #include "structs/main.h"
+#include "constants/anim_flags.h"
 
 struct Matrix2;
 

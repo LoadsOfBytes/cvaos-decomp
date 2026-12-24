@@ -84,7 +84,7 @@ void AxeArmorAxe_Update(struct Entity *entity)
         }
         entity->affineIndex = slot;
         entity->affine = 1;
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->spriteLayer = 0x14;
         entity->scrollWithBg = 1;
@@ -183,12 +183,12 @@ void AxeArmor_UpdateAttack(struct Entity *entity)
     case AXE_ARMOR_ATTACK_START:
         if (RandomNumberGenerator() & 1)
         {
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->stage = 0;
         }
         else
         {
-            Anim_StartIndexed(entity, 2, 0, 0);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->stage = 1;
         }
         entity->subState = AXE_ARMOR_ATTACK_THROW;
@@ -223,7 +223,7 @@ void AxeArmor_UpdateAttack(struct Entity *entity)
             attack = 0;
         if (attack)
         {
-            Anim_StartIndexed(entity, 0, 0, 0);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = AXE_ARMOR_ATTACK_RETREAT;
         }
         else
@@ -242,7 +242,7 @@ void AxeArmor_UpdateAttack(struct Entity *entity)
         entity->state = AXE_ARMOR_STATE_WALKING;
         entity->stage = 0;
         entity->subState = 0;
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         break;
     }
 }
@@ -259,7 +259,7 @@ s32 AxeArmor_UpdateDeath(struct Entity *entity)
     switch (state)
     {
     case STEP_START:
-        Anim_StartIndexed(entity, 4, 0, 0);
+        Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState = STEP_RUN;
         entity->velY.whole = -Q16(40);
         entity->velX.whole = state;
@@ -305,7 +305,7 @@ s32 AxeArmor_UpdateDeath(struct Entity *entity)
 }
 
 /**
- * @brief B12C4 | Axe Armor create: load the graphics (delete the enemy when
+ * @brief Axe Armor create: load the graphics (delete the enemy when
  * that fails), hit boxes, layer 0x13, sprite 0; state AXE_ARMOR_STATE_ANIM_ONLY when bestiaryPreview is
  * set, otherwise collision callbacks, boxes, one pixel lower, scrollWithBg and
  * state AXE_ARMOR_STATE_WALKING.
@@ -319,7 +319,7 @@ void EnemyAxeArmorCreate(struct Entity *entity)
     }
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 0x13;
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -360,7 +360,7 @@ void AxeArmorAxe_ClearHealth(struct Entity *entity)
 }
 
 /**
- * @brief B13C4 | Axe Armor update: unless Enemy_PreUpdate handles the frame,
+ * @brief Axe Armor update: unless Enemy_PreUpdate handles the frame,
  * run the state (0 AxeArmor_UpdateWalking, 1 AxeArmor_UpdateAttack, 2
  * AxeArmor_UpdateDeath - delete when it returns nonzero, 3 only animate) and
  * then Enemy_CheckHitPlayer / Entity_AnimateWithBoxes.

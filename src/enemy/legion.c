@@ -236,7 +236,7 @@ struct LegionData {
 };
 
 /**
- * @brief 9C6BC | Legion create: with spawnParam0 set it is deleted once beaten
+ * @brief Legion create: with spawnParam0 set it is deleted once beaten
  * (BOSS_DEFEATED_LEGION) unless in the boss rush mode; a 0x1C-byte state block
  * in data, animation sLegionAnimScript0 with its own palette and identity
  * affine matrix, four core parts Legion_CreateCorePart (part 3 instead of 10
@@ -272,7 +272,7 @@ void EnemyLegionCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_Start(entity, (struct AnimScript *)sLegionAnimScript0, 2, 1);
+    Anim_Start(entity, (struct AnimScript *)sLegionAnimScript0, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     palette = ObjAffine_Alloc(1);
     if ((s16)palette < 0)
@@ -616,11 +616,11 @@ void Legion_UpdateCircle(struct Entity *entity)
                     case 2:
                     case 3:
                     case 4:
-                        Anim_Start(part, (struct AnimScript *)sLegionCirclePartAnimScript, 2, 1);
+                        Anim_Start(part, (struct AnimScript *)sLegionCirclePartAnimScript, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
                         Anim_Update(part);
                         break;
                     case 5:
-                        Anim_Start(part, (struct AnimScript *)sLegionCircleCoreAnimScript, 2, 1);
+                        Anim_Start(part, (struct AnimScript *)sLegionCircleCoreAnimScript, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
                         Anim_Update(part);
                         break;
                     }
@@ -656,11 +656,11 @@ void Legion_UpdateCircle(struct Entity *entity)
                     case 2:
                     case 3:
                     case 4:
-                        Anim_Start(part, (struct AnimScript *)sLegionCirclePartAnimScript, 2, 1);
+                        Anim_Start(part, (struct AnimScript *)sLegionCirclePartAnimScript, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
                         Anim_Update(part);
                         break;
                     case 5:
-                        Anim_Start(part, (struct AnimScript *)sLegionCircleCoreAnimScript, 2, 1);
+                        Anim_Start(part, (struct AnimScript *)sLegionCircleCoreAnimScript, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
                         Anim_Update(part);
                         break;
                     }
@@ -696,11 +696,11 @@ void Legion_UpdateCircle(struct Entity *entity)
                     case 2:
                     case 3:
                     case 4:
-                        Anim_Start(part, (struct AnimScript *)sLegionCirclePartAnimScript, 2, 1);
+                        Anim_Start(part, (struct AnimScript *)sLegionCirclePartAnimScript, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
                         Anim_Update(part);
                         break;
                     case 5:
-                        Anim_Start(part, (struct AnimScript *)sLegionCircleCoreAnimScript, 2, 1);
+                        Anim_Start(part, (struct AnimScript *)sLegionCircleCoreAnimScript, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
                         Anim_Update(part);
                         break;
                     }
@@ -815,7 +815,7 @@ void Legion_UpdateCircle(struct Entity *entity)
 }
 
 /* Legion (state == 1): rises, bounces around the room, sinks back. */
-#define ANIM(P) Anim_Start(entity, (struct AnimScript *)(sLegionAnimScript0 + (P)), 2, 1)
+#define ANIM(P) Anim_Start(entity, (struct AnimScript *)(sLegionAnimScript0 + (P)), ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP)
 #define BOUNCE(R) \
     if ((R) & 0xF00) \
     { \
@@ -983,7 +983,7 @@ void Legion_UpdateBounce(struct Entity *entity)
 /* Legion core (state == 2): stops, falls, breaks apart and dies. */
 
 #undef ANIM
-#define ANIM(P) Anim_Start(entity, (struct AnimScript *)(sLegionAnimScript0 + (P)), 2, 0)
+#define ANIM(P) Anim_Start(entity, (struct AnimScript *)(sLegionAnimScript0 + (P)), ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE)
 #define DEBRIS(F) \
     { \
         dx = entity->posX.whole + (RandomNumberGenerator() & 0x1FFFFF) - 0x100000; \
@@ -1359,7 +1359,7 @@ void Legion_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
 }
 
 /**
- * @brief 9DF7C | Create a Legion shell part LegionCorpse_Update at room
+ * @brief Create a Legion shell part LegionCorpse_Update at room
  * position (x, y) (screen position minus bgInfo[1], x also kept in targetX /
  * targetY): index in frame, palette slot 3 below the owner, graphics
  * sLegionSpriteSheet with the owner's tiles (first word of its state block) and
@@ -1386,7 +1386,7 @@ struct Entity *Legion_CreateCorpse(struct Entity *entity, s32 x, s32 y, s32 inde
         tiles = *data;
         child->basePalette = entity->ext.legion.animPalette;
         Sprite_Attach(child, sLegionSpriteSheet, tiles, child->basePalette);
-        Anim_Start(child, (struct AnimScript *)sLegionAnimScript1, 2, 1);
+        Anim_Start(child, (struct AnimScript *)sLegionAnimScript1, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         Anim_Update(child);
         r = RandomNumberGenerator() & 7;
         child->animTimer = r;
@@ -1408,7 +1408,7 @@ struct Entity *Legion_CreateCorpse(struct Entity *entity, s32 x, s32 y, s32 inde
         {
             child->state = LEGION_CORPSE_STATE_JOIN;
             child->subState = LEGION_CORPSE_WAKE;
-            Anim_Start(child, (struct AnimScript *)sLegionAnimScript2, 2, 0);
+            Anim_Start(child, (struct AnimScript *)sLegionAnimScript2, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         }
     }
     else
@@ -1483,7 +1483,7 @@ void LegionCorpse_Update(struct Entity *entity)
     {
     case LEGION_CORPSE_START:
         entity->subState++;
-        Anim_Start(entity, (struct AnimScript *)(sLegionAnimScript1 + 0x1C), 2, 1);
+        Anim_Start(entity, (struct AnimScript *)(sLegionAnimScript1 + 0x1C), ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         k = 0x600000;
         TARGET_Y = entity->posY.whole + bg->yPos.whole - (RandomNumberGenerator() % 0x300000 + k);
         entity->posY.whole -= 0xD0000;
@@ -1521,7 +1521,7 @@ void LegionCorpse_Update(struct Entity *entity)
         BOB()
         if ((s8)--entity->timer <= 0)
         {
-            Anim_Start(entity, (struct AnimScript *)sLegionAnimScript2, 2, 0);
+            Anim_Start(entity, (struct AnimScript *)sLegionAnimScript2, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             entity->subState++;
             PlaySong(0x11D);
         }
@@ -2028,7 +2028,7 @@ void LegionCorePart_OnHit(struct Entity *entity, struct Entity *attacker, u16 *h
 }
 
 /**
- * @brief 9F0D0 | Create a Legion core part LegionCoreDetail_Update (file
+ * @brief Create a Legion core part LegionCoreDetail_Update (file
  * 0x0809E0C0) at offset (x, y) from the owner, shifted per kind 0..4 (+1/-37,
  * -22/+2, -3/-21, +28/-1, -3/+20 px; kept in offsetX / offsetY): kind in
  * kind, layer +4, owner's palette, graphics sLegionSpriteSheet with the
@@ -2137,7 +2137,7 @@ void Legion_SpawnDestructibleFragment(struct Entity *owner, s32 x, s32 y, s32 vx
     entity->spriteLayer = owner->spriteLayer - 3;
     entity->basePalette = owner->ext.legion.animPalette;
     Sprite_Attach(entity, sLegionSpriteSheet, graphics, entity->basePalette);
-    Anim_Start(entity, (struct AnimScript *)sLegionAnimScript3, 2, 1);
+    Anim_Start(entity, (struct AnimScript *)sLegionAnimScript3, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     entity->enemyId = owner->enemyId;
     entity->ext.legionPart.owner = owner;
@@ -2190,7 +2190,7 @@ void LegionDestructibleFragment_Update(struct Entity *entity)
         else if ((res = Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000)) & 4)
         {
             entity->state++;
-            Anim_Start(entity, (struct AnimScript *)sLegionDestructibleFragmentAnimScript, 2, 1);
+            Anim_Start(entity, (struct AnimScript *)sLegionDestructibleFragmentAnimScript, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         }
     }
     else if (state == LEGION_FRAGMENT_STATE_LAND)
@@ -2198,7 +2198,7 @@ void LegionDestructibleFragment_Update(struct Entity *entity)
         if (entity->animDone)
         {
             entity->state++;
-            Anim_Start(entity, (struct AnimScript *)sLegionAnimScript1, 2, 1);
+            Anim_Start(entity, (struct AnimScript *)sLegionAnimScript1, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
             HitBox_SetBody(entity, &box);
             HitBox_SetAttack(entity, &box);
             entity->hit.flags &= ~HIT_NO_DAMAGE;
@@ -2246,7 +2246,7 @@ void LegionDestructibleFragment_Update(struct Entity *entity)
         entity->palette = entity->basePalette;
         entity->timer = 40;
         entity->hitFlashTimer = 0;
-        Anim_Start(entity, (struct AnimScript *)sLegionFragmentBreakAnimScript, 2, 1);
+        Anim_Start(entity, (struct AnimScript *)sLegionFragmentBreakAnimScript, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     }
     else if (state == LEGION_CORE_STATE_DESTROYED)
     {
@@ -2278,12 +2278,12 @@ void LegionDestructibleFragment_OnHit(struct Entity *entity, struct Entity *atta
         entity->hitFlashTimer = 0;
         entity->state = LEGION_CORE_STATE_DESTROYED;
         entity->subState = 0;
-        Anim_Start(entity, (struct AnimScript *)sLegionFragmentBreakAnimScript, 2, 1);
+        Anim_Start(entity, (struct AnimScript *)sLegionFragmentBreakAnimScript, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
     }
 }
 
 /**
- * @brief 9F764 | Create a Legion part LegionShellPart_Update at the owner: layer +1,
+ * @brief Create a Legion part LegionShellPart_Update at the owner: layer +1,
  * graphics sLegionSpriteSheet with the owner's tiles (first word of its state
  * block) and palette (owner animPalette); kind 5 gets its own palette,
  * blending and an affine matrix from angle; hidden, owner set,
@@ -2587,7 +2587,7 @@ void Legion_SpawnDebris(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy, s32 
 }
 
 /**
- * @brief 9FE4C | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * @brief Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
  * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void LegionDestructibleFragment_DamagePlayerOnContact(struct Entity *entity)
@@ -2596,7 +2596,7 @@ void LegionDestructibleFragment_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 9FE78 | Follow the parent (owner) at offset (offsetX, offsetY)
+ * @brief Follow the parent (owner) at offset (offsetX, offsetY)
  * with its visibility; delete when the parent is gone or changed type
  * (enemyId).
  */
@@ -2618,7 +2618,7 @@ void LegionCoreDetail_Update(struct Entity *entity)
 }
 
 /**
- * @brief 9FED0 | Fall (max 0x40000), blink, delete after timer.
+ * @brief Fall (max 0x40000), blink, delete after timer.
  */
 void LegionFragment_Update(struct Entity *entity)
 {
@@ -2657,7 +2657,7 @@ void Legion_SteerY(struct Entity *entity, s32 target)
 }
 
 /**
- * @brief 9FF78 | Which of the lines y = 0x190, y = 0x70, x = 0x70,
+ * @brief Which of the lines y = 0x190, y = 0x70, x = 0x70,
  * x = 0x190 (16.16) lies within pos +- size: 0, 2, 1, 3, otherwise -1.
  */
 s32 Legion_GetPathEdge(s32 x, s32 y, s32 size)
@@ -2674,7 +2674,7 @@ s32 Legion_GetPathEdge(s32 x, s32 y, s32 size)
 }
 
 /**
- * @brief 9FFEC | Move with a hitbox; delete when off screen or after
+ * @brief Move with a hitbox; delete when off screen or after
  * 0xF0 frames.
  */
 void LegionShot_Update(struct Entity *entity)
@@ -2690,7 +2690,7 @@ void LegionShot_Update(struct Entity *entity)
 }
 
 /**
- * @brief A0030 | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void LegionShot_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -2698,7 +2698,7 @@ void LegionShot_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief A005C | Substate 0: PaletteAnim_Start with palette (s8)animPalette; then
+ * @brief Substate 0: PaletteAnim_Start with palette (s8)animPalette; then
  * advance the phase in velX by 0x200 and bob posY by sin(phase) / 16.
  */
 void Legion_UpdatePreview(struct Entity *entity)
@@ -2713,7 +2713,7 @@ void Legion_UpdatePreview(struct Entity *entity)
 }
 
 /**
- * @brief A00AC | Same as PopUpTrapSmall_OnPlayerContact.
+ * @brief Same as PopUpTrapSmall_OnPlayerContact.
  */
 void Legion_DamagePlayerOnContact(struct Entity *entity)
 {

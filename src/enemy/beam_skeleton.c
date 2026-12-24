@@ -87,7 +87,7 @@ void EnemyBeamSkeletonCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -164,7 +164,7 @@ void BeamSkeleton_UpdatePatrol(struct Entity *entity)
     {
     case STEP_START:
         if (entity->animScriptIndex != 1)
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
         break;
     case STEP_RUN:
@@ -237,7 +237,7 @@ void BeamSkeleton_UpdateApproach(struct Entity *entity)
         if (Entity_IsTargetInCenteredBox(entity, RandomNumberGenerator() % 128 + 64, 128))
             entity->ext.beamSkeleton.walkSpeed = -entity->ext.beamSkeleton.walkSpeed;
         if (entity->animScriptIndex != 1)
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
         entity->stage = 0;
     case BEAM_SKELETON_APPROACH_WALK:
@@ -293,7 +293,7 @@ void BeamSkeleton_UpdateIdle(struct Entity *entity)
     {
     case STEP_START:
         if (entity->animScriptIndex)
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->timer = 0x3C;
         entity->subState++;
     case STEP_RUN:
@@ -312,7 +312,7 @@ void BeamSkeleton_UpdateIdle(struct Entity *entity)
     do \
     { \
         if ((e)->animScriptIndex != (n)) \
-            Anim_StartIndexed((e), (n), 0, (loop)); \
+            Anim_StartIndexed((e), (n), ANIM_MODE_SCRIPT, (loop)); \
     } while (0)
 #define SCALE(e) (*(u16 *)&(e)->ext.beamSkeleton.beamLevel)
 
@@ -709,7 +709,6 @@ void BeamSkeletonDeathPiece_UpdateUnused(struct Entity *entity)
     {
         s32 graphics;
         s32 x;
-        u16 *y;
         void *sprite;
         entity->spriteLayer = owner->spriteLayer;
         entity->scrollWithBg = 1;
@@ -720,8 +719,7 @@ void BeamSkeletonDeathPiece_UpdateUnused(struct Entity *entity)
         entity->posX.whole = owner->posX.whole;
         entity->posY.whole = owner->posY.whole;
         x = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][0];
-        y = &entity->posY.split.pixel;
-        *y = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][1] + *y + 16;
+        entity->posY.split.pixel = entity->posY.split.pixel + sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][1] + 16;
         entity->animFrame = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][2];
         entity->velX.whole = (u8)sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][3] << 12;
         entity->velY.whole = -(sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][4] << 12) - 16;
@@ -765,7 +763,7 @@ void BeamSkeleton_UpdateBestiaryPreview(struct Entity *entity)
     switch (entity->subState)
     {
     case STEP_START:
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
     case STEP_RUN:
         Anim_Update(entity);
@@ -799,7 +797,7 @@ void EnemyNeedlesCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     entity->spriteLayer = 17;
     Enemy_ResetFromTemplate(entity);
     entity->flipX = 0;
@@ -834,7 +832,7 @@ void Needles_UpdateIdle(struct Entity *entity)
     {
     case NEEDLES_IDLE_START:
         if (entity->animScriptIndex != 0)
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->animDone = 1;
         entity->subState = NEEDLES_IDLE_RUN;
         entity->stage = 0;
@@ -953,7 +951,7 @@ void NeedlesPart_Update(struct Entity *entity)
 }
 
 /**
- * @brief CB854 | Needles update: NEEDLES_STATE_PREVIEW -> Needles_UpdateBestiaryPreview,
+ * @brief Needles update: NEEDLES_STATE_PREVIEW -> Needles_UpdateBestiaryPreview,
  * NEEDLES_STATE_DEATH -> Needles_UpdateDeath, otherwise Needles_UpdateIdle unless
  * Enemy_PreUpdate says otherwise.
  */
@@ -1005,7 +1003,7 @@ void Needles_UpdateBestiaryPreview(struct Entity *entity)
     if (entity->subState == 0)
     {
         if (entity->animScriptIndex != 0)
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
     }
     Anim_Update(entity);

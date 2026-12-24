@@ -62,7 +62,7 @@ enum {
 };
 
 /**
- * @brief 8750 | Handle boss rush menu game mode
+ * @brief Handle boss rush menu game mode
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */
@@ -168,7 +168,7 @@ s32 GameModeBossRushMenuUpdate(void)
 }
 
 /**
- * @brief 89D0 | Empty game mode 9
+ * @brief Empty game mode 9
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */
@@ -195,7 +195,7 @@ enum {
 };
 
 /**
- * @brief 89D8 | Handle intro cutscene game mode
+ * @brief Handle intro cutscene game mode
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */
@@ -467,7 +467,7 @@ void IntroCutscene_UpdateRisingSprite(struct Entity *entity)
     case OBJ_STATE_INIT:
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0x16;
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->posX.split.pixel = 0x78;
         entity->posY.split.pixel = 0x9E;
         entity->state += 1;
@@ -607,7 +607,7 @@ void IntroCutscene_UpdateShrinkingSprite(struct Entity *entity)
         entity->affine = 1;
         entity->doubleSize = 1;
         entity->spriteLayer = 0x1A;
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->ext.introSprite.scale = 0x20000;
         entity->posX.split.pixel = 0x78;
@@ -671,7 +671,7 @@ void IntroCutscene_UpdateFloatingSprite(struct Entity *entity)
         entity->ext.introSprite.scale = 0x10000;
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0x16;
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->state += 1;
         /* fallthrough */
     case OBJ_STATE_ACTIVE:

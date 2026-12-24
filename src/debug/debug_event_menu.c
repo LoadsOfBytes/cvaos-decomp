@@ -59,7 +59,7 @@ enum {
 };
 
 /**
- * @brief 38A38 | Debug event menu (debug menu entry "4531", "DEBUG MODE --usr04531--"): pick and start an event scene
+ * @brief Debug event menu (debug menu entry "4531", "DEBUG MODE --usr04531--"): pick and start an event scene
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */

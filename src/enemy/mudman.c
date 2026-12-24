@@ -153,7 +153,7 @@ void Mudman_UpdateWalk(struct Entity *entity)
         {
             entity->subState = MUDMAN_WALK_WALK;
             entity->animDone = 0;
-            Anim_StartIndexed(entity, 2, 0, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->timer = 100;
             entity->velY.whole = Q16(2);
         }
@@ -176,7 +176,7 @@ void Mudman_UpdateWalk(struct Entity *entity)
         }
         if (EntityIsOutsideScreen(entity, 4))
         {
-            Anim_StartIndexed(entity, 0, 0, 2);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_PAUSED);
             entity->subState = MUDMAN_WALK_HIDDEN;
         }
         break;
@@ -200,7 +200,7 @@ void Mudman_UpdateAttack(struct Entity *entity)
     switch (substate)
     {
     case MUDMAN_ATTACK_START:
-        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         break;
     case MUDMAN_ATTACK_WIND_UP:
@@ -216,7 +216,7 @@ void Mudman_UpdateAttack(struct Entity *entity)
         if (entity->timer++ > 59)
         {
             entity->state = MUDMAN_STATE_WALK;
-            Anim_StartIndexed(entity, 2, 0, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->animDone = 0;
             entity->timer = 100;
             entity->subState = substate;
@@ -293,7 +293,7 @@ void Mudman_UpdateHurt(struct Entity *entity)
         {
             entity->state = MUDMAN_STATE_WALK;
             entity->subState = 0;
-            Anim_StartIndexed(entity, 0, 0, 2);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_PAUSED);
         }
         break;
     }
@@ -378,7 +378,7 @@ void Mudman_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         PlaySong(SE_ENEMY_DEATH_SOFT);
-        Anim_StartIndexed(entity, 4, 0, 0);
+        Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->animDone = 0;
         entity->palette = entity->basePalette;
         entity->timer = 40;
@@ -387,7 +387,7 @@ void Mudman_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit)
     }
     else if ((attackerHit->type == 3 || attackerHit->type == 4))
     {
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->animDone = 0;
         entity->state = MUDMAN_STATE_HURT;
         entity->subState = 0;
@@ -489,7 +489,7 @@ void MudmanShot_Update(struct Entity *entity)
         {
             entity->state = MUDMAN_SHOT_STATE_STUCK;
             entity->subState = state;
-            Anim_StartIndexed(entity, 6, 0, 0);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->animDone = 0;
         }
         break;
@@ -531,7 +531,7 @@ void MudmanShot_Update(struct Entity *entity)
 }
 
 /**
- * @brief 72434 | Activate box slot 0xA with MudmanShot_DamagePlayerOnContact /
+ * @brief Activate box slot 0xA with MudmanShot_DamagePlayerOnContact /
  * MudmanShot_OnHit and set both boxes to HITBOX(-4, -4, 8, 8); clear HIT_NO_ATTACK and HIT_NO_DAMAGE.
  */
 void MudmanShot_EnableHitBoxes(struct Entity *entity)
@@ -566,7 +566,7 @@ void MudmanShot_DamagePlayerOnContact(struct Entity *entity, struct Entity *atta
     entity->ext.mudmanShot.ownerY = attacker->posY.whole + background->yPos.whole;
     entity->state = MUDMAN_SHOT_STATE_STUCK;
     entity->subState = 0;
-    Anim_StartIndexed(entity, 6, 0, 0);
+    Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
     Anim_Update(entity);
     entity->animDone = 0;
 }
@@ -620,7 +620,7 @@ void MudmanPiece_Update(struct Entity *entity)
 }
 
 /**
- * @brief 72608 | Give projectile the already loaded Mudman graphics (palette
+ * @brief Give projectile the already loaded Mudman graphics (palette
  * of entity), animation 5; 0 when they are not loaded.
  */
 u8 MudmanShot_LoadGraphics(struct Entity *entity, struct Entity *projectile)
@@ -630,14 +630,14 @@ u8 MudmanShot_LoadGraphics(struct Entity *entity, struct Entity *projectile)
     if (gfx < 0)
         return 0;
     Sprite_Attach(projectile, sMudmanSpriteSheet, gfx, entity->basePalette);
-    Anim_StartIndexed(projectile, 5, 0, 1);
+    Anim_StartIndexed(projectile, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(projectile);
     projectile->drawFunc = Sprite_DrawEntity;
     return 1;
 }
 
 /**
- * @brief 72658 | Hit: call Player_CalculateAttackPower on the damage value
+ * @brief Hit: call Player_CalculateAttackPower on the damage value
  * (result unused) and go to MUDMAN_SHOT_STATE_SPLASH.
  */
 void MudmanShot_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
@@ -655,13 +655,13 @@ void EnemyMudmanCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 2);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_PAUSED);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = MUDMAN_STATE_ANIM_ONLY;
-        Anim_StartIndexed(entity, 2, 0, 1);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
     }
     else
@@ -673,7 +673,7 @@ void EnemyMudmanCreate(struct Entity *entity)
 }
 
 /**
- * @brief 726F0 | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 Mudman_LoadGraphics(struct Entity *entity)
 {
@@ -688,7 +688,7 @@ u8 Mudman_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 7273C | Same as Enemy_DamagePlayerOnContact.
+ * @brief Same as Enemy_DamagePlayerOnContact.
  */
 void Mudman_DamagePlayerOnContact(struct Entity *entity)
 {

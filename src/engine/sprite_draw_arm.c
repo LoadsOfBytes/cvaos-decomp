@@ -32,7 +32,7 @@ static inline void Mirror(s32 *dst, s32 *src, s32 *origin, s32 shape, s32 size, 
 }
 
 /**
- * @brief 4311C | ARM build of Sprite_DrawParts (copied to IWRAM)
+ * @brief ARM build of Sprite_DrawParts (copied to IWRAM)
  *
  * Builds one OAM object per part of the current frame (entity->animFrame) with
  * the entity's flips, palette, OBJ mode and mosaic, and links them into layer

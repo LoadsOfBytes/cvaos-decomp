@@ -193,12 +193,12 @@ void Altair_UpdateFlight(struct Entity *entity)
     case ALTAIR_FLIGHT_START:
         if (child != NULL)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->ext.altair.flightPhase = 0;
         }
         else
         {
-            Anim_StartIndexed(entity, 1, 0, 1);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->ext.altair.flightPhase = 1;
         }
         entity->velX.whole = Q16(0.625);
@@ -243,7 +243,7 @@ void Altair_UpdateFlight(struct Entity *entity)
         }
         break;
     case ALTAIR_FLIGHT_START_RELEASE:
-        Anim_StartIndexed(entity, 2, 0, 1);
+        Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->ext.altair.flightPhase = 2;
         entity->subState++;
         entity->timer = 0;
@@ -269,7 +269,7 @@ void Altair_UpdateFlight(struct Entity *entity)
         }
         break;
     case ALTAIR_FLIGHT_START_LEAVE:
-        Anim_StartIndexed(entity, 1, 0, 1);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->ext.altair.flightPhase = 1;
         entity->subState++;
         entity->timer = 0;
@@ -326,7 +326,7 @@ void Altair_UpdateDeath(struct Entity *entity)
                 AltairFeather_SetPhase(child, 1);
         }
         PlaySong(0x72);
-        Anim_StartIndexed(entity, 3, 0, 1);
+        Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->ext.altair.flightPhase = 3;
         entity->velY.whole = Q16(0.75);
         entity->timer = 0x3F;
@@ -514,7 +514,7 @@ u8 Altair_LoadGraphics(struct Entity *entity)
             return 0;
         }
         Sprite_Attach(entity, sprite, graphics, entity->basePalette);
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->drawFunc = Sprite_DrawEntity;
         return 1;
@@ -532,7 +532,7 @@ void Altair_UpdateBestiaryPreview(struct Entity *entity)
     switch (entity->subState)
     {
     case STEP_START:
-        Anim_StartIndexed(entity, 0, 0, 1);
+        Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         entity->subState++;
     case STEP_RUN:
         Anim_Update(entity);

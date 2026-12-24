@@ -102,7 +102,7 @@ void EnemyAluraUneCreate(struct Entity *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -121,7 +121,7 @@ void EnemyAluraUneCreate(struct Entity *entity)
 }
 
 /**
- * @brief 7C150 | Boss AI (subState), always facing the player: wakes on the
+ * @brief Boss AI (subState), always facing the player: wakes on the
  * player box 0xB4 x 0x60 (first time straight to the entrance, ALURA_UNE_IDLE_ENTRANCE_THORNS), then
  * picks at random between an animation 1 / 3 / 4 sequence with a random 60-119
  * frame wait (hit cuts it short), attack mode (state = 1) or the roar
@@ -150,7 +150,7 @@ void AluraUne_UpdateIdle(struct Entity *entity)
             if (r == 0)
             {
                 entity->subState++;
-                Anim_StartIndexed(entity, 1, 0, 0);
+                Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             }
             else if (r == 1)
             {
@@ -168,7 +168,7 @@ void AluraUne_UpdateIdle(struct Entity *entity)
         if (entity->animDone)
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     case ALURA_UNE_IDLE_OPENED:
@@ -176,7 +176,7 @@ void AluraUne_UpdateIdle(struct Entity *entity)
         {
             entity->subState++;
             entity->timer = RandomNumberGenerator() % 60 + 60;
-            Anim_StartIndexed(entity, 4, 0, 1);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case ALURA_UNE_IDLE_WAIT:
@@ -191,7 +191,7 @@ void AluraUne_UpdateIdle(struct Entity *entity)
         if (r == 0)
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 0xB, 0, 0);
+            Anim_StartIndexed(entity, 0xB, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         else if (r == 1)
         {
@@ -208,7 +208,7 @@ void AluraUne_UpdateIdle(struct Entity *entity)
     case ALURA_UNE_IDLE_CLOSE_START:
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 10, 0, 0);
+            Anim_StartIndexed(entity, 10, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState++;
             entity->timer = 0;
         }
@@ -216,7 +216,7 @@ void AluraUne_UpdateIdle(struct Entity *entity)
     case ALURA_UNE_IDLE_CLOSE:
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState++;
             entity->timer = 0;
         }
@@ -244,7 +244,7 @@ void AluraUne_UpdateIdle(struct Entity *entity)
             ScreenShake_RequestOffset(0, 0, 0);
         entity->subState++;
         entity->timer = 0;
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Sound_PlayTracked(0x105);
         break;
     case ALURA_UNE_IDLE_ENTRANCE_QUAKE:
@@ -264,7 +264,7 @@ void AluraUne_UpdateIdle(struct Entity *entity)
         {
             entity->subState++;
             entity->timer = 0;
-            Anim_StartIndexed(entity, 2, 0, 1);
+            Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     case ALURA_UNE_IDLE_ENTRANCE_END:
@@ -283,7 +283,7 @@ void AluraUne_UpdateIdle(struct Entity *entity)
         {
             entity->state = ALURA_UNE_STATE_IDLE;
             entity->subState = ALURA_UNE_IDLE_OPENED;
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             Sound_StopTracked(0x105);
         }
         break;
@@ -306,7 +306,7 @@ void AluraUne_UpdateAttack(struct Entity *entity)
     switch (entity->subState)
     {
     case ALURA_UNE_ATTACK_THORNS_START:
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         break;
     case ALURA_UNE_ATTACK_THORNS_SPAWN:
@@ -330,7 +330,7 @@ void AluraUne_UpdateAttack(struct Entity *entity)
             entity->subState++;
             entity->timer = 0;
             if (entity->animScriptIndex != 4)
-                Anim_StartIndexed(entity, 3, 0, 0);
+                Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             else
                 entity->subState = entity->animScriptIndex;
             Sound_PlayTracked(0x105);
@@ -342,7 +342,7 @@ void AluraUne_UpdateAttack(struct Entity *entity)
             Sound_PlayTrackedIfAbsent(0x105);
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 4, 0, 1);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState++;
             entity->timer = 0;
         }
@@ -364,7 +364,7 @@ void AluraUne_UpdateAttack(struct Entity *entity)
             else
             {
                 if (entity->timer == 0x6E)
-                    Anim_StartIndexed(entity, 2, 0, 1);
+                    Anim_StartIndexed(entity, 2, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 if ((entity->timer & 3) == 0)
                 {
                     s32 a = (RandomNumberGenerator() & 1) + 1;
@@ -384,7 +384,7 @@ void AluraUne_UpdateAttack(struct Entity *entity)
         {
             entity->state = ALURA_UNE_STATE_IDLE;
             entity->subState = 0;
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             break;
         }
         r = RandomNumberGenerator() % 3;
@@ -392,13 +392,13 @@ void AluraUne_UpdateAttack(struct Entity *entity)
         {
             entity->subState++;
             entity->timer = r;
-            Anim_StartIndexed(entity, 10, 0, 0);
+            Anim_StartIndexed(entity, 10, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         else if (r == 1)
         {
             entity->state = ALURA_UNE_STATE_IDLE;
             entity->subState = ALURA_UNE_IDLE_OPENED;
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         else
         {
@@ -409,7 +409,7 @@ void AluraUne_UpdateAttack(struct Entity *entity)
     case ALURA_UNE_ATTACK_CLOSE:
         if (entity->animDone)
         {
-            Anim_StartIndexed(entity, 0, 0, 1);
+            Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->subState++;
             entity->timer = 0;
         }
@@ -423,7 +423,7 @@ void AluraUne_UpdateAttack(struct Entity *entity)
         }
         break;
     case ALURA_UNE_ATTACK_ROOTS_START:
-        Anim_StartIndexed(entity, 1, 0, 0);
+        Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->subState++;
         break;
     case ALURA_UNE_ATTACK_ROOTS_OPEN:
@@ -432,7 +432,7 @@ void AluraUne_UpdateAttack(struct Entity *entity)
             entity->ext.aluraUne.hit = 0;
             entity->subState++;
             entity->timer = 0;
-            Anim_StartIndexed(entity, 5, 0, 0);
+            Anim_StartIndexed(entity, 5, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     case ALURA_UNE_ATTACK_ROOTS_SPAWN:
@@ -440,7 +440,7 @@ void AluraUne_UpdateAttack(struct Entity *entity)
         {
             entity->subState++;
             entity->timer = 0;
-            Anim_StartIndexed(entity, 6, 0, 1);
+            Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             break;
         }
         if (entity->animStep == 3 && entity->animTimer == 0)
@@ -461,7 +461,7 @@ void AluraUne_UpdateAttack(struct Entity *entity)
             {
                 entity->state = ALURA_UNE_STATE_IDLE;
                 entity->subState = 0;
-                Anim_StartIndexed(entity, 0, 0, 1);
+                Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                 break;
             }
             r = RandomNumberGenerator() % 3;
@@ -469,17 +469,17 @@ void AluraUne_UpdateAttack(struct Entity *entity)
             {
                 entity->subState = ALURA_UNE_ATTACK_CLOSE;
                 entity->timer = 0;
-                Anim_StartIndexed(entity, 10, 0, 0);
+                Anim_StartIndexed(entity, 10, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             }
             else if (r == 1)
             {
                 entity->state = ALURA_UNE_STATE_IDLE;
                 entity->subState = ALURA_UNE_IDLE_OPENED;
-                Anim_StartIndexed(entity, 3, 0, 0);
+                Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             }
             else
             {
-                Anim_StartIndexed(entity, 0xB, 0, 0);
+                Anim_StartIndexed(entity, 0xB, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
                 entity->subState = ALURA_UNE_ATTACK_THORNS_SPAWN;
             }
         }
@@ -500,21 +500,21 @@ void AluraUne_UpdatePreview(struct Entity *entity)
         if (entity->timer++ > 59)
         {
             entity->subState++;
-            Anim_StartIndexed(entity, 1, 0, 0);
+            Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     case ALURA_UNE_PREVIEW_OPEN:
         if (entity->animDone)
         {
             entity->subState = ALURA_UNE_PREVIEW_CLOSE_START;
-            Anim_StartIndexed(entity, 3, 0, 0);
+            Anim_StartIndexed(entity, 3, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         break;
     case ALURA_UNE_PREVIEW_CLOSE_START:
         if (entity->animDone)
         {
             entity->subState = ALURA_UNE_PREVIEW_CLOSE;
-            Anim_StartIndexed(entity, 4, 0, 1);
+            Anim_StartIndexed(entity, 4, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         }
         break;
     }
@@ -572,7 +572,7 @@ void AluraUne_SpawnThorn(struct Entity *parent, s32 xOffset, s32 delay, s32 type
             return;
         }
         Sprite_Attach(projectile, sAluraUneSpriteSheet, graphics, parent->basePalette);
-        Anim_StartIndexed(projectile, 12, 0, 0);
+        Anim_StartIndexed(projectile, 12, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         projectile->drawFunc = Sprite_DrawEntity;
         Hit_Enable(projectile, 8, AluraUneAttack_DamagePlayerOnContact, 0);
         projectile->hit.flags |= HIT_NO_DAMAGE;
@@ -590,7 +590,7 @@ void AluraUne_SpawnThorn(struct Entity *parent, s32 xOffset, s32 delay, s32 type
         projectile->ext.aluraUneThorn.time = type;
         if (delay == 0)
         {
-            Anim_StartIndexed(projectile, 7, 0, 0);
+            Anim_StartIndexed(projectile, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             Anim_Update(projectile);
             projectile->state = ALURA_UNE_THORN_STATE_BURST;
             projectile->hidden = 0;
@@ -614,7 +614,7 @@ void AluraUneThorn_Update(struct Entity *entity)
     case ALURA_UNE_THORN_STATE_DELAY:
         if ((s8)entity->timer-- <= 0)
         {
-            Anim_StartIndexed(entity, 12, 0, 0);
+            Anim_StartIndexed(entity, 12, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->hidden = 0;
             entity->state++;
         }
@@ -626,7 +626,7 @@ void AluraUneThorn_Update(struct Entity *entity)
             {
                 entity->state++;
                 entity->timer = 0;
-                Anim_StartIndexed(entity, 7, 0, 0);
+                Anim_StartIndexed(entity, 7, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             }
             else
             {
@@ -646,7 +646,7 @@ void AluraUneThorn_Update(struct Entity *entity)
         if (entity->animDone)
         {
             entity->state++;
-            Anim_StartIndexed(entity, 8, 0, 1);
+            Anim_StartIndexed(entity, 8, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
             entity->timer = 0;
             HitBox_SetAttack(entity, &box);
             entity->hit.flags &= ~HIT_NO_ATTACK;
@@ -658,11 +658,11 @@ void AluraUneThorn_Update(struct Entity *entity)
         if (entity->timer++ >= entity->ext.aluraUneThorn.time)
         {
             entity->state++;
-            Anim_StartIndexed(entity, 13, 0, 0);
+            Anim_StartIndexed(entity, 13, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         }
         if (!parent || !parent->updateFunc || parent->enemyId != ENEMY_ID_ALURA_UNE || parent->state == ALURA_UNE_STATE_FRAGMENT_DEATH)
         {
-            Anim_StartIndexed(entity, 13, 0, 0);
+            Anim_StartIndexed(entity, 13, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->state++;
             return;
         }
@@ -694,7 +694,7 @@ void AluraUne_SpawnRootWave(struct Entity *parent, s32 index, s32 facing)
             return;
         }
         Sprite_Attach(part, sAluraUneSpriteSheet, graphics, parent->basePalette);
-        Anim_StartIndexed(part, 9, 0, 0);
+        Anim_StartIndexed(part, 9, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(part);
         part->drawFunc = Sprite_DrawEntity;
         Entity_UpdateBoxes(part);
@@ -766,7 +766,7 @@ void AluraUneRootWave_Update(struct Entity *entity)
     case ALURA_UNE_ROOT_WAVE_STATE_GAP:
         if (entity->timer++ > 5)
         {
-            Anim_StartIndexed(entity, 9, 0, 0);
+            Anim_StartIndexed(entity, 9, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->hidden = 0;
             entity->state = ALURA_UNE_ROOT_WAVE_STATE_EMERGE;
             entity->hit.flags &= ~HIT_NO_ATTACK;
@@ -782,7 +782,7 @@ void AluraUneRootWave_Update(struct Entity *entity)
 }
 
 /**
- * @brief 7CEF0 | Same as PopUpTrapSmall_OnPlayerContact.
+ * @brief Same as PopUpTrapSmall_OnPlayerContact.
  */
 void AluraUneAttack_DamagePlayerOnContact(struct Entity *entity)
 {
@@ -798,7 +798,7 @@ void AluraUneAttack_DamagePlayerOnContact(struct Entity *entity)
 }
 
 /**
- * @brief 7CF20 | Same as LegionWalkingCorpse_LoadGraphics.
+ * @brief Same as LegionWalkingCorpse_LoadGraphics.
  */
 u8 AluraUne_LoadGraphics(struct Entity *entity)
 {
@@ -813,7 +813,7 @@ u8 AluraUne_LoadGraphics(struct Entity *entity)
 }
 
 /**
- * @brief 7CF6C | Same as PopUpTrapSmall_OnPlayerContact.
+ * @brief Same as PopUpTrapSmall_OnPlayerContact.
  */
 void AluraUne_DamagePlayerOnContact(struct Entity *entity)
 {

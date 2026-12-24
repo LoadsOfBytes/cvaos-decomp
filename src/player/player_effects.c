@@ -48,7 +48,7 @@ void PlayerEffectSetPart_Update(struct Entity *entity)
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 6);
         entity->drawFunc = NULL;
         entity->spriteLayer = 0xD;
-        Anim_StartIndexed(entity, (u8)entity->ext.playerEffectSet.anim, 0, 0);
+        Anim_StartIndexed(entity, (u8)entity->ext.playerEffectSet.anim, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         Anim_Update(entity);
         entity->scrollWithBg = 1;
         entity->state = EFFECT_PART_STATE_DELAY;
@@ -327,7 +327,7 @@ void Effect_UpdatePlayerSurfaceEffect(struct Entity *entity)
 
         gfx = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 6);
-        Anim_StartIndexed(entity, entity->ext.surfaceEffect.anim, 0, 0);
+        Anim_StartIndexed(entity, entity->ext.surfaceEffect.anim, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xF;
         entity->scrollWithBg = 1;
@@ -1091,7 +1091,7 @@ void PushBlockGroup_Delete(struct Entity *entity)
 }
 
 /**
- * @brief 33C84 | To document
+ * @brief To document
  * 
  * @param entity To document
  */
@@ -1101,7 +1101,7 @@ void PushBlockGroupCreate(struct Entity *entity)
 }
 
 /**
- * @brief 33C90 | To document
+ * @brief To document
  * 
  * @param entity To document
  */

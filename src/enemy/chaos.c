@@ -69,22 +69,14 @@ void ChaosOrb_SpawnSeedShot(struct Entity *orb, s32 x, s32 y, s32 delay);
 void ChaosOrb_SpawnSpark(struct Entity *orb, s32 x, s32 y);
 void ChaosOrb_SpawnSoulShot(struct Entity *orb, s32 x, s32 y);
 void ChaosShellPiece_Update(struct Entity *entity);
-void ChaosSeedShot_Update(struct Entity *);
-void ChaosSeedShot_OnHit(struct Entity *, struct Entity *, u16 *);
-void ChaosSeedShot_DamagePlayerOnContact(struct Entity *);
 void ChaosSeedShot_Update(struct Entity *entity);
 void ChaosSeedShot_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
+void ChaosSeedShot_DamagePlayerOnContact(struct Entity *);
 void ChaosSpark_Update(struct Entity *);
 void ChaosSpark_Draw(struct Entity *);
 void ChaosSpark_OnContact(struct Entity *);
-void ChaosShellPiece_Update(struct Entity *entity);
-void ChaosSeedShot_Update(struct Entity *entity);
-void ChaosSeedShot_OnHit(struct Entity *entity, struct Entity *attacker, u16 *hit);
 void ChaosSoulShot_DamagePlayerOnContact(struct Entity *);
 void ChaosSoulShot_Update(struct Entity *);
-void ChaosMark_Update(struct Entity *);
-void ChaosHalo_Update(struct Entity *entity);
-void ChaosAura_Update(struct Entity *);
 void ChaosMark_Update(struct Entity *entity);
 void ChaosHalo_Update(struct Entity *entity);
 void ChaosAura_Update(struct Entity *entity);
@@ -227,7 +219,7 @@ enum {
 };
 
 /* Create the Chaos core with its background, two rings and three orbs
- * (spawnParam1 set: the other form Chaos_StartSecondForm); after the fight
+ * (spawnParam1 set: the other form Chaos_StartSecondForm); in bestiary preview
  * only the frozen CHAOS_STATE_ANIM_ONLY. */
 void EnemyChaosCreate(struct Entity *core)
 {
@@ -1839,7 +1831,7 @@ void ChaosSeedShot_DamagePlayerOnContact(struct Entity *entity)
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
-/* A42A0 | Contact callback of the sparks: mark the grab (ext.chaosShot.grabbed);
+/* Contact callback of the sparks: mark the grab (ext.chaosShot.grabbed);
  * ChaosSpark_Update then holds the player until they break free. */
 void ChaosSpark_OnContact(struct Entity *entity)
 {
@@ -1854,7 +1846,7 @@ void ChaosSoulShot_DamagePlayerOnContact(struct Entity *entity)
     Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
-/* A42D4 | Load the Chaos graphics and its two palettes into the core and
+/* Load the Chaos graphics and its two palettes into the core and
  * its ChaosData (data). */
 u8 Chaos_LoadGraphics(struct Entity *core)
 {
@@ -1962,7 +1954,7 @@ s32 Chaos_StartSecondForm(struct Entity *core)
             core->hit.flags |= HIT_NO_ATTACK;
             core->spriteLayer = 0x1A;
             core->hp = 3000;
-            core->state = CHAOS_STATE_INTRO;
+            core->state = CHAOS2_STATE_INTRO;
             Player_SetSelectedTarget(core);
             gEwramData->gameState.stateFlags |= STATE_BOSS_FIGHT;
             gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
@@ -2468,13 +2460,6 @@ void Chaos2_SpawnShot(struct Entity *parent, s32 dx, s32 dy, s32 angle)
     }
 }
 
-/* Chaos second form: ring shot update (51C0). */
-/* frame and mirror bits of a shot per twelfth of a turn */
-struct ShotFrame {
-    u16 frame;
-    u16 mirror;
-};
-
 /* Shot: wait with the core, then fly; vanish off screen, after 240
  * frames or when the core is gone or dying. */
 void Chaos2Shot_Update(struct Entity *entity)
@@ -2552,8 +2537,8 @@ void Chaos2_SummonPart(struct Entity *core, s32 x, s32 y, s32 vx, s32 vy)
     }
 }
 
-/* Summoned part: home in on the target (enemyTarget), become harmless once
- * slow, break after 1500 frames or when the core is gone; CHAOS2_PART_STATE_CONTACT bursts
+/* Summoned part: home in on the target (enemyTarget), become active/harmful once
+ * slow (clearing HIT_NO_DAMAGE | HIT_NO_ATTACK), break after 1500 frames or when the core is gone; CHAOS2_PART_STATE_CONTACT bursts
  * into sparks, CHAOS2_PART_STATE_DESTROYED blinks out. */
 void Chaos2SummonedPart_Update(struct Entity *part)
 {
@@ -3982,7 +3967,7 @@ void Chaos2Shard_Update(struct Entity *entity)
 
 u8 EnemyChaos2Create(struct Entity *entity)
 {
-    struct ChaosData *data = (struct ChaosData *)entity->ext.chaos.data.ptr;
+    struct Chaos2Data *data = (struct Chaos2Data *)entity->ext.chaos.data.ptr;
     s32 graphics = ObjGfx_LoadResource(sChaos2Gfx, 0);
     if (graphics < 0)
         return 0;

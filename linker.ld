@@ -335,7 +335,6 @@ SECTIONS {
         src/data/skill_graphics_sets.o(.rodata);
         src/data/skill_graphics_sets.o(.data);
         src/data/soul_info_red.o(.rodata);
-        asm/data/data_0E1918.o(.rodata);
         src/data/red_soul_cast_anims.o(.rodata);
         src/data/soul_info_blue.o(.rodata);
         src/data/blue_soul_unused_boxes.o(.rodata);
@@ -389,9 +388,7 @@ SECTIONS {
         src/data/soma_awakens_periods.o(.rodata);
         asm/data/data_11892C.o(.rodata);
         src/data/event_ending_emitters.o(.rodata);
-        asm/data/data_118B34.o(.rodata);
         src/event/scene_ending.o(.rodata);
-        asm/data/data_118B48.o(.rodata);
         src/data/event_ending_frames.o(.rodata);
         src/data/ending_orbit_points.o(.rodata);
         src/data/ending_orbit_points.o(.data);
@@ -404,7 +401,6 @@ SECTIONS {
         src/data/arachne_golem_parts.o(.rodata);
         asm/data/data_118F00.o(.rodata);
         src/data/great_armor_gorgon_parts.o(.rodata);
-        asm/data/data_11900C.o(.rodata);
         src/data/devil_creaking_skull_parts.o(.rodata);
         src/data/mimic_animation.o(.rodata);
         src/data/mimic_animation.o(.data);
@@ -422,7 +418,6 @@ SECTIONS {
         src/data/chaos_mark_offsets.o(.data);
         asm/data/data_119224.o(.rodata);
         src/data/chaos_big_golem_parts.o(.rodata);
-        asm/data/data_1193DC.o(.rodata);
         src/data/head_stack_debris_graphics.o(.rodata);
         asm/data/data_1193FC.o(.rodata);
         src/data/balore_intro_orbit_speeds.o(.rodata);
@@ -500,7 +495,6 @@ SECTIONS {
         src/engine/map_flags.o(.data);
         src/engine/save_data.o(.data);
         src/engine/music.o(.data);
-        asm/data/data_4F0B18.o(.data);
         src/data/soma_dash_form_anims.o(.rodata);
         src/data/player_init_funcs.o(.rodata);
         src/data/player_init_funcs.o(.data);
@@ -515,7 +509,6 @@ SECTIONS {
         src/data/skill_creaking_skull_frames.o(.rodata);
         src/data/skill_creaking_skull_frames.o(.data);
         src/data/soul_keys.o(.rodata);
-        asm/data/data_4F1438.o(.data);
         src/data/julius_holy_water_profile.o(.rodata);
         src/debug/debug_test_menu.o(.data);
         src/debug/debug_menu.o(.data);
@@ -545,7 +538,6 @@ SECTIONS {
         src/data/rooms_realm.o(.data);
         src/data/rooms_extra.o(.data);
         src/data/gold_drops.o(.rodata);
-        asm/data/data_525138.o(.data);
         src/data/timed_particle_frames.o(.rodata);
         src/data/particle_pause_tables.o(.rodata);
         src/data/particle_pause_tables.o(.data);
@@ -565,7 +557,6 @@ SECTIONS {
         src/data/breakable_prop_graphics.o(.rodata);
         src/data/breakable_props.o(.rodata);
         src/data/prop_drops.o(.rodata);
-        asm/data/data_5263A8.o(.data);
         src/data/room_decoration_variants.o(.rodata);
         src/data/roller_variant_funcs.o(.rodata);
         src/data/roller_variant_funcs.o(.data);
@@ -626,13 +617,11 @@ SECTIONS {
         src/data/balore_anim_offsets.o(.rodata);
         src/data/balore_anim_offsets.o(.data);
         src/data/balore_hand_walk_profiles.o(.rodata);
-        asm/data/data_52883C.o(.data);
         src/data/skull_millione_variants.o(.rodata);
         src/data/nightmare_witch_profiles.o(.rodata);
         src/data/man_eater_orbit_points.o(.rodata);
         src/data/man_eater_orbit_points.o(.data);
         src/data/enemy_walk_parts.o(.rodata);
-        asm/data/data_5289FC.o(.data);
         src/data/nemesis_attacks.o(.rodata);
         src/data/killer_doll_parts.o(.rodata);
         src/data/killer_doll_parts.o(.data);
@@ -641,7 +630,6 @@ SECTIONS {
         src/data/beam_skeleton_data.o(.rodata);
         src/data/beam_skeleton_data.o(.data);
         src/data/needles_death.o(.rodata);
-        asm/data/data_528B64.o(.data);
         src/data/buer_alastor_mandragora.o(.rodata);
         src/data/mandragora_death_parts.o(.rodata);
         src/data/mandragora_death_parts.o(.data);

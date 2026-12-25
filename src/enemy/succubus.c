@@ -151,7 +151,7 @@ void EnemySuccubusCreate(struct Entity *entity)
 /**
  * @brief Enemy AI (subState): growls (song 0x1C7) once the player is
  * near and wakes when provoked is set or the player is in front; walks
- * towards (SUCCUBUS_STATE_FRAGMENT_DEATH) / away from (SUCCUBUS_STATE_ANIM_ONLY) the player at 0.375 px, turning
+ * towards (subState 2) / away from (subState 3) the player at 0.375 px, turning
  * every 30 frames. Facing the player (Target_GetFlipXOrOpposite) within 0x32 px, after a
  * landing (PLAYER_ACTION_ANY_WEAPON) it may lunge (velX 2.5 px, two dust puffs
  * via Afterimage_Create, SUCCUBUS_WALK_PAUSE for 40 frames) once per landing (dodgeChecked);

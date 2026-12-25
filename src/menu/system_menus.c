@@ -170,9 +170,6 @@ s32 AbilityMenu_Update(struct Entity *page)
 /**
  * @brief Show the description of ability soul cursor when it is
  * owned, otherwise TEXT_NONE.
- *
- * Declared without the u16 tile parameter here: the original passes the tile
- * untruncated (implicit declaration).
  */
 void AbilityMenu_PrintSelectedDescription(struct Entity *entity)
 {

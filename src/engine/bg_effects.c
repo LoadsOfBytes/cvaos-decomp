@@ -1378,7 +1378,7 @@ void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
  * ids offset per soul kind; for a newly acquired soul also show the extended
  * window. Called by Pickup_Collect.
  */
-void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
+void Hud_ShowSoulAcquiredMessage(s32 soulId, s32 soulType, s32 isNewSoul)
 {
     struct GameState *gameState;
     s32 bufferIndex;
@@ -1403,25 +1403,25 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     bufferIndex = gEwramData->gameState.hudTextBufferIndex;
     buffer = gEwramData->sharedScratchBuffer;
     first = 4;
-    soulIndex = arg0;
+    soulIndex = soulId;
 
-    switch (arg1)
+    switch (soulType)
     {
     case SOUL_TYPE_RED:
         first = 1;
-        arg0 += TEXT_RED_SOUL_NAMES;
+        soulId += TEXT_RED_SOUL_NAMES;
         break;
     case SOUL_TYPE_BLUE:
         first = 2;
-        arg0 += TEXT_BLUE_SOUL_NAMES;
+        soulId += TEXT_BLUE_SOUL_NAMES;
         break;
     case SOUL_TYPE_YELLOW:
         first = 3;
-        arg0 += TEXT_YELLOW_SOUL_NAMES;
+        soulId += TEXT_YELLOW_SOUL_NAMES;
         break;
     case SOUL_TYPE_ABILITY:
         first = 6;
-        arg0 += TEXT_ABILITY_NAMES;
+        soulId += TEXT_ABILITY_NAMES;
         break;
     }
 
@@ -1429,13 +1429,13 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     {
         return;
     }
-    if ((arg2 == 0) && (gEwramData->gameState.stateFlags & STATE_MESSAGE_WINDOW_CLOSED))
+    if ((isNewSoul == 0) && (gEwramData->gameState.stateFlags & STATE_MESSAGE_WINDOW_CLOSED))
     {
         return;
     }
 
     Hud_CloseMessageWindow();
-    text = Text_GetLocalizedEntry(arg0);
+    text = Text_GetLocalizedEntry(soulId);
     Text_SetBackgroundColor(1);
     Text8_SetPixelCursor(0, 0);
     if (bufferIndex == 0)
@@ -1453,7 +1453,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     Text8_Print((void *)Text_GetLocalizedEntry(TEXT_BLANK), 0);
     width = textWidth;
 
-    if (arg2 != 0)
+    if (isNewSoul != 0)
     {
         column = 0xF - ((width + 4) >> 1);
 
@@ -1517,9 +1517,9 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
 
     BgPalette_LoadRange(sSavePromptBgPalette, first, 1, 0xE);
     BgPalette_LoadRange(sTextBgPalette, 1, 1, 0xF);
-    if (arg2 != 0)
+    if (isNewSoul != 0)
     {
-        Hud_ShowLargeSoulWindow(arg1, soulIndex + 1);
+        Hud_ShowLargeSoulWindow(soulType, soulIndex + 1);
         gameState->hudMessageTimer = 2;
     }
     else
@@ -1529,7 +1529,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
 
     gameState->hudMessageRequest = 0;
     gameState->hudTextBufferIndex = 1 - gameState->hudTextBufferIndex;
-    gameState->hudMessageId = arg0;
+    gameState->hudMessageId = soulId;
 }
 
 /**

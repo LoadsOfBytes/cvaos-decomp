@@ -343,9 +343,9 @@ void Nemesis_UpdatePositioning(struct Entity *entity)
     } reached = { 0, 0 };
 
     if (Entity_GetTargetDistanceX(entity) > 0)
-        entity->ext.nemesis.flags |= NEMESIS_FLAG_TARGET_RIGHT;
+        entity->ext.nemesis.flags |= NEMESIS_FLAG_TARGET_LEFT;
     else
-        entity->ext.nemesis.flags &= ~NEMESIS_FLAG_TARGET_RIGHT;
+        entity->ext.nemesis.flags &= ~NEMESIS_FLAG_TARGET_LEFT;
     switch (entity->subState)
     {
     case NEMESIS_POSITION_START:
@@ -468,7 +468,7 @@ void Nemesis_UpdateAttackSelection(struct Entity *entity)
     switch (entity->subState)
     {
     case NEMESIS_SELECT_APPROACH:
-        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT))
+        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_LEFT))
         {
             speed = -speed;
             target = 0x10000 - target;
@@ -487,7 +487,7 @@ void Nemesis_UpdateAttackSelection(struct Entity *entity)
         break;
     case NEMESIS_SELECT_RAISE:
         target = 0x9800;
-        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT))
+        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_LEFT))
             target = 0x6800;
         if (Angle_TurnTowards(&entity->ext.nemesis.angle, (u16)ABS(entity->ext.nemesis.turn << 4), (u16)target))
             entity->subState++;
@@ -495,7 +495,7 @@ void Nemesis_UpdateAttackSelection(struct Entity *entity)
         break;
     case NEMESIS_SELECT_LOWER:
         target = 0x2800;
-        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT))
+        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_LEFT))
             target = 0xD800;
         if (Angle_TurnTowards(&entity->ext.nemesis.angle, (u16)ABS(entity->ext.nemesis.turn << 4), (u16)target))
             entity->subState++;
@@ -504,7 +504,7 @@ void Nemesis_UpdateAttackSelection(struct Entity *entity)
     case NEMESIS_SELECT_CHOOSE:
     {
         s32 state = part->state;
-        if (state != NEMESIS_STATE_APPEARANCE)
+        if (state != NEMESIS_PARTNER_STATE_HIDDEN)
             break;
         if (entity->ext.nemesis.attackIndex == 9)
         {
@@ -569,7 +569,7 @@ void Nemesis_UpdateTurningAttack(struct Entity *entity)
         entity->subState++;
     case NEMESIS_TURNING_ATTACK_NEXT_PASS:
         entity->ext.nemesis.turn = turn[3 - entity->ext.nemesis.attackStep];
-        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT))
+        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_LEFT))
             entity->ext.nemesis.turn = -GetTurn(entity);
         EntitySetVelocityFromAngle(entity, entity->ext.nemesis.angle + ANGLE_90, 0x10000);
         entity->timer = 0;
@@ -650,7 +650,7 @@ void Nemesis_UpdateScriptedAttack(struct Entity *entity)
     case NEMESIS_SCRIPTED_ATTACK_NEXT_STEP:
         frames = entity->timer = step->frames;
         dx = step->dx;
-        mirrored = entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT;
+        mirrored = entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_LEFT;
         if (mirrored)
             dx = -dx;
         dx <<= 16;
@@ -933,9 +933,9 @@ s32 Nemesis_CreatePartner(struct Entity *parent)
     e->drawFunc = Sprite_DrawEntity;
     e->scrollWithBg = 1;
     e->spriteLayer = parent->spriteLayer + 2;
-    if (e->state != NEMESIS_STATE_POSITIONING)
+    if (e->state != NEMESIS_PARTNER_STATE_APPEAR)
     {
-        e->state = NEMESIS_STATE_POSITIONING;
+        e->state = NEMESIS_PARTNER_STATE_APPEAR;
         e->stage = 0;
         e->subState = 0;
     }

@@ -66,7 +66,7 @@ enum {
 enum {
     HOMING_SOUL_STATE_INIT = 0,
     HOMING_SOUL_STATE_HOME = 1,
-    HOMING_SOUL_STATE_UNUSED = 2,
+    HOMING_SOUL_STATE_COAST = 2,
     HOMING_SOUL_STATE_END = 3,
 };
 
@@ -739,7 +739,7 @@ void Player_PruneTrackedEntities(void)
 /**
  * @brief Unreferenced: clear bit n of playerStatus.inputOverrides.
  */
-void Player_ClearStatusBit(s32 bitIndex)
+void Player_ClearInputOverrideBit(s32 bitIndex)
 {
     gEwramData->playerStatus.inputOverrides &= ~(1 << bitIndex);
 }
@@ -1042,7 +1042,7 @@ void Player_LockAndCancelAllSouls(void)
 /**
  * @brief Unreferenced: clear the given flags of playerStatus.inputOverrides.
  */
-void Player_ClearStatusFlags(s32 mask)
+void Player_ClearInputOverrides(s32 mask)
 {
     gEwramData->playerStatus.inputOverrides &= ~mask;
 }
@@ -1387,7 +1387,7 @@ void Effect_UpdateGunCasing(struct Entity *entity)
         tile = Collision_GetTileOnScreen(spawnX + (s16)bg->xPos.split.pixel, entity->posY.split.pixel + (s16)bg->yPos.split.pixel);
         if (tile != COLLISION_TILE_EMPTY)
         {
-            if (tile & COLLISION_TILE_PLATFORM)
+            if (tile & COLLISION_TILE_WATER)
             {
                 if (tile & COLLISION_TILE_FLOOR)
                 {
@@ -2300,9 +2300,9 @@ void RedSoulAnchor_Update(struct Entity *entity)
 }
 
 /**
- * @brief To document
- * 
- * @param entity To document
+ * @brief Evil Butcher / Ripper red soul projectile update.
+ *
+ * @param entity Skill entity
  */
 void Skill_EvilButcher_Ripper_Use(struct Entity *entity)
 {
@@ -2633,9 +2633,9 @@ void SkillAxeArmorTrailUpdate(struct Entity *entity)
 }
 
 /**
- * @brief To document
- * 
- * @param entity To document
+ * @brief Axe Armor red soul spinning-axe projectile update.
+ *
+ * @param entity Skill entity
  */
 void SkillAxeArmorUse(struct Entity *entity)
 {
@@ -2922,10 +2922,10 @@ void HomingSoulProjectile_Update(struct Entity *entity)
         }
         if (entity->timer++ > 0x78)
         {
-            entity->state = HOMING_SOUL_STATE_UNUSED;
+            entity->state = HOMING_SOUL_STATE_COAST;
         }
 
-    case HOMING_SOUL_STATE_UNUSED:
+    case HOMING_SOUL_STATE_COAST:
         break;
 
     case HOMING_SOUL_STATE_END:
@@ -2962,9 +2962,9 @@ enum {
 };
 
 /**
- * @brief To document
- * 
- * @param entity To document
+ * @brief Chronomage red soul time-stop controller update.
+ *
+ * @param entity Skill entity
  */
 void SkillChronomageUse(struct Entity *entity)
 {
@@ -3117,9 +3117,9 @@ s32 Sprite_GetFirstBoxCenter(struct Entity *entity, u32 *outX, u32 *outY)
 }
 
 /**
- * @brief To document
- * 
- * @param entity To document
+ * @brief Valkyrie red soul spear-rush projectile update.
+ *
+ * @param entity Skill entity
  */
 void SkillValkyrieUse(struct Entity *entity)
 {
@@ -3227,9 +3227,9 @@ enum {
 };
 
 /**
- * @brief To document
- * 
- * @param entity To document
+ * @brief Killer Doll red soul bouncing-projectile update.
+ *
+ * @param entity Skill entity
  */
 void SkillKillerDollUse(struct Entity *entity)
 {
@@ -3381,9 +3381,9 @@ enum {
 };
 
 /**
- * @brief To document
- * 
- * @param entity To document
+ * @brief Nemesis red soul stealth-cloak controller update.
+ *
+ * @param entity Skill entity
  */
 void SkillNemesisUse(struct Entity *entity)
 {

@@ -23,7 +23,7 @@ void Hud_ShowPickupMessage(s32 hudMessageId);
 void Hud_ClearLargeWindowTiles(void);
 void Hud_DrawWindowPrompt(void);
 void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId);
-void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2);
+void Hud_ShowSoulAcquiredMessage(s32 soulId, s32 soulType, s32 isNewSoul);
 
 void Hud_RequestEnemyName(struct Entity *enemy);
 void Hud_CloseMessageWindow(void);

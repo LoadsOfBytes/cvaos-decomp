@@ -8,7 +8,7 @@
 s32 GameModeBossRushMenuUpdate(void);
 s32 GameModeEmpty9Update(void);
 s32 GameModeIntroCutsceneUpdate(void);
-void Game_SetStartPosition(s32 arg0);
+void Game_SetStartPosition(s32 index);
 void IntroCutscene_UpdateRisingSprite(struct Entity *entity);
 void IntroCutscene_DrawMirrored(struct Entity *entity);
 void IntroCutscene_UpdateDriftingSprite(struct Entity *entity);

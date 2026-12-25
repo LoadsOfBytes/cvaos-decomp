@@ -53,18 +53,18 @@ enum {
 /* entity->subState of Devil_UpdateAttack */
 enum {
     DEVIL_ATTACK_CHOOSE = 0,
-    DEVIL_ATTACK_THROW_LIFT = 1,
-    DEVIL_ATTACK_THROW = 2,
-    DEVIL_ATTACK_THROW_HOLD = 3,
-    DEVIL_ATTACK_THROW_LOWER = 4,
-    DEVIL_ATTACK_THROW_SETTLE = 5,
-    DEVIL_ATTACK_THROW_END = 6,
-    DEVIL_ATTACK_BREATH_LIFT = 10,
-    DEVIL_ATTACK_BREATH = 11,
-    DEVIL_ATTACK_BREATH_HOLD = 12,
-    DEVIL_ATTACK_BREATH_LOWER = 13,
-    DEVIL_ATTACK_BREATH_SETTLE = 14,
-    DEVIL_ATTACK_BREATH_END = 15,
+    DEVIL_ATTACK_LUNGE_LIFT = 1,
+    DEVIL_ATTACK_LUNGE = 2,
+    DEVIL_ATTACK_LUNGE_HOLD = 3,
+    DEVIL_ATTACK_LUNGE_LOWER = 4,
+    DEVIL_ATTACK_LUNGE_SETTLE = 5,
+    DEVIL_ATTACK_LUNGE_END = 6,
+    DEVIL_ATTACK_PROJECTILE_LIFT = 10,
+    DEVIL_ATTACK_PROJECTILE = 11,
+    DEVIL_ATTACK_PROJECTILE_HOLD = 12,
+    DEVIL_ATTACK_PROJECTILE_LOWER = 13,
+    DEVIL_ATTACK_PROJECTILE_SETTLE = 14,
+    DEVIL_ATTACK_PROJECTILE_END = 15,
 };
 
 /* entity->subState of Devil_UpdateHover */
@@ -239,14 +239,14 @@ void EnemyDevilCreate(struct Entity *entity)
                 part->flipX = 0;
             if (index == 0 || index == 2 || index == 3 || index == 4 || index == 6 || index == 7)
             {
-                u16 palette = ObjAffine_Alloc(1);
-                if ((s16)palette < 0)
+                u16 affineSlot = ObjAffine_Alloc(1);
+                if ((s16)affineSlot < 0)
                 {
                     EntityDelete(part);
                     EntityDelete(entity);
                     return;
                 }
-                part->affineIndex = palette;
+                part->affineIndex = affineSlot;
                 part->affine = 1;
                 ObjAffine_Set(0, 0x10000, 0x10000, part->flipX, part->flipY, part->affineIndex);
             }
@@ -604,7 +604,7 @@ void Devil_UpdateAttack(struct Entity *entity)
             DevilPart_Attach(entity, 5, 4, 0x18000, 0xA0000);
             DevilPart_Attach(entity, 6, 4, 0x18000, 0xD0000);
             DevilPart_Attach(entity, 7, 6, 0x18000, 0xB0000);
-            entity->subState = DEVIL_ATTACK_BREATH_LIFT;
+            entity->subState = DEVIL_ATTACK_PROJECTILE_LIFT;
             EntityDampVelocityX(entity, 0x18);
             EntityDampVelocityY(entity, 0x10);
             EntityMove(entity);
@@ -620,7 +620,7 @@ void Devil_UpdateAttack(struct Entity *entity)
         DevilPart_Attach(entity, 6, 4, 0x16000, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x11000, 0xB0000);
         entity->subState++;
-    case DEVIL_ATTACK_THROW_LIFT:
+    case DEVIL_ATTACK_LUNGE_LIFT:
         DevilStep(entity);
         if ((s8)--entity->timer <= 2)
         {
@@ -628,7 +628,7 @@ void Devil_UpdateAttack(struct Entity *entity)
             entity->subState++;
         }
         break;
-    case DEVIL_ATTACK_THROW:
+    case DEVIL_ATTACK_LUNGE:
         DevilStep(entity);
         if ((s8)--entity->timer > 0)
             break;
@@ -643,7 +643,7 @@ void Devil_UpdateAttack(struct Entity *entity)
         DevilPart_Attach(entity, 6, 4, 0x18000, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x18000, 0xB0000);
         break;
-    case DEVIL_ATTACK_THROW_HOLD:
+    case DEVIL_ATTACK_LUNGE_HOLD:
         DevilStep(entity);
         if ((s8)--entity->timer <= 0)
         {
@@ -651,7 +651,7 @@ void Devil_UpdateAttack(struct Entity *entity)
             entity->subState++;
         }
         break;
-    case DEVIL_ATTACK_THROW_LOWER:
+    case DEVIL_ATTACK_LUNGE_LOWER:
         DevilStep(entity);
         if ((s8)--entity->timer > 0)
             break;
@@ -666,7 +666,7 @@ void Devil_UpdateAttack(struct Entity *entity)
         DevilPart_Attach(entity, 6, 4, 0x15600, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x13800, 0xB0000);
         break;
-    case DEVIL_ATTACK_THROW_END:
+    case DEVIL_ATTACK_LUNGE_END:
         DevilStep(entity);
         if ((s8)--entity->timer > 0)
             break;
@@ -689,7 +689,7 @@ void Devil_UpdateAttack(struct Entity *entity)
         DevilPart_Attach(entity, 6, 4, 0xA00, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x800, 0xB0000);
         break;
-    case DEVIL_ATTACK_BREATH_LIFT:
+    case DEVIL_ATTACK_PROJECTILE_LIFT:
         DevilStep(entity);
         if ((s8)--entity->timer <= 2)
         {
@@ -698,7 +698,7 @@ void Devil_UpdateAttack(struct Entity *entity)
             entity->stage = 0;
         }
         break;
-    case DEVIL_ATTACK_BREATH:
+    case DEVIL_ATTACK_PROJECTILE:
         DevilStep(entity);
         if (entity->stage == 0 && entity->animDone)
         {
@@ -735,7 +735,7 @@ void Devil_UpdateAttack(struct Entity *entity)
         DevilPart_Attach(entity, 6, 4, 0x18000, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x18000, 0xB0000);
         break;
-    case DEVIL_ATTACK_BREATH_HOLD:
+    case DEVIL_ATTACK_PROJECTILE_HOLD:
         DevilStep(entity);
         if ((s8)--entity->timer <= 0)
         {
@@ -743,7 +743,7 @@ void Devil_UpdateAttack(struct Entity *entity)
             entity->subState++;
         }
         break;
-    case DEVIL_ATTACK_BREATH_LOWER:
+    case DEVIL_ATTACK_PROJECTILE_LOWER:
         DevilStep(entity);
         if ((s8)--entity->timer > 0)
             break;
@@ -758,8 +758,8 @@ void Devil_UpdateAttack(struct Entity *entity)
         DevilPart_Attach(entity, 6, 4, 0x15600, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x13800, 0xB0000);
         break;
-    case DEVIL_ATTACK_THROW_SETTLE:
-    case DEVIL_ATTACK_BREATH_SETTLE:
+    case DEVIL_ATTACK_LUNGE_SETTLE:
+    case DEVIL_ATTACK_PROJECTILE_SETTLE:
         DevilStep(entity);
         if ((s8)--entity->timer <= 2)
         {
@@ -767,7 +767,7 @@ void Devil_UpdateAttack(struct Entity *entity)
             entity->subState++;
         }
         break;
-    case DEVIL_ATTACK_BREATH_END:
+    case DEVIL_ATTACK_PROJECTILE_END:
         DevilStep(entity);
         if ((s8)--entity->timer > 0)
             break;
@@ -931,6 +931,7 @@ void Devil_UpdatePart(struct Entity *entity, s32 index)
             second->offsetY = second->anchorYOrPartIndex + y;
         }
         x = angles[index];
+        /* Reversed addition order (index * sizeof + base) matches agbcc regalloc for &parts[index]. */
         second = (struct DevilPart *)(index * sizeof(struct DevilPart));
         second = (struct DevilPart *)((u32)second + (u32)parts);
         a = second->rotationAngle;

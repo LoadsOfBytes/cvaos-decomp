@@ -69,7 +69,7 @@ s32 GameModeDebugEventMenuUpdate(void)
     struct PlayerStatus *playerStatus;
 
     // 080E2668
-    void *subroutine_arg0[] = {
+    void *eventRooms[] = {
         &sTopFloor04,
         &sCorridor25,
         &sStudy14,
@@ -187,7 +187,7 @@ s32 GameModeDebugEventMenuUpdate(void)
     {
         if (gEwramData->debugEventMenuState >= DEBUG_EVENT_MENU_STATE_PROLOGUE)
         {
-            gEwramData->gameState.currentRoomDefinition = subroutine_arg0[gEwramData->debugEventMenuState - 3];
+            gEwramData->gameState.currentRoomDefinition = eventRooms[gEwramData->debugEventMenuState - 3];
 
             playerStatus = &gEwramData->playerStatus;
             if (gEwramData->debugEventMenuState == DEBUG_EVENT_MENU_STATE_GRAHAM_BATTLE_2)
@@ -244,7 +244,7 @@ s32 DebugEventMenu_UpdateEventMenu(void)
     s32 row;
 
     // 080E281C
-    struct DebugEventMenuEntry subroutine_arg0[] = {
+    struct DebugEventMenuEntry entries[] = {
         [0] = {
             .label = "EVENT02:GRA :",
             .eventState = DEBUG_EVENT_MENU_STATE_MEET_GRAHAM
@@ -334,7 +334,7 @@ s32 DebugEventMenu_UpdateEventMenu(void)
     }
 
     ((u32 *)&gEwramData->debugMenuWork)[2] = 0;
-    for (index = ((u32 *)&gEwramData->debugMenuWork)[0]; subroutine_arg0[index].label != NULL; index++)
+    for (index = ((u32 *)&gEwramData->debugMenuWork)[0]; entries[index].label != NULL; index++)
     {
         if (((s32 *)&gEwramData->debugMenuWork)[2] <= 0x10)
         {
@@ -346,7 +346,7 @@ s32 DebugEventMenu_UpdateEventMenu(void)
     if (gEwramData->inputData.newInput & KEY_A)
     {
         DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-        ret = subroutine_arg0[gEwramData->debugEventMenuSubStage].eventState;
+        ret = entries[gEwramData->debugEventMenuSubStage].eventState;
         return ret;
     }
 
@@ -399,7 +399,7 @@ s32 DebugEventMenu_UpdateEventMenu(void)
     row = 0;
     for (; index < (s32)(((u32 *)&gEwramData->debugMenuWork)[0] + ((u32 *)&gEwramData->debugMenuWork)[2]);)
     {
-        BgCmdBuffer_WriteString(4, 2 + row, (index == gEwramData->debugEventMenuSubStage) ? 1 : 3, subroutine_arg0[index].label);
+        BgCmdBuffer_WriteString(4, 2 + row, (index == gEwramData->debugEventMenuSubStage) ? 1 : 3, entries[index].label);
         index++;
         row++;
     }

@@ -4,12 +4,12 @@
  */
 #include "types.h"
 #include "structs/enemy_variant_b7e80.h"
+#include "data/graphics.h"
 
-extern u8 sDeathSpriteSheet[];
 
 const struct SkullMillioneFamilyVariant sSkullMillioneFamilyVariants[] = {
     {
-        .sprites = sDeathSpriteSheet + 0xC98,
+        .sprites = sSkullMillioneSpriteSheet_0824A8E0,
         .palette = 2,
         .swayMultiplier = 4,
         .activationDelay = 32,
@@ -18,7 +18,7 @@ const struct SkullMillioneFamilyVariant sSkullMillioneFamilyVariants[] = {
         .diveSpeed = 0x50000,
     },
     {
-        .sprites = sDeathSpriteSheet + 0x6EC,
+        .sprites = sSkullMillioneSpriteSheet_0824A334,
         .behaviorFlags = 3,
         .swayMultiplier = 2,
         .activationDelay = 32,
@@ -27,7 +27,7 @@ const struct SkullMillioneFamilyVariant sSkullMillioneFamilyVariants[] = {
         .diveSpeed = 0x40000,
     },
     {
-        .sprites = sDeathSpriteSheet + 0x6EC,
+        .sprites = sSkullMillioneSpriteSheet_0824A334,
         .palette = 1,
         .behaviorFlags = 1,
         .swayMultiplier = 8,

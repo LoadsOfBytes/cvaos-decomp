@@ -193,8 +193,8 @@ s32 BestiaryMenu_SpawnEnemyPreview(struct Entity *menu)
 }
 
 /**
- * @brief Detail view input: left/right toggles between the enemy description
- * and its soul name (only when the soul is owned), up/down (or L/R) moves to
+ * @brief Detail view input: up/down toggles between the enemy description
+ * and its soul name (only when the soul is owned), left/right (or L/R) moves to
  * the previous / next defeated enemy, B closes the view.
  */
 void BestiaryMenu_UpdateDetail(struct Entity *page)

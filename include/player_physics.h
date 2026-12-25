@@ -104,25 +104,25 @@ static inline s16 WallRightCorrection(s16 x, s16 y)
     return c;
 }
 
-static inline s32 SolidPair(s32 x, s32 y)
+static inline s32 WaterPair(s32 x, s32 y)
 {
     s32 result;
 
-    if (Collision_IsPointSolid(x - 5, y) != 0)
+    if (Collision_IsPointInWater(x - 5, y) != 0)
         result = 1;
     else
     {
-        s32 t = Collision_IsPointSolid(x + 5, y);
+        s32 t = Collision_IsPointInWater(x + 5, y);
 
         result = (u32)(-t | t) >> 31;
     }
     return result;
 }
 
-/* 0: not a platform, 1: one-way platform, 2: platform + floor bit. */
-static inline s32 PlatformKind(s32 d)
+/* 0: not water, 1: water (bit 3 only), 2: water + floor bit (slope-water). */
+static inline s32 WaterKind(s32 d)
 {
-    if (d & COLLISION_TILE_PLATFORM)
+    if (d & COLLISION_TILE_WATER)
     {
         if (d & COLLISION_TILE_FLOOR)
             return 2;
@@ -153,14 +153,15 @@ static inline s32 TileBits67(s32 d)
     return d & COLLISION_TILE_SLOPE_MASK;
 }
 
-static inline s32 IsSoftFloor(void)
+/* True when the landed tile is a solid or sloped (non-drop-through) floor. */
+static inline s32 IsSolidOrSlopeFloor(void)
 {
     s32 d = TILE_FLAGS;
     s32 result = 0;
 
     if (TileBit1(d) || TileBits67(d))
     {
-        if (PlatformKind(d) != 1)
+        if (WaterKind(d) != 1)
             result = 1;
     }
     return result;
@@ -173,7 +174,7 @@ static inline void UpdateFloorKind(s16 c)
         s32 kind;
         u8 d = TILE_FLAGS;
 
-        kind = PlatformKind(d);
+        kind = WaterKind(d);
         if (kind == 0 && !(d & COLLISION_TILE_SLOPE_MASK) && (d & COLLISION_TILE_SPECIAL_FLOOR))
             kind = (d & COLLISION_TILE_FLOOR_KIND_MASK) >> 4;
         else
@@ -184,7 +185,7 @@ static inline void UpdateFloorKind(s16 c)
 
 static inline void UpdateFloorFlags(struct Entity *entity)
 {
-    if (IsSoftFloor())
+    if (IsSolidOrSlopeFloor())
         FLAGS(entity) &= ~PLAYER_ACTION_ON_DROP_THROUGH_FLOOR;
     if (TILE_FLAGS & COLLISION_TILE_SLOPE_MASK)
     {

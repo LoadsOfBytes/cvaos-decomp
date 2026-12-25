@@ -164,8 +164,8 @@ void EnemyBigGolemUpdate(struct Entity *entity)
             }
             if ((u8)--entity->timer <= 1)
                 entity->deleteRequested = 1;
-            if (entity->deleteRequested && entity->ext.golem.parts != NULL)
-                Heap_Free(entity->ext.golem.parts);
+            if (entity->deleteRequested && entity->ext.bigGolem.parts != NULL)
+                Heap_Free(entity->ext.bigGolem.parts);
             return;
         case BIG_GOLEM_STATE_PREVIEW:
             return;
@@ -263,14 +263,14 @@ void EnemyBigGolemCreate(struct Entity *entity)
             part->animFrame = frames[index];
             if (index == 2 || index == 4 || index == 5 || index == 8 || index == 12 || index == 13)
             {
-                u16 palette = ObjAffine_Alloc(1);
-                if ((s16)palette < 0)
+                u16 affineSlot = ObjAffine_Alloc(1);
+                if ((s16)affineSlot < 0)
                 {
                     EntityDelete(part);
                     EntityDelete(entity);
                     return;
                 }
-                part->affineIndex = palette;
+                part->affineIndex = affineSlot;
                 part->affine = 1;
                 ObjAffine_Set(0, 0x10000, 0x10000, part->flipX, part->flipY, part->affineIndex);
             }
@@ -793,6 +793,18 @@ void BigGolem_UpdateWalk(struct Entity *entity)
     }
 }
 
+#undef ATTACH_PART_TIMED
+#undef STAND
+#undef ARMS_A
+#undef ARMS_B
+#undef STRIDE
+#undef DUST
+#undef STOMP_RESET
+#undef STOMP_FX
+#undef SHAKE
+#undef NEAR
+#undef WALL_CHECK
+
 /* Big Golem attack state machine (BIG_GOLEM_STATE_ATTACK): punch (substates 0-19, two variants) and rock throw (20-39). */
 
 /* Joint A hangs off joint B at ANGLE and distance LEN, reached in T frames (A*: eased). */
@@ -800,7 +812,7 @@ void BigGolem_UpdateWalk(struct Entity *entity)
 #define ATTACH_PART_EASED_TIMED(A, B, ANGLE, LEN, T) BigGolem_AttachPartEased(entity, A, B, ANGLE, LEN, T)
 
 #define VARIANT (entity->ext.bigGolemAttack.variant)
-#define ANIM entity->ext.joint.pose
+#define JOINT_POSE entity->ext.joint.pose
 
 /* Legs for a wind-up on foot F (knee K, hip H); the other leg is OH, OK. */
 #define WINDUP_LEGS(F, K, H, OH, OK) \
@@ -921,7 +933,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             entity->subState = BIG_GOLEM_ATTACK_THROW;
             break;
         }
-        if ((s8)ANIM == BIG_GOLEM_POSE_STAND_RIGHT)
+        if ((s8)JOINT_POSE == BIG_GOLEM_POSE_STAND_RIGHT)
         {
             entity->subState = BIG_GOLEM_ATTACK_PUNCH_A_LIFT;
             entity->ext.jointAttack.phase = 0;
@@ -932,13 +944,13 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             ATTACH_PART_EASED(9, 3, 0x1A000, 0x260000);
             if (!VARIANT)
             {
-                ANIM = BIG_GOLEM_POSE_PUNCH_A_READY;
+                JOINT_POSE = BIG_GOLEM_POSE_PUNCH_A_READY;
                 ARMS(0x12000)
                 ATTACH_PART_EASED(12, 13, 0x17000, 0x2C0000);
             }
             else
             {
-                ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_READY;
+                JOINT_POSE = BIG_GOLEM_POSE_PUNCH_A_LOW_READY;
                 ARMS(0x13000)
                 ATTACH_PART_EASED(12, 13, 0x1000, 0x2C0000);
             }
@@ -955,13 +967,13 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             ATTACH_PART_EASED(9, 3, 0x1A000, 0x260000);
             if (!VARIANT)
             {
-                ANIM = BIG_GOLEM_POSE_PUNCH_B_READY;
+                JOINT_POSE = BIG_GOLEM_POSE_PUNCH_B_READY;
                 ARMS(0x12000)
                 ATTACH_PART_EASED(12, 13, 0x17000, 0x2C0000);
             }
             else
             {
-                ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_READY;
+                JOINT_POSE = BIG_GOLEM_POSE_PUNCH_B_LOW_READY;
                 ARMS(0x13000)
                 ATTACH_PART_EASED(12, 13, 0x6000, 0x2C0000);
             }
@@ -976,9 +988,9 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->timer = 0x28;
         ATTACH_PART_EASED_TIMED(5, 3, 0x19400, 0x3A0000, 0x50);
         if (!VARIANT)
-            ANIM = BIG_GOLEM_POSE_PUNCH_A_LIFT;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_A_LIFT;
         else
-            ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_LIFT;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_A_LOW_LIFT;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_WIND_UP:
         BigGolem_UpdateParts(entity, orderA);
@@ -988,9 +1000,9 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->subState++;
         ATTACH_PART_EASED_TIMED(5, 3, 0x19400, 0x3A0000, 0x3C);
         if (!VARIANT)
-            ANIM = BIG_GOLEM_POSE_PUNCH_A_READY;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_A_READY;
         else
-            ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_READY;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_A_LOW_READY;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_STRIKE:
         BigGolem_UpdateParts(entity, orderA);
@@ -1001,12 +1013,12 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         PlaySong(0x86);
         if (!VARIANT)
         {
-            ANIM = BIG_GOLEM_POSE_PUNCH_A_STRIKE;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_A_STRIKE;
             PUNCH_START()
         }
         else
         {
-            ANIM = BIG_GOLEM_POSE_PUNCH_A_STRIKE;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_A_STRIKE;
             PUNCH_START_LOW()
         }
         entity->timer = 0xF;
@@ -1019,12 +1031,12 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->subState++;
         if (!VARIANT)
         {
-            ANIM = BIG_GOLEM_POSE_PUNCH_A_EXTEND;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_A_EXTEND;
             ATTACH_PART(12, 13, 0x17000, 0x2C0000);
         }
         else
         {
-            ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_EXTEND;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_A_LOW_EXTEND;
             ATTACH_PART(12, 13, 0x200, 0x2C0000);
         }
         break;
@@ -1051,9 +1063,9 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->timer = 8;
         entity->subState++;
         if (!VARIANT)
-            ANIM = BIG_GOLEM_POSE_PUNCH_A_EXTEND;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_A_EXTEND;
         else
-            ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_EXTEND;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_A_LOW_EXTEND;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_LEAN:
         BigGolem_UpdateParts(entity, orderA);
@@ -1061,7 +1073,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             break;
         entity->timer = 0x3C;
         entity->subState++;
-        ANIM = BIG_GOLEM_POSE_STAND_RIGHT;
+        JOINT_POSE = BIG_GOLEM_POSE_STAND_RIGHT;
         LEAN(6, 8, 7, 1, 2, 0, 0x1A400, 0x1B000, 0x15000)
         if (!VARIANT)
             ATTACH_PART_EASED(12, 13, 0x18000, 0x2C0000);
@@ -1083,9 +1095,9 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->timer = 0x28;
         ATTACH_PART_EASED_TIMED(5, 3, 0x19400, 0x3A0000, 0x50);
         if (!VARIANT)
-            ANIM = BIG_GOLEM_POSE_PUNCH_B_LIFT;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_B_LIFT;
         else
-            ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_LIFT;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_B_LOW_LIFT;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_WIND_UP:
         BigGolem_UpdateParts(entity, orderB);
@@ -1095,9 +1107,9 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         ATTACH_PART_EASED_TIMED(5, 3, 0x19400, 0x3A0000, 0x3C);
         entity->subState++;
         if (!VARIANT)
-            ANIM = BIG_GOLEM_POSE_PUNCH_B_READY;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_B_READY;
         else
-            ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_READY;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_B_LOW_READY;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_STRIKE:
         BigGolem_UpdateParts(entity, orderB);
@@ -1108,12 +1120,12 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         PlaySong(0x86);
         if (!VARIANT)
         {
-            ANIM = BIG_GOLEM_POSE_PUNCH_B_STRIKE;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_B_STRIKE;
             PUNCH_START()
         }
         else
         {
-            ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_STRIKE;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_B_LOW_STRIKE;
             PUNCH_START_LOW()
         }
         entity->timer = 0xF;
@@ -1126,12 +1138,12 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->subState++;
         if (!VARIANT)
         {
-            ANIM = BIG_GOLEM_POSE_PUNCH_B_EXTEND;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_B_EXTEND;
             ATTACH_PART(12, 13, 0x17000, 0x2C0000);
         }
         else
         {
-            ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_EXTEND;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_B_LOW_EXTEND;
             ATTACH_PART(12, 13, 0x200, 0x2C0000);
         }
         break;
@@ -1158,9 +1170,9 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->timer = 8;
         entity->subState++;
         if (!VARIANT)
-            ANIM = BIG_GOLEM_POSE_PUNCH_B_EXTEND;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_B_EXTEND;
         else
-            ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_EXTEND;
+            JOINT_POSE = BIG_GOLEM_POSE_PUNCH_B_LOW_EXTEND;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_LEAN:
         BigGolem_UpdateParts(entity, orderB);
@@ -1168,7 +1180,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             break;
         entity->timer = 0x64;
         entity->subState++;
-        ANIM = BIG_GOLEM_POSE_STAND_LEFT;
+        JOINT_POSE = BIG_GOLEM_POSE_STAND_LEFT;
         LEAN(0, 2, 1, 7, 8, 6, 0x1B400, 0x1C000, 0x12000)
         if (!VARIANT)
             ATTACH_PART_EASED(12, 13, 0x13000, 0x2C0000);
@@ -1183,7 +1195,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         break;
     case BIG_GOLEM_ATTACK_THROW:
         BigGolem_SaveParts(entity);
-        if ((s8)ANIM == BIG_GOLEM_POSE_STAND_RIGHT)
+        if ((s8)JOINT_POSE == BIG_GOLEM_POSE_STAND_RIGHT)
         {
             entity->subState = BIG_GOLEM_ATTACK_THROW_A_LIFT;
             entity->ext.jointAttack.phase = 0;
@@ -1192,7 +1204,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             ATTACH_PART_EASED(4, 3, 0x1B000, 0x80000);
             ATTACH_PART_EASED_TIMED(5, 3, 0x1B400, 0x3A0000, 0x78);
             ATTACH_PART_EASED(9, 3, 0x1C000, 0x260000);
-            ANIM = BIG_GOLEM_POSE_THROW_A_READY;
+            JOINT_POSE = BIG_GOLEM_POSE_THROW_A_READY;
             ARMS(0x15000)
             ATTACH_PART_EASED(12, 13, 0x2800, 0x2C0000);
             entity->timer = 0x1E;
@@ -1206,7 +1218,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             ATTACH_PART_EASED(4, 3, 0x1B000, 0x80000);
             ATTACH_PART_EASED(5, 3, 0x1B400, 0x3A0000);
             ATTACH_PART_EASED(9, 3, 0x1C000, 0x260000);
-            ANIM = BIG_GOLEM_POSE_THROW_B_READY;
+            JOINT_POSE = BIG_GOLEM_POSE_THROW_B_READY;
             ARMS(0x15000)
             ATTACH_PART_EASED(12, 13, 0x7800, 0x2C0000);
             entity->timer = 0x50;
@@ -1219,7 +1231,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->subState++;
         entity->timer = 0x5A;
         ATTACH_PART_EASED(5, 3, 0x1B400, 0x3A0000);
-        ANIM = BIG_GOLEM_POSE_THROW_A_LIFT;
+        JOINT_POSE = BIG_GOLEM_POSE_THROW_A_LIFT;
         break;
     case BIG_GOLEM_ATTACK_THROW_A_SHAKE:
         BigGolem_UpdateParts(entity, orderA);
@@ -1238,7 +1250,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             break;
         entity->timer = 0x14;
         entity->subState++;
-        ANIM = BIG_GOLEM_POSE_THROW_A_PREPARE;
+        JOINT_POSE = BIG_GOLEM_POSE_THROW_A_PREPARE;
         THROW_PREPARE(8, 6, 7, 1, 2, 0x16000)
         entity->timer = 0xC;
         break;
@@ -1248,7 +1260,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             break;
         entity->timer = 0x28;
         entity->subState++;
-        ANIM = BIG_GOLEM_POSE_THROW_A_SWING;
+        JOINT_POSE = BIG_GOLEM_POSE_THROW_A_SWING;
         PlaySong(0x71);
         break;
     case BIG_GOLEM_ATTACK_THROW_A_ROCKS:
@@ -1268,7 +1280,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             break;
         entity->timer = 8;
         entity->subState++;
-        ANIM = BIG_GOLEM_POSE_THROW_A_SWING;
+        JOINT_POSE = BIG_GOLEM_POSE_THROW_A_SWING;
         break;
     case BIG_GOLEM_ATTACK_THROW_A_LEAN:
         BigGolem_UpdateParts(entity, orderA);
@@ -1276,7 +1288,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             break;
         entity->timer = 0x3C;
         entity->subState++;
-        ANIM = BIG_GOLEM_POSE_STAND_RIGHT;
+        JOINT_POSE = BIG_GOLEM_POSE_STAND_RIGHT;
         LEAN(6, 8, 7, 1, 2, 0, 0x1A400, 0x1B000, 0x15000)
         ATTACH_PART_EASED(12, 13, 0x18000, 0x2C0000);
         break;
@@ -1301,7 +1313,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         entity->subState++;
         entity->timer = 0x5A;
         ATTACH_PART_EASED(5, 3, 0x1B400, 0x3A0000);
-        ANIM = BIG_GOLEM_POSE_THROW_B_LIFT;
+        JOINT_POSE = BIG_GOLEM_POSE_THROW_B_LIFT;
         break;
     case BIG_GOLEM_ATTACK_THROW_B_SHAKE:
         BigGolem_UpdateParts(entity, orderB);
@@ -1320,7 +1332,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             break;
         entity->timer = 0x14;
         entity->subState++;
-        ANIM = BIG_GOLEM_POSE_THROW_B_PREPARE;
+        JOINT_POSE = BIG_GOLEM_POSE_THROW_B_PREPARE;
         THROW_PREPARE(2, 0, 1, 7, 8, 0x15C00)
         entity->timer = 0xC;
         break;
@@ -1330,7 +1342,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             break;
         entity->timer = 0x28;
         entity->subState++;
-        ANIM = BIG_GOLEM_POSE_THROW_B_SWING;
+        JOINT_POSE = BIG_GOLEM_POSE_THROW_B_SWING;
         PlaySong(0x71);
         break;
     case BIG_GOLEM_ATTACK_THROW_B_ROCKS:
@@ -1350,7 +1362,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             break;
         entity->timer = 8;
         entity->subState++;
-        ANIM = BIG_GOLEM_POSE_THROW_B_SWING;
+        JOINT_POSE = BIG_GOLEM_POSE_THROW_B_SWING;
         break;
     case BIG_GOLEM_ATTACK_THROW_B_LEAN:
         BigGolem_UpdateParts(entity, orderB);
@@ -1358,7 +1370,7 @@ void BigGolem_UpdateAttack(struct Entity *entity)
             break;
         entity->timer = 0x3C;
         entity->subState++;
-        ANIM = BIG_GOLEM_POSE_STAND_LEFT;
+        JOINT_POSE = BIG_GOLEM_POSE_STAND_LEFT;
         LEAN(0, 2, 1, 7, 8, 6, 0x1B400, 0x1C000, 0x12000)
         ATTACH_PART_EASED(12, 13, 0x13000, 0x2C0000);
         break;
@@ -1378,6 +1390,23 @@ void BigGolem_UpdateAttack(struct Entity *entity)
         break;
     }
 }
+
+#undef ATTACH_PART
+#undef ARM
+#undef LEAN
+#undef ATTACH_PART_EASED
+#undef ATTACH_PART_EASED_TIMED
+#undef VARIANT
+#undef JOINT_POSE
+#undef WINDUP_LEGS
+#undef ARMS
+#undef PUNCH_START
+#undef PUNCH_START_LOW
+#undef PUNCH_BACK
+#undef PUNCH_BACK_HIGH
+#undef ROCK
+#undef THROW_PREPARE
+#undef FINISH
 
 /* Big Golem joint step: like the golem Golem_UpdatePart, but every part has
  * its own countdown interpolationTimer as divisor and a swing state

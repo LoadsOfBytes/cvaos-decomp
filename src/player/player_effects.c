@@ -465,7 +465,8 @@ const struct PushBlockGroupLayout sPushBlockGroupLayout1 = {
     }
 };
 
-const u8 sPlayerEffectsUnusedTable[] = {
+/* Continuation of sPushBlockGroupLayout1.roomCoordinates for blocks 2 and 3. */
+const u8 sPushBlockGroupLayout1ExtraCoords[] = {
     0x80, 0x00, 0xA0, 0x00, 0x00, 0x01, 0xC0, 0x00
 };
 
@@ -1091,9 +1092,9 @@ void PushBlockGroup_Delete(struct Entity *entity)
 }
 
 /**
- * @brief To document
- * 
- * @param entity To document
+ * @brief Object entry point: spawn the push-block group defined by spawnParam0.
+ *
+ * @param entity Controller entity
  */
 void PushBlockGroupCreate(struct Entity *entity)
 {
@@ -1101,9 +1102,9 @@ void PushBlockGroupCreate(struct Entity *entity)
 }
 
 /**
- * @brief To document
- * 
- * @param entity To document
+ * @brief Object update: delete the push-block group when the room unloads.
+ *
+ * @param entity Controller entity
  */
 void PushBlockGroupUpdate(struct Entity *entity)
 {

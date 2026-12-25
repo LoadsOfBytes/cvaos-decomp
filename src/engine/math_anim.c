@@ -702,17 +702,17 @@ s32 Anim_UpdateGfxFrame0(struct Entity *entity)
     {
         struct SpriteSheet *sheet = SpriteSlot_GetSheet(&entity->spriteSlot);
         struct SpriteSheet *graphics = sheet;
-        s32 palette, sprite;
+        s32 gfxFrame, sprite;
 
         if (graphics == NULL)
             return 0;
         if (entity->animFrame < graphics->frameCount)
-            palette = graphics->frames[entity->animFrame].parts->gfxFrame;
+            gfxFrame = graphics->frames[entity->animFrame].parts->gfxFrame;
         else
-            palette = graphics->frames->parts->gfxFrame;
+            gfxFrame = graphics->frames->parts->gfxFrame;
         sprite = Sprite_GetTileSlot(entity);
-        if (ObjGfx_GetFrame(sprite, 0) != palette)
-            ObjGfx_SetFrame(sprite, 0, palette, 1);
+        if (ObjGfx_GetFrame(sprite, 0) != gfxFrame)
+            ObjGfx_SetFrame(sprite, 0, gfxFrame, 1);
     }
     return result;
 }
@@ -1191,7 +1191,7 @@ void BgMap_FillText(s32 bgIndex)
  */
 void BgMap_FillAffineBG2(s32 bgIndex)
 {
-    struct BgAffineSrcData subroutine_arg0;
+    struct BgAffineSrcData affineSrc;
     struct BgLayerState *bg;
     s32 block;
     u16 i;
@@ -1226,14 +1226,14 @@ void BgMap_FillAffineBG2(s32 bgIndex)
             }
         }
 
-        subroutine_arg0.texX = 0x8000;
-        subroutine_arg0.texY = 0x8000;
-        subroutine_arg0.scrX = 0x78;
-        subroutine_arg0.scrY = 0x50;
-        subroutine_arg0.sx = 0x100;
-        subroutine_arg0.sy = 0x100;
-        subroutine_arg0.alpha = 0;
-        BgAffineSet((struct BgAffineSrcData *)&subroutine_arg0, (struct BgAffineDstData *)&gDisplayRegisters.bg2PA, 1);
+        affineSrc.texX = 0x8000;
+        affineSrc.texY = 0x8000;
+        affineSrc.scrX = 0x78;
+        affineSrc.scrY = 0x50;
+        affineSrc.sx = 0x100;
+        affineSrc.sy = 0x100;
+        affineSrc.alpha = 0;
+        BgAffineSet((struct BgAffineSrcData *)&affineSrc, (struct BgAffineDstData *)&gDisplayRegisters.bg2PA, 1);
     }
 }
 

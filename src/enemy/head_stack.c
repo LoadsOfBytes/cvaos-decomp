@@ -94,7 +94,7 @@ void HeadStackEffect_UpdateFallingPiece(struct Entity *entity)
 
         x = (s16)entity->posX.split.pixel;
         bg = &gEwramData->bgInfo[1];
-        if (Collision_IsPointSolid(x + (s16)bg->xPos.split.pixel,
+        if (Collision_IsPointInWater(x + (s16)bg->xPos.split.pixel,
                 entity->posY.split.pixel + (s16)bg->yPos.split.pixel)
             && entity->timer != 0)
         {

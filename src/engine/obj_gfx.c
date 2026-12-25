@@ -22,20 +22,6 @@
 #include "data/engine_data.h"
 #include "data/graphics.h"
 
-extern s32 (*gObjAffineGetFlipXFunc)(s32);
-extern s32 (*gObjAffineGetFlipYFunc)(s32);
-extern u16 *(*gObjAllocManyFunc)(u32);
-extern void (*gObjAddToLayerFunc)(u16 *, u32);
-extern s32 (*gObjTilesGetTileFunc)(s32, s32, s32);
-extern s32 (*gSpriteDrawAffineFunc)(struct Entity *entity);
-extern s32 (*gSpriteDrawFunc)(struct Entity *entity);
-extern u8 gSpriteDrawArmCode[];
-extern u8 gSpriteDrawAffineArmCode[];
-
-struct ObjEntry;
-extern void (*gObjAffineGetMatrixFunc)(struct Matrix2 *, s32);
-extern void (*gMatrixMultiplyVec2Func)(s32 *, struct Matrix2 *, s32 *);
-
 /**
  * @brief Reset the graphics cache
  *
@@ -259,7 +245,7 @@ s32 Sprite_DrawParts(struct Entity *entity)
     s32 graphics;
     s32 i;
     u32 baseAttributes;
-    s32 paletteOffset = 0;
+    s32 tileSlotStride = 0;
     u16 *slot;
     struct SpriteSheet *animation;
     struct SpriteFrame *frame;
@@ -281,7 +267,7 @@ s32 Sprite_DrawParts(struct Entity *entity)
     case 1:
         break;
     case 2:
-        paletteOffset = gEwramData->objTileSlots[(s16)graphics].size;
+        tileSlotStride = gEwramData->objTileSlots[(s16)graphics].size;
         break;
     }
     if (entity->animFrame < animation->frameCount)
@@ -311,7 +297,7 @@ s32 Sprite_DrawParts(struct Entity *entity)
         *output++ = (shape << 14) | baseAttributes | (Q16_TO_INT(position[1] + entity->posY.whole) & 0xFF);
         *output++ = (size << 14) | ((flipY ^ (part->flip & 1)) << 13) | (((part->flip & 2) ? flipX ^ 1 : flipX) << 12) | (Q16_TO_INT(position[0] + entity->posX.whole) & 0x1FF);
         *output = ((entity->palette + (part->paletteOffset & entity->paletteMask)) << 12)
-            | gObjTilesGetTileFunc(part->gfxFrame ? graphics + paletteOffset : graphics, part->tileX, part->tileY);
+            | gObjTilesGetTileFunc(part->gfxFrame ? graphics + tileSlotStride : graphics, part->tileX, part->tileY);
         gObjAddToLayerFunc(slot, entity->spriteLayer);
     }
     return 1;
@@ -366,7 +352,7 @@ s32 Sprite_DrawPartsAffine(struct Entity *entity)
     s32 i;
     u32 baseAttributes;
     s32 flipX, flipY;
-    s32 paletteOffset = 0;
+    s32 tileSlotStride = 0;
     s32 affine;
     u16 *slot;
     s32 shape, size;
@@ -388,7 +374,7 @@ s32 Sprite_DrawPartsAffine(struct Entity *entity)
     case 1:
         break;
     case 2:
-        paletteOffset = gEwramData->objTileSlots[(s16)graphics].size;
+        tileSlotStride = gEwramData->objTileSlots[(s16)graphics].size;
         break;
     }
     if (entity->animFrame < animation->frameCount)
@@ -433,7 +419,7 @@ s32 Sprite_DrawPartsAffine(struct Entity *entity)
         *output++ = (shape << 14) | baseAttributes | (Q16_TO_INT(result[1] + entity->posY.whole) & 0xFF);
         *output++ = (size << 14) | affine | (Q16_TO_INT(result[0] + entity->posX.whole) & 0x1FF);
         *output = ((entity->palette + (part->paletteOffset & entity->paletteMask)) << 12)
-            | gObjTilesGetTileFunc(part->gfxFrame ? graphics + paletteOffset : graphics, part->tileX, part->tileY);
+            | gObjTilesGetTileFunc(part->gfxFrame ? graphics + tileSlotStride : graphics, part->tileX, part->tileY);
         gObjAddToLayerFunc(slot, entity->spriteLayer);
     }
     return 1;
@@ -975,7 +961,7 @@ s32 Sprite_BuildSingle(struct Entity *entity)
     s32 position[2];
     s32 graphics;
     u32 baseAttributes;
-    s32 paletteOffset = 0;
+    s32 tileSlotStride = 0;
     struct SpriteSheet *animation;
     struct SpriteFrame *frame;
     struct SpritePart *part;
@@ -999,7 +985,7 @@ s32 Sprite_BuildSingle(struct Entity *entity)
     case 1:
         break;
     case 2:
-        paletteOffset = ew->objTileSlots[(s16)graphics].size;
+        tileSlotStride = ew->objTileSlots[(s16)graphics].size;
         break;
     }
     if (entity->animFrame < animation->frameCount)
@@ -1024,7 +1010,7 @@ s32 Sprite_BuildSingle(struct Entity *entity)
     *output++ = (shape << 14) | baseAttributes | (Q16_TO_INT(position[1] + entity->posY.whole) & 0xFF);
     *output++ = (size << 14) | ((flipY ^ (part->flip & 1)) << 13) | (((part->flip & 2) ? flipX ^ 1 : flipX) << 12) | (Q16_TO_INT(position[0] + entity->posX.whole) & 0x1FF);
     *output = ((entity->palette + (part->paletteOffset & entity->paletteMask)) << 12)
-        | ObjTiles_GetTile(part->gfxFrame ? graphics + paletteOffset : graphics, part->tileX, part->tileY);
+        | ObjTiles_GetTile(part->gfxFrame ? graphics + tileSlotStride : graphics, part->tileX, part->tileY);
     return 1;
 }
 

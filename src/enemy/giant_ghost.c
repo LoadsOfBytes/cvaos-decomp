@@ -102,7 +102,7 @@ void EnemyGiantGhostUpdate(struct Entity *entity)
  * (GiantGhostAura_Update / GiantGhostHandA_Update / GiantGhostHandB_Update,
  * animations 6 / 8 / 7) sharing the graphics sGiantGhostSpriteSheet and the
  * palette, the first one in front with its own palette (ObjAffine_Alloc) and
- * blending; frozen time keeps the parts 32 px left and 40 px up and gives state
+ * blending; bestiary preview keeps the parts 32 px left and 40 px up and gives state
  * 3; otherwise box slot 8 (Hit_EnableContact when Anim_GetMaxBoxCount > 1),
  * state GIANT_GHOST_STATE_MOVE and GiantGhost_ResetAnimation. Any failed allocation deletes it.
  */

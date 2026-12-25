@@ -387,10 +387,11 @@ void Link_ExchangePlayerState(void)
 }
 
 /**
- * @brief To document
- * 
- * @param entity To document
- * @param box To document
+ * @brief Compute the screen-space hit rectangle from entity position, flips,
+ * and sprite box, storing the result in gEwramData->hitRect*.
+ *
+ * @param entity Entity owning the box
+ * @param box Local sprite hitbox
  */
 void HitBox_SetHitRect(struct Entity *entity, struct SpriteBox *box)
 {

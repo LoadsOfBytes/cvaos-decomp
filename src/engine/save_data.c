@@ -90,10 +90,10 @@ static inline s32 SaveSlot_ReadHeader(s32 saveSlot, s32 bufferIndex)
 }
 
 /**
- * @brief To document
- * 
+ * @brief Load a save slot from SRAM into EWRAM (playerStatus, playerName, mapCells).
+ *
  * @param saveSlot Save slot index into SRAM
- * @return s32 To document
+ * @return s32 Nonzero if SRAM is initialized and the slot is unlocked
  */
 s32 SaveData_LoadSlotFromSram(s32 saveSlot)
 {
@@ -521,10 +521,10 @@ void SaveData_UpdateSlotSummary(struct GameState *gameState)
 }
 
 /**
- * @brief To document
- * 
+ * @brief Write the current game state into the given SRAM save slot.
+ *
  * @param saveSlot Save slot index into SRAM
- * @return s32 To document
+ * @return u32 0 on success, or the failing SRAM verification address
  */
 u32 SaveData_SaveSlotToSram(s32 saveSlot)
 {
@@ -552,7 +552,7 @@ u32 SaveData_SaveSlotToSram(s32 saveSlot)
  * @brief Clear the save slot in SRAM
  * 
  * @param saveSlot Save slot index into SRAM
- * @return s32 To document
+ * @return s32 0 on success, or the failing SRAM verification address
  */
 s32 SaveData_ClearSlotInSram(s32 saveSlot)
 {
@@ -715,7 +715,7 @@ s32 SaveData_IsSlotUsed(s32 saveSlot, s32 headerIndex)
 /**
  * @brief Save the language to SRAM
  * 
- * @return u32 To document
+ * @return u32 0 on success, or the failing SRAM verification address
  */
 u32 SaveData_SaveLanguage(void)
 {
@@ -733,7 +733,7 @@ u32 SaveData_SaveLanguage(void)
 /**
  * @brief Load the language from SRAM
  * 
- * @return u32 To document
+ * @return s32 Nonzero if SRAM is initialized and the language slot is unlocked
  */
 s32 SaveData_LoadLanguage(void)
 {

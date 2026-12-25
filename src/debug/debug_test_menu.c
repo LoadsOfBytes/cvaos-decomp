@@ -846,15 +846,15 @@ void DebugTestEnemy_Update(struct Entity *entity)
  */
 void DebugTestEnemy_OnPlayerContact(struct Entity *entity)
 {
-    struct PlayerContactDamage subroutine_arg0;
+    struct PlayerContactDamage contactDamage;
     s32 knockbackX;
 
-    subroutine_arg0.attack = 10;
-    subroutine_arg0.attributes = ATTACK_ATTR_FIRE;
-    subroutine_arg0.unused = 0;
-    subroutine_arg0.sourceX = entity->posX.whole;
-    subroutine_arg0.sourceY = entity->posY.whole;
-    subroutine_arg0.reaction = HIT_REACTION_LAUNCH;
+    contactDamage.attack = 10;
+    contactDamage.attributes = ATTACK_ATTR_FIRE;
+    contactDamage.unused = 0;
+    contactDamage.sourceX = entity->posX.whole;
+    contactDamage.sourceY = entity->posY.whole;
+    contactDamage.reaction = HIT_REACTION_LAUNCH;
 
     knockbackX = -0x68000;
     if (gEwramData->playerState.player->posX.whole > entity->posX.whole)
@@ -862,5 +862,5 @@ void DebugTestEnemy_OnPlayerContact(struct Entity *entity)
         knockbackX = -knockbackX;
     }
     Player_SetVelocityWithBraking(knockbackX, -0x30000);
-    Player_ApplyContactDamage(&subroutine_arg0);
+    Player_ApplyContactDamage(&contactDamage);
 }

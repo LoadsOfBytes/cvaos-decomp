@@ -11,7 +11,7 @@
 #define COLLISION_TILE_SOLID_MASK       (COLLISION_TILE_FLOOR | COLLISION_TILE_SOLID)
 #define COLLISION_TILE_SLOPE_FLIP       0x04 /* with SLOPE_MASK: slope mirrored horizontally */
 #define COLLISION_TILE_SPECIAL_FLOOR    0x04 /* without SLOPE_MASK: special floor (bits 4-5 = FLOOR_KIND_*) */
-#define COLLISION_TILE_PLATFORM         0x08 /* one-way / drop-through platform flag */
+#define COLLISION_TILE_WATER            0x08 /* water tile (bit 0 distinguishes upper/lower slope-water region) */
 #define COLLISION_TILE_SLOPE_BASE_MASK  0x30 /* slope base height ((tile & 0x30) >> 3) */
 #define COLLISION_TILE_FLOOR_KIND_MASK  0x30 /* special floor kind ((tile & 0x30) >> 4) */
 #define COLLISION_TILE_SLOPE_MASK       0xC0 /* nonzero = slope tile (steepness 1..3 in bits 6-7) */

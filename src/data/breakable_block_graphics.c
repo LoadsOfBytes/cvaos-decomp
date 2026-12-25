@@ -4,59 +4,48 @@
  */
 #include "types.h"
 #include "data/object_data.h"
+#include "data/graphics.h"
 
-extern u8 sPushBlockGroupGfx[];
-extern u8 sPushBlockGroupPalette[];
-extern u8 sPushBlockGroupSpriteSheet[];
-extern u8 sSwingDoorSpriteSheet[];
-extern u8 sGameOverGfx3[];
-extern u8 sGameOverPalette[];
-extern u8 sReactivePropGfx[];
-extern u8 sTopFloorPropPalette[];
-extern u8 sReactivePropSpriteSheet[];
-extern u8 sGameOverSpriteSheet[];
-extern u8 sTitleMenuSpriteSheet[];
-extern u8 sTitleMenuGfx[];
 
 const struct BreakableBlockGraphics sBreakableBlockGraphics[] = {
     {
-        .graphics = sPushBlockGroupGfx + 0x8,
-        .palette = sPushBlockGroupPalette + 0x24,
-        .spriteSheet = sPushBlockGroupSpriteSheet + 0x188,
+        .graphics = sBreakableGfx_081CBE1C,
+        .palette = sBreakablePalette_08209C88,
+        .spriteSheet = sBreakableSpriteSheet_0820F314,
     },
     {
-        .graphics = sPushBlockGroupGfx + 0x10,
-        .palette = sPushBlockGroupPalette + 0x108,
-        .spriteSheet = sPushBlockGroupSpriteSheet + 0x25C,
+        .graphics = sBreakableGfx_081CBE24,
+        .palette = sBreakablePalette_08209D6C,
+        .spriteSheet = sBreakableSpriteSheet_0820F3E8,
     },
     {
-        .graphics = sPushBlockGroupGfx + 0x18,
-        .palette = sPushBlockGroupPalette + 0x18C,
-        .spriteSheet = sPushBlockGroupSpriteSheet + 0x348,
+        .graphics = sBreakableGfx_081CBE2C,
+        .palette = sBreakablePalette_08209DF0,
+        .spriteSheet = sBreakableSpriteSheet_0820F4D4,
     },
     {
-        .graphics = sSwingDoorSpriteSheet + 0x18,
-        .palette = sGameOverGfx3 + 0x1004,
-        .spriteSheet = sGameOverPalette + 0x8C,
+        .graphics = sBreakableGfx_082591D4,
+        .palette = sBreakablePalette_0825C224,
+        .spriteSheet = sBreakableSpriteSheet_0825C3F4,
     },
     {
-        .graphics = sSwingDoorSpriteSheet + 0x10,
-        .palette = sPushBlockGroupPalette + 0x24,
-        .spriteSheet = sPushBlockGroupSpriteSheet + 0x188,
+        .graphics = sBreakableGfx_082591CC,
+        .palette = sBreakablePalette_08209C88,
+        .spriteSheet = sBreakableSpriteSheet_0820F314,
     },
     {
-        .graphics = sReactivePropGfx + 0x8,
+        .graphics = sBreakableGfx_081CBEC4,
         .palette = sTopFloorPropPalette,
-        .spriteSheet = sReactivePropSpriteSheet + 0xF4,
+        .spriteSheet = sBreakableSpriteSheet_082112E8,
     },
     {
-        .graphics = sGameOverSpriteSheet + 0x10,
-        .palette = sPushBlockGroupPalette + 0x108,
-        .spriteSheet = sTitleMenuSpriteSheet + 0x6C,
+        .graphics = sBreakableGfx_0825E07C,
+        .palette = sBreakablePalette_08209D6C,
+        .spriteSheet = sBreakableSpriteSheet_082669A8,
     },
     {
-        .graphics = sTitleMenuGfx + 0x8,
-        .palette = sPushBlockGroupPalette + 0x24,
-        .spriteSheet = sPushBlockGroupSpriteSheet + 0x188,
+        .graphics = sBreakableGfx_0825EADC,
+        .palette = sBreakablePalette_08209C88,
+        .spriteSheet = sBreakableSpriteSheet_0820F314,
     },
 };

@@ -134,9 +134,9 @@ enum {
 enum {
     DEATH_FIRST_PHASE_START = 0,
     DEATH_FIRST_PHASE_HOVER = 1,
-    DEATH_FIRST_PHASE_BLADE_START = 2,
-    DEATH_FIRST_PHASE_BLADE_SUMMON = 3,
-    DEATH_FIRST_PHASE_BLADE_END = 4,
+    DEATH_FIRST_PHASE_PILLAR_START = 2,
+    DEATH_FIRST_PHASE_PILLAR_SUMMON = 3,
+    DEATH_FIRST_PHASE_PILLAR_END = 4,
     DEATH_FIRST_PHASE_PILLARS = 5,
     DEATH_FIRST_PHASE_RECOVER = 6,
     DEATH_FIRST_PHASE_WEAPON_COMMAND = 7,
@@ -160,8 +160,8 @@ enum {
 enum {
     DEATH_DASH_START = 0,
     DEATH_DASH_APPROACH = 1,
-    DEATH_DASH_WIND_UP = 2,
-    DEATH_DASH_DASH = 3,
+    DEATH_DASH_LUNGE = 2,
+    DEATH_DASH_SLASH = 3,
 };
 
 /* entity->subState of Death_UpdateThrowAttack */
@@ -267,10 +267,10 @@ static inline void Debris(struct Entity *entity, s16 dx, s16 dy, s32 vy, s32 vx)
 /* Steps of DeathWeapon_UpdateWallTraversal. */
 enum {
     DEATH_WEAPON_TRAVERSAL_START = 0,
-    DEATH_WEAPON_TRAVERSAL_DROP = 1,
-    DEATH_WEAPON_TRAVERSAL_FLOOR = 2,
+    DEATH_WEAPON_TRAVERSAL_RISE = 1,
+    DEATH_WEAPON_TRAVERSAL_CEILING = 2,
     DEATH_WEAPON_TRAVERSAL_RIGHT_WALL = 3,
-    DEATH_WEAPON_TRAVERSAL_CEILING = 4,
+    DEATH_WEAPON_TRAVERSAL_FLOOR = 4,
     DEATH_WEAPON_TRAVERSAL_LEFT_WALL = 5,
     DEATH_WEAPON_TRAVERSAL_RETURN = 6,
     DEATH_WEAPON_TRAVERSAL_SLOW_DOWN = 7,
@@ -291,12 +291,12 @@ s32 DeathWeapon_UpdateWallTraversal(struct Entity *entity, struct Entity *target
     case DEATH_WEAPON_TRAVERSAL_START:
         SPEED = 0;
         SPIN_SPEED = 0;
-        entity->stage = DEATH_WEAPON_TRAVERSAL_DROP;
+        entity->stage = DEATH_WEAPON_TRAVERSAL_RISE;
         entity->velY.whole = -Q16(1.5);
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
         break;
-    case DEATH_WEAPON_TRAVERSAL_DROP:
+    case DEATH_WEAPON_TRAVERSAL_RISE:
     {
         s16 c = Collision_GetPushDown((s16)x, (s16)y - 0x18);
         if (c != 0)
@@ -304,11 +304,11 @@ s32 DeathWeapon_UpdateWallTraversal(struct Entity *entity, struct Entity *target
             Sound_PlayTracked(0x105);
             entity->posY.split.pixel = c + entity->posY.split.pixel;
             entity->velY.whole = 0;
-            entity->stage = DEATH_WEAPON_TRAVERSAL_FLOOR;
+            entity->stage = DEATH_WEAPON_TRAVERSAL_CEILING;
         }
     }
     break;
-    case DEATH_WEAPON_TRAVERSAL_FLOOR:
+    case DEATH_WEAPON_TRAVERSAL_CEILING:
         Debris(entity, 0, -0x18, -0x8000, 0);
         entity->velX.whole = SPEED;
         {
@@ -337,11 +337,11 @@ s32 DeathWeapon_UpdateWallTraversal(struct Entity *entity, struct Entity *target
             {
                 entity->posY.split.pixel = Pos_Add(entity->posY.split.pixel, c2);
                 entity->velY.whole = 0;
-                entity->stage = DEATH_WEAPON_TRAVERSAL_CEILING;
+                entity->stage = DEATH_WEAPON_TRAVERSAL_FLOOR;
             }
         }
         break;
-    case DEATH_WEAPON_TRAVERSAL_CEILING:
+    case DEATH_WEAPON_TRAVERSAL_FLOOR:
         Debris(entity, 0, 0x18, -0x28000, 0);
         entity->velX.whole = -SPEED;
         {
@@ -410,7 +410,7 @@ s32 DeathWeapon_UpdateWallTraversal(struct Entity *entity, struct Entity *target
         EntityAccelerateAndMove(entity, 0x70000);
         SPIN += SPIN_SPEED;
     }
-    if (entity->stage > DEATH_WEAPON_TRAVERSAL_DROP)
+    if (entity->stage > DEATH_WEAPON_TRAVERSAL_RISE)
     {
         entity->timer++;
         if (entity->stage <= DEATH_WEAPON_TRAVERSAL_LEFT_WALL && SPEED <= 0x6FFFF)
@@ -939,6 +939,7 @@ void DeathFloatingWeaponHitBox_Update(struct Entity *entity)
     case OBJ_STATE_ACTIVE:
         entity->posX.whole = owner->posX.whole;
         entity->posY.whole = owner->posY.whole;
+        /* Copy owner's 4-byte attack SpriteBox directly as a packed s32. */
         HitBox_SetBodyRaw(entity, *(s32 *)Hit_GetEntityBoxes(owner));
         Hit_CheckWithPlayerSharedHistory(&result, entity, owner);
         break;
@@ -1672,7 +1673,7 @@ void Death_UpdateFirstPhase(struct Entity *e)
             break;
         if ((e->ext.death.flags & DEATH_FLAG_WEAPON_DAMAGED) && (RandomNumberGenerator() & 7))
         {
-            e->subState = DEATH_FIRST_PHASE_BLADE_START;
+            e->subState = DEATH_FIRST_PHASE_PILLAR_START;
             Anim_StartIndexed(e, 3, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             break;
         }
@@ -1681,7 +1682,7 @@ void Death_UpdateFirstPhase(struct Entity *e)
         Anim_StartIndexed(e, sDeathFirstPhaseAnims[0], ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         e->ext.death.flags |= DEATH_FLAG_WEAPON_ATTACK;
         break;
-    case DEATH_FIRST_PHASE_BLADE_START:
+    case DEATH_FIRST_PHASE_PILLAR_START:
         e->accelX.whole = 0;
         e->accelY.whole = 0;
         EntityDampVelocityX(e, 0x28);
@@ -1691,10 +1692,10 @@ void Death_UpdateFirstPhase(struct Entity *e)
             break;
         e->ext.deathFloatingWeapon.timer = 0x40;
         PlaySong(0x111);
-        e->subState = DEATH_FIRST_PHASE_BLADE_SUMMON;
+        e->subState = DEATH_FIRST_PHASE_PILLAR_SUMMON;
         Anim_StartIndexed(e, 4, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
         break;
-    case DEATH_FIRST_PHASE_BLADE_SUMMON:
+    case DEATH_FIRST_PHASE_PILLAR_SUMMON:
     {
         s16 angle = RandomNumberGenerator();
         s16 rr = (RandomNumberGenerator() & 0xF) + 0x20;
@@ -1704,14 +1705,14 @@ void Death_UpdateFirstPhase(struct Entity *e)
         Effect_CreateFromTable(x, (((s16)e->posY.split.pixel - 0x30) << 16) + vy, -vx / 0xC0, -vy / 0xC0, 4, 6);
         if (e->ext.deathFloatingWeapon.timer == 0)
         {
-            e->subState = DEATH_FIRST_PHASE_BLADE_END;
+            e->subState = DEATH_FIRST_PHASE_PILLAR_END;
             Anim_StartIndexed(e, 5, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
             break;
         }
         e->ext.deathFloatingWeapon.timer--;
         break;
     }
-    case DEATH_FIRST_PHASE_BLADE_END:
+    case DEATH_FIRST_PHASE_PILLAR_END:
         if (!(e->animFlags & ANIM_FLAG_FINISHED))
             break;
         Anim_StartIndexed(e, 0x12, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
@@ -2019,7 +2020,7 @@ void Death_UpdateDashAttack(struct Entity *entity)
             > 0x3FFF)
             break;
         Anim_StartIndexed(entity, 0xA, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_LOOP);
-        entity->subState = DEATH_DASH_WIND_UP;
+        entity->subState = DEATH_DASH_LUNGE;
 
         entity->velX.whole = -Q16(5);
         entity->accelX.whole = 0xF00;
@@ -2038,7 +2039,7 @@ void Death_UpdateDashAttack(struct Entity *entity)
         PlaySong(SE_DASH);
         break;
     }
-    case DEATH_DASH_WIND_UP:
+    case DEATH_DASH_LUNGE:
         EntityAccelerateAndMove(entity, 0x50000);
         if (entity->timer != 0)
         {
@@ -2046,9 +2047,9 @@ void Death_UpdateDashAttack(struct Entity *entity)
             break;
         }
         Anim_StartIndexed(entity, 0xB, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
-        entity->subState = DEATH_DASH_DASH;
+        entity->subState = DEATH_DASH_SLASH;
         break;
-    case DEATH_DASH_DASH:
+    case DEATH_DASH_SLASH:
         EntityAccelerateAndMove(entity, 0x50000);
         switch (entity->animStep)
         {

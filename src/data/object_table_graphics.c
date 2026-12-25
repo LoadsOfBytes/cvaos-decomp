@@ -4,53 +4,30 @@
  */
 #include "types.h"
 #include "data/object_data.h"
+#include "data/graphics.h"
 
-extern u8 sSavePromptBgPalette[];
-extern u8 sWarpRoomSpriteSheet[];
-extern u8 sWarpRoomGfx[];
-extern u8 sGrahamPalette1[];
-extern u8 sGrahamSpriteSheet1[];
-extern u8 sGrahamGfx1[];
-extern u8 sKickerSkeletonPalette[];
-extern u8 sKickerSkeletonSpriteSheet[];
-extern u8 sKickerSkeletonGfx[];
-extern u8 sJuliusEntityPalette[];
-extern u8 sJuliusSpriteSheet[];
-extern u8 sJuliusGfxFrame0[];
 extern u8 sJuliusEntityGfx[];
-extern u8 sWingedSkeletonPalette[];
-extern u8 sWingedSkeletonSpriteSheet[];
-extern u8 sWingedSkeletonGfx[];
-extern u8 sSkeletonWaiterSkeletonPalette[];
-extern u8 sSkeletonSpriteSheet[];
-extern u8 sSkeletonGfx[];
-extern u8 sDeadCrusaderSkeletonKnightPalette[];
-extern u8 sDeadCrusaderSkeletonKnightSpriteSheet[];
-extern u8 sDeadCrusaderSkeletonKnightGfx[];
-extern u8 sEventSceneEndingPalette2[];
-extern u8 sEventSceneEndingSpriteSheet[];
-extern u8 sEventSceneEndingGfx[];
 
 const struct ObjectTableGraphics sObjectTableGraphics[12] = {
     {
-        .palette = sSavePromptBgPalette + 0x170,
-        .spriteSheet = sWarpRoomSpriteSheet + 0xE24,
-        .graphics = sWarpRoomGfx + 0x3014,
+        .palette = sObjectPalette_0820C598,
+        .spriteSheet = sObjectSpriteSheet_082589FC,
+        .graphics = sObjectGfx_08208304,
     },
     {
-        .palette = sSavePromptBgPalette + 0x104,
-        .spriteSheet = sWarpRoomSpriteSheet + 0x478,
-        .graphics = sWarpRoomGfx + 0x8,
+        .palette = sObjectPalette_0820C52C,
+        .spriteSheet = sObjectSpriteSheet_08258050,
+        .graphics = sObjectGfx_082052F8,
     },
     {
-        .palette = sSavePromptBgPalette + 0x128,
-        .spriteSheet = sWarpRoomSpriteSheet + 0x8A4,
-        .graphics = sWarpRoomGfx + 0x100C,
+        .palette = sObjectPalette_0820C550,
+        .spriteSheet = sObjectSpriteSheet_0825847C,
+        .graphics = sObjectGfx_082062FC,
     },
     {
-        .palette = sSavePromptBgPalette + 0x14C,
-        .spriteSheet = sWarpRoomSpriteSheet + 0xBE4,
-        .graphics = sWarpRoomGfx + 0x2010,
+        .palette = sObjectPalette_0820C574,
+        .spriteSheet = sObjectSpriteSheet_082587BC,
+        .graphics = sObjectGfx_08207300,
     },
     {
         .palette = sGrahamPalette1,
@@ -58,14 +35,14 @@ const struct ObjectTableGraphics sObjectTableGraphics[12] = {
         .graphics = sGrahamGfx1,
     },
     {
-        .palette = sKickerSkeletonPalette + 0x24,
-        .spriteSheet = sKickerSkeletonSpriteSheet + 0x5C4,
-        .graphics = sKickerSkeletonGfx + 0x8,
+        .palette = sObjectPalette_0825C344,
+        .spriteSheet = sObjectSpriteSheet_0825E01C,
+        .graphics = sObjectGfx_0825921C,
     },
     {
         .palette = sJuliusEntityPalette,
         .spriteSheet = sJuliusSpriteSheet,
-        .graphics = sJuliusGfxFrame0,
+        .graphics = (u8 *)sJuliusGfxFrame0,
     },
     {
         .palette = sJuliusEntityPalette,
@@ -89,7 +66,7 @@ const struct ObjectTableGraphics sObjectTableGraphics[12] = {
     },
     {
         .palette = sEventSceneEndingPalette2,
-        .spriteSheet = sEventSceneEndingSpriteSheet + 0x118,
-        .graphics = sEventSceneEndingGfx + 0x2004,
+        .spriteSheet = sObjectSpriteSheet_08267FFC,
+        .graphics = sObjectGfx_08262394,
     },
 };

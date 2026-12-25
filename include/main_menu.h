@@ -24,7 +24,7 @@ enum {
     MAIN_MENU_CHOICE_COUNT = 3,
 };
 
-void MainMenu_SetHighlightWindow(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+void MainMenu_SetHighlightWindow(u8 left, u8 right, u8 top, u8 bottom);
 void MainMenu_PrintMessage(s32 entry);
 void MainMenu_DrawSlotList(struct Entity *entity);
 void MainMenu_DrawCopySlotList(struct Entity *entity);

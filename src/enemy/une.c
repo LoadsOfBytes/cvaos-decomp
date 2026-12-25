@@ -114,7 +114,7 @@ void EnemyUneUpdate(struct Entity *entity)
 }
 
 /**
- * @brief Une create: deleted when Une_LoadGraphics fails; frozen time
+ * @brief Une create: deleted when Une_LoadGraphics fails; bestiary preview
  * (bestiaryPreview) gives state UNE_STATE_ANIM_ONLY with animation 3; otherwise
  * Entity_EnableBoxes callbacks, and when spawnParam1 is set (also after
  * Entity_SnapToGround) it becomes the waiting UNE_STATE_SPAWNER hidden and without boxes,

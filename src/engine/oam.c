@@ -7,9 +7,7 @@
 #include "syscalls.h"
 #include "math_anim.h"
 #include "oam.h"
-
-// ARM routine copied to IWRAM (gObjBuildOamArm); only its address is used here.
-extern void Obj_BuildOamArm(void);
+#include "arm_callbacks.h"
 
 /**
  * @brief Clear the object buffer, the shadow OAM and all layers

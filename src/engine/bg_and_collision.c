@@ -295,7 +295,7 @@ u16 *BgCmdBuffer_WriteString_Duplicate(u16 tileIndex, u16 rowOffset, u8 tileInfo
  * @brief Write data to BG Command Buffer
  * 
  * @param bgCmd Low nybble is background number, high nybble is vertical flag
- * @param length Length of data in bytes
+ * @param length Length of data in halfwords (u16)
  * @param src Pointer to source data
  * @param vramAddr VRAM address that will be written to
  * @return u16* Pointer to next data
@@ -621,10 +621,12 @@ u32 BgMap_GetTileEntry(struct BgMapMetadata *metadata, u16 tileX, u16 tileY)
 /**
  * @brief Collision flags of the BG1 tile at a room position
  *
- * Flags: bit 1 solid, bit 3 (with bit 0) platform-like, bits 6-7 slope
- * steepness, bit 2 slope mirrored, bits 4-5 slope base; 0xFF = solid 16x16.
+ * Flags: bit 0 floor (one-way when bit 1 clear), bit 1 solid wall/ceiling,
+ * bit 3 water (with bit 0 selecting slope-water side), bits 6-7 slope
+ * steepness, bit 2 slope mirrored (or special floor when non-slope), bits 4-5
+ * slope base (or special floor kind); 0xFF = solid 16x16.
  * Slopes are mirrored by the room flip flags (gIwramData.blockFlipFlags).
- * Collision_SetBlock cells make empty or platform tiles solid (3).
+ * Collision_SetBlock cells make empty or water tiles solid (3).
  *
  * @param x Room x in pixels
  * @param y Room y in pixels
@@ -732,7 +734,7 @@ u8 Collision_GetTile(s32 x, s32 y)
         }
         else
         {
-            if (tile & COLLISION_TILE_PLATFORM)
+            if (tile & COLLISION_TILE_WATER)
             {
                 if (tile & COLLISION_TILE_FLOOR)
                 {
@@ -813,7 +815,10 @@ s16 Collision_GetSlopeHeight(u8 tile, s16 x)
 }
 
 /**
- * @brief Adjust tile flags for a collision mode (platform handling)
+ * @brief Adjust tile flags for a water-collision mode
+ *
+ * Mode 1 turns water tiles into walkable floor (Undine soul); mode 2 isolates
+ * water tiles as floor for water-surface probes.
  *
  * @param tile Collision flags
  * @param mode 1 or 2 (other values keep the flags)
@@ -826,7 +831,7 @@ u8 Collision_FilterTile(u8 tile, s16 mode)
     switch (mode)
     {
     case 1:
-        if (tile & COLLISION_TILE_PLATFORM)
+        if (tile & COLLISION_TILE_WATER)
         {
             if (tile & mode)
             {
@@ -845,17 +850,17 @@ u8 Collision_FilterTile(u8 tile, s16 mode)
         switch (kind)
         {
         case 1:
-            tile = (tile & ~COLLISION_TILE_PLATFORM) | COLLISION_TILE_FLOOR;
+            tile = (tile & ~COLLISION_TILE_WATER) | COLLISION_TILE_FLOOR;
             break;
 
         case 2:
-            tile = COLLISION_TILE_PLATFORM | COLLISION_TILE_FLOOR;
+            tile = COLLISION_TILE_WATER | COLLISION_TILE_FLOOR;
             break;
         }
         break;
 
     case 2:
-        if (tile & COLLISION_TILE_PLATFORM)
+        if (tile & COLLISION_TILE_WATER)
         {
             if (tile & COLLISION_TILE_FLOOR)
             {
@@ -874,11 +879,11 @@ u8 Collision_FilterTile(u8 tile, s16 mode)
         switch (kind)
         {
         case 1:
-            tile = (tile & ~COLLISION_TILE_PLATFORM) | COLLISION_TILE_FLOOR;
+            tile = (tile & ~COLLISION_TILE_WATER) | COLLISION_TILE_FLOOR;
             break;
 
         case 2:
-            tile = tile ^ (COLLISION_TILE_PLATFORM | COLLISION_TILE_SOLID);
+            tile = tile ^ (COLLISION_TILE_WATER | COLLISION_TILE_SOLID);
             break;
 
         case 0:
@@ -1163,20 +1168,20 @@ s16 Collision_GetPushUpFiltered(s32 x, s32 y, s32 mode)
 }
 
 /**
- * @brief Return 1 when the room point is inside solid collision, taking the
- * slope height of slope tiles into account.
+ * @brief Return 1 when the room point is inside water (COLLISION_TILE_WATER),
+ * taking the slope height of sloped water boundaries into account.
  */
-s32 Collision_IsPointSolid(s32 x, s32 y)
+s32 Collision_IsPointInWater(s32 x, s32 y)
 {
-    s16 solid;
+    s16 inWater;
     u32 kind;
     u8 tile;
     s16 height;
     s16 offset;
     u32 slope;
-    u32 platform;
+    u32 water;
 
-    solid = 0;
+    inWater = 0;
 
     tile = Collision_GetTile(x, y);
 
@@ -1197,7 +1202,7 @@ s32 Collision_IsPointSolid(s32 x, s32 y)
     }
     slope = kind;
 
-    if (tile & COLLISION_TILE_PLATFORM)
+    if (tile & COLLISION_TILE_WATER)
     {
         if (tile & COLLISION_TILE_FLOOR)
         {
@@ -1212,9 +1217,9 @@ s32 Collision_IsPointSolid(s32 x, s32 y)
     {
         kind = 0;
     }
-    platform = kind;
+    water = kind;
 
-    if (slope != 0 && platform != 0)
+    if (slope != 0 && water != 0)
     {
         height = Collision_GetSlopeHeight(tile, x);
         offset = y & 7;
@@ -1227,30 +1232,30 @@ s32 Collision_IsPointSolid(s32 x, s32 y)
             height = offset - height;
         }
 
-        switch (platform)
+        switch (water)
         {
         case 1:
             if (height <= 0)
             {
-                solid = 1;
+                inWater = 1;
             }
             break;
 
         case 2:
             if (height >= 0)
             {
-                solid = 1;
+                inWater = 1;
             }
             break;
         }
     }
 
-    else if (platform != 0)
+    else if (water != 0)
     {
-        solid = 1;
+        inWater = 1;
     }
 
-    return solid;
+    return inWater;
 }
 
 /**

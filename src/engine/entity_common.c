@@ -219,7 +219,7 @@ void Effect_UpdateDebrisWithTileImpact(struct Entity *entity)
     AccelerateAndMove(entity, 0x80000);
     if ((s16)Collision_GetGroundOffset((s16)x, (s16)y))
     {
-        if (!Collision_IsPointSolid((s16)x, (s16)y))
+        if (!Collision_IsPointInWater((s16)x, (s16)y))
         {
             Effect_SpawnShared(entity->posX.whole, entity->posY.whole - 0x40000, 0, 7);
             entity->deleteRequested = 1;
@@ -325,7 +325,7 @@ s32 Entity_MoveWithCollisionProfile(struct Entity *entity, const s16 *profile, u
             if ((tile & filterMask) || (tile & COLLISION_TILE_SLOPE_MASK))
             {
                 s32 kind;
-                if (tile & COLLISION_TILE_PLATFORM)
+                if (tile & COLLISION_TILE_WATER)
                     kind = (tile & COLLISION_TILE_FLOOR) ? 2 : 1;
                 else
                     kind = 0;
@@ -706,7 +706,7 @@ s32 Tile_Classify(s16 x, s16 y)
         return 1;
     }
 
-    if (tile & COLLISION_TILE_PLATFORM)
+    if (tile & COLLISION_TILE_WATER)
         return 3;
     return 2;
 }

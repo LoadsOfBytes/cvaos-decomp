@@ -281,8 +281,7 @@ void GateUpdate(struct Entity *entity)
         gEwramData->gameState.stateFlags &= ~(STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE);
         Game_SetMenusEnabled(1);
         x2 = (s16)entity->posX.split.pixel;
-        bg = (struct BgLayerState *)gEwramData;
-        bg = &((struct EwramData *)bg)->bgInfo[1];
+        bg = &gEwramData->bgInfo[1];
         x2 += (s16)bg->xPos.split.pixel;
         y2 = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
         Collision_SetBlock(x2, y2 - 8);
@@ -846,7 +845,7 @@ static inline s32 IsBeside(struct Entity *entity)
  * Collision_ClearBlock, sound 0x113, counter openHeight up to 0x30) and closes it
  * again (Collision_SetBlock) when the player has left; states 10/11 close it
  * behind the player and go to 0x63 / 0x14 (spawnParam0); BOSS_DOOR_STATE_LOCKED waits for its
- * boss flag (bit spawnParam1 of bossEventFlags, map reveal 0x1040) and BOSS_DOOR_STATE_OPEN
+ * boss flag (bit spawnParam1 of bossEventFlags, mutes music player 0) and BOSS_DOOR_STATE_OPEN
  * opens it for good.
  */
 void OneWayBossDoorUpdate(struct Entity *entity)

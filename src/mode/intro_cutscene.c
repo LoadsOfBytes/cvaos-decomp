@@ -441,15 +441,15 @@ u8 sIntroCutsceneUnusedTable[] = {
  * @brief Init a new game if needed and set the start area, room and position
  * from entry n of sGameStartPositions.
  */
-void Game_SetStartPosition(s32 arg0)
+void Game_SetStartPosition(s32 index)
 {
     Player_InitNewGameIfNeeded();
-    gEwramData->gameState.currentArea = sGameStartPositions[arg0].area;
-    gEwramData->gameState.currentRoom = sGameStartPositions[arg0].room;
-    gEwramData->gameState.savedCameraX = sGameStartPositions[arg0].cameraX;
-    gEwramData->gameState.savedCameraY = sGameStartPositions[arg0].cameraY;
-    gEwramData->gameState.savedPlayerX = sGameStartPositions[arg0].playerX;
-    gEwramData->gameState.savedPlayerY = sGameStartPositions[arg0].playerY;
+    gEwramData->gameState.currentArea = sGameStartPositions[index].area;
+    gEwramData->gameState.currentRoom = sGameStartPositions[index].room;
+    gEwramData->gameState.savedCameraX = sGameStartPositions[index].cameraX;
+    gEwramData->gameState.savedCameraY = sGameStartPositions[index].cameraY;
+    gEwramData->gameState.savedPlayerX = sGameStartPositions[index].playerX;
+    gEwramData->gameState.savedPlayerY = sGameStartPositions[index].playerY;
     gEwramData->gameState.roomData = GetRoomPointer(gEwramData->gameState.currentArea, gEwramData->gameState.currentRoom);
 }
 

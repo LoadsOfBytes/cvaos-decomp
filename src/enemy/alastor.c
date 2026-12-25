@@ -305,9 +305,9 @@ void Alastor_UpdateApproach(struct Entity *entity)
     } reached = { 0, 0 };
 
     if (Entity_GetTargetDistanceX(entity) > 0)
-        entity->ext.alastor.flags |= ALASTOR_FLAG_TARGET_RIGHT;
+        entity->ext.alastor.flags |= ALASTOR_FLAG_TARGET_LEFT;
     else
-        entity->ext.alastor.flags &= ~ALASTOR_FLAG_TARGET_RIGHT;
+        entity->ext.alastor.flags &= ~ALASTOR_FLAG_TARGET_LEFT;
     Entity_FaceTarget(entity);
     switch (entity->subState)
     {
@@ -426,7 +426,7 @@ void Alastor_UpdateAttackSelection(struct Entity *entity)
             entity->ext.alastor.attackIndex++;
             break;
         }
-        if (!(entity->ext.alastor.flags & ALASTOR_FLAG_TARGET_RIGHT))
+        if (!(entity->ext.alastor.flags & ALASTOR_FLAG_TARGET_LEFT))
         {
             speed = -speed;
             target = 0x10000 - target;
@@ -447,7 +447,7 @@ void Alastor_UpdateAttackSelection(struct Entity *entity)
         break;
     case ALASTOR_SELECT_RAISE_SWORD:
         target = 0xAC00;
-        if (!(entity->ext.alastor.flags & ALASTOR_FLAG_TARGET_RIGHT))
+        if (!(entity->ext.alastor.flags & ALASTOR_FLAG_TARGET_LEFT))
             target = 0x5400;
         if (Angle_TurnTowards(&entity->ext.alastor.angle, (u16)ABS(entity->ext.alastor.turn << 4), (u16)target))
         {
@@ -460,7 +460,7 @@ void Alastor_UpdateAttackSelection(struct Entity *entity)
         break;
     case ALASTOR_SELECT_LOWER_SWORD:
         target = 0x4000;
-        if (!(entity->ext.alastor.flags & ALASTOR_FLAG_TARGET_RIGHT))
+        if (!(entity->ext.alastor.flags & ALASTOR_FLAG_TARGET_LEFT))
             target = 0xC000;
         if (Angle_TurnTowards(&entity->ext.alastor.angle, (u16)ABS(entity->ext.alastor.turn << 5), (u16)target))
             entity->subState++;
@@ -469,7 +469,7 @@ void Alastor_UpdateAttackSelection(struct Entity *entity)
     case ALASTOR_SELECT_CHOOSE:
     {
         s32 state = part->state;
-        if (state != ALASTOR_STATE_APPEAR)
+        if (state != ALASTOR_PART_STATE_HIDDEN)
             break;
         if (entity->ext.alastor.attackIndex == 9)
         {
@@ -685,7 +685,7 @@ void Alastor_UpdatePatternAttack(struct Entity *entity)
         s32 facing;
         timer = (entity->timer = segment[3]);
         x = segment[0];
-        facing = (s16)(entity->ext.alastor.flags & ALASTOR_FLAG_TARGET_RIGHT);
+        facing = (s16)(entity->ext.alastor.flags & ALASTOR_FLAG_TARGET_LEFT);
         if (facing)
             x = -x;
         x <<= 16;
@@ -989,7 +989,7 @@ void Alastor_UpdateRecoil(struct Entity *entity)
     case ALASTOR_RECOIL_FINISH:
     {
         s32 state = part->state;
-        if (state == ALASTOR_STATE_APPEAR)
+        if (state == ALASTOR_PART_STATE_HIDDEN)
         {
             if ((s16)entity->hp <= 0)
                 entity->state = ALASTOR_STATE_DEATH;

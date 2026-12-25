@@ -131,8 +131,8 @@ void EnemyDeadCrusaderCreate(struct Entity *entity)
 
 /**
  * @brief Enemy walk AI like Persephone_UpdateWalk (subState): wakes on
- * the player box 0xB4 x 0x60 (or Enemy_IsDamaged), walks towards (state DEAD_CRUSADER_STATE_ATTACK) /
- * away from (DEAD_CRUSADER_STATE_FRAGMENT_DEATH) the player at 0.75 px, turning every 60 frames; landing
+ * the player box 0xB4 x 0x60 (or Enemy_IsDamaged), walks towards (subState 1) /
+ * away from (subState 2) the player at 0.75 px, turning every 60 frames; landing
  * with a player attack or soul makes it stop and crouch (animation
  * 7, DEAD_CRUSADER_WALK_GUARD, guarding = 1) for 60 frames. Attacks (DEAD_CRUSADER_STATE_ATTACK) at random when
  * the player is in the 0x50 box.

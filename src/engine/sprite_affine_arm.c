@@ -3,21 +3,13 @@
 #include "structs/ewram.h"
 #include "data/engine_data.h"
 #include "structs/render_slots.h"
+#include "arm_callbacks.h"
 /* Multiply a 16.16 position by scale / 256. */
 static inline void ScalePosition(s32 *position, s32 scale)
 {
     position[0] = (position[0] >> 8) * scale;
     position[1] = (position[1] >> 8) * scale;
 }
-
-struct ObjEntry;
-extern void (*gObjAffineGetMatrixFunc)(struct Matrix2 *, s32);
-extern s32 (*gObjAffineGetFlipXFunc)(s32);
-extern s32 (*gObjAffineGetFlipYFunc)(s32);
-extern u16 *(*gObjAllocManyFunc)(u32);
-extern void (*gObjAddToLayerFunc)(u16 *, u32);
-extern void (*gMatrixMultiplyVec2Func)(s32 *, struct Matrix2 *, s32 *);
-extern s32 (*gObjTilesGetTileFunc)(s32, s32, s32);
 
 static inline void Mirror(s32 *dst, s32 *src, s32 *origin, s32 shape, s32 size, s32 flipX, s32 flipY)
 {
@@ -82,7 +74,7 @@ s32 Sprite_DrawPartsAffineArm(struct Entity *entity)
     s32 i;
     u32 baseAttributes;
     s32 flipX, flipY;
-    s32 paletteOffset = 0;
+    s32 tileSlotStride = 0;
     s32 affine;
     u16 *slot;
     s32 shape, size;
@@ -107,9 +99,10 @@ s32 Sprite_DrawPartsAffineArm(struct Entity *entity)
         break;
     case 2:
     {
+        /* Raw byte offset 0x12FF1 = offsetof(struct EwramData, objTileSlots[0].size) for ARM match. */
         u8 *p = (u8 *)ew + (s16)graphics * 8;
         p += 0x12FF1;
-        paletteOffset = *p;
+        tileSlotStride = *p;
     }
     break;
     }
@@ -155,7 +148,7 @@ s32 Sprite_DrawPartsAffineArm(struct Entity *entity)
             *output++ = (shape << 14) | baseAttributes | (Q16_TO_INT(result[1] + entity->posY.whole) & 0xFF);
             *output++ = (size << 14) | affine | (Q16_TO_INT(result[0] + entity->posX.whole) & 0x1FF);
             *output = ((entity->palette + (part->paletteOffset & entity->paletteMask)) << 12)
-                | gObjTilesGetTileFunc(part->gfxFrame ? graphics + paletteOffset : graphics, part->tileX, part->tileY);
+                | gObjTilesGetTileFunc(part->gfxFrame ? graphics + tileSlotStride : graphics, part->tileX, part->tileY);
             gObjAddToLayerFunc(slot, entity->spriteLayer);
         }
     }

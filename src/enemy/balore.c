@@ -452,7 +452,7 @@ void BaloreOverlay_Update(struct Entity *entity)
 /**
  * @brief Balore part that follows the player: graphics
  * sBaloreSpriteSheet with the owner's tiles and palette, palette slot 0x1F
- * (BALORE_EYE_STATE_PREVIEW when time is frozen); in BALORE_EYE_STATE_FOLLOW_TARGET it points from the owner
+ * (BALORE_EYE_STATE_PREVIEW in bestiary preview); in BALORE_EYE_STATE_FOLLOW_TARGET it points from the owner
  * towards the player (ArcTan2 of the pixel distance, 32 / 16 px offset)
  * and is placed 3 * cos / 2 * sin + 2 px times the owner's scale
  * from it; deleted with the owner's BALORE_FLAG_DYING. Animation 0x24 +
@@ -573,7 +573,7 @@ void BalorePart_Update(struct Entity *entity)
 /**
  * @brief Balore part (created by EnemyBaloreCreate, owner in
  * body): graphics sBaloreSpriteSheet with the owner's tiles and palette,
- * palette slot 0x1C; shown while the owner is not in BALORE_STATE_ATTACK, hidden for
+ * sprite layer 0x1C; hidden normally, shown during BALORE_STATE_ATTACK or for
  * 16 frames when the owner's BALORE_FLAG_HIT is set, deleted with BALORE_FLAG_KILLED;
  * follows the owner's position and blending, animation 9 +
  * sBaloreEyeAnimOffsets[owner eyeAnim].
@@ -821,8 +821,6 @@ s32 BaloreHand_UpdateSwipe(struct Entity *entity)
     return 0;
 }
 
-#define UNK_51C_BYTE(e, i) ((e)->enemyStatus.bytes[i])
-
 /* Four-stage flight attack: approach, turn, dive, then emit 16 sparks.
  * Return one when the attack completes. */
 s32 BaloreHand_UpdateDive(struct Entity *entity)
@@ -836,7 +834,7 @@ s32 BaloreHand_UpdateDive(struct Entity *entity)
     {
     case BALORE_DIVE_START:
         SPEED(entity) = 0x30000;
-        UNK_51C_BYTE(entity, 0) = 0x2E;
+        BALORE_HAND_ANIM(entity) = 0x2E;
         dx = Target_GetX(entity) - entity->posX.whole;
         if (!entity->flipX)
             dx = -dx;
@@ -873,7 +871,7 @@ s32 BaloreHand_UpdateDive(struct Entity *entity)
         p->targetSpeed = 0x50000;
         p->stepSpeed = 0x4000;
         /* Set bit 1 while preserving the remaining flight flags. */
-        UNK_51C_BYTE(entity, 1) = (UNK_51C_BYTE(entity, 1) & ~2) + 2;
+        BALORE_HAND_HIT_FLAGS(entity) = (BALORE_HAND_HIT_FLAGS(entity) & ~2) + 2;
         PlaySong(0x86);
         entity->subState = BALORE_DIVE_RISE;
         break;
@@ -895,7 +893,7 @@ s32 BaloreHand_UpdateDive(struct Entity *entity)
             }
         }
         PlaySong(0x80);
-        UNK_51C_BYTE(entity, 1) &= ~2;
+        BALORE_HAND_HIT_FLAGS(entity) &= ~2;
         ScreenShake_Request(0, 8, 3, 7);
         return 1;
     }
@@ -1452,10 +1450,10 @@ void BaloreEmitter_Update(struct Entity *entity)
  * @brief Phase of the entity whose hands Balore_CreateHand creates
  * (code next to EnemyBaloreCreate).  State 0/1 counts 0x40 frames down in
  * timer and spawns a hand at (0x40, 0x80) flipped at 0x38 and one at
- * (0x1C0, 0x80) at 0x18; then sound 0x1D4 and state BALORE_STATE_HOVER.  State 2 sinks by
+ * (0x1C0, 0x80) at 0x18; then sound 0x1D4 and BALORE_ENTER_FADE_IN.  Fade-in sinks by
  * 0x4000 per frame while the palette basePalette fades (level counter / 8 via
- * ObjPalette_LoadRange, cached in sharedObjPaletteVariants); at the end it clears bit 2 of flags
- * and switches to state = 2.
+ * ObjPalette_LoadRange, cached in sharedObjPaletteVariants); at the end it clears HIT_NO_DAMAGE
+ * and switches to BALORE_STATE_HOVER.
  */
 void Balore_UpdateEnter(struct Entity *entity)
 {
@@ -1511,10 +1509,10 @@ void Balore_UpdateEnter(struct Entity *entity)
  * @brief Hover phase.  State 1 bobs vertically (sine of
  * timer << 8, / 8 per frame), leans 0..8 (eyeAnim) after the horizontal
  * distance to the target (Target_GetX) in 16-pixel steps and sets
- * handCommand = 5; at HP <= 1999 it moves on to BALORE_STATE_HOVER (handCommand = 7),
+ * handCommand = 5; at HP <= 1999 it moves on to BALORE_HOVER_RETRACT_HANDS (handCommand = 7),
  * which waits for BALORE_FLAG_HANDS_BACK, clears it, recentres the lean and
- * switches to state = 3.  State 3 counts timer down and restarts
- * BALORE_STATE_ENTER with handCommand = 1 and timer = 0xF0.
+ * switches to BALORE_STATE_ATTACK.  BALORE_HOVER_PAUSE counts timer down and restarts
+ * BALORE_HOVER_BOB with handCommand = 1 and timer = 0xF0.
  */
 void Balore_UpdateHover(struct Entity *entity)
 {
@@ -1566,8 +1564,8 @@ void Balore_UpdateHover(struct Entity *entity)
 
 /**
  * @brief Attack state (BALORE_STATE_ATTACK): spawn the affine effect and the spark emitter
- * (BaloreAffineEffect_Update / BaloreEmitter_Update), then return to the hover
- * state.
+ * (BaloreAffineEffect_Update / BaloreEmitter_Update), looping between emit and
+ * cooldown for Phase 2 until defeated.
  */
 void Balore_UpdateAttack(struct Entity *entity)
 {
@@ -1748,7 +1746,7 @@ s32 Balore_UpdateDeath(struct Entity *entity)
     return 0;
 }
 
-/* Balore initialization, including persistent-state and frozen-state paths. */
+/* Balore initialization, including persistent-state and bestiary-preview paths. */
 void EnemyBaloreCreate(struct Entity *entity)
 {
     struct Entity *part;

@@ -32,8 +32,8 @@ s32 GetSaveRoomFlagFromMapPosition(s32 xOffset, s32 yOffset);
 s32 GetWarpRoomFlagFromMapPosition(s32 xOffset, s32 yOffset);
 struct RoomDefinition *GetRoomPointer(s32 area, s32 room);
 u32 BgMap_GetTileEntry(struct BgMapMetadata *metadata, u16 tileX, u16 tileY);
-u8 Collision_GetTile(s32 arg0, s32 arg1);
-s16 Collision_GetSlopeHeight(u8 arg0, s16 arg1);
+u8 Collision_GetTile(s32 x, s32 y);
+s16 Collision_GetSlopeHeight(u8 tile, s16 x);
 u8 Collision_FilterTile(u8 tile, s16 mode);
 extern s16 Collision_GetPushDown(s32 x, s32 y);
 /* The same function for callers that were compiled without a prototype
@@ -45,7 +45,7 @@ extern s16 Collision_GetPushUp(s32 x, s32 y);
  * (implicit int): result and arguments are not narrowed. */
 extern s32 Collision_GetPushUpWide(s32 x, s32 y) asm("Collision_GetPushUp");
 s16 Collision_GetPushUpFiltered(s32 x, s32 y, s32 mode);
-s32 Collision_IsPointSolid(s32 x, s32 y); // TODO: returns s32 or s16?
+s32 Collision_IsPointInWater(s32 x, s32 y);
 u8 Collision_GetTileAtEntity(struct Entity *entity, s32 dx, s32 dy);
 extern u8 Collision_GetTileOnScreen(s32 x, s32 y);
 /* The same function for callers that were compiled without a prototype
@@ -79,8 +79,8 @@ extern s32 GetEntityRoomXPositionIntegerWide(struct Entity *entity) asm("GetEnti
 extern s32 GetEntityRoomYPositionIntegerWide(struct Entity *entity) asm("GetEntityRoomYPositionInteger");
 extern s32 GetEntityRoomXPositionWholeWide(struct Entity *entity) asm("GetEntityRoomXPositionWhole");
 extern s32 GetEntityRoomYPositionWholeWide(struct Entity *entity) asm("GetEntityRoomYPositionWhole");
-void Collision_SetBlock(s32 arg0, s32 arg1);
-void Collision_ClearBlock(s32 arg0, s32 arg1);
+void Collision_SetBlock(s32 x, s32 y);
+void Collision_ClearBlock(s32 x, s32 y);
 void Collision_ClearAllBlocks(void);
 s16 Collision_TileEdgeRight(s32 x, s32 y, u8 tile);
 s16 Collision_TileEdgeLeft(s32 x, s32 y, u8 tile);

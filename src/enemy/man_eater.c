@@ -81,11 +81,6 @@ enum {
     MAN_EATER_STATE_PREVIEW = 4,
 };
 
-/* States of KillerMantle (entity->state). */
-enum {
-    KILLER_MANTLE_STATE_DEATH = 3,
-};
-
 /**
  * @brief Resolve damage against the linked head, propagate hit flags and
  * subtract its HP. On defeat mark it dead and decrement the root owner head
@@ -292,10 +287,11 @@ void ManEaterSegment_Update(struct Entity *entity)
         if (debris != NULL)
         {
             s32 f = RandomNumberGenerator() % 2;
+            /* Compiler-matching raw byte write to offset 0x58 bit 6 (entity->flipX). */
             s8 *p = (s8 *)debris + 0x58;
             s32 t = f << 6;
 
-            *p = (*p & ~0x40) | t;
+            *p = (*p & ~ENTITY_RENDER_FLIP_X) | t;
 
             debris->flipY = RandomNumberGenerator() % 2;
         }
@@ -432,6 +428,8 @@ void ManEaterSegment_Update(struct Entity *entity)
 
 /* Man Eater head: spawns the body chain, steers towards the player, orbits. */
 
+/* Byte-sized bitfield view of offset 0x58 (Entity uses u16 for flipX, which
+ * emits a halfword access instead of the original byte access). */
 struct Flip8 {
     u8 slot:5;
     u8 hidden:1;
@@ -765,10 +763,11 @@ void EnemyManEaterUpdate(struct Entity *entity)
                 Entity_LoadGraphics(child, sManEaterGfx, sManEaterPalette, 0, sManEaterSpriteSheet);
                 child->animFrame = RandomNumberGenerator() % 3 + 0x12;
 
+                /* Compiler-matching raw byte write to offset 0x58 bit 6 (entity->flipX). */
                 f = RandomNumberGenerator() & 1;
                 p = (s8 *)child + 0x58;
                 t = f << 6;
-                m = *p & ~0x40;
+                m = *p & ~ENTITY_RENDER_FLIP_X;
                 *p = m | t;
 
                 child->flipY = RandomNumberGenerator() % 2;

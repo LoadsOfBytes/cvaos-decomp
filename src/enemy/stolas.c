@@ -38,7 +38,7 @@ enum {
     STOLAS_PART_STATE_DEATH = 1,
 };
 
-/* entity->subState of Stolas_UpdateMove */
+/* entity->subState of Stolas_UpdateAttack */
 enum {
     STOLAS_MOVE_WAIT_FOR_TARGET = 0,
     STOLAS_MOVE_STEP_A = 1,
@@ -49,7 +49,7 @@ enum {
     STOLAS_MOVE_STEP_B_PAUSE = 6,
 };
 
-/* entity->subState of Stolas_UpdateMove */
+/* entity->subState of Stolas_UpdateAttack */
 enum {
     STOLAS_ATTACK_CAST = 0,
     STOLAS_ATTACK_CAST_HOLD = 1,
@@ -60,14 +60,6 @@ enum {
     STOLAS_ATTACK_LUNGE_RETURN = 13,
     STOLAS_ATTACK_LUNGE_END = 14,
 };
-
-static inline s32 GetRoomY(struct BgLayerState *camera, struct Entity *entity)
-{
-    s32 y = (u16)camera->yPos.split.pixel;
-
-    y += (u16)entity->posY.split.pixel;
-    return (s16)y;
-}
 
 void Stolas_UpdateMove(struct Entity *entity);
 void Stolas_UpdateAttack(struct Entity *entity);
@@ -113,6 +105,7 @@ void EnemyStolasUpdate(struct Entity *entity)
     struct Entity *child;
 
     entity->ext.stolas.flags = 0;
+    /* Raw word offsets into struct StolasParts (0x48 = children[], 0x4B = ids[]) for agbcc match. */
     parts = (s32 *)entity->ext.joint.parts;
     entity->ext.stolas.freeSlots = 3;
     cursor = parts;
@@ -279,6 +272,7 @@ void EnemyStolasCreate(struct Entity *entity)
         if (index == 2)
             parts[2].rotationAngle = angles[0];
         else if (index == 5)
+            /* parts[5].rotationAngle (word 5 * 12 + 2) via raw s32* for agbcc match. */
             ((s32 *)parts)[5 * 12 + 2] = angles[1];
         else
             parts[index].rotationAngle = ANGLE_360;
@@ -319,7 +313,7 @@ void EnemyStolasCreate(struct Entity *entity)
 
 /**
  * @brief Movement state machine (STOLAS_STATE_MOVE): face the target, wake when it is
- * within 160 px or Stolas is damaged, then fly with the joint poses and start
+ * within 160 px or Stolas is damaged, then walk with the joint poses and start
  * the attack (state STOLAS_STATE_ATTACK).
  */
 void Stolas_UpdateMove(struct Entity *entity)
@@ -1201,7 +1195,7 @@ void Stolas_SpawnBeamSegment(struct Entity *entity, s32 offsetX, s32 offsetY)
 
 /**
  * @brief Deleted when the parent (ext.stolasEffect.owner) is gone or no
- * longer of type 0x61; in STOLAS_STATE_MOVE switch the frame at 8 / 16 / 82 frames (0x20
+ * longer of type 0x61; in state 0 switch the frame at 8 / 16 / 82 frames (0x20
  * .. 0x22) and delete after 90 frames or when the parent is in STOLAS_STATE_DEATH.
  */
 void StolasBeamSegment_Update(struct Entity *entity)

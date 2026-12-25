@@ -2,7 +2,7 @@
 
 ![Matching](https://img.shields.io/badge/Matching-byte%20for%20byte%2C%20100%25%20of%20functions%20in%20C-brightgreen)
 ![Naming](https://img.shields.io/badge/Naming-functions%20100%25%20descriptive%20%C2%B7%20fields%2098.2%25-green)
-![Clean C](https://img.shields.io/badge/Clean%20C-99.4%25%20of%20functions-yellowgreen)
+![Clean C](https://img.shields.io/badge/Clean%20C-99.2%25%20of%20functions-yellowgreen)
 ![FAKEMATCH](https://img.shields.io/badge/FAKEMATCH-5%20lines-orange)
 
 The complete game code of *Castlevania: Aria of Sorrow* (Game Boy Advance, USA) as
@@ -36,7 +36,7 @@ Measured on 2026-12-25 from the build output and source scans.
 | Structure fields named | 🔄 98.2 % (3,165 / 3,223); entity and camera positions (16.16 fixed point) read as `posX.whole`, `posX.split.pixel` and `posX.split.subpixel` |
 | Hard-coded ROM and RAM addresses | ✅ none |
 | Per-file compiler flag overrides | ✅ none – all game C files build with plain `-O2` (no `-fno-*` overrides, no build-split files) |
-| Functions free of compiler tricks and `goto` | 🔄 99.4 % of the game code – counts labelled tricks (`FAKEMATCH`), `goto`, and unlabelled matching workarounds (dead stores, matching inline forwarders, `&gEwramData` pointers, scalar field pointer locals, pointer-as-int subtraction, raw byte-offset cast macros, volatile casts, `register`); library code such as `m4a` follows the community decompilations and is not counted (see [STATUS.md](STATUS.md#known-limitations)) |
+| Functions free of compiler tricks and `goto` | 🔄 99.2 % of the game code – counts labelled tricks (`FAKEMATCH`), `goto`, documented compiler-matching casts/workarounds, and unlabelled matching workarounds (dead stores, matching inline forwarders, `&gEwramData` pointers, scalar field pointer locals, pointer-as-int subtraction, raw byte-offset cast macros, volatile casts, `register`); library code such as `m4a` follows the community decompilations and is not counted (see [STATUS.md](STATUS.md#known-limitations)) |
 | Compiler tricks left (`FAKEMATCH`) | 🔄 5 lines in 4 of 168 C files |
 
 Details, known limitations and planned work: **[STATUS.md](STATUS.md)**.

@@ -197,6 +197,7 @@ void BreakableBlock_SpawnDust(struct Entity *entity)
                     break;
                 }
 
+                /* Compiler-matching raw byte write to offset 0x58 bit 6 (entity->flipX). */
                 f = (RandomNumberGenerator() >> 7) & 1;
                 p = (s8 *)piece + 0x58;
                 t = f << 6;

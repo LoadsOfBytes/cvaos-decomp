@@ -1183,8 +1183,7 @@ s32 InGame_EnterCredits(void)
 }
 
 /**
- * @brief To document
- * 
+ * @brief Increment the play-time frame counter up to 99:59:59 (0x014996C4 frames).
  */
 void UpdateInGameTimer(void)
 {

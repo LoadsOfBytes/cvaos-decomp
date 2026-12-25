@@ -1,5 +1,5 @@
 /*
- * White Dragon (boss): body, segments, breath, sparks, charge particles and death pieces.
+ * White Dragon: body, segments, breath, sparks, charge particles and death pieces.
  */
 #include "core.h"
 #include "sound.h"
@@ -52,16 +52,16 @@ enum {
     WHITE_DRAGON_STATE_ATTACK = 1,
     WHITE_DRAGON_STATE_DEATH = 2,
     WHITE_DRAGON_STATE_RECOIL = 3,
-    WHITE_DRAGON_STATE_IDLE_4 = 4,
+    WHITE_DRAGON_STATE_BESTIARY_PREVIEW = 4,
 };
 
 /* entity->subState of WhiteDragon_UpdateAttack */
 enum {
     WHITE_DRAGON_ATTACK_WIND_UP = 0,
     WHITE_DRAGON_ATTACK_EXTEND = 1,
-    WHITE_DRAGON_ATTACK_SPARKS_START = 10,
-    WHITE_DRAGON_ATTACK_SPARKS = 11,
-    WHITE_DRAGON_ATTACK_SPARKS_END = 12,
+    WHITE_DRAGON_ATTACK_STRAIGHT_BREATH_START = 10,
+    WHITE_DRAGON_ATTACK_STRAIGHT_BREATH_CHARGE = 11,
+    WHITE_DRAGON_ATTACK_STRAIGHT_BREATH_FIRE = 12,
     WHITE_DRAGON_ATTACK_BREATH_START = 20,
     WHITE_DRAGON_ATTACK_BREATH_AIM = 21,
     WHITE_DRAGON_ATTACK_BREATH = 22,
@@ -131,7 +131,7 @@ void EnemyWhiteDragonUpdate(struct Entity *entity)
             entity->deleteRequested = 1;
         break;
     }
-    case WHITE_DRAGON_STATE_IDLE_4:
+    case WHITE_DRAGON_STATE_BESTIARY_PREVIEW:
         WhiteDragon_UpdateIdle(entity);
         return;
     case WHITE_DRAGON_STATE_RECOIL:
@@ -217,7 +217,7 @@ void EnemyWhiteDragonCreate(struct Entity *entity)
     } while (index >= 0);
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = WHITE_DRAGON_STATE_IDLE_4;
+        entity->state = WHITE_DRAGON_STATE_BESTIARY_PREVIEW;
         StoreRate(0x400, angularSpeed);
         return;
     }
@@ -244,7 +244,7 @@ static inline void WhiteDragon_FaceTarget(struct Entity *entity)
 }
 
 /**
- * @brief Idle state (WHITE_DRAGON_STATE_IDLE, also the bestiary preview state WHITE_DRAGON_STATE_IDLE_4): sway the head
+ * @brief Idle state (WHITE_DRAGON_STATE_IDLE, also the bestiary preview state WHITE_DRAGON_STATE_BESTIARY_PREVIEW): sway the head
  * on its neck path, record the position history for the neck segments and start
  * the attack (state WHITE_DRAGON_STATE_ATTACK) when the target is in reach.
  */
@@ -303,7 +303,7 @@ void WhiteDragon_UpdateIdle(struct Entity *entity)
         }
     }
     entity->velX.part16.integer = angle;
-    if (entity->state == WHITE_DRAGON_STATE_IDLE_4)
+    if (entity->state == WHITE_DRAGON_STATE_BESTIARY_PREVIEW)
         return;
 
     t_ = entity->ext.whiteDragon.moveTimer;
@@ -313,7 +313,8 @@ void WhiteDragon_UpdateIdle(struct Entity *entity)
     else if ((RandomNumberGenerator() & 255) <= 64)
     {
         x = entity->ext.whiteDragon.offsetX + (entity->ext.whiteDragon.anchorX - (s16)camera->xPos.split.pixel);
-        flipped = *(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & 0x40;
+        /* Byte load of offset 0x58 bit 6 (entity->flipX) for agbcc match. */
+        flipped = *(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & ENTITY_RENDER_FLIP_X;
         if ((u8)flipped)
         {
             if (Target_IsInRect((s16)(x + 40), (s16)(entity->posY.split.pixel - 100), 84, 200))
@@ -353,7 +354,7 @@ void WhiteDragon_UpdateIdle(struct Entity *entity)
             if (RandomNumberGenerator() & 1)
                 entity->subState = WHITE_DRAGON_ATTACK_BREATH_START;
             else
-                entity->subState = WHITE_DRAGON_ATTACK_SPARKS_START;
+                entity->subState = WHITE_DRAGON_ATTACK_STRAIGHT_BREATH_START;
             entity->timer = 0;
             WhiteDragon_LockTarget(entity, camera);
             WhiteDragon_FaceTarget(entity);
@@ -366,7 +367,7 @@ void WhiteDragon_UpdateIdle(struct Entity *entity)
             if (RandomNumberGenerator() & 1)
                 entity->subState = WHITE_DRAGON_ATTACK_BREATH_START;
             else
-                entity->subState = WHITE_DRAGON_ATTACK_SPARKS_START;
+                entity->subState = WHITE_DRAGON_ATTACK_STRAIGHT_BREATH_START;
             entity->timer = 0;
             WhiteDragon_LockTarget(entity, camera);
             WhiteDragon_FaceTarget(entity);
@@ -500,7 +501,7 @@ void WhiteDragon_UpdateAttack(struct Entity *entity)
             break;
         }
         break;
-    case WHITE_DRAGON_ATTACK_SPARKS_START:
+    case WHITE_DRAGON_ATTACK_STRAIGHT_BREATH_START:
     case WHITE_DRAGON_ATTACK_BREATH_START:
         if (!entity->timer)
         {
@@ -522,7 +523,7 @@ void WhiteDragon_UpdateAttack(struct Entity *entity)
             entity->timer = 0;
         }
         break;
-    case WHITE_DRAGON_ATTACK_SPARKS:
+    case WHITE_DRAGON_ATTACK_STRAIGHT_BREATH_CHARGE:
     case WHITE_DRAGON_ATTACK_BREATH_AIM:
         if (!entity->timer)
         {
@@ -551,7 +552,7 @@ void WhiteDragon_UpdateAttack(struct Entity *entity)
             }
         }
         break;
-    case WHITE_DRAGON_ATTACK_SPARKS_END:
+    case WHITE_DRAGON_ATTACK_STRAIGHT_BREATH_FIRE:
     case WHITE_DRAGON_ATTACK_BREATH:
         if (entity->timer++ > 59)
         {
@@ -756,7 +757,7 @@ void WhiteDragon_OnHit(struct Entity *entity, struct Entity *attacker, u16 *info
     }
 }
 
-/* Linked body segments follow the owner's palette and stagger their destruction. */
+/* Byte-sized bitfield view of offset 0x58 (matches original byte access to hidden). */
 struct SegmentFlags {
     u8 slot:5;
     u8 hidden:1;

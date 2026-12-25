@@ -71,7 +71,7 @@ enum {
  * GladiatorSpinner_Update behind with its own palette and identity affine
  * matrix) sharing graphics sGladiatorSpriteSheet, palettes from palette /
  * palette1 (written before the NULL test, as in the original), offsets in
- * offsetX / offsetY; frozen time gives state GLADIATOR_STATE_ANIM_ONLY, otherwise box slot 8
+ * offsetX / offsetY; bestiary preview gives state GLADIATOR_STATE_ANIM_ONLY, otherwise box slot 8
  * (Hit_EnableContact when Anim_GetMaxBoxCount > 1) and state GLADIATOR_STATE_CHARGE. A failed
  * allocation deletes it.
  */

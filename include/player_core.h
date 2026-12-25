@@ -8,7 +8,7 @@
 #include "constants/hit_reactions.h"
 
 extern void DebugRoom_FrameHook(void);
-extern void Player_MarkAttackContact(void); // TODO: Unused param_0 and param_1, both struct Entity *
+extern void Player_MarkAttackContact(void);
 extern void Player_SetVelocityWithBraking(s32 velocityX, s32 velocityY);
 extern void Player_SetKnockbackVelocity(s32 vx, s32 vy);
 extern void Player_QueueEntity(struct Entity *entity, u8 collisionFlags);
@@ -57,7 +57,7 @@ extern void Player_RecalculateAttackDefense(void);
 extern void PlayerStatusIcon_Update(struct Entity *entity);
 extern s32 PlayerState_GetUnusedHalfword(void);
 extern void Player_PruneTrackedEntities(void);
-extern void Player_ClearStatusBit(s32 bitIndex);
+extern void Player_ClearInputOverrideBit(s32 bitIndex);
 extern void Player_UnusedStub0(void);
 extern void Player_UnusedStub1(void);
 extern void Player_UnusedStub2(void);
@@ -81,7 +81,7 @@ extern void Player_SpawnStatusIcon(s32 statusIndex);
 extern void Player_StartContactImmunity(u8 frames);
 extern void Player_ResetContactImmunity(void);
 extern void Player_LockAndCancelAllSouls(void);
-extern void Player_ClearStatusFlags(s32 mask);
+extern void Player_ClearInputOverrides(s32 mask);
 extern void Player_UnusedStub3(void);
 extern void WeaponMelee_Update(struct Entity *entity);
 extern void WeaponHeavy_Update(struct Entity *entity);
@@ -98,7 +98,7 @@ extern const struct WeaponInfo *Weapon_GetAttackerInfo(s32 slot);
 
 extern u8 Weapon_GetPlayerAttackAnim(s32 attackType);
 extern s32 Weapon_KeepsAttackOnLanding(void);
-extern void WeaponAttack_OnHit(struct Entity *entity, struct Entity *attacker); // TODO: param_0?
+extern void WeaponAttack_OnHit(struct Entity *entity, struct Entity *attacker);
 extern void WeaponGun_OnHit(struct Entity *entity, struct Entity *attacker);
 extern void WeaponGun_Draw(struct Entity *entity);
 extern struct Entity *RedSoul_CreateEntity(struct Entity *owner, EntityFunc update);

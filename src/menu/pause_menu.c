@@ -837,7 +837,7 @@ struct SoulTypeIcons {
     s16 scale;         /* 0x2E */
     u8 pad_30[8];
     u8 keepSelection;  /* 0x38: the next turn keeps sel (then cleared) */
-    u8 unused_39;      /* 0x39: cleared, never read */
+    u8 turnDir;        /* 0x39: ENTITY_DIR (rotation direction) */
     u8 pad_3A[6];
     s32 posX;          /* 0x40 */
     s32 posY;          /* 0x44 */
@@ -845,14 +845,14 @@ struct SoulTypeIcons {
     u16 slot:5;        /* 0x58 */
     u8 slotRest:3;
     u8 flags59_0:3;    /* 0x59 */
-    u8 hidden:1;
+    u8 deleteRequested:1;
     u8 affine:1;
     u8 flags59_5:3;
     u8 flags5A_0:3;    /* 0x5A */
     u8 palette:4;
     u8 flags5A_7:1;
     u8 pad_5B[0x65 - 0x5B];
-    u8 owned;          /* 0x65 */
+    u8 animFrame;      /* 0x65: entity->animFrame (0/1 for owned/unowned icon) */
 };
 
 /* Position of a soul type icon after icon->step steps of (dx, dy) from (x, y). */
@@ -896,7 +896,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         e->matrix[0] = ObjAffine_Alloc(2);
         e->matrix[1] = ObjAffine_Alloc(2);
         e->matrix[2] = ObjAffine_Alloc(2);
-        e->owned = 0;
+        e->animFrame = 0;
         e->sel = 0;
     case SOUL_TYPE_SELECTOR_STATE_START:
         e->state = SOUL_TYPE_SELECTOR_STATE_IDLE;
@@ -905,7 +905,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         e->acc[1] = 0;
         e->acc[2] = 0;
         e->dir = 0x8000;
-        e->unused_39 = 0;
+        e->turnDir = 0;
     case SOUL_TYPE_SELECTOR_STATE_IDLE:
     case SOUL_TYPE_SELECTOR_STATE_ROTATE:
         if (e->state == SOUL_TYPE_SELECTOR_STATE_ROTATE)
@@ -971,13 +971,13 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         }
         if (found)
         {
-            e->owned = 1;
+            e->animFrame = 1;
             Anim_Update((struct Entity *)e);
             Sprite_Draw((struct Entity *)e);
         }
         if (!found)
         {
-            e->owned = 0;
+            e->animFrame = 0;
             Sprite_Draw((struct Entity *)e);
         }
 
@@ -1029,12 +1029,12 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         }
         if (found2)
         {
-            e->owned = 1;
+            e->animFrame = 1;
             Sprite_Draw((struct Entity *)e);
         }
         if (!found2)
         {
-            e->owned = 0;
+            e->animFrame = 0;
             Sprite_Draw((struct Entity *)e);
         }
 
@@ -1089,12 +1089,12 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         }
         if (found2)
         {
-            e->owned = 1;
+            e->animFrame = 1;
             Sprite_Draw((struct Entity *)e);
         }
         if (!found2)
         {
-            e->owned = 0;
+            e->animFrame = 0;
             Sprite_Draw((struct Entity *)e);
         }
 
@@ -1156,7 +1156,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         ObjAffine_Free((s16)e->matrix[0]);
         ObjAffine_Free((s16)e->matrix[1]);
         ObjAffine_Free((s16)e->matrix[2]);
-        e->hidden = 1;
+        e->deleteRequested = 1;
         break;
     }
 }

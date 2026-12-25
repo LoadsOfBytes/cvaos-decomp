@@ -432,7 +432,7 @@ u8 *SoulInventory_GetInventoryPointer(u8 soulGroupOffset, s32 soulType)
  * @param soulGroupOffset Soul group offset (0 for first, 1 for second)
  * @param soulType Soul type (red, blue, yellow, or ability)
  * @param soulIndex Soul index (into soul inventory)
- * @return u8 To document
+ * @return u8 4-bit soul count for the given group (0..9)
  */
 u8 SoulInventory_GetGroupSoulTotal(u8 soulGroupOffset, s32 soulType, s32 soulIndex)
 {
@@ -451,12 +451,12 @@ u8 SoulInventory_GetGroupSoulTotal(u8 soulGroupOffset, s32 soulType, s32 soulInd
 }
 
 /**
- * @brief To document
- * 
+ * @brief Set the 4-bit soul count for the specified soul and group.
+ *
  * @param soulGroupOffset Soul group offset (0 for first, 1 for second)
  * @param soulType Soul type (red, blue, yellow, or ability)
  * @param soulIndex Soul index (into soul inventory)
- * @param newSoulAmount To document
+ * @param newSoulAmount New 4-bit count to store
  */
 void SoulInventory_SetGroupTotalAmount(u8 soulGroupOffset, s32 soulType, s32 soulIndex, s8 newSoulAmount)
 {
@@ -504,8 +504,8 @@ void SaveLink_ClearCopySlot(void)
     gEwramData->gameState.slotLinks[1] = 0;
 }
 
-// Last index for each soul type
-const u8 sSoulTypeBaseIndices[] = {
+/* Number of souls for each soul type (red, blue, yellow, ability). */
+const u8 sSoulInventoryTypeCounts[] = {
     0x37, 0x18, 0x23, 0x8
 };
 
@@ -524,7 +524,7 @@ void SaveLink_DetachFromSource(void)
 
     for (soulType = SOUL_TYPE_RED; soulType < SOUL_TYPE_ABILITY; soulType++)
     {
-        soulIndex = sSoulTypeBaseIndices[soulType];
+        soulIndex = sSoulInventoryTypeCounts[soulType];
         do
         {
             soulIndex -= 1;
@@ -550,7 +550,7 @@ void SaveLink_AttachToSource(u8 sourceLink)
 
     for (soulType = SOUL_TYPE_RED; soulType < SOUL_TYPE_ABILITY; soulType++)
     {
-        soulIndex = sSoulTypeBaseIndices[soulType];
+        soulIndex = sSoulInventoryTypeCounts[soulType];
         do
         {
             soulIndex -= 1;
@@ -627,7 +627,7 @@ s32 SoulInventory_GetCompletionTenths(void)
     owned = 0;
     for (soulType = SOUL_TYPE_RED; soulType < SOUL_TYPE_ABILITY; soulType++)
     {
-        total = sSoulTypeBaseIndices[soulType];
+        total = sSoulInventoryTypeCounts[soulType];
         for (soulIndex = 0; soulIndex < total; soulIndex++)
         {
             if (SoulInventory_GetSoulTotal(soulType, soulIndex) != 0)
@@ -640,7 +640,7 @@ s32 SoulInventory_GetCompletionTenths(void)
     total = 0;
     for (soulType = SOUL_TYPE_RED; soulType < SOUL_TYPE_ABILITY; soulType++)
     {
-        total += sSoulTypeBaseIndices[soulType];
+        total += sSoulInventoryTypeCounts[soulType];
     }
 
     owned *= 1000;

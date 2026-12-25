@@ -722,7 +722,8 @@ void Hit_UpdateTimers(struct Entity *entity)
 }
 
 /**
- * @brief Record an attack type in hitBy[] (or restart its entry)
+ * @brief Record an attack type in hitBy[] with hitTimer = 0 (permanent immunity
+ * until cleared)
  *
  * @param entity Entity that was hit
  * @param type Attack type

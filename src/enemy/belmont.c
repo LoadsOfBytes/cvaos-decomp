@@ -1327,9 +1327,9 @@ enum {
 };
 
 /**
- * @brief Dodge state (9): create afterimages, move backward relative to
- * facing with timed flashing and terrain bounds handling, then return
- * to combat. Updates animation internally.
+ * @brief Dodge state (9, Omnia Vanitas): create afterimages, dash forward
+ * relative to facing with timed flashing and terrain bounds handling, then
+ * return to combat. Updates animation internally.
  */
 void Belmont_UpdateDodge(struct Entity *entity)
 {
@@ -1713,6 +1713,7 @@ void Belmont_UpdateHitReaction(struct Entity *entity)
             }
             break;
         case 1:
+            /* Tests entity->animDone (bit 0 of offset 0x59) via inner == 1 for agbcc match. */
             inner &= *ENTITY_RENDER_FLAGS_HIGH_ADDRESS(entity);
             if (inner)
             {

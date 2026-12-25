@@ -169,7 +169,7 @@ enum {
 };
 
 /* Great Armor: dispatch AI (0) / attacks (1), crumble when killed (2,
- * dust, free the parts), frozen (3); the second box follows part 4. */
+ * dust, free the parts), bestiary preview (3); the second box follows part 4. */
 void EnemyGreatArmorUpdate(struct Entity *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
@@ -323,14 +323,14 @@ void EnemyGreatArmorCreate(struct Entity *entity)
             part->animFrame = frames[index];
             if (index == 2 || index == 5 || index == 8 || index == 11 || index == 12 || index == 13)
             {
-                u16 palette = ObjAffine_Alloc(1);
-                if ((s16)palette < 0)
+                u16 affineSlot = ObjAffine_Alloc(1);
+                if ((s16)affineSlot < 0)
                 {
                     EntityDelete(part);
                     EntityDelete(entity);
                     return;
                 }
-                part->affineIndex = palette;
+                part->affineIndex = affineSlot;
                 part->affine = 1;
                 ObjAffine_Set(0, 0x10000, 0x10000, part->flipX, part->flipY, part->affineIndex);
             }
@@ -418,9 +418,9 @@ void EnemyGreatArmorCreate(struct Entity *entity)
 
 /* Great Armor walk state machine (state == 0): steps with dust and shake, turns at ledges and walls, starts attacks. */
 
-#define STATE entity->subState
+#define SUBSTATE entity->subState
 #define TIMER entity->timer
-#define FRAME entity->ext.joint.pose
+#define JOINT_POSE entity->ext.joint.pose
 #define VARIANT ((s8)entity->ext.greatArmor.variant)
 #define WAS_HIT (entity->ext.greatArmor.hit)
 #define HIT_COUNT ((s8)entity->ext.greatArmor.hitCount)
@@ -446,7 +446,7 @@ void EnemyGreatArmorCreate(struct Entity *entity)
         ScreenShake_RequestOffset(0, 0, 1);
 #define RECOVER(S) \
     TIMER = 1; \
-    STATE = S; \
+    SUBSTATE = S; \
     entity->state = GREAT_ARMOR_STATE_WALK; \
     GreatArmor_RestoreParts(entity);
 #define STOMP(DX) \
@@ -459,8 +459,8 @@ void EnemyGreatArmorCreate(struct Entity *entity)
     TIMER = TIME; \
     VELX() \
     entity->velX.whole = -entity->velX.whole; \
-    STATE = S; \
-    FRAME = F; \
+    SUBSTATE = S; \
+    JOINT_POSE = F; \
     POSE3(A) \
     LAND()
 /* Redirect a step that has just been prepared, unless there is no floor behind. */
@@ -469,8 +469,8 @@ void EnemyGreatArmorCreate(struct Entity *entity)
     if (PROBE(dx) == 0) \
     { \
         entity->velX.whole = -entity->velX.whole; \
-        STATE = S; \
-        FRAME = F; \
+        SUBSTATE = S; \
+        JOINT_POSE = F; \
         POSE3(A) \
     }
 #define CLEAR_HITS() \
@@ -484,13 +484,13 @@ static inline s32 GreatArmor_TrySpecialAction(struct Entity *entity)
     if (entity->enemyId != ENEMY_ID_GREAT_ARMOR && (RandomNumberGenerator2() & 0x7F) < 0x20)
     {
         entity->state = GREAT_ARMOR_STATE_ATTACK;
-        STATE = GREAT_ARMOR_ATTACK_SHOCKWAVE_START;
+        entity->subState = GREAT_ARMOR_ATTACK_SHOCKWAVE_START;
         return 1;
     }
     if (entity->enemyId == ENEMY_ID_FINAL_GUARD
         && (Player_GetFocusedActionFlags() & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL)))
     {
-        STATE = GREAT_ARMOR_WALK_GUARD_START;
+        entity->subState = GREAT_ARMOR_WALK_GUARD_START;
         return 1;
     }
     return 0;
@@ -511,16 +511,16 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
     memcpy(t1, sGreatArmorWalkTimes1, 3);
     memcpy(chain, sGreatArmorChain, 14);
     memcpy(t2, sGreatArmorWalkTimes2, 3);
-    switch (STATE)
+    switch (SUBSTATE)
     {
     case GREAT_ARMOR_WALK_IDLE:
         GreatArmor_FaceTarget(entity);
         if (!Target_IsNearEntity(entity, 0xA0, 0xA0) && !Enemy_IsDamaged(entity))
             break;
-        STATE = GREAT_ARMOR_WALK_RIGHT_LAND;
+        SUBSTATE = GREAT_ARMOR_WALK_RIGHT_LAND;
         entity->stage = 0;
         TIMER = t0[VARIANT];
-        FRAME = GREAT_ARMOR_POSE_STAND_RIGHT;
+        JOINT_POSE = GREAT_ARMOR_POSE_STAND_RIGHT;
         VELX()
         LAND()
         break;
@@ -530,8 +530,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = t0[VARIANT];
-        STATE++;
-        FRAME = GREAT_ARMOR_POSE_STAND_RIGHT;
+        SUBSTATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_STAND_RIGHT;
         POSE3(0x1000)
         break;
     case GREAT_ARMOR_WALK_RIGHT_LAND:
@@ -540,8 +540,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = t1[VARIANT];
-        STATE++;
-        FRAME = GREAT_ARMOR_POSE_STAND_RIGHT;
+        SUBSTATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_STAND_RIGHT;
         POSE3(0)
         STOMP(entity->flipX ? 0xA0000 : -0xA0000)
         PlaySong(SE_HEAVY_STEP);
@@ -566,7 +566,7 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
             if ((RandomNumberGenerator2() & 0x7F) < 0x40)
             {
                 entity->state = GREAT_ARMOR_STATE_ATTACK;
-                STATE = GREAT_ARMOR_ATTACK_START;
+                SUBSTATE = GREAT_ARMOR_ATTACK_START;
                 break;
             }
             if ((RandomNumberGenerator2() & 0x7F) < 0x40)
@@ -584,8 +584,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
             break;
         GreatArmor_FaceTarget(entity);
         TIMER = t0[VARIANT];
-        STATE++;
-        FRAME = GREAT_ARMOR_POSE_STEP_TO_LEFT;
+        SUBSTATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_STEP_TO_LEFT;
         POSE3(-0x1000)
         VELX()
         dx = entity->flipX ? 40 : -40;
@@ -603,8 +603,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = t0[VARIANT];
-        STATE++;
-        FRAME = GREAT_ARMOR_POSE_STAND_LEFT;
+        SUBSTATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_STAND_LEFT;
         POSE3(-0x1000)
         break;
     case GREAT_ARMOR_WALK_LEFT_LAND:
@@ -613,8 +613,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = t1[VARIANT];
-        STATE++;
-        FRAME = GREAT_ARMOR_POSE_STAND_LEFT;
+        SUBSTATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_STAND_LEFT;
         POSE3(0)
         STOMP(entity->flipX ? 0xA0000 : -0xA0000)
         PlaySong(SE_HEAVY_STEP);
@@ -639,7 +639,7 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
             if ((RandomNumberGenerator2() & 0x7F) < 0x40)
             {
                 entity->state = GREAT_ARMOR_STATE_ATTACK;
-                STATE = GREAT_ARMOR_ATTACK_START;
+                SUBSTATE = GREAT_ARMOR_ATTACK_START;
                 break;
             }
             if ((RandomNumberGenerator2() & 0x7F) < 0x40)
@@ -657,8 +657,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
             break;
         GreatArmor_FaceTarget(entity);
         TIMER = t0[VARIANT];
-        STATE = GREAT_ARMOR_WALK_RIGHT_LIFT;
-        FRAME = GREAT_ARMOR_POSE_STEP_TO_RIGHT;
+        SUBSTATE = GREAT_ARMOR_WALK_RIGHT_LIFT;
+        JOINT_POSE = GREAT_ARMOR_POSE_STEP_TO_RIGHT;
         POSE3(0x1000)
         VELX()
         dx = entity->flipX ? 40 : -40;
@@ -676,8 +676,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = t0[VARIANT];
-        STATE++;
-        FRAME = GREAT_ARMOR_POSE_STAND_RIGHT;
+        SUBSTATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_STAND_RIGHT;
         POSE3(0x1000)
         break;
     case GREAT_ARMOR_WALK_BACK_RIGHT_LAND:
@@ -686,8 +686,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = t1[VARIANT];
-        STATE++;
-        FRAME = GREAT_ARMOR_POSE_STAND_RIGHT;
+        SUBSTATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_STAND_RIGHT;
         STOMP(entity->flipX ? -0x80000 : 0x80000)
         POSE3(0)
         PlaySong(SE_HEAVY_STEP);
@@ -710,15 +710,15 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         if ((RandomNumberGenerator2() & 0x7F) < 0x40 && NEAR(0x4F))
         {
             entity->state = GREAT_ARMOR_STATE_ATTACK;
-            STATE = GREAT_ARMOR_ATTACK_START;
+            SUBSTATE = GREAT_ARMOR_ATTACK_START;
             break;
         }
         if (GreatArmor_TrySpecialAction(entity))
             break;
         GreatArmor_FaceTarget(entity);
         TIMER = t0[VARIANT];
-        STATE = GREAT_ARMOR_WALK_LEFT_LIFT;
-        FRAME = GREAT_ARMOR_POSE_STEP_TO_LEFT;
+        SUBSTATE = GREAT_ARMOR_WALK_LEFT_LIFT;
+        JOINT_POSE = GREAT_ARMOR_POSE_STEP_TO_LEFT;
         POSE3(-0x1000)
         VELX()
         dx = entity->flipX ? 30 : -30;
@@ -734,8 +734,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = t0[VARIANT];
-        STATE++;
-        FRAME = GREAT_ARMOR_POSE_STAND_LEFT;
+        SUBSTATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_STAND_LEFT;
         POSE3(-0x1000)
         break;
     case GREAT_ARMOR_WALK_BACK_LEFT_LAND:
@@ -744,8 +744,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = t1[VARIANT];
-        STATE++;
-        FRAME = GREAT_ARMOR_POSE_STAND_LEFT;
+        SUBSTATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_STAND_LEFT;
         STOMP(entity->flipX ? -0x80000 : 0x80000)
         POSE3(0)
         PlaySong(SE_HEAVY_STEP);
@@ -768,15 +768,15 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         if ((RandomNumberGenerator2() & 0x7F) < 0x40 && NEAR(0x4F))
         {
             entity->state = GREAT_ARMOR_STATE_ATTACK;
-            STATE = GREAT_ARMOR_ATTACK_START;
+            SUBSTATE = GREAT_ARMOR_ATTACK_START;
             break;
         }
         if (GreatArmor_TrySpecialAction(entity))
             break;
         GreatArmor_FaceTarget(entity);
         TIMER = t0[VARIANT];
-        STATE = GREAT_ARMOR_WALK_RIGHT_LIFT;
-        FRAME = GREAT_ARMOR_POSE_STEP_TO_RIGHT;
+        SUBSTATE = GREAT_ARMOR_WALK_RIGHT_LIFT;
+        JOINT_POSE = GREAT_ARMOR_POSE_STEP_TO_RIGHT;
         POSE3(0x1000)
         VELX()
         dx = entity->flipX ? 30 : -30;
@@ -790,10 +790,10 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         GreatArmor_FaceTarget(entity);
         if (!Target_IsNearEntity(entity, 0xC8, 0xA0) && !Enemy_IsDamaged(entity))
             break;
-        STATE++;
+        SUBSTATE++;
         entity->stage = 0;
         TIMER = 20;
-        FRAME = GREAT_ARMOR_POSE_AWAKEN;
+        JOINT_POSE = GREAT_ARMOR_POSE_AWAKEN;
         POSE(-0x3300, -0x100)
         PlaySong(0x64);
         break;
@@ -801,17 +801,18 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         UPDATE()
         if ((s8)--TIMER > 0)
             break;
-        STATE++;
+        SUBSTATE++;
         TIMER = 40;
         POSE3(0)
+        /* parts[12].linkLength (word 12 * 10 + 4 = 0x7C) via raw s32* for agbcc match. */
         ((s32 *)entity->ext.greatArmor.parts)[0x7C] = 0x160000;
         break;
     case GREAT_ARMOR_WALK_RISE:
         if ((s8)--TIMER > 0)
             break;
-        STATE = GREAT_ARMOR_WALK_RIGHT_LAND;
+        SUBSTATE = GREAT_ARMOR_WALK_RIGHT_LAND;
         TIMER = t0[VARIANT];
-        FRAME = GREAT_ARMOR_POSE_STAND_RIGHT;
+        JOINT_POSE = GREAT_ARMOR_POSE_STAND_RIGHT;
         POSE3(0x1000)
         VELX()
         LAND()
@@ -820,18 +821,18 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         GreatArmor_FaceTarget(entity);
         GreatArmor_SaveParts(entity);
         entity->ext.greatArmor.guard = 1;
-        if ((s8)FRAME == GREAT_ARMOR_POSE_STAND_RIGHT)
+        if ((s8)JOINT_POSE == GREAT_ARMOR_POSE_STAND_RIGHT)
         {
-            FRAME = GREAT_ARMOR_POSE_GUARD_RIGHT;
-            STATE = GREAT_ARMOR_WALK_GUARD_RIGHT_RAISE;
+            JOINT_POSE = GREAT_ARMOR_POSE_GUARD_RIGHT;
+            SUBSTATE = GREAT_ARMOR_WALK_GUARD_RIGHT_RAISE;
             POSE(-0x800, -0x2000)
             entity->ext.jointAttack.phase = 0;
             TIMER = t2[0];
         }
         else
         {
-            FRAME = GREAT_ARMOR_POSE_GUARD_LEFT;
-            STATE = GREAT_ARMOR_WALK_GUARD_LEFT_RAISE;
+            JOINT_POSE = GREAT_ARMOR_POSE_GUARD_LEFT;
+            SUBSTATE = GREAT_ARMOR_WALK_GUARD_LEFT_RAISE;
             POSE(0x1800, 0)
             entity->ext.jointAttack.phase = 0;
             TIMER = t2[0] / 2 + (u8)t2[0];
@@ -842,7 +843,7 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         UPDATE()
         if ((s8)--TIMER > 0)
             break;
-        STATE++;
+        SUBSTATE++;
         TIMER = 120;
         POSE3(0)
         break;
@@ -851,8 +852,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         UPDATE()
         if ((s8)--TIMER > 0)
             break;
-        FRAME = GREAT_ARMOR_POSE_STAND_RIGHT;
-        STATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_STAND_RIGHT;
+        SUBSTATE++;
         TIMER = 20;
         POSE(0x800, 0x2000)
         break;
@@ -868,7 +869,7 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         UPDATE()
         if ((s8)--TIMER > 0)
             break;
-        STATE++;
+        SUBSTATE++;
         TIMER = 120;
         POSE3(0)
         break;
@@ -877,8 +878,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         UPDATE()
         if ((s8)--TIMER > 0)
             break;
-        FRAME = GREAT_ARMOR_POSE_STAND_LEFT;
-        STATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_STAND_LEFT;
+        SUBSTATE++;
         TIMER = 20;
         POSE(-0x1800, 0)
         break;
@@ -889,7 +890,7 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         if ((s8)--TIMER > 4)
             break;
         TIMER = 10;
-        STATE++;
+        SUBSTATE++;
         break;
     case GREAT_ARMOR_WALK_GUARD_LEFT_RECOVER:
         entity->ext.greatArmor.guard = 1;
@@ -904,8 +905,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 20;
-        STATE++;
-        FRAME = GREAT_ARMOR_POSE_TURN_LAND_RIGHT;
+        SUBSTATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_TURN_LAND_RIGHT;
         POSE3(0x1000)
         break;
     case GREAT_ARMOR_WALK_HOP_RIGHT_LAND:
@@ -917,8 +918,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
             TIMER = 14;
         else
             TIMER = 30;
-        STATE++;
-        FRAME = GREAT_ARMOR_POSE_TURN_LAND_RIGHT;
+        SUBSTATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_TURN_LAND_RIGHT;
         STOMP(entity->flipX ? -0x80000 : 0x80000)
         POSE3(0)
         PlaySong(SE_HEAVY_STEP);
@@ -938,8 +939,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
             }
         }
         TIMER = t0[VARIANT];
-        STATE = GREAT_ARMOR_WALK_LEFT_LIFT;
-        FRAME = GREAT_ARMOR_POSE_STEP_TO_LEFT;
+        SUBSTATE = GREAT_ARMOR_WALK_LEFT_LIFT;
+        JOINT_POSE = GREAT_ARMOR_POSE_STEP_TO_LEFT;
         POSE3(-0x1000)
         VELX()
         LAND()
@@ -951,8 +952,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 20;
-        STATE++;
-        FRAME = GREAT_ARMOR_POSE_TURN_LAND_LEFT;
+        SUBSTATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_TURN_LAND_LEFT;
         POSE3(-0x1000)
         break;
     case GREAT_ARMOR_WALK_HOP_LEFT_LAND:
@@ -964,8 +965,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
             TIMER = 14;
         else
             TIMER = 30;
-        STATE++;
-        FRAME = GREAT_ARMOR_POSE_TURN_LAND_LEFT;
+        SUBSTATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_TURN_LAND_LEFT;
         STOMP(entity->flipX ? -0x80000 : 0x80000)
         POSE3(0)
         PlaySong(SE_HEAVY_STEP);
@@ -985,8 +986,8 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
             }
         }
         TIMER = t0[VARIANT];
-        STATE = GREAT_ARMOR_WALK_RIGHT_LIFT;
-        FRAME = GREAT_ARMOR_POSE_STEP_TO_RIGHT;
+        SUBSTATE = GREAT_ARMOR_WALK_RIGHT_LIFT;
+        JOINT_POSE = GREAT_ARMOR_POSE_STEP_TO_RIGHT;
         POSE3(0x1000)
         VELX()
         LAND()
@@ -995,12 +996,25 @@ void GreatArmor_UpdateWalk(struct Entity *entity)
     }
 }
 
+#undef WAS_HIT
+#undef HIT_COUNT
+#undef GRAVITY
+#undef POSE3
+#undef VELX
+#undef LAND
+#undef PROBE
+#undef NEAR
+#undef STOMP
+#undef STEP_BACK
+#undef REVERSE_STEP
+#undef CLEAR_HITS
+
 /* Great Armor attack state machine. */
 #define HIT entity->ext.greatArmor.attackHit
 #define STEP(T, F) \
     TIMER = T; \
-    STATE++; \
-    FRAME = F;
+    SUBSTATE++; \
+    JOINT_POSE = F;
 #define ARMS(A) \
     GreatArmor_AttachPartSetAngle(entity, 13, 11, A, 0xC0000); \
     GreatArmor_AttachPartSetAngle(entity, 10, 11, A, 0x80000);
@@ -1133,25 +1147,25 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
     memcpy(t8, sGreatArmorAttackTimes8, 3);
     memcpy(chain, sGreatArmorChain, 14);
     parts = (s32 *)entity->ext.greatArmor.parts;
-    switch (STATE)
+    switch (SUBSTATE)
     {
     case GREAT_ARMOR_ATTACK_START:
         GreatArmor_FaceTarget(entity);
         GreatArmor_SaveParts(entity);
         if ((RandomNumberGenerator() & 0x7F) <= 0x3F)
         {
-            if ((s8)FRAME == GREAT_ARMOR_POSE_STAND_RIGHT)
+            if ((s8)JOINT_POSE == GREAT_ARMOR_POSE_STAND_RIGHT)
             {
-                FRAME = GREAT_ARMOR_POSE_SMASH_RIGHT_RAISE;
-                STATE = GREAT_ARMOR_ATTACK_SMASH_RIGHT_RAISE;
+                JOINT_POSE = GREAT_ARMOR_POSE_SMASH_RIGHT_RAISE;
+                SUBSTATE = GREAT_ARMOR_ATTACK_SMASH_RIGHT_RAISE;
                 POSE(0x5800, 0x4800)
                 entity->ext.jointAttack.phase = 0;
                 TIMER = t0[VARIANT];
             }
             else
             {
-                FRAME = GREAT_ARMOR_POSE_SMASH_LEFT_RAISE;
-                STATE = GREAT_ARMOR_ATTACK_SMASH_LEFT_RAISE;
+                JOINT_POSE = GREAT_ARMOR_POSE_SMASH_LEFT_RAISE;
+                SUBSTATE = GREAT_ARMOR_ATTACK_SMASH_LEFT_RAISE;
                 POSE(0x7800, 0x6800)
                 entity->ext.jointAttack.phase = 0;
                 TIMER = t0[VARIANT] / 2 + (u8)t0[VARIANT];
@@ -1159,18 +1173,18 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         }
         else
         {
-            if ((s8)FRAME == GREAT_ARMOR_POSE_STAND_RIGHT)
+            if ((s8)JOINT_POSE == GREAT_ARMOR_POSE_STAND_RIGHT)
             {
-                FRAME = GREAT_ARMOR_POSE_SWEEP_RIGHT_RAISE;
-                STATE = GREAT_ARMOR_ATTACK_SWEEP_RIGHT_RAISE;
+                JOINT_POSE = GREAT_ARMOR_POSE_SWEEP_RIGHT_RAISE;
+                SUBSTATE = GREAT_ARMOR_ATTACK_SWEEP_RIGHT_RAISE;
                 SLOW_POSE(0x16800, 0x12000)
                 entity->ext.jointAttack.phase = 0;
                 TIMER = t3[VARIANT];
             }
             else
             {
-                FRAME = GREAT_ARMOR_POSE_SWEEP_LEFT_RAISE;
-                STATE = GREAT_ARMOR_ATTACK_SWEEP_LEFT_RAISE;
+                JOINT_POSE = GREAT_ARMOR_POSE_SWEEP_LEFT_RAISE;
+                SUBSTATE = GREAT_ARMOR_ATTACK_SWEEP_LEFT_RAISE;
                 SLOW_POSE(0x16800, 0x12000)
                 entity->ext.jointAttack.phase = 0;
                 TIMER = t3[VARIANT];
@@ -1181,8 +1195,8 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         UPDATE()
         if ((s8)--TIMER > 0)
             break;
-        FRAME = GREAT_ARMOR_POSE_SMASH_RIGHT_WIND_UP;
-        STATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_SMASH_RIGHT_WIND_UP;
+        SUBSTATE++;
         TIMER = t1[VARIANT];
         POSE(0x400, 0x200)
         break;
@@ -1192,7 +1206,7 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 4;
-        STATE++;
+        SUBSTATE++;
         POSE(0, 0)
         break;
 
@@ -1242,8 +1256,8 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         UPDATE()
         if ((s8)--TIMER > 0)
             break;
-        FRAME = GREAT_ARMOR_POSE_SMASH_LEFT_WIND_UP;
-        STATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_SMASH_LEFT_WIND_UP;
+        SUBSTATE++;
         TIMER = t1[VARIANT];
         POSE(0x400, 0x200)
         break;
@@ -1253,7 +1267,7 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 2;
-        STATE++;
+        SUBSTATE++;
         POSE(0, 0)
         break;
 
@@ -1302,8 +1316,8 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         UPDATE()
         if ((s8)--TIMER > 0)
             break;
-        FRAME = GREAT_ARMOR_POSE_SWEEP_RIGHT_WIND_UP;
-        STATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_SWEEP_RIGHT_WIND_UP;
+        SUBSTATE++;
         TIMER = t4[VARIANT];
         GreatArmor_AttachPart(entity, 12, 13, 0x16C00, 0x130000);
         ARMS(-0x200)
@@ -1314,7 +1328,7 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 8;
-        STATE++;
+        SUBSTATE++;
         POSE(0, 0)
         break;
 
@@ -1363,8 +1377,8 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         UPDATE()
         if ((s8)--TIMER > 0)
             break;
-        FRAME = GREAT_ARMOR_POSE_SWEEP_LEFT_WIND_UP;
-        STATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_SWEEP_LEFT_WIND_UP;
+        SUBSTATE++;
         TIMER = t4[VARIANT];
         GreatArmor_AttachPart(entity, 12, 13, 0x16C00, 0x130000);
         ARMS(-0x200)
@@ -1375,7 +1389,7 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 8;
-        STATE++;
+        SUBSTATE++;
         POSE(0, 0)
         break;
 
@@ -1423,18 +1437,18 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
     {
         GreatArmor_FaceTarget(entity);
         GreatArmor_SaveParts(entity);
-        if ((s8)FRAME == GREAT_ARMOR_POSE_STAND_RIGHT)
+        if ((s8)JOINT_POSE == GREAT_ARMOR_POSE_STAND_RIGHT)
         {
-            FRAME = GREAT_ARMOR_POSE_SHOCKWAVE_RIGHT_RAISE;
-            STATE = GREAT_ARMOR_ATTACK_SHOCKWAVE_RIGHT_RAISE;
+            JOINT_POSE = GREAT_ARMOR_POSE_SHOCKWAVE_RIGHT_RAISE;
+            SUBSTATE = GREAT_ARMOR_ATTACK_SHOCKWAVE_RIGHT_RAISE;
             SLOW_POSE(0x16800, 0x11000)
             entity->ext.jointAttack.phase = 0;
             TIMER = t6[VARIANT];
         }
         else
         {
-            FRAME = GREAT_ARMOR_POSE_SHOCKWAVE_LEFT_RAISE;
-            STATE = GREAT_ARMOR_ATTACK_SHOCKWAVE_LEFT_RAISE;
+            JOINT_POSE = GREAT_ARMOR_POSE_SHOCKWAVE_LEFT_RAISE;
+            SUBSTATE = GREAT_ARMOR_ATTACK_SHOCKWAVE_LEFT_RAISE;
             SLOW_POSE(0x16800, 0x11000)
             entity->ext.jointAttack.phase = 0;
             TIMER = t6[VARIANT];
@@ -1445,8 +1459,8 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         UPDATE()
         if ((s8)--TIMER > 0)
             break;
-        FRAME = GREAT_ARMOR_POSE_SHOCKWAVE_RIGHT_CHARGE;
-        STATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_SHOCKWAVE_RIGHT_CHARGE;
+        SUBSTATE++;
         TIMER = t7[VARIANT];
         GreatArmor_AttachPart(entity, 12, 13, 0x16800, 0x130000);
         ARMS(-0x200)
@@ -1459,7 +1473,7 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 4;
-        STATE++;
+        SUBSTATE++;
         POSE(0, 0)
         break;
     case GREAT_ARMOR_ATTACK_SHOCKWAVE_RIGHT_HOLD:
@@ -1516,8 +1530,8 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         UPDATE()
         if ((s8)--TIMER > 0)
             break;
-        FRAME = GREAT_ARMOR_POSE_SHOCKWAVE_LEFT_CHARGE;
-        STATE++;
+        JOINT_POSE = GREAT_ARMOR_POSE_SHOCKWAVE_LEFT_CHARGE;
+        SUBSTATE++;
         TIMER = t7[VARIANT];
         GreatArmor_AttachPart(entity, 12, 13, 0x16800, 0x130000);
         ARMS(-0x200)
@@ -1530,7 +1544,7 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 4;
-        STATE++;
+        SUBSTATE++;
         POSE(0, 0)
         break;
     case GREAT_ARMOR_ATTACK_SHOCKWAVE_LEFT_HOLD:
@@ -1586,7 +1600,7 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 4)
             break;
         TIMER = 10;
-        STATE++;
+        SUBSTATE++;
         break;
     case GREAT_ARMOR_ATTACK_SHOCKWAVE_LEFT_RECOVER:
         UPDATE()
@@ -1596,6 +1610,23 @@ void GreatArmor_UpdateAttack(struct Entity *entity)
         break;
     }
 }
+
+#undef SUBSTATE
+#undef TIMER
+#undef JOINT_POSE
+#undef VARIANT
+#undef UPDATE
+#undef POSE
+#undef SHAKE
+#undef RECOVER
+#undef HIT
+#undef STEP
+#undef ARMS
+#undef SLOW_ARMS
+#undef SLOW_POSE
+#undef SPARKS
+#undef SMASH
+#undef SHOCKWAVE
 
 /* Move Great Armor body part `index` 1/timer of the way to its pose: without
  * a swing (targetSwingAngle and swingAngle zero) toward the kind's offset (mirrored with

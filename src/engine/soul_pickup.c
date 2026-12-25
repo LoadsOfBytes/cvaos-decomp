@@ -57,7 +57,7 @@ void Effect_UpdateHomingOrb(struct Entity *);
  * callback; select homing initialization or SOUL_PICKUP_STATE_WAIT from the supplied
  * variant.
  */
-struct Entity *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 soulId, s32 stationary)
+struct Entity *SoulPickup_Create(s32 x, s32 y, s32 soulType, s32 soulId, s32 stationary)
 {
     struct Entity *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SoulPickup_Update);
     if (entity != NULL)
@@ -65,7 +65,7 @@ struct Entity *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 soulId, s32 stat
         s32 graphics;
         entity->spriteLayer = 3;
         graphics = ObjGfx_Find(sCommonObjectGfx);
-        Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, Soul_GetPickupPalette(palette));
+        Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, Soul_GetPickupPalette(soulType));
         Anim_StartIndexed(entity, 6, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
         Anim_Update(entity);
         entity->stage = 1;
@@ -91,7 +91,7 @@ struct Entity *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 soulId, s32 stat
         {
             entity->state = SOUL_PICKUP_STATE_WAIT;
         }
-        entity->enemyId = palette + 5;
+        entity->enemyId = soulType + 5;
         entity->spawnParam1 = soulId;
         entity->timer = 200;
     }

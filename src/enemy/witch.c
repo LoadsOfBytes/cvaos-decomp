@@ -221,6 +221,7 @@ void StudentWitch_UpdateWalk(struct Entity *entity)
         }
         else
         {
+            /* Tests animStep == 0 && animTimer == 0 via a single 16-bit load. */
             if (*(u16 *)frame != 0)
                 break;
             result = Target_IsNearEntity(entity, 0xA0, 0x3C);
@@ -989,15 +990,15 @@ static inline u8 TargetIsRight(struct Entity *e)
  */
 void Witch_UpdateWait(struct Entity *entity)
 {
-    s32 width = 160;
-    s32 height = 220;
+    s32 rangeY = 160;
+    s32 rangeX = 220;
 
     if (entity->ext.witch.flags & WITCH_FLAG_WAIT_SET)
     {
-        height += 180;
-        width = 240;
+        rangeX += 180;
+        rangeY = 240;
     }
-    if (entity->animStep == 0 && entity->animTimer == 0 && Target_IsNearEntity(entity, height, width))
+    if (entity->animStep == 0 && entity->animTimer == 0 && Target_IsNearEntity(entity, rangeX, rangeY))
     {
         entity->ext.witch.flags |= WITCH_FLAG_WAIT_SET;
         if (entity->flipX == TargetIsRight(entity)
@@ -1019,8 +1020,7 @@ void Witch_UpdateWait(struct Entity *entity)
 
 /* Witch_UpdateCast. */
 
-#define ABSM(x) ((x) < 0 ? -(x) : (x))
-#define TIMER entity->ext.witchCast.timer
+#define CAST_TIMER entity->ext.witchCast.timer
 #define STEER(f, d) \
     if ((d) > 0x40000) \
         f = 0x1000; \
@@ -1036,7 +1036,7 @@ static inline s32 Home(struct Entity *entity, s32 dx, s32 dy)
     EntityDampVelocityX(entity, 0x20);
     EntityDampVelocityY(entity, 0x20);
     EntityAccelerateAndMove(entity, 0x28000);
-    if (ABSM(dx) <= 0x3FFFF && ABSM(dy) <= 0x3FFFF)
+    if (ABS(dx) <= 0x3FFFF && ABS(dy) <= 0x3FFFF)
         return 1;
     return 0;
 }
@@ -1063,14 +1063,14 @@ void Witch_UpdateCast(struct Entity *entity)
     switch (entity->subState)
     {
     case WITCH_CAST_START:
-        TIMER = 0;
+        CAST_TIMER = 0;
         entity->velX.whole = 0;
         entity->velY.whole = 0;
         entity->subState = WITCH_CAST_HOVER;
     case WITCH_CAST_HOVER:
-        TIMER++;
+        CAST_TIMER++;
         offsetX = (-(Entity_IsTargetRight(entity) << 6) + 0x20) << 16;
-        dy = (Sin(TIMER << 9) << 3) - 0x300000;
+        dy = (Sin(CAST_TIMER << 9) << 3) - 0x300000;
         entity->ext.witch.moveX = Target_GetX(entity) + offsetX;
         entity->ext.witch.moveY = Target_GetY(entity) + dy;
         dx = entity->ext.witch.moveX - entity->posX.whole;
@@ -1082,14 +1082,14 @@ void Witch_UpdateCast(struct Entity *entity)
             entity->stage = 0;
             break;
         }
-        if (entity->flipX != Entity_IsTargetRight(entity) && ABSM((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel) > 8)
+        if (entity->flipX != Entity_IsTargetRight(entity) && ABS((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel) > 8)
         {
             entity->flipX ^= 1;
             Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_NONE);
             entity->subState = WITCH_CAST_APPROACH;
             break;
         }
-        if (TIMER & 1)
+        if (CAST_TIMER & 1)
             Witch_SpawnMovementParticle(entity);
         break;
     case WITCH_CAST_APPROACH:
@@ -1164,6 +1164,10 @@ void Witch_UpdateCast(struct Entity *entity)
         break;
     }
 }
+
+#undef CAST_TIMER
+#undef STEER
+#undef SPAWN
 
 /**
  * @brief Charge state (2): set guard/cast flags, spawn the attached effect,

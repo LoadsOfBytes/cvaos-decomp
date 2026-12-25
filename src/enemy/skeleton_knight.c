@@ -72,7 +72,7 @@ void EnemySkeletonKnightCreate(struct Entity *entity)
 /**
  * @brief Enemy walk AI like DeadCrusader_UpdateWalk without the crouch:
  * wakes on the player box 0xB4 x 0x60 (or Enemy_IsDamaged), walks towards
- * (state SKELETON_KNIGHT_STATE_ATTACK) / away from (SKELETON_KNIGHT_STATE_FRAGMENT_DEATH) the player at half speed, turning every 60
+ * (subState 1) / away from (subState 2) the player at half speed, turning every 60
  * frames and on walls (Entity_ClampXToRoom); attacks (state = 1) at random when
  * the player is in the 0x50 box.
  */

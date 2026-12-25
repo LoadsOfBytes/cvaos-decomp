@@ -3599,7 +3599,191 @@ sSomaGfxFrame35: @ 0x081A6534
 
     .global sSomaGfxFrame36
 sSomaGfxFrame36: @ 0x081A8538
-    .incbin "cvaos_us_baserom.gba", 0x1A8538, 0x190BC
+    .incbin "cvaos_us_baserom.gba", 0x1A8538, 0x1AA53C - 0x1A8538
+
+    .global sWeaponGfx_081AA53C
+sWeaponGfx_081AA53C: @ 0x081AA53C
+    .incbin "cvaos_us_baserom.gba", 0x1AA53C, 0x1AAD40 - 0x1AA53C
+
+    .global sWeaponGfx_081AAD40
+sWeaponGfx_081AAD40: @ 0x081AAD40
+    .incbin "cvaos_us_baserom.gba", 0x1AAD40, 0x1AB544 - 0x1AAD40
+
+    .global sWeaponGfx_081AB544
+sWeaponGfx_081AB544: @ 0x081AB544
+    .incbin "cvaos_us_baserom.gba", 0x1AB544, 0x1ABD48 - 0x1AB544
+
+    .global sWeaponGfx_081ABD48
+sWeaponGfx_081ABD48: @ 0x081ABD48
+    .incbin "cvaos_us_baserom.gba", 0x1ABD48, 0x1AC54C - 0x1ABD48
+
+    .global sWeaponGfx_081AC54C
+sWeaponGfx_081AC54C: @ 0x081AC54C
+    .incbin "cvaos_us_baserom.gba", 0x1AC54C, 0x1ACD50 - 0x1AC54C
+
+    .global sWeaponGfx_081ACD50
+sWeaponGfx_081ACD50: @ 0x081ACD50
+    .incbin "cvaos_us_baserom.gba", 0x1ACD50, 0x1AD554 - 0x1ACD50
+
+    .global sWeaponGfx_081AD554
+sWeaponGfx_081AD554: @ 0x081AD554
+    .incbin "cvaos_us_baserom.gba", 0x1AD554, 0x1ADD58 - 0x1AD554
+
+    .global sWeaponGfx_081ADD58
+sWeaponGfx_081ADD58: @ 0x081ADD58
+    .incbin "cvaos_us_baserom.gba", 0x1ADD58, 0x1AE55C - 0x1ADD58
+
+    .global sWeaponGfx_081AE55C
+sWeaponGfx_081AE55C: @ 0x081AE55C
+    .incbin "cvaos_us_baserom.gba", 0x1AE55C, 0x1AED60 - 0x1AE55C
+
+    .global sWeaponGfx_081AED60
+sWeaponGfx_081AED60: @ 0x081AED60
+    .incbin "cvaos_us_baserom.gba", 0x1AED60, 0x1AF564 - 0x1AED60
+
+    .global sWeaponGfx_081AF564
+sWeaponGfx_081AF564: @ 0x081AF564
+    .incbin "cvaos_us_baserom.gba", 0x1AF564, 0x1AFD68 - 0x1AF564
+
+    .global sWeaponGfx_081AFD68
+sWeaponGfx_081AFD68: @ 0x081AFD68
+    .incbin "cvaos_us_baserom.gba", 0x1AFD68, 0x1B056C - 0x1AFD68
+
+    .global sWeaponGfx_081B056C
+sWeaponGfx_081B056C: @ 0x081B056C
+    .incbin "cvaos_us_baserom.gba", 0x1B056C, 0x1B0D70 - 0x1B056C
+
+    .global sWeaponGfx_081B0D70
+sWeaponGfx_081B0D70: @ 0x081B0D70
+    .incbin "cvaos_us_baserom.gba", 0x1B0D70, 0x1B1574 - 0x1B0D70
+
+    .global sWeaponGfx_081B1574
+sWeaponGfx_081B1574: @ 0x081B1574
+    .incbin "cvaos_us_baserom.gba", 0x1B1574, 0x1B1D78 - 0x1B1574
+
+    .global sWeaponGfx_081B1D78
+sWeaponGfx_081B1D78: @ 0x081B1D78
+    .incbin "cvaos_us_baserom.gba", 0x1B1D78, 0x1B257C - 0x1B1D78
+
+    .global sWeaponGfx_081B257C
+sWeaponGfx_081B257C: @ 0x081B257C
+    .incbin "cvaos_us_baserom.gba", 0x1B257C, 0x1B2D80 - 0x1B257C
+
+    .global sWeaponGfx_081B2D80
+sWeaponGfx_081B2D80: @ 0x081B2D80
+    .incbin "cvaos_us_baserom.gba", 0x1B2D80, 0x1B3584 - 0x1B2D80
+
+    .global sWeaponGfx_081B3584
+sWeaponGfx_081B3584: @ 0x081B3584
+    .incbin "cvaos_us_baserom.gba", 0x1B3584, 0x1B3D88 - 0x1B3584
+
+    .global sWeaponGfx_081B3D88
+sWeaponGfx_081B3D88: @ 0x081B3D88
+    .incbin "cvaos_us_baserom.gba", 0x1B3D88, 0x1B458C - 0x1B3D88
+
+    .global sWeaponGfx_081B458C
+sWeaponGfx_081B458C: @ 0x081B458C
+    .incbin "cvaos_us_baserom.gba", 0x1B458C, 0x1B4D90 - 0x1B458C
+
+    .global sWeaponGfx_081B4D90
+sWeaponGfx_081B4D90: @ 0x081B4D90
+    .incbin "cvaos_us_baserom.gba", 0x1B4D90, 0x1B5594 - 0x1B4D90
+
+    .global sWeaponGfx_081B5594
+sWeaponGfx_081B5594: @ 0x081B5594
+    .incbin "cvaos_us_baserom.gba", 0x1B5594, 0x1B5D98 - 0x1B5594
+
+    .global sWeaponGfx_081B5D98
+sWeaponGfx_081B5D98: @ 0x081B5D98
+    .incbin "cvaos_us_baserom.gba", 0x1B5D98, 0x1B659C - 0x1B5D98
+
+    .global sWeaponGfx_081B659C
+sWeaponGfx_081B659C: @ 0x081B659C
+    .incbin "cvaos_us_baserom.gba", 0x1B659C, 0x1B6DA0 - 0x1B659C
+
+    .global sWeaponGfx_081B6DA0
+sWeaponGfx_081B6DA0: @ 0x081B6DA0
+    .incbin "cvaos_us_baserom.gba", 0x1B6DA0, 0x1B75A4 - 0x1B6DA0
+
+    .global sWeaponGfx_081B75A4
+sWeaponGfx_081B75A4: @ 0x081B75A4
+    .incbin "cvaos_us_baserom.gba", 0x1B75A4, 0x1B7DA8 - 0x1B75A4
+
+    .global sWeaponGfx_081B7DA8
+sWeaponGfx_081B7DA8: @ 0x081B7DA8
+    .incbin "cvaos_us_baserom.gba", 0x1B7DA8, 0x1B85AC - 0x1B7DA8
+
+    .global sWeaponGfx_081B85AC
+sWeaponGfx_081B85AC: @ 0x081B85AC
+    .incbin "cvaos_us_baserom.gba", 0x1B85AC, 0x1B8DB0 - 0x1B85AC
+
+    .global sWeaponGfx_081B8DB0
+sWeaponGfx_081B8DB0: @ 0x081B8DB0
+    .incbin "cvaos_us_baserom.gba", 0x1B8DB0, 0x1B95B4 - 0x1B8DB0
+
+    .global sWeaponGfx_081B95B4
+sWeaponGfx_081B95B4: @ 0x081B95B4
+    .incbin "cvaos_us_baserom.gba", 0x1B95B4, 0x1B9DB8 - 0x1B95B4
+
+    .global sWeaponGfx_081B9DB8
+sWeaponGfx_081B9DB8: @ 0x081B9DB8
+    .incbin "cvaos_us_baserom.gba", 0x1B9DB8, 0x1BA5BC - 0x1B9DB8
+
+    .global sWeaponGfx_081BA5BC
+sWeaponGfx_081BA5BC: @ 0x081BA5BC
+    .incbin "cvaos_us_baserom.gba", 0x1BA5BC, 0x1BADC0 - 0x1BA5BC
+
+    .global sWeaponGfx_081BADC0
+sWeaponGfx_081BADC0: @ 0x081BADC0
+    .incbin "cvaos_us_baserom.gba", 0x1BADC0, 0x1BB5C4 - 0x1BADC0
+
+    .global sWeaponGfx_081BB5C4
+sWeaponGfx_081BB5C4: @ 0x081BB5C4
+    .incbin "cvaos_us_baserom.gba", 0x1BB5C4, 0x1BBDC8 - 0x1BB5C4
+
+    .global sWeaponGfx_081BBDC8
+sWeaponGfx_081BBDC8: @ 0x081BBDC8
+    .incbin "cvaos_us_baserom.gba", 0x1BBDC8, 0x1BC5CC - 0x1BBDC8
+
+    .global sWeaponGfx_081BC5CC
+sWeaponGfx_081BC5CC: @ 0x081BC5CC
+    .incbin "cvaos_us_baserom.gba", 0x1BC5CC, 0x1BCDD0 - 0x1BC5CC
+
+    .global sWeaponGfx_081BCDD0
+sWeaponGfx_081BCDD0: @ 0x081BCDD0
+    .incbin "cvaos_us_baserom.gba", 0x1BCDD0, 0x1BD5D4 - 0x1BCDD0
+
+    .global sWeaponGfx_081BD5D4
+sWeaponGfx_081BD5D4: @ 0x081BD5D4
+    .incbin "cvaos_us_baserom.gba", 0x1BD5D4, 0x1BDDD8 - 0x1BD5D4
+
+    .global sWeaponGfx_081BDDD8
+sWeaponGfx_081BDDD8: @ 0x081BDDD8
+    .incbin "cvaos_us_baserom.gba", 0x1BDDD8, 0x1BE5DC - 0x1BDDD8
+
+    .global sWeaponGfx_081BE5DC
+sWeaponGfx_081BE5DC: @ 0x081BE5DC
+    .incbin "cvaos_us_baserom.gba", 0x1BE5DC, 0x1BEDE0 - 0x1BE5DC
+
+    .global sWeaponGfx_081BEDE0
+sWeaponGfx_081BEDE0: @ 0x081BEDE0
+    .incbin "cvaos_us_baserom.gba", 0x1BEDE0, 0x1BF5E4 - 0x1BEDE0
+
+    .global sWeaponGfx_081BF5E4
+sWeaponGfx_081BF5E4: @ 0x081BF5E4
+    .incbin "cvaos_us_baserom.gba", 0x1BF5E4, 0x1BFDE8 - 0x1BF5E4
+
+    .global sWeaponGfx_081BFDE8
+sWeaponGfx_081BFDE8: @ 0x081BFDE8
+    .incbin "cvaos_us_baserom.gba", 0x1BFDE8, 0x1C05EC - 0x1BFDE8
+
+    .global sWeaponGfx_081C05EC
+sWeaponGfx_081C05EC: @ 0x081C05EC
+    .incbin "cvaos_us_baserom.gba", 0x1C05EC, 0x1C0DF0 - 0x1C05EC
+
+    .global sWeaponGfx_081C0DF0
+sWeaponGfx_081C0DF0: @ 0x081C0DF0
+    .incbin "cvaos_us_baserom.gba", 0x1C0DF0, 0x1C15F4 - 0x1C0DF0
 
     .global sCommonObjectGfx
 sCommonObjectGfx: @ 0x081C15F4
@@ -3635,11 +3819,51 @@ sGateGfx: @ 0x081CBE0C
 
     .global sPushBlockGroupGfx
 sPushBlockGroupGfx: @ 0x081CBE14
-    .incbin "cvaos_us_baserom.gba", 0x1CBE14, 0x1CBE5C - 0x1CBE14
+    .incbin "cvaos_us_baserom.gba", 0x1CBE14, 0x1CBE1C - 0x1CBE14
+
+    .global sBreakableGfx_081CBE1C
+sBreakableGfx_081CBE1C: @ 0x081CBE1C
+    .incbin "cvaos_us_baserom.gba", 0x1CBE1C, 0x1CBE24 - 0x1CBE1C
+
+    .global sBreakableGfx_081CBE24
+sBreakableGfx_081CBE24: @ 0x081CBE24
+    .incbin "cvaos_us_baserom.gba", 0x1CBE24, 0x1CBE2C - 0x1CBE24
+
+    .global sBreakableGfx_081CBE2C
+sBreakableGfx_081CBE2C: @ 0x081CBE2C
+    .incbin "cvaos_us_baserom.gba", 0x1CBE2C, 0x1CBE34 - 0x1CBE2C
+
+    .global sBreakablePropGfx_081CBE34
+sBreakablePropGfx_081CBE34: @ 0x081CBE34
+    .incbin "cvaos_us_baserom.gba", 0x1CBE34, 0x1CBE3C - 0x1CBE34
+
+    .global sBreakablePropGfx_081CBE3C
+sBreakablePropGfx_081CBE3C: @ 0x081CBE3C
+    .incbin "cvaos_us_baserom.gba", 0x1CBE3C, 0x1CBE44 - 0x1CBE3C
+
+    .global sBreakablePropGfx_081CBE44
+sBreakablePropGfx_081CBE44: @ 0x081CBE44
+    .incbin "cvaos_us_baserom.gba", 0x1CBE44, 0x1CBE4C - 0x1CBE44
+
+    .global sBreakablePropGfx_081CBE4C
+sBreakablePropGfx_081CBE4C: @ 0x081CBE4C
+    .incbin "cvaos_us_baserom.gba", 0x1CBE4C, 0x1CBE54 - 0x1CBE4C
+
+    .global sBreakablePropGfx_081CBE54
+sBreakablePropGfx_081CBE54: @ 0x081CBE54
+    .incbin "cvaos_us_baserom.gba", 0x1CBE54, 0x1CBE5C - 0x1CBE54
 
     .global sRoomEffectParallaxSpriteGfx
 sRoomEffectParallaxSpriteGfx: @ 0x081CBE5C
-    .incbin "cvaos_us_baserom.gba", 0x1CBE5C, 0x18
+    .incbin "cvaos_us_baserom.gba", 0x1CBE5C, 0x1CBE64 - 0x1CBE5C
+
+    .global sRoomDecoGfx_081CBE64
+sRoomDecoGfx_081CBE64: @ 0x081CBE64
+    .incbin "cvaos_us_baserom.gba", 0x1CBE64, 0x1CBE6C - 0x1CBE64
+
+    .global sRoomDecoGfx_081CBE6C
+sRoomDecoGfx_081CBE6C: @ 0x081CBE6C
+    .incbin "cvaos_us_baserom.gba", 0x1CBE6C, 0x1CBE74 - 0x1CBE6C
 
     .global sSwingingPlatformGfx
 sSwingingPlatformGfx: @ 0x081CBE74
@@ -3667,7 +3891,11 @@ sElevatorGfx: @ 0x081CBE9C
 
     .global sRollerGfx
 sRollerGfx: @ 0x081CBEA4
-    .incbin "cvaos_us_baserom.gba", 0x1CBEA4, 0x1CBEB4 - 0x1CBEA4
+    .incbin "cvaos_us_baserom.gba", 0x1CBEA4, 0x1CBEAC - 0x1CBEA4
+
+    .global sRoomDecoGfx_081CBEAC
+sRoomDecoGfx_081CBEAC: @ 0x081CBEAC
+    .incbin "cvaos_us_baserom.gba", 0x1CBEAC, 0x1CBEB4 - 0x1CBEAC
 
     .global sBgParticleGfx
 sBgParticleGfx: @ 0x081CBEB4
@@ -3675,7 +3903,11 @@ sBgParticleGfx: @ 0x081CBEB4
 
     .global sReactivePropGfx
 sReactivePropGfx: @ 0x081CBEBC
-    .incbin "cvaos_us_baserom.gba", 0x1CBEBC, 0x10
+    .incbin "cvaos_us_baserom.gba", 0x1CBEBC, 0x1CBEC4 - 0x1CBEBC
+
+    .global sBreakableGfx_081CBEC4
+sBreakableGfx_081CBEC4: @ 0x081CBEC4
+    .incbin "cvaos_us_baserom.gba", 0x1CBEC4, 0x1CBECC - 0x1CBEC4
 
     .global sProximityBurstGfx
 sProximityBurstGfx: @ 0x081CBECC
@@ -3695,11 +3927,19 @@ sChaoticRealmPortalGfx: @ 0x081CBEE4
 
     .global sGardenPropGfx
 sGardenPropGfx: @ 0x081CBEEC
-    .incbin "cvaos_us_baserom.gba", 0x1CBEEC, 0x10
+    .incbin "cvaos_us_baserom.gba", 0x1CBEEC, 0x1CBEF4 - 0x1CBEEC
+
+    .global sPlatformGfx_081CBEF4
+sPlatformGfx_081CBEF4: @ 0x081CBEF4
+    .incbin "cvaos_us_baserom.gba", 0x1CBEF4, 0x1CBEFC - 0x1CBEF4
 
     .global sSparkEmitterGfx
 sSparkEmitterGfx: @ 0x081CBEFC
-    .incbin "cvaos_us_baserom.gba", 0x1CBEFC, 0x10
+    .incbin "cvaos_us_baserom.gba", 0x1CBEFC, 0x1CBF04 - 0x1CBEFC
+
+    .global sPlatformGfx_081CBF04
+sPlatformGfx_081CBF04: @ 0x081CBF04
+    .incbin "cvaos_us_baserom.gba", 0x1CBF04, 0x1CBF0C - 0x1CBF04
 
     .global sCrumblingPlatformGfx
 sCrumblingPlatformGfx: @ 0x081CBF0C
@@ -3891,11 +4131,127 @@ sBladeSoulVariant2Gfx: @ 0x081CC0C4
 
     .global sBladeSoulVariant0Gfx
 sBladeSoulVariant0Gfx: @ 0x081CC8C8
-    .incbin "cvaos_us_baserom.gba", 0x1CC8C8, 0x2814
+    .incbin "cvaos_us_baserom.gba", 0x1CC8C8, 0x1CD0CC - 0x1CC8C8
+
+    .global sSkillGfx_081CD0CC
+sSkillGfx_081CD0CC: @ 0x081CD0CC
+    .incbin "cvaos_us_baserom.gba", 0x1CD0CC, 0x1CD8D0 - 0x1CD0CC
+
+    .global sSkillGfx_081CD8D0
+sSkillGfx_081CD8D0: @ 0x081CD8D0
+    .incbin "cvaos_us_baserom.gba", 0x1CD8D0, 0x1CE0D4 - 0x1CD8D0
+
+    .global sSkillGfx_081CE0D4
+sSkillGfx_081CE0D4: @ 0x081CE0D4
+    .incbin "cvaos_us_baserom.gba", 0x1CE0D4, 0x1CE8D8 - 0x1CE0D4
+
+    .global sSkillGfx_081CE8D8
+sSkillGfx_081CE8D8: @ 0x081CE8D8
+    .incbin "cvaos_us_baserom.gba", 0x1CE8D8, 0x1CF0DC - 0x1CE8D8
 
     .global sDebugLinkTestWalkerGfx
 sDebugLinkTestWalkerGfx: @ 0x081CF0DC
-    .incbin "cvaos_us_baserom.gba", 0x1CF0DC, 0x1DC144 - 0x1CF0DC
+    .incbin "cvaos_us_baserom.gba", 0x1CF0DC, 0x1CF8E0 - 0x1CF0DC
+
+    .global sSkillGfx_081CF8E0
+sSkillGfx_081CF8E0: @ 0x081CF8E0
+    .incbin "cvaos_us_baserom.gba", 0x1CF8E0, 0x1D00E4 - 0x1CF8E0
+
+    .global sSkillGfx_081D00E4
+sSkillGfx_081D00E4: @ 0x081D00E4
+    .incbin "cvaos_us_baserom.gba", 0x1D00E4, 0x1D08E8 - 0x1D00E4
+
+    .global sSkillGfx_081D08E8
+sSkillGfx_081D08E8: @ 0x081D08E8
+    .incbin "cvaos_us_baserom.gba", 0x1D08E8, 0x1D10EC - 0x1D08E8
+
+    .global sSkillGfx_081D10EC
+sSkillGfx_081D10EC: @ 0x081D10EC
+    .incbin "cvaos_us_baserom.gba", 0x1D10EC, 0x1D18F0 - 0x1D10EC
+
+    .global sSkillGfx_081D18F0
+sSkillGfx_081D18F0: @ 0x081D18F0
+    .incbin "cvaos_us_baserom.gba", 0x1D18F0, 0x1D20F4 - 0x1D18F0
+
+    .global sSkillGfx_081D20F4
+sSkillGfx_081D20F4: @ 0x081D20F4
+    .incbin "cvaos_us_baserom.gba", 0x1D20F4, 0x1D28F8 - 0x1D20F4
+
+    .global sSkillGfx_081D28F8
+sSkillGfx_081D28F8: @ 0x081D28F8
+    .incbin "cvaos_us_baserom.gba", 0x1D28F8, 0x1D30FC - 0x1D28F8
+
+    .global sSkillGfx_081D30FC
+sSkillGfx_081D30FC: @ 0x081D30FC
+    .incbin "cvaos_us_baserom.gba", 0x1D30FC, 0x1D3900 - 0x1D30FC
+
+    .global sSkillGfx_081D3900
+sSkillGfx_081D3900: @ 0x081D3900
+    .incbin "cvaos_us_baserom.gba", 0x1D3900, 0x1D4104 - 0x1D3900
+
+    .global sSkillGfx_081D4104
+sSkillGfx_081D4104: @ 0x081D4104
+    .incbin "cvaos_us_baserom.gba", 0x1D4104, 0x1D4908 - 0x1D4104
+
+    .global sSkillGfx_081D4908
+sSkillGfx_081D4908: @ 0x081D4908
+    .incbin "cvaos_us_baserom.gba", 0x1D4908, 0x1D510C - 0x1D4908
+
+    .global sSkillGfx_081D510C
+sSkillGfx_081D510C: @ 0x081D510C
+    .incbin "cvaos_us_baserom.gba", 0x1D510C, 0x1D5910 - 0x1D510C
+
+    .global sSkillGfx_081D5910
+sSkillGfx_081D5910: @ 0x081D5910
+    .incbin "cvaos_us_baserom.gba", 0x1D5910, 0x1D6114 - 0x1D5910
+
+    .global sSkillGfx_081D6114
+sSkillGfx_081D6114: @ 0x081D6114
+    .incbin "cvaos_us_baserom.gba", 0x1D6114, 0x1D6918 - 0x1D6114
+
+    .global sSkillGfx_081D6918
+sSkillGfx_081D6918: @ 0x081D6918
+    .incbin "cvaos_us_baserom.gba", 0x1D6918, 0x1D711C - 0x1D6918
+
+    .global sSkillGfx_081D711C
+sSkillGfx_081D711C: @ 0x081D711C
+    .incbin "cvaos_us_baserom.gba", 0x1D711C, 0x1D7920 - 0x1D711C
+
+    .global sSkillGfx_081D7920
+sSkillGfx_081D7920: @ 0x081D7920
+    .incbin "cvaos_us_baserom.gba", 0x1D7920, 0x1D8124 - 0x1D7920
+
+    .global sSkillGfx_081D8124
+sSkillGfx_081D8124: @ 0x081D8124
+    .incbin "cvaos_us_baserom.gba", 0x1D8124, 0x1D8928 - 0x1D8124
+
+    .global sSkillGfx_081D8928
+sSkillGfx_081D8928: @ 0x081D8928
+    .incbin "cvaos_us_baserom.gba", 0x1D8928, 0x1D912C - 0x1D8928
+
+    .global sSkillGfx_081D912C
+sSkillGfx_081D912C: @ 0x081D912C
+    .incbin "cvaos_us_baserom.gba", 0x1D912C, 0x1D9930 - 0x1D912C
+
+    .global sSkillGfx_081D9930
+sSkillGfx_081D9930: @ 0x081D9930
+    .incbin "cvaos_us_baserom.gba", 0x1D9930, 0x1DA134 - 0x1D9930
+
+    .global sSkillGfx_081DA134
+sSkillGfx_081DA134: @ 0x081DA134
+    .incbin "cvaos_us_baserom.gba", 0x1DA134, 0x1DA938 - 0x1DA134
+
+    .global sSkillGfx_081DA938
+sSkillGfx_081DA938: @ 0x081DA938
+    .incbin "cvaos_us_baserom.gba", 0x1DA938, 0x1DB13C - 0x1DA938
+
+    .global sSkillGfx_081DB13C
+sSkillGfx_081DB13C: @ 0x081DB13C
+    .incbin "cvaos_us_baserom.gba", 0x1DB13C, 0x1DB940 - 0x1DB13C
+
+    .global sSkillGfx_081DB940
+sSkillGfx_081DB940: @ 0x081DB940
+    .incbin "cvaos_us_baserom.gba", 0x1DB940, 0x1DC144 - 0x1DB940
 
     .global sSkillCagnazzoGfx
 sSkillCagnazzoGfx: @ 0x081DC144
@@ -3999,7 +4355,11 @@ sWitchGfx: @ 0x081E41C4
 
     .global sCockatriceFamilyGfx
 sCockatriceFamilyGfx: @ 0x081E41CC
-    .incbin "cvaos_us_baserom.gba", 0x1E41CC, 0x8020
+    .incbin "cvaos_us_baserom.gba", 0x1E41CC, 0x1E41D4 - 0x1E41CC
+
+    .global sHeadStackDebrisGfx_081E41D4
+sHeadStackDebrisGfx_081E41D4: @ 0x081E41D4
+    .incbin "cvaos_us_baserom.gba", 0x1E41D4, 0x1EC1EC - 0x1E41D4
 
     .global sChronomageGfx
 sChronomageGfx: @ 0x081EC1EC
@@ -4139,7 +4499,23 @@ sSaveWarpRoomGfx: @ 0x082052E8
 
     .global sWarpRoomGfx
 sWarpRoomGfx: @ 0x082052F0
-    .incbin "cvaos_us_baserom.gba", 0x2052F0, 0x209308 - 0x2052F0
+    .incbin "cvaos_us_baserom.gba", 0x2052F0, 0x2052F8 - 0x2052F0
+
+    .global sObjectGfx_082052F8
+sObjectGfx_082052F8: @ 0x082052F8
+    .incbin "cvaos_us_baserom.gba", 0x2052F8, 0x2062FC - 0x2052F8
+
+    .global sObjectGfx_082062FC
+sObjectGfx_082062FC: @ 0x082062FC
+    .incbin "cvaos_us_baserom.gba", 0x2062FC, 0x207300 - 0x2062FC
+
+    .global sObjectGfx_08207300
+sObjectGfx_08207300: @ 0x08207300
+    .incbin "cvaos_us_baserom.gba", 0x207300, 0x208304 - 0x207300
+
+    .global sObjectGfx_08208304
+sObjectGfx_08208304: @ 0x08208304
+    .incbin "cvaos_us_baserom.gba", 0x208304, 0x209308 - 0x208304
 
     .global sTitleScreenLogoPalette
 sTitleScreenLogoPalette: @ 0x08209308
@@ -4171,11 +4547,51 @@ sGatePalette: @ 0x08209AE0
 
     .global sPushBlockGroupPalette
 sPushBlockGroupPalette: @ 0x08209C64
-    .incbin "cvaos_us_baserom.gba", 0x209C64, 0x209EE8 - 0x209C64
+    .incbin "cvaos_us_baserom.gba", 0x209C64, 0x209C88 - 0x209C64
+
+    .global sBreakablePalette_08209C88
+sBreakablePalette_08209C88: @ 0x08209C88
+    .incbin "cvaos_us_baserom.gba", 0x209C88, 0x209D6C - 0x209C88
+
+    .global sBreakablePalette_08209D6C
+sBreakablePalette_08209D6C: @ 0x08209D6C
+    .incbin "cvaos_us_baserom.gba", 0x209D6C, 0x209DF0 - 0x209D6C
+
+    .global sBreakablePalette_08209DF0
+sBreakablePalette_08209DF0: @ 0x08209DF0
+    .incbin "cvaos_us_baserom.gba", 0x209DF0, 0x209E34 - 0x209DF0
+
+    .global sBreakablePropPalette_08209E34
+sBreakablePropPalette_08209E34: @ 0x08209E34
+    .incbin "cvaos_us_baserom.gba", 0x209E34, 0x209E58 - 0x209E34
+
+    .global sBreakablePropPalette_08209E58
+sBreakablePropPalette_08209E58: @ 0x08209E58
+    .incbin "cvaos_us_baserom.gba", 0x209E58, 0x209E7C - 0x209E58
+
+    .global sBreakablePropPalette_08209E7C
+sBreakablePropPalette_08209E7C: @ 0x08209E7C
+    .incbin "cvaos_us_baserom.gba", 0x209E7C, 0x209EA0 - 0x209E7C
+
+    .global sBreakablePropPalette_08209EA0
+sBreakablePropPalette_08209EA0: @ 0x08209EA0
+    .incbin "cvaos_us_baserom.gba", 0x209EA0, 0x209EC4 - 0x209EA0
+
+    .global sBreakablePropPalette_08209EC4
+sBreakablePropPalette_08209EC4: @ 0x08209EC4
+    .incbin "cvaos_us_baserom.gba", 0x209EC4, 0x209EE8 - 0x209EC4
 
     .global sRoomEffectParallaxSpritePalette
 sRoomEffectParallaxSpritePalette: @ 0x08209EE8
-    .incbin "cvaos_us_baserom.gba", 0x209EE8, 0x6C
+    .incbin "cvaos_us_baserom.gba", 0x209EE8, 0x209F0C - 0x209EE8
+
+    .global sRoomDecoPalette_08209F0C
+sRoomDecoPalette_08209F0C: @ 0x08209F0C
+    .incbin "cvaos_us_baserom.gba", 0x209F0C, 0x209F30 - 0x209F0C
+
+    .global sRoomDecoPalette_08209F30
+sRoomDecoPalette_08209F30: @ 0x08209F30
+    .incbin "cvaos_us_baserom.gba", 0x209F30, 0x209F54 - 0x209F30
 
     .global sSwingingPlatformPalette
 sSwingingPlatformPalette: @ 0x08209F54
@@ -4195,7 +4611,11 @@ sTopFloorPropPalette: @ 0x0820A100
 
     .global sAreaPropsPalette2
 sAreaPropsPalette2: @ 0x0820A1C4
-    .incbin "cvaos_us_baserom.gba", 0x20A1C4, 0x168
+    .incbin "cvaos_us_baserom.gba", 0x20A1C4, 0x20A308 - 0x20A1C4
+
+    .global sPlatformPalette_0820A308
+sPlatformPalette_0820A308: @ 0x0820A308
+    .incbin "cvaos_us_baserom.gba", 0x20A308, 0x20A32C - 0x20A308
 
     .global sSparkEmitterPalette
 sSparkEmitterPalette: @ 0x0820A32C
@@ -4391,15 +4811,127 @@ sBladeSoulVariant2Palette: @ 0x0820B044
 
     .global sBladeSoulVariant0Palette
 sBladeSoulVariant0Palette: @ 0x0820B068
-    .incbin "cvaos_us_baserom.gba", 0x20B068, 0xB4
+    .incbin "cvaos_us_baserom.gba", 0x20B068, 0x20B08C - 0x20B068
+
+    .global sSkillPalette_0820B08C
+sSkillPalette_0820B08C: @ 0x0820B08C
+    .incbin "cvaos_us_baserom.gba", 0x20B08C, 0x20B0B0 - 0x20B08C
+
+    .global sSkillPalette_0820B0B0
+sSkillPalette_0820B0B0: @ 0x0820B0B0
+    .incbin "cvaos_us_baserom.gba", 0x20B0B0, 0x20B0D4 - 0x20B0B0
+
+    .global sSkillPalette_0820B0D4
+sSkillPalette_0820B0D4: @ 0x0820B0D4
+    .incbin "cvaos_us_baserom.gba", 0x20B0D4, 0x20B0F8 - 0x20B0D4
+
+    .global sSkillPalette_0820B0F8
+sSkillPalette_0820B0F8: @ 0x0820B0F8
+    .incbin "cvaos_us_baserom.gba", 0x20B0F8, 0x20B11C - 0x20B0F8
 
     .global sDebugLinkTestWalkerPalette
 sDebugLinkTestWalkerPalette: @ 0x0820B11C
-    .incbin "cvaos_us_baserom.gba", 0x20B11C, 0x20B188 - 0x20B11C
+    .incbin "cvaos_us_baserom.gba", 0x20B11C, 0x20B140 - 0x20B11C
+
+    .global sSkillPalette_0820B140
+sSkillPalette_0820B140: @ 0x0820B140
+    .incbin "cvaos_us_baserom.gba", 0x20B140, 0x20B164 - 0x20B140
+
+    .global sSkillPalette_0820B164
+sSkillPalette_0820B164: @ 0x0820B164
+    .incbin "cvaos_us_baserom.gba", 0x20B164, 0x20B188 - 0x20B164
 
     .global sSkillLightningDollPalette
 sSkillLightningDollPalette: @ 0x0820B188
-    .incbin "cvaos_us_baserom.gba", 0x20B188, 0x35C
+    .incbin "cvaos_us_baserom.gba", 0x20B188, 0x20B1CC - 0x20B188
+
+    .global sSkillPalette_0820B1CC
+sSkillPalette_0820B1CC: @ 0x0820B1CC
+    .incbin "cvaos_us_baserom.gba", 0x20B1CC, 0x20B1F0 - 0x20B1CC
+
+    .global sSkillPalette_0820B1F0
+sSkillPalette_0820B1F0: @ 0x0820B1F0
+    .incbin "cvaos_us_baserom.gba", 0x20B1F0, 0x20B214 - 0x20B1F0
+
+    .global sSkillPalette_0820B214
+sSkillPalette_0820B214: @ 0x0820B214
+    .incbin "cvaos_us_baserom.gba", 0x20B214, 0x20B238 - 0x20B214
+
+    .global sSkillPalette_0820B238
+sSkillPalette_0820B238: @ 0x0820B238
+    .incbin "cvaos_us_baserom.gba", 0x20B238, 0x20B25C - 0x20B238
+
+    .global sSkillPalette_0820B25C
+sSkillPalette_0820B25C: @ 0x0820B25C
+    .incbin "cvaos_us_baserom.gba", 0x20B25C, 0x20B280 - 0x20B25C
+
+    .global sSkillPalette_0820B280
+sSkillPalette_0820B280: @ 0x0820B280
+    .incbin "cvaos_us_baserom.gba", 0x20B280, 0x20B2A4 - 0x20B280
+
+    .global sSkillPalette_0820B2A4
+sSkillPalette_0820B2A4: @ 0x0820B2A4
+    .incbin "cvaos_us_baserom.gba", 0x20B2A4, 0x20B2C8 - 0x20B2A4
+
+    .global sSkillPalette_0820B2C8
+sSkillPalette_0820B2C8: @ 0x0820B2C8
+    .incbin "cvaos_us_baserom.gba", 0x20B2C8, 0x20B2EC - 0x20B2C8
+
+    .global sSkillPalette_0820B2EC
+sSkillPalette_0820B2EC: @ 0x0820B2EC
+    .incbin "cvaos_us_baserom.gba", 0x20B2EC, 0x20B310 - 0x20B2EC
+
+    .global sSkillPalette_0820B310
+sSkillPalette_0820B310: @ 0x0820B310
+    .incbin "cvaos_us_baserom.gba", 0x20B310, 0x20B334 - 0x20B310
+
+    .global sSkillPalette_0820B334
+sSkillPalette_0820B334: @ 0x0820B334
+    .incbin "cvaos_us_baserom.gba", 0x20B334, 0x20B358 - 0x20B334
+
+    .global sSkillPalette_0820B358
+sSkillPalette_0820B358: @ 0x0820B358
+    .incbin "cvaos_us_baserom.gba", 0x20B358, 0x20B37C - 0x20B358
+
+    .global sSkillPalette_0820B37C
+sSkillPalette_0820B37C: @ 0x0820B37C
+    .incbin "cvaos_us_baserom.gba", 0x20B37C, 0x20B3A0 - 0x20B37C
+
+    .global sSkillPalette_0820B3A0
+sSkillPalette_0820B3A0: @ 0x0820B3A0
+    .incbin "cvaos_us_baserom.gba", 0x20B3A0, 0x20B3C4 - 0x20B3A0
+
+    .global sSkillPalette_0820B3C4
+sSkillPalette_0820B3C4: @ 0x0820B3C4
+    .incbin "cvaos_us_baserom.gba", 0x20B3C4, 0x20B3E8 - 0x20B3C4
+
+    .global sSkillPalette_0820B3E8
+sSkillPalette_0820B3E8: @ 0x0820B3E8
+    .incbin "cvaos_us_baserom.gba", 0x20B3E8, 0x20B40C - 0x20B3E8
+
+    .global sSkillPalette_0820B40C
+sSkillPalette_0820B40C: @ 0x0820B40C
+    .incbin "cvaos_us_baserom.gba", 0x20B40C, 0x20B430 - 0x20B40C
+
+    .global sSkillPalette_0820B430
+sSkillPalette_0820B430: @ 0x0820B430
+    .incbin "cvaos_us_baserom.gba", 0x20B430, 0x20B454 - 0x20B430
+
+    .global sSkillPalette_0820B454
+sSkillPalette_0820B454: @ 0x0820B454
+    .incbin "cvaos_us_baserom.gba", 0x20B454, 0x20B478 - 0x20B454
+
+    .global sSkillPalette_0820B478
+sSkillPalette_0820B478: @ 0x0820B478
+    .incbin "cvaos_us_baserom.gba", 0x20B478, 0x20B49C - 0x20B478
+
+    .global sSkillPalette_0820B49C
+sSkillPalette_0820B49C: @ 0x0820B49C
+    .incbin "cvaos_us_baserom.gba", 0x20B49C, 0x20B4C0 - 0x20B49C
+
+    .global sSkillPalette_0820B4C0
+sSkillPalette_0820B4C0: @ 0x0820B4C0
+    .incbin "cvaos_us_baserom.gba", 0x20B4C0, 0x20B4E4 - 0x20B4C0
 
     .global sSkillCagnazzoPalette
 sSkillCagnazzoPalette: @ 0x0820B4E4
@@ -4499,7 +5031,11 @@ sWitchPalette: @ 0x0820B880
 
     .global sCockatriceFamilyPalette
 sCockatriceFamilyPalette: @ 0x0820B8A4
-    .incbin "cvaos_us_baserom.gba", 0x20B8A4, 0x88
+    .incbin "cvaos_us_baserom.gba", 0x20B8A4, 0x20B8E8 - 0x20B8A4
+
+    .global sHeadStackDebrisPalette_0820B8E8
+sHeadStackDebrisPalette_0820B8E8: @ 0x0820B8E8
+    .incbin "cvaos_us_baserom.gba", 0x20B8E8, 0x20B92C - 0x20B8E8
 
     .global sBalorePalette
 sBalorePalette: @ 0x0820B92C
@@ -4627,7 +5163,23 @@ sSaveWarpRoomPalette: @ 0x0820C384
 
     .global sSavePromptBgPalette
 sSavePromptBgPalette: @ 0x0820C428
-    .incbin "cvaos_us_baserom.gba", 0x20C428, 0x480
+    .incbin "cvaos_us_baserom.gba", 0x20C428, 0x20C52C - 0x20C428
+
+    .global sObjectPalette_0820C52C
+sObjectPalette_0820C52C: @ 0x0820C52C
+    .incbin "cvaos_us_baserom.gba", 0x20C52C, 0x20C550 - 0x20C52C
+
+    .global sObjectPalette_0820C550
+sObjectPalette_0820C550: @ 0x0820C550
+    .incbin "cvaos_us_baserom.gba", 0x20C550, 0x20C574 - 0x20C550
+
+    .global sObjectPalette_0820C574
+sObjectPalette_0820C574: @ 0x0820C574
+    .incbin "cvaos_us_baserom.gba", 0x20C574, 0x20C598 - 0x20C574
+
+    .global sObjectPalette_0820C598
+sObjectPalette_0820C598: @ 0x0820C598
+    .incbin "cvaos_us_baserom.gba", 0x20C598, 0x20C8A8 - 0x20C598
 
     .global sTitleScreenSpriteSheet
 sTitleScreenSpriteSheet: @ 0x0820C8A8
@@ -4663,11 +5215,51 @@ sGateSpriteSheet: @ 0x0820F160
 
     .global sPushBlockGroupSpriteSheet
 sPushBlockGroupSpriteSheet: @ 0x0820F18C
-    .incbin "cvaos_us_baserom.gba", 0x20F18C, 0x20FE44 - 0x20F18C
+    .incbin "cvaos_us_baserom.gba", 0x20F18C, 0x20F314 - 0x20F18C
+
+    .global sBreakableSpriteSheet_0820F314
+sBreakableSpriteSheet_0820F314: @ 0x0820F314
+    .incbin "cvaos_us_baserom.gba", 0x20F314, 0x20F3E8 - 0x20F314
+
+    .global sBreakableSpriteSheet_0820F3E8
+sBreakableSpriteSheet_0820F3E8: @ 0x0820F3E8
+    .incbin "cvaos_us_baserom.gba", 0x20F3E8, 0x20F4D4 - 0x20F3E8
+
+    .global sBreakableSpriteSheet_0820F4D4
+sBreakableSpriteSheet_0820F4D4: @ 0x0820F4D4
+    .incbin "cvaos_us_baserom.gba", 0x20F4D4, 0x20F64C - 0x20F4D4
+
+    .global sBreakablePropSpriteSheet_0820F64C
+sBreakablePropSpriteSheet_0820F64C: @ 0x0820F64C
+    .incbin "cvaos_us_baserom.gba", 0x20F64C, 0x20F7C4 - 0x20F64C
+
+    .global sBreakablePropSpriteSheet_0820F7C4
+sBreakablePropSpriteSheet_0820F7C4: @ 0x0820F7C4
+    .incbin "cvaos_us_baserom.gba", 0x20F7C4, 0x20F944 - 0x20F7C4
+
+    .global sBreakablePropSpriteSheet_0820F944
+sBreakablePropSpriteSheet_0820F944: @ 0x0820F944
+    .incbin "cvaos_us_baserom.gba", 0x20F944, 0x20FAC4 - 0x20F944
+
+    .global sBreakablePropSpriteSheet_0820FAC4
+sBreakablePropSpriteSheet_0820FAC4: @ 0x0820FAC4
+    .incbin "cvaos_us_baserom.gba", 0x20FAC4, 0x20FC3C - 0x20FAC4
+
+    .global sBreakablePropSpriteSheet_0820FC3C
+sBreakablePropSpriteSheet_0820FC3C: @ 0x0820FC3C
+    .incbin "cvaos_us_baserom.gba", 0x20FC3C, 0x20FE44 - 0x20FC3C
 
     .global sRoomEffectParallaxSpriteSpriteSheet
 sRoomEffectParallaxSpriteSpriteSheet: @ 0x0820FE44
-    .incbin "cvaos_us_baserom.gba", 0x20FE44, 0x338
+    .incbin "cvaos_us_baserom.gba", 0x20FE44, 0x20FFB4 - 0x20FE44
+
+    .global sRoomDecoSpriteSheet_0820FFB4
+sRoomDecoSpriteSheet_0820FFB4: @ 0x0820FFB4
+    .incbin "cvaos_us_baserom.gba", 0x20FFB4, 0x210028 - 0x20FFB4
+
+    .global sRoomDecoSpriteSheet_08210028
+sRoomDecoSpriteSheet_08210028: @ 0x08210028
+    .incbin "cvaos_us_baserom.gba", 0x210028, 0x21017C - 0x210028
 
     .global sSwingingPlatformSpriteSheet
 sSwingingPlatformSpriteSheet: @ 0x0821017C
@@ -4695,7 +5287,11 @@ sElevatorSpriteSheet: @ 0x08210A90
 
     .global sRollerSpriteSheet
 sRollerSpriteSheet: @ 0x08210B60
-    .incbin "cvaos_us_baserom.gba", 0x210B60, 0x210DB0 - 0x210B60
+    .incbin "cvaos_us_baserom.gba", 0x210B60, 0x210C30 - 0x210B60
+
+    .global sRoomDecoSpriteSheet_08210C30
+sRoomDecoSpriteSheet_08210C30: @ 0x08210C30
+    .incbin "cvaos_us_baserom.gba", 0x210C30, 0x210DB0 - 0x210C30
 
     .global sBgParticleSpriteSheet
 sBgParticleSpriteSheet: @ 0x08210DB0
@@ -4703,7 +5299,11 @@ sBgParticleSpriteSheet: @ 0x08210DB0
 
     .global sReactivePropSpriteSheet
 sReactivePropSpriteSheet: @ 0x082111F4
-    .incbin "cvaos_us_baserom.gba", 0x2111F4, 0x188
+    .incbin "cvaos_us_baserom.gba", 0x2111F4, 0x2112E8 - 0x2111F4
+
+    .global sBreakableSpriteSheet_082112E8
+sBreakableSpriteSheet_082112E8: @ 0x082112E8
+    .incbin "cvaos_us_baserom.gba", 0x2112E8, 0x21137C - 0x2112E8
 
     .global sProximityBurstSpriteSheet
 sProximityBurstSpriteSheet: @ 0x0821137C
@@ -4723,11 +5323,19 @@ sChaoticRealmPortalSpriteSheet: @ 0x082115F8
 
     .global sGardenPropSpriteSheet
 sGardenPropSpriteSheet: @ 0x08211844
-    .incbin "cvaos_us_baserom.gba", 0x211844, 0x46C
+    .incbin "cvaos_us_baserom.gba", 0x211844, 0x2118D8 - 0x211844
+
+    .global sPlatformSpriteSheet_082118D8
+sPlatformSpriteSheet_082118D8: @ 0x082118D8
+    .incbin "cvaos_us_baserom.gba", 0x2118D8, 0x211CB0 - 0x2118D8
 
     .global sSparkEmitterSpriteSheet
 sSparkEmitterSpriteSheet: @ 0x08211CB0
-    .incbin "cvaos_us_baserom.gba", 0x211CB0, 0x114
+    .incbin "cvaos_us_baserom.gba", 0x211CB0, 0x211D44 - 0x211CB0
+
+    .global sPlatformSpriteSheet_08211D44
+sPlatformSpriteSheet_08211D44: @ 0x08211D44
+    .incbin "cvaos_us_baserom.gba", 0x211D44, 0x211DC4 - 0x211D44
 
     .global sPendulumPlatformSpriteSheet
 sPendulumPlatformSpriteSheet: @ 0x08211DC4
@@ -4927,7 +5535,191 @@ sTsuchinokoSpriteSheet: @ 0x0822952C
 
     .global sSkyFishSpriteSheet
 sSkyFishSpriteSheet: @ 0x0822976C
-    .incbin "cvaos_us_baserom.gba", 0x22976C, 0x717C
+    .incbin "cvaos_us_baserom.gba", 0x22976C, 0x22B128 - 0x22976C
+
+    .global sWeaponSpriteSheet_0822B128
+sWeaponSpriteSheet_0822B128: @ 0x0822B128
+    .incbin "cvaos_us_baserom.gba", 0x22B128, 0x22B238 - 0x22B128
+
+    .global sWeaponSpriteSheet_0822B238
+sWeaponSpriteSheet_0822B238: @ 0x0822B238
+    .incbin "cvaos_us_baserom.gba", 0x22B238, 0x22B348 - 0x22B238
+
+    .global sWeaponSpriteSheet_0822B348
+sWeaponSpriteSheet_0822B348: @ 0x0822B348
+    .incbin "cvaos_us_baserom.gba", 0x22B348, 0x22B47C - 0x22B348
+
+    .global sWeaponSpriteSheet_0822B47C
+sWeaponSpriteSheet_0822B47C: @ 0x0822B47C
+    .incbin "cvaos_us_baserom.gba", 0x22B47C, 0x22B6C0 - 0x22B47C
+
+    .global sWeaponSpriteSheet_0822B6C0
+sWeaponSpriteSheet_0822B6C0: @ 0x0822B6C0
+    .incbin "cvaos_us_baserom.gba", 0x22B6C0, 0x22B904 - 0x22B6C0
+
+    .global sWeaponSpriteSheet_0822B904
+sWeaponSpriteSheet_0822B904: @ 0x0822B904
+    .incbin "cvaos_us_baserom.gba", 0x22B904, 0x22BB48 - 0x22B904
+
+    .global sWeaponSpriteSheet_0822BB48
+sWeaponSpriteSheet_0822BB48: @ 0x0822BB48
+    .incbin "cvaos_us_baserom.gba", 0x22BB48, 0x22C060 - 0x22BB48
+
+    .global sWeaponSpriteSheet_0822C060
+sWeaponSpriteSheet_0822C060: @ 0x0822C060
+    .incbin "cvaos_us_baserom.gba", 0x22C060, 0x22C264 - 0x22C060
+
+    .global sWeaponSpriteSheet_0822C264
+sWeaponSpriteSheet_0822C264: @ 0x0822C264
+    .incbin "cvaos_us_baserom.gba", 0x22C264, 0x22C40C - 0x22C264
+
+    .global sWeaponSpriteSheet_0822C40C
+sWeaponSpriteSheet_0822C40C: @ 0x0822C40C
+    .incbin "cvaos_us_baserom.gba", 0x22C40C, 0x22C53C - 0x22C40C
+
+    .global sWeaponSpriteSheet_0822C53C
+sWeaponSpriteSheet_0822C53C: @ 0x0822C53C
+    .incbin "cvaos_us_baserom.gba", 0x22C53C, 0x22C74C - 0x22C53C
+
+    .global sWeaponSpriteSheet_0822C74C
+sWeaponSpriteSheet_0822C74C: @ 0x0822C74C
+    .incbin "cvaos_us_baserom.gba", 0x22C74C, 0x22C85C - 0x22C74C
+
+    .global sWeaponSpriteSheet_0822C85C
+sWeaponSpriteSheet_0822C85C: @ 0x0822C85C
+    .incbin "cvaos_us_baserom.gba", 0x22C85C, 0x22C96C - 0x22C85C
+
+    .global sWeaponSpriteSheet_0822C96C
+sWeaponSpriteSheet_0822C96C: @ 0x0822C96C
+    .incbin "cvaos_us_baserom.gba", 0x22C96C, 0x22CA7C - 0x22C96C
+
+    .global sWeaponSpriteSheet_0822CA7C
+sWeaponSpriteSheet_0822CA7C: @ 0x0822CA7C
+    .incbin "cvaos_us_baserom.gba", 0x22CA7C, 0x22CBDC - 0x22CA7C
+
+    .global sWeaponSpriteSheet_0822CBDC
+sWeaponSpriteSheet_0822CBDC: @ 0x0822CBDC
+    .incbin "cvaos_us_baserom.gba", 0x22CBDC, 0x22CCEC - 0x22CBDC
+
+    .global sWeaponSpriteSheet_0822CCEC
+sWeaponSpriteSheet_0822CCEC: @ 0x0822CCEC
+    .incbin "cvaos_us_baserom.gba", 0x22CCEC, 0x22CDFC - 0x22CCEC
+
+    .global sWeaponSpriteSheet_0822CDFC
+sWeaponSpriteSheet_0822CDFC: @ 0x0822CDFC
+    .incbin "cvaos_us_baserom.gba", 0x22CDFC, 0x22CF0C - 0x22CDFC
+
+    .global sWeaponSpriteSheet_0822CF0C
+sWeaponSpriteSheet_0822CF0C: @ 0x0822CF0C
+    .incbin "cvaos_us_baserom.gba", 0x22CF0C, 0x22D01C - 0x22CF0C
+
+    .global sWeaponSpriteSheet_0822D01C
+sWeaponSpriteSheet_0822D01C: @ 0x0822D01C
+    .incbin "cvaos_us_baserom.gba", 0x22D01C, 0x22D1E0 - 0x22D01C
+
+    .global sWeaponSpriteSheet_0822D1E0
+sWeaponSpriteSheet_0822D1E0: @ 0x0822D1E0
+    .incbin "cvaos_us_baserom.gba", 0x22D1E0, 0x22D45C - 0x22D1E0
+
+    .global sWeaponSpriteSheet_0822D45C
+sWeaponSpriteSheet_0822D45C: @ 0x0822D45C
+    .incbin "cvaos_us_baserom.gba", 0x22D45C, 0x22D52C - 0x22D45C
+
+    .global sWeaponSpriteSheet_0822D52C
+sWeaponSpriteSheet_0822D52C: @ 0x0822D52C
+    .incbin "cvaos_us_baserom.gba", 0x22D52C, 0x22D67C - 0x22D52C
+
+    .global sWeaponSpriteSheet_0822D67C
+sWeaponSpriteSheet_0822D67C: @ 0x0822D67C
+    .incbin "cvaos_us_baserom.gba", 0x22D67C, 0x22D844 - 0x22D67C
+
+    .global sWeaponSpriteSheet_0822D844
+sWeaponSpriteSheet_0822D844: @ 0x0822D844
+    .incbin "cvaos_us_baserom.gba", 0x22D844, 0x22D9A8 - 0x22D844
+
+    .global sWeaponSpriteSheet_0822D9A8
+sWeaponSpriteSheet_0822D9A8: @ 0x0822D9A8
+    .incbin "cvaos_us_baserom.gba", 0x22D9A8, 0x22DBF4 - 0x22D9A8
+
+    .global sWeaponSpriteSheet_0822DBF4
+sWeaponSpriteSheet_0822DBF4: @ 0x0822DBF4
+    .incbin "cvaos_us_baserom.gba", 0x22DBF4, 0x22DE40 - 0x22DBF4
+
+    .global sWeaponSpriteSheet_0822DE40
+sWeaponSpriteSheet_0822DE40: @ 0x0822DE40
+    .incbin "cvaos_us_baserom.gba", 0x22DE40, 0x22E08C - 0x22DE40
+
+    .global sWeaponSpriteSheet_0822E08C
+sWeaponSpriteSheet_0822E08C: @ 0x0822E08C
+    .incbin "cvaos_us_baserom.gba", 0x22E08C, 0x22E2D8 - 0x22E08C
+
+    .global sWeaponSpriteSheet_0822E2D8
+sWeaponSpriteSheet_0822E2D8: @ 0x0822E2D8
+    .incbin "cvaos_us_baserom.gba", 0x22E2D8, 0x22E4C4 - 0x22E2D8
+
+    .global sWeaponSpriteSheet_0822E4C4
+sWeaponSpriteSheet_0822E4C4: @ 0x0822E4C4
+    .incbin "cvaos_us_baserom.gba", 0x22E4C4, 0x22E770 - 0x22E4C4
+
+    .global sWeaponSpriteSheet_0822E770
+sWeaponSpriteSheet_0822E770: @ 0x0822E770
+    .incbin "cvaos_us_baserom.gba", 0x22E770, 0x22E8D4 - 0x22E770
+
+    .global sWeaponSpriteSheet_0822E8D4
+sWeaponSpriteSheet_0822E8D4: @ 0x0822E8D4
+    .incbin "cvaos_us_baserom.gba", 0x22E8D4, 0x22EAE4 - 0x22E8D4
+
+    .global sWeaponSpriteSheet_0822EAE4
+sWeaponSpriteSheet_0822EAE4: @ 0x0822EAE4
+    .incbin "cvaos_us_baserom.gba", 0x22EAE4, 0x22ED6C - 0x22EAE4
+
+    .global sWeaponSpriteSheet_0822ED6C
+sWeaponSpriteSheet_0822ED6C: @ 0x0822ED6C
+    .incbin "cvaos_us_baserom.gba", 0x22ED6C, 0x22EE78 - 0x22ED6C
+
+    .global sWeaponSpriteSheet_0822EE78
+sWeaponSpriteSheet_0822EE78: @ 0x0822EE78
+    .incbin "cvaos_us_baserom.gba", 0x22EE78, 0x22F094 - 0x22EE78
+
+    .global sWeaponSpriteSheet_0822F094
+sWeaponSpriteSheet_0822F094: @ 0x0822F094
+    .incbin "cvaos_us_baserom.gba", 0x22F094, 0x22F2DC - 0x22F094
+
+    .global sWeaponSpriteSheet_0822F2DC
+sWeaponSpriteSheet_0822F2DC: @ 0x0822F2DC
+    .incbin "cvaos_us_baserom.gba", 0x22F2DC, 0x22F494 - 0x22F2DC
+
+    .global sWeaponSpriteSheet_0822F494
+sWeaponSpriteSheet_0822F494: @ 0x0822F494
+    .incbin "cvaos_us_baserom.gba", 0x22F494, 0x22F830 - 0x22F494
+
+    .global sWeaponSpriteSheet_0822F830
+sWeaponSpriteSheet_0822F830: @ 0x0822F830
+    .incbin "cvaos_us_baserom.gba", 0x22F830, 0x22F940 - 0x22F830
+
+    .global sWeaponSpriteSheet_0822F940
+sWeaponSpriteSheet_0822F940: @ 0x0822F940
+    .incbin "cvaos_us_baserom.gba", 0x22F940, 0x22FBE0 - 0x22F940
+
+    .global sWeaponSpriteSheet_0822FBE0
+sWeaponSpriteSheet_0822FBE0: @ 0x0822FBE0
+    .incbin "cvaos_us_baserom.gba", 0x22FBE0, 0x22FCF0 - 0x22FBE0
+
+    .global sWeaponSpriteSheet_0822FCF0
+sWeaponSpriteSheet_0822FCF0: @ 0x0822FCF0
+    .incbin "cvaos_us_baserom.gba", 0x22FCF0, 0x230024 - 0x22FCF0
+
+    .global sWeaponSpriteSheet_08230024
+sWeaponSpriteSheet_08230024: @ 0x08230024
+    .incbin "cvaos_us_baserom.gba", 0x230024, 0x230358 - 0x230024
+
+    .global sWeaponSpriteSheet_08230358
+sWeaponSpriteSheet_08230358: @ 0x08230358
+    .incbin "cvaos_us_baserom.gba", 0x230358, 0x23048C - 0x230358
+
+    .global sWeaponSpriteSheet_0823048C
+sWeaponSpriteSheet_0823048C: @ 0x0823048C
+    .incbin "cvaos_us_baserom.gba", 0x23048C, 0x2308E8 - 0x23048C
 
     .global sBladeSoulVariant2SpriteSheet
 sBladeSoulVariant2SpriteSheet: @ 0x082308E8
@@ -4935,11 +5727,127 @@ sBladeSoulVariant2SpriteSheet: @ 0x082308E8
 
     .global sBladeSoulVariant0SpriteSheet
 sBladeSoulVariant0SpriteSheet: @ 0x08230AE0
-    .incbin "cvaos_us_baserom.gba", 0x230AE0, 0xA98
+    .incbin "cvaos_us_baserom.gba", 0x230AE0, 0x230F88 - 0x230AE0
+
+    .global sSkillSpriteSheet_08230F88
+sSkillSpriteSheet_08230F88: @ 0x08230F88
+    .incbin "cvaos_us_baserom.gba", 0x230F88, 0x2311F8 - 0x230F88
+
+    .global sSkillSpriteSheet_082311F8
+sSkillSpriteSheet_082311F8: @ 0x082311F8
+    .incbin "cvaos_us_baserom.gba", 0x2311F8, 0x231350 - 0x2311F8
+
+    .global sSkillSpriteSheet_08231350
+sSkillSpriteSheet_08231350: @ 0x08231350
+    .incbin "cvaos_us_baserom.gba", 0x231350, 0x2313A0 - 0x231350
+
+    .global sSkillSpriteSheet_082313A0
+sSkillSpriteSheet_082313A0: @ 0x082313A0
+    .incbin "cvaos_us_baserom.gba", 0x2313A0, 0x231578 - 0x2313A0
 
     .global sDebugLinkTestWalkerSpriteSheet
 sDebugLinkTestWalkerSpriteSheet: @ 0x08231578
-    .incbin "cvaos_us_baserom.gba", 0x231578, 0x2361A4 - 0x231578
+    .incbin "cvaos_us_baserom.gba", 0x231578, 0x231740 - 0x231578
+
+    .global sSkillSpriteSheet_08231740
+sSkillSpriteSheet_08231740: @ 0x08231740
+    .incbin "cvaos_us_baserom.gba", 0x231740, 0x23199C - 0x231740
+
+    .global sSkillSpriteSheet_0823199C
+sSkillSpriteSheet_0823199C: @ 0x0823199C
+    .incbin "cvaos_us_baserom.gba", 0x23199C, 0x231B64 - 0x23199C
+
+    .global sSkillSpriteSheet_08231B64
+sSkillSpriteSheet_08231B64: @ 0x08231B64
+    .incbin "cvaos_us_baserom.gba", 0x231B64, 0x231F30 - 0x231B64
+
+    .global sSkillSpriteSheet_08231F30
+sSkillSpriteSheet_08231F30: @ 0x08231F30
+    .incbin "cvaos_us_baserom.gba", 0x231F30, 0x2321E4 - 0x231F30
+
+    .global sSkillSpriteSheet_082321E4
+sSkillSpriteSheet_082321E4: @ 0x082321E4
+    .incbin "cvaos_us_baserom.gba", 0x2321E4, 0x232300 - 0x2321E4
+
+    .global sSkillSpriteSheet_08232300
+sSkillSpriteSheet_08232300: @ 0x08232300
+    .incbin "cvaos_us_baserom.gba", 0x232300, 0x232690 - 0x232300
+
+    .global sSkillSpriteSheet_08232690
+sSkillSpriteSheet_08232690: @ 0x08232690
+    .incbin "cvaos_us_baserom.gba", 0x232690, 0x232C18 - 0x232690
+
+    .global sSkillSpriteSheet_08232C18
+sSkillSpriteSheet_08232C18: @ 0x08232C18
+    .incbin "cvaos_us_baserom.gba", 0x232C18, 0x2331BC - 0x232C18
+
+    .global sSkillSpriteSheet_082331BC
+sSkillSpriteSheet_082331BC: @ 0x082331BC
+    .incbin "cvaos_us_baserom.gba", 0x2331BC, 0x2332D0 - 0x2331BC
+
+    .global sSkillSpriteSheet_082332D0
+sSkillSpriteSheet_082332D0: @ 0x082332D0
+    .incbin "cvaos_us_baserom.gba", 0x2332D0, 0x2338A4 - 0x2332D0
+
+    .global sSkillSpriteSheet_082338A4
+sSkillSpriteSheet_082338A4: @ 0x082338A4
+    .incbin "cvaos_us_baserom.gba", 0x2338A4, 0x233BCC - 0x2338A4
+
+    .global sSkillSpriteSheet_08233BCC
+sSkillSpriteSheet_08233BCC: @ 0x08233BCC
+    .incbin "cvaos_us_baserom.gba", 0x233BCC, 0x233FA8 - 0x233BCC
+
+    .global sSkillSpriteSheet_08233FA8
+sSkillSpriteSheet_08233FA8: @ 0x08233FA8
+    .incbin "cvaos_us_baserom.gba", 0x233FA8, 0x23415C - 0x233FA8
+
+    .global sSkillSpriteSheet_0823415C
+sSkillSpriteSheet_0823415C: @ 0x0823415C
+    .incbin "cvaos_us_baserom.gba", 0x23415C, 0x23445C - 0x23415C
+
+    .global sSkillSpriteSheet_0823445C
+sSkillSpriteSheet_0823445C: @ 0x0823445C
+    .incbin "cvaos_us_baserom.gba", 0x23445C, 0x23469C - 0x23445C
+
+    .global sSkillSpriteSheet_0823469C
+sSkillSpriteSheet_0823469C: @ 0x0823469C
+    .incbin "cvaos_us_baserom.gba", 0x23469C, 0x2346F8 - 0x23469C
+
+    .global sSkillSpriteSheet_082346F8
+sSkillSpriteSheet_082346F8: @ 0x082346F8
+    .incbin "cvaos_us_baserom.gba", 0x2346F8, 0x2347BC - 0x2346F8
+
+    .global sSkillSpriteSheet_082347BC
+sSkillSpriteSheet_082347BC: @ 0x082347BC
+    .incbin "cvaos_us_baserom.gba", 0x2347BC, 0x234BB4 - 0x2347BC
+
+    .global sSkillSpriteSheet_08234BB4
+sSkillSpriteSheet_08234BB4: @ 0x08234BB4
+    .incbin "cvaos_us_baserom.gba", 0x234BB4, 0x234CDC - 0x234BB4
+
+    .global sSkillSpriteSheet_08234CDC
+sSkillSpriteSheet_08234CDC: @ 0x08234CDC
+    .incbin "cvaos_us_baserom.gba", 0x234CDC, 0x234F90 - 0x234CDC
+
+    .global sSkillSpriteSheet_08234F90
+sSkillSpriteSheet_08234F90: @ 0x08234F90
+    .incbin "cvaos_us_baserom.gba", 0x234F90, 0x23512C - 0x234F90
+
+    .global sSkillSpriteSheet_0823512C
+sSkillSpriteSheet_0823512C: @ 0x0823512C
+    .incbin "cvaos_us_baserom.gba", 0x23512C, 0x235684 - 0x23512C
+
+    .global sSkillSpriteSheet_08235684
+sSkillSpriteSheet_08235684: @ 0x08235684
+    .incbin "cvaos_us_baserom.gba", 0x235684, 0x235C8C - 0x235684
+
+    .global sSkillSpriteSheet_08235C8C
+sSkillSpriteSheet_08235C8C: @ 0x08235C8C
+    .incbin "cvaos_us_baserom.gba", 0x235C8C, 0x235F04 - 0x235C8C
+
+    .global sSkillSpriteSheet_08235F04
+sSkillSpriteSheet_08235F04: @ 0x08235F04
+    .incbin "cvaos_us_baserom.gba", 0x235F04, 0x2361A4 - 0x235F04
 
     .global sSkillCagnazzoSpriteSheet
 sSkillCagnazzoSpriteSheet: @ 0x082361A4
@@ -5047,7 +5955,15 @@ sWitchSpriteSheet: @ 0x08241790
 
     .global sCockatriceFamilySpriteSheet
 sCockatriceFamilySpriteSheet: @ 0x08242994
-    .incbin "cvaos_us_baserom.gba", 0x242994, 0x188C
+    .incbin "cvaos_us_baserom.gba", 0x242994, 0x242F8C - 0x242994
+
+    .global sHeadStackDebrisSpriteSheet_08242F8C
+sHeadStackDebrisSpriteSheet_08242F8C: @ 0x08242F8C
+    .incbin "cvaos_us_baserom.gba", 0x242F8C, 0x243830 - 0x242F8C
+
+    .global sHeadStackDebrisSpriteSheet_08243830
+sHeadStackDebrisSpriteSheet_08243830: @ 0x08243830
+    .incbin "cvaos_us_baserom.gba", 0x243830, 0x244220 - 0x243830
 
     .global sBaloreSpriteSheet
 sBaloreSpriteSheet: @ 0x08244220
@@ -5071,7 +5987,15 @@ sNightmareSpriteSheet: @ 0x08247488
 
     .global sDeathSpriteSheet
 sDeathSpriteSheet: @ 0x08249C48
-    .incbin "cvaos_us_baserom.gba", 0x249C48, 0x11C4
+    .incbin "cvaos_us_baserom.gba", 0x249C48, 0x24A334 - 0x249C48
+
+    .global sSkullMillioneSpriteSheet_0824A334
+sSkullMillioneSpriteSheet_0824A334: @ 0x0824A334
+    .incbin "cvaos_us_baserom.gba", 0x24A334, 0x24A8E0 - 0x24A334
+
+    .global sSkullMillioneSpriteSheet_0824A8E0
+sSkullMillioneSpriteSheet_0824A8E0: @ 0x0824A8E0
+    .incbin "cvaos_us_baserom.gba", 0x24A8E0, 0x24AE0C - 0x24A8E0
 
     .global sKillerMantleSpriteSheet
 sKillerMantleSpriteSheet: @ 0x0824AE0C
@@ -5191,7 +6115,23 @@ sSaveWarpRoomSpriteSheet: @ 0x08257964
 
     .global sWarpRoomSpriteSheet
 sWarpRoomSpriteSheet: @ 0x08257BD8
-    .incbin "cvaos_us_baserom.gba", 0x257BD8, 0x259120 - 0x257BD8
+    .incbin "cvaos_us_baserom.gba", 0x257BD8, 0x258050 - 0x257BD8
+
+    .global sObjectSpriteSheet_08258050
+sObjectSpriteSheet_08258050: @ 0x08258050
+    .incbin "cvaos_us_baserom.gba", 0x258050, 0x25847C - 0x258050
+
+    .global sObjectSpriteSheet_0825847C
+sObjectSpriteSheet_0825847C: @ 0x0825847C
+    .incbin "cvaos_us_baserom.gba", 0x25847C, 0x2587BC - 0x25847C
+
+    .global sObjectSpriteSheet_082587BC
+sObjectSpriteSheet_082587BC: @ 0x082587BC
+    .incbin "cvaos_us_baserom.gba", 0x2587BC, 0x2589FC - 0x2587BC
+
+    .global sObjectSpriteSheet_082589FC
+sObjectSpriteSheet_082589FC: @ 0x082589FC
+    .incbin "cvaos_us_baserom.gba", 0x2589FC, 0x259120 - 0x2589FC
 
     .global sSaveMenuSpriteSheet2
 sSaveMenuSpriteSheet2: @ 0x08259120
@@ -5207,7 +6147,39 @@ sSwingDoorPalette: @ 0x08259138
 
     .global sSwingDoorSpriteSheet
 sSwingDoorSpriteSheet: @ 0x082591BC
-    .incbin "cvaos_us_baserom.gba", 0x2591BC, 0x50
+    .incbin "cvaos_us_baserom.gba", 0x2591BC, 0x2591CC - 0x2591BC
+
+    .global sBreakableGfx_082591CC
+sBreakableGfx_082591CC: @ 0x082591CC
+    .incbin "cvaos_us_baserom.gba", 0x2591CC, 0x2591D4 - 0x2591CC
+
+    .global sBreakableGfx_082591D4
+sBreakableGfx_082591D4: @ 0x082591D4
+    .incbin "cvaos_us_baserom.gba", 0x2591D4, 0x2591DC - 0x2591D4
+
+    .global sBreakablePropGfx_082591DC
+sBreakablePropGfx_082591DC: @ 0x082591DC
+    .incbin "cvaos_us_baserom.gba", 0x2591DC, 0x2591E4 - 0x2591DC
+
+    .global sBreakablePropGfx_082591E4
+sBreakablePropGfx_082591E4: @ 0x082591E4
+    .incbin "cvaos_us_baserom.gba", 0x2591E4, 0x2591EC - 0x2591E4
+
+    .global sBreakablePropGfx_082591EC
+sBreakablePropGfx_082591EC: @ 0x082591EC
+    .incbin "cvaos_us_baserom.gba", 0x2591EC, 0x2591F4 - 0x2591EC
+
+    .global sBreakablePropGfx_082591F4
+sBreakablePropGfx_082591F4: @ 0x082591F4
+    .incbin "cvaos_us_baserom.gba", 0x2591F4, 0x2591FC - 0x2591F4
+
+    .global sBreakablePropGfx_082591FC
+sBreakablePropGfx_082591FC: @ 0x082591FC
+    .incbin "cvaos_us_baserom.gba", 0x2591FC, 0x259204 - 0x2591FC
+
+    .global sBreakablePropGfx_08259204
+sBreakablePropGfx_08259204: @ 0x08259204
+    .incbin "cvaos_us_baserom.gba", 0x259204, 0x25920C - 0x259204
 
     .global sFlickeringFlameGfx
 sFlickeringFlameGfx: @ 0x0825920C
@@ -5215,19 +6187,83 @@ sFlickeringFlameGfx: @ 0x0825920C
 
     .global sKickerSkeletonGfx
 sKickerSkeletonGfx: @ 0x08259214
-    .incbin "cvaos_us_baserom.gba", 0x259214, 0x25B220 - 0x259214
+    .incbin "cvaos_us_baserom.gba", 0x259214, 0x25921C - 0x259214
+
+    .global sObjectGfx_0825921C
+sObjectGfx_0825921C: @ 0x0825921C
+    .incbin "cvaos_us_baserom.gba", 0x25921C, 0x25B220 - 0x25921C
 
     .global sGameOverGfx3
 sGameOverGfx3: @ 0x0825B220
-    .incbin "cvaos_us_baserom.gba", 0x25B220, 0x25C320 - 0x25B220
+    .incbin "cvaos_us_baserom.gba", 0x25B220, 0x25C224 - 0x25B220
+
+    .global sBreakablePalette_0825C224
+sBreakablePalette_0825C224: @ 0x0825C224
+    .incbin "cvaos_us_baserom.gba", 0x25C224, 0x25C248 - 0x25C224
+
+    .global sBreakablePropPalette_0825C248
+sBreakablePropPalette_0825C248: @ 0x0825C248
+    .incbin "cvaos_us_baserom.gba", 0x25C248, 0x25C26C - 0x25C248
+
+    .global sBreakablePropPalette_0825C26C
+sBreakablePropPalette_0825C26C: @ 0x0825C26C
+    .incbin "cvaos_us_baserom.gba", 0x25C26C, 0x25C290 - 0x25C26C
+
+    .global sBreakablePropPalette_0825C290
+sBreakablePropPalette_0825C290: @ 0x0825C290
+    .incbin "cvaos_us_baserom.gba", 0x25C290, 0x25C2B4 - 0x25C290
+
+    .global sBreakablePropPalette_0825C2B4
+sBreakablePropPalette_0825C2B4: @ 0x0825C2B4
+    .incbin "cvaos_us_baserom.gba", 0x25C2B4, 0x25C2D8 - 0x25C2B4
+
+    .global sBreakablePropPalette_0825C2D8
+sBreakablePropPalette_0825C2D8: @ 0x0825C2D8
+    .incbin "cvaos_us_baserom.gba", 0x25C2D8, 0x25C2FC - 0x25C2D8
+
+    .global sBreakablePropPalette_0825C2FC
+sBreakablePropPalette_0825C2FC: @ 0x0825C2FC
+    .incbin "cvaos_us_baserom.gba", 0x25C2FC, 0x25C320 - 0x25C2FC
 
     .global sKickerSkeletonPalette
 sKickerSkeletonPalette: @ 0x0825C320
-    .incbin "cvaos_us_baserom.gba", 0x25C320, 0x25C368 - 0x25C320
+    .incbin "cvaos_us_baserom.gba", 0x25C320, 0x25C344 - 0x25C320
+
+    .global sObjectPalette_0825C344
+sObjectPalette_0825C344: @ 0x0825C344
+    .incbin "cvaos_us_baserom.gba", 0x25C344, 0x25C368 - 0x25C344
 
     .global sGameOverPalette
 sGameOverPalette: @ 0x0825C368
-    .incbin "cvaos_us_baserom.gba", 0x25C368, 0x25CED0 - 0x25C368
+    .incbin "cvaos_us_baserom.gba", 0x25C368, 0x25C3F4 - 0x25C368
+
+    .global sBreakableSpriteSheet_0825C3F4
+sBreakableSpriteSheet_0825C3F4: @ 0x0825C3F4
+    .incbin "cvaos_us_baserom.gba", 0x25C3F4, 0x25C574 - 0x25C3F4
+
+    .global sBreakablePropPalette_0825C574
+sBreakablePropPalette_0825C574: @ 0x0825C574
+    .incbin "cvaos_us_baserom.gba", 0x25C574, 0x25C6F4 - 0x25C574
+
+    .global sBreakablePropPalette_0825C6F4
+sBreakablePropPalette_0825C6F4: @ 0x0825C6F4
+    .incbin "cvaos_us_baserom.gba", 0x25C6F4, 0x25C8D0 - 0x25C6F4
+
+    .global sBreakablePropPalette_0825C8D0
+sBreakablePropPalette_0825C8D0: @ 0x0825C8D0
+    .incbin "cvaos_us_baserom.gba", 0x25C8D0, 0x25C9A0 - 0x25C8D0
+
+    .global sBreakablePropPalette_0825C9A0
+sBreakablePropPalette_0825C9A0: @ 0x0825C9A0
+    .incbin "cvaos_us_baserom.gba", 0x25C9A0, 0x25CA70 - 0x25C9A0
+
+    .global sBreakablePropPalette_0825CA70
+sBreakablePropPalette_0825CA70: @ 0x0825CA70
+    .incbin "cvaos_us_baserom.gba", 0x25CA70, 0x25CB40 - 0x25CA70
+
+    .global sBreakablePropPalette_0825CB40
+sBreakablePropPalette_0825CB40: @ 0x0825CB40
+    .incbin "cvaos_us_baserom.gba", 0x25CB40, 0x25CED0 - 0x25CB40
 
     .global sFlickeringFlameSpriteSheet
 sFlickeringFlameSpriteSheet: @ 0x0825CED0
@@ -5235,11 +6271,19 @@ sFlickeringFlameSpriteSheet: @ 0x0825CED0
 
     .global sKickerSkeletonSpriteSheet
 sKickerSkeletonSpriteSheet: @ 0x0825DA58
-    .incbin "cvaos_us_baserom.gba", 0x25DA58, 0x25E06C - 0x25DA58
+    .incbin "cvaos_us_baserom.gba", 0x25DA58, 0x25E01C - 0x25DA58
+
+    .global sObjectSpriteSheet_0825E01C
+sObjectSpriteSheet_0825E01C: @ 0x0825E01C
+    .incbin "cvaos_us_baserom.gba", 0x25E01C, 0x25E06C - 0x25E01C
 
     .global sGameOverSpriteSheet
 sGameOverSpriteSheet: @ 0x0825E06C
-    .incbin "cvaos_us_baserom.gba", 0x25E06C, 0x25E084 - 0x25E06C
+    .incbin "cvaos_us_baserom.gba", 0x25E06C, 0x25E07C - 0x25E06C
+
+    .global sBreakableGfx_0825E07C
+sBreakableGfx_0825E07C: @ 0x0825E07C
+    .incbin "cvaos_us_baserom.gba", 0x25E07C, 0x25E084 - 0x25E07C
 
     .global sChaoticRealmVortexGfx
 sChaoticRealmVortexGfx: @ 0x0825E084
@@ -5267,7 +6311,19 @@ sSkillFlyingArmorSpriteSheet: @ 0x0825EAC4
 
     .global sTitleMenuGfx
 sTitleMenuGfx: @ 0x0825EAD4
-    .incbin "cvaos_us_baserom.gba", 0x25EAD4, 0x20
+    .incbin "cvaos_us_baserom.gba", 0x25EAD4, 0x25EADC - 0x25EAD4
+
+    .global sBreakableGfx_0825EADC
+sBreakableGfx_0825EADC: @ 0x0825EADC
+    .incbin "cvaos_us_baserom.gba", 0x25EADC, 0x25EAE4 - 0x25EADC
+
+    .global sBreakablePropGfx_0825EAE4
+sBreakablePropGfx_0825EAE4: @ 0x0825EAE4
+    .incbin "cvaos_us_baserom.gba", 0x25EAE4, 0x25EAEC - 0x25EAE4
+
+    .global sBreakablePropGfx_0825EAEC
+sBreakablePropGfx_0825EAEC: @ 0x0825EAEC
+    .incbin "cvaos_us_baserom.gba", 0x25EAEC, 0x25EAF4 - 0x25EAEC
 
     .global sBreakableCoinContainerGfx
 sBreakableCoinContainerGfx: @ 0x0825EAF4
@@ -5283,7 +6339,15 @@ sBigGolemGfx: @ 0x0825EB04
 
     .global sBigGolemGfx2
 sBigGolemGfx2: @ 0x0825EB0C
-    .incbin "cvaos_us_baserom.gba", 0x25EB0C, 0x25FB1C - 0x25EB0C
+    .incbin "cvaos_us_baserom.gba", 0x25EB0C, 0x25EB14 - 0x25EB0C
+
+    .global sSkillGfx_0825EB14
+sSkillGfx_0825EB14: @ 0x0825EB14
+    .incbin "cvaos_us_baserom.gba", 0x25EB14, 0x25F318 - 0x25EB14
+
+    .global sSkillGfx_0825F318
+sSkillGfx_0825F318: @ 0x0825F318
+    .incbin "cvaos_us_baserom.gba", 0x25F318, 0x25FB1C - 0x25F318
 
     .global sSkillBigGolemGfx
 sSkillBigGolemGfx: @ 0x0825FB1C
@@ -5347,11 +6411,23 @@ sAreaNameGfx11: @ 0x08260388
 
     .global sEventSceneEndingGfx
 sEventSceneEndingGfx: @ 0x08260390
-    .incbin "cvaos_us_baserom.gba", 0x260390, 0x264398 - 0x260390
+    .incbin "cvaos_us_baserom.gba", 0x260390, 0x262394 - 0x260390
+
+    .global sObjectGfx_08262394
+sObjectGfx_08262394: @ 0x08262394
+    .incbin "cvaos_us_baserom.gba", 0x262394, 0x264398 - 0x262394
 
     .global sPauseMenuBgGfxFlag3A
 sPauseMenuBgGfxFlag3A: @ 0x08264398
-    .incbin "cvaos_us_baserom.gba", 0x264398, 0x2663E4 - 0x264398
+    .incbin "cvaos_us_baserom.gba", 0x264398, 0x26639C - 0x264398
+
+    .global sBreakablePropPalette_0826639C
+sBreakablePropPalette_0826639C: @ 0x0826639C
+    .incbin "cvaos_us_baserom.gba", 0x26639C, 0x2663C0 - 0x26639C
+
+    .global sBreakablePropPalette_082663C0
+sBreakablePropPalette_082663C0: @ 0x082663C0
+    .incbin "cvaos_us_baserom.gba", 0x2663C0, 0x2663E4 - 0x2663C0
 
     .global sBreakableCoinContainerPalette
 sBreakableCoinContainerPalette: @ 0x082663E4
@@ -5363,7 +6439,15 @@ sSpinningBladePalette: @ 0x08266408
 
     .global sBigGolemPalette
 sBigGolemPalette: @ 0x0826642C
-    .incbin "cvaos_us_baserom.gba", 0x26642C, 0x2664B8 - 0x26642C
+    .incbin "cvaos_us_baserom.gba", 0x26642C, 0x266470 - 0x26642C
+
+    .global sSkillPalette_08266470
+sSkillPalette_08266470: @ 0x08266470
+    .incbin "cvaos_us_baserom.gba", 0x266470, 0x266494 - 0x266470
+
+    .global sSkillPalette_08266494
+sSkillPalette_08266494: @ 0x08266494
+    .incbin "cvaos_us_baserom.gba", 0x266494, 0x2664B8 - 0x266494
 
     .global sSkillBigGolemPalette
 sSkillBigGolemPalette: @ 0x082664B8
@@ -5391,7 +6475,19 @@ sPauseMenuBgPalette: @ 0x0826664C
 
     .global sTitleMenuSpriteSheet
 sTitleMenuSpriteSheet: @ 0x0826693C
-    .incbin "cvaos_us_baserom.gba", 0x26693C, 0x2C4
+    .incbin "cvaos_us_baserom.gba", 0x26693C, 0x2669A8 - 0x26693C
+
+    .global sBreakableSpriteSheet_082669A8
+sBreakableSpriteSheet_082669A8: @ 0x082669A8
+    .incbin "cvaos_us_baserom.gba", 0x2669A8, 0x266A70 - 0x2669A8
+
+    .global sBreakablePropSpriteSheet_08266A70
+sBreakablePropSpriteSheet_08266A70: @ 0x08266A70
+    .incbin "cvaos_us_baserom.gba", 0x266A70, 0x266B38 - 0x266A70
+
+    .global sBreakablePropSpriteSheet_08266B38
+sBreakablePropSpriteSheet_08266B38: @ 0x08266B38
+    .incbin "cvaos_us_baserom.gba", 0x266B38, 0x266C00 - 0x266B38
 
     .global sBreakableCoinContainerSpriteSheet
 sBreakableCoinContainerSpriteSheet: @ 0x08266C00
@@ -5407,7 +6503,15 @@ sBigGolemSpriteSheet: @ 0x08266E08
 
     .global sBigGolemSpriteSheet2
 sBigGolemSpriteSheet2: @ 0x08266E78
-    .incbin "cvaos_us_baserom.gba", 0x266E78, 0x2677B8 - 0x266E78
+    .incbin "cvaos_us_baserom.gba", 0x266E78, 0x26702C - 0x266E78
+
+    .global sSkillSpriteSheet_0826702C
+sSkillSpriteSheet_0826702C: @ 0x0826702C
+    .incbin "cvaos_us_baserom.gba", 0x26702C, 0x267154 - 0x26702C
+
+    .global sSkillSpriteSheet_08267154
+sSkillSpriteSheet_08267154: @ 0x08267154
+    .incbin "cvaos_us_baserom.gba", 0x267154, 0x2677B8 - 0x267154
 
     .global sSkillBigGolemSpriteSheet
 sSkillBigGolemSpriteSheet: @ 0x082677B8
@@ -5423,7 +6527,23 @@ sSaveMenuSpriteSheet3: @ 0x08267A38
 
     .global sEventSceneEndingSpriteSheet
 sEventSceneEndingSpriteSheet: @ 0x08267EE4
-    .incbin "cvaos_us_baserom.gba", 0x267EE4, 0x358
+    .incbin "cvaos_us_baserom.gba", 0x267EE4, 0x267FFC - 0x267EE4
+
+    .global sObjectSpriteSheet_08267FFC
+sObjectSpriteSheet_08267FFC: @ 0x08267FFC
+    .incbin "cvaos_us_baserom.gba", 0x267FFC, 0x26800C - 0x267FFC
+
+    .global sBreakablePropGfx_0826800C
+sBreakablePropGfx_0826800C: @ 0x0826800C
+    .incbin "cvaos_us_baserom.gba", 0x26800C, 0x268014 - 0x26800C
+
+    .global sBreakablePropPalette_08268014
+sBreakablePropPalette_08268014: @ 0x08268014
+    .incbin "cvaos_us_baserom.gba", 0x268014, 0x26822C - 0x268014
+
+    .global sBreakablePropSpriteSheet_0826822C
+sBreakablePropSpriteSheet_0826822C: @ 0x0826822C
+    .incbin "cvaos_us_baserom.gba", 0x26822C, 0x26823C - 0x26822C
 
     .global sTitleMenuGfxLanguage2
 sTitleMenuGfxLanguage2: @ 0x0826823C

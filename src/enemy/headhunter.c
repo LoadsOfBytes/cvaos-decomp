@@ -122,10 +122,10 @@ enum {
     HEADHUNTER_MOVE_WALL_CLIMB = 51,
 };
 
-/* entity->subState of Headhunter_UpdateMovement */
+/* entity->subState of Headhunter_UpdateAttack */
 enum {
-    HEADHUNTER_ATTACK_JUMP_BACK = 0,
-    HEADHUNTER_ATTACK_JUMP_BACK_AIR = 1,
+    HEADHUNTER_ATTACK_SLASH_FORWARD = 0,
+    HEADHUNTER_ATTACK_SLASH_FORWARD_AIR = 1,
     HEADHUNTER_ATTACK_HOVER = 10,
     HEADHUNTER_ATTACK_HOVER_WAVES = 11,
     HEADHUNTER_ATTACK_HOVER_WAVES_END = 12,
@@ -271,7 +271,7 @@ static inline s32 Headhunter_SpawnTransformationParts(struct Entity *entity, str
 
 /* Create the Headhunter (unless already defeated) with its three
  * transformation parts (HeadhunterTransformationPart_Update, kinds 2..0) at fixed room positions;
- * after the fight (bestiaryPreview) only the final defeated form is shown. */
+ * in bestiary preview (bestiaryPreview) only the final defeated form is shown. */
 void EnemyHeadhunterCreate(struct Entity *entity)
 {
     struct EwramData *ew = gEwramData;
@@ -1093,11 +1093,9 @@ s32 Headhunter_UpdateIntro(struct Entity *entity)
     return 0;
 }
 
-#define PIXEL_DIFF(a, b) ((a) - (b) < 0 ? -(((b) - (a)) >> 16) : ((a) - (b)) >> 16)
-
 /**
- * @brief Attacks of the Headhunter (state subState, timer): 0-1 jump
- * back, 10-14 affine bursts launching waves (Headhunter_SpawnWaveBurst) or
+ * @brief Attacks of the Headhunter (state subState, timer): 0-1 forward sword
+ * slash, 10-14 affine bursts launching waves (Headhunter_SpawnWaveBurst) or
  * lightning (Headhunter_SpawnLightningBurst), 20-27 / 30-37 / 40-47 three
  * shooting forms: a spread of shots (Headhunter_SpawnBurstShot, aimed at the
  * player in 30s and 40s) or one big shot (Headhunter_SpawnExtendingAttack).
@@ -1109,12 +1107,12 @@ void Headhunter_UpdateAttack(struct Entity *entity)
     s32 angle;
     switch (entity->subState)
     {
-    case HEADHUNTER_ATTACK_JUMP_BACK:
+    case HEADHUNTER_ATTACK_SLASH_FORWARD:
         entity->flipX = Entity_IsTargetRight(entity);
         Anim_StartIndexed(entity, 3, ANIM_MODE_GFX_FRAME_1, ANIM_FLAG_NONE);
         entity->subState++;
         entity->velX.whole = 0;
-    case HEADHUNTER_ATTACK_JUMP_BACK_AIR:
+    case HEADHUNTER_ATTACK_SLASH_FORWARD_AIR:
         if (entity->animStep == 2 && entity->animTimer == 0)
         {
             entity->accelX.whole = 0;

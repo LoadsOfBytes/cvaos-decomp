@@ -1,5 +1,5 @@
 /*
- * Bat: create (placed on the ceiling unless time is frozen), waiting / flight / death states and hits.
+ * Bat: create (placed on the ceiling unless in bestiary preview), waiting / flight / death states and hits.
  */
 #include "core.h"
 #include "graphics.h"

@@ -211,7 +211,7 @@ void Effect_SpawnPlayerOutwardParticle(u8 frame, u8 palette)
 }
 
 /**
- * @brief Emit a particle (Effect_DrawTimedParticle, given palette) on a 3 px
+ * @brief Emit a particle (Effect_DrawTimedParticle, given palette) on a 48 px
  * circle around the point 16 px above the player, moving inwards and stepping
  * through the frame table from entry 3, for 20 frames.
  */

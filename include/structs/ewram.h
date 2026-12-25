@@ -1704,7 +1704,7 @@ struct EwramData {
     /* 0x0C0EC */ u16 sharedBgTileCache[1]; // Length?
     /* 0x0C0EE */ u8 pad_C0EE[0xE0D0 - 0xC0EE];
     /* 0x0E0D0 */ u8 bg1CollisionCache[1]; // Length?
-    /* 0x0E0D2 */ u8 pad_E0D2[0xF0C0 - 0xE0D1];
+    /* 0x0E0D1 */ u8 pad_E0D1[0xF0C0 - 0xE0D1];
     /* 0x0F0C0 */ u32 collisionBlocks[0x380]; /* bit per 16x16 room cell: forced solid (Collision_SetBlock) */
     /* 0x0FEC0 */ s8 screenShakeOffsetX;
     /* 0x0FEC1 */ s8 screenShakeOffsetY;

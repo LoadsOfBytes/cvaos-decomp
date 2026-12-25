@@ -5,20 +5,14 @@
 #include "types.h"
 #include "hitbox.h"
 #include "data/player_data.h"
+#include "data/graphics.h"
 
-extern u8 sBigGolemGfx2[];
-extern u8 sBigGolemPalette[];
-extern u8 sBigGolemSpriteSheet2[];
 extern u8 sBladeSoulVariant0Gfx[];
 extern u8 sBladeSoulVariant0Palette[];
 extern u8 sBladeSoulVariant0SpriteSheet[];
 extern u8 sBladeSoulVariant2Gfx[];
 extern u8 sBladeSoulVariant2Palette[];
 extern u8 sBladeSoulVariant2SpriteSheet[];
-extern u8 sDebugLinkTestWalkerGfx[];
-extern u8 sDebugLinkTestWalkerPalette[];
-extern u8 sDebugLinkTestWalkerSpriteSheet[];
-extern u8 sSkillLightningDollPalette[];
 
 struct SoulGraphicsResources sSkillGraphicsSets[34] = {
     {
@@ -32,24 +26,24 @@ struct SoulGraphicsResources sSkillGraphicsSets[34] = {
         .spriteSheet = sBladeSoulVariant0SpriteSheet,
     },
     {
-        .graphics = sBladeSoulVariant0Gfx + 0x804,
-        .palette = sBladeSoulVariant0Palette + 0x24,
-        .spriteSheet = sBladeSoulVariant0SpriteSheet + 0x4A8,
+        .graphics = sSkillGfx_081CD0CC,
+        .palette = sSkillPalette_0820B08C,
+        .spriteSheet = sSkillSpriteSheet_08230F88,
     },
     {
-        .graphics = sBladeSoulVariant0Gfx + 0x1008,
-        .palette = sBladeSoulVariant0Palette + 0x48,
-        .spriteSheet = sBladeSoulVariant0SpriteSheet + 0x718,
+        .graphics = sSkillGfx_081CD8D0,
+        .palette = sSkillPalette_0820B0B0,
+        .spriteSheet = sSkillSpriteSheet_082311F8,
     },
     {
-        .graphics = sBladeSoulVariant0Gfx + 0x180C,
-        .palette = sBladeSoulVariant0Palette + 0x6C,
-        .spriteSheet = sBladeSoulVariant0SpriteSheet + 0x870,
+        .graphics = sSkillGfx_081CE0D4,
+        .palette = sSkillPalette_0820B0D4,
+        .spriteSheet = sSkillSpriteSheet_08231350,
     },
     {
-        .graphics = sBladeSoulVariant0Gfx + 0x2010,
-        .palette = sBladeSoulVariant0Palette + 0x90,
-        .spriteSheet = sBladeSoulVariant0SpriteSheet + 0x8C0,
+        .graphics = sSkillGfx_081CE8D8,
+        .palette = sSkillPalette_0820B0F8,
+        .spriteSheet = sSkillSpriteSheet_082313A0,
     },
     {
         .graphics = sDebugLinkTestWalkerGfx,
@@ -57,139 +51,139 @@ struct SoulGraphicsResources sSkillGraphicsSets[34] = {
         .spriteSheet = sDebugLinkTestWalkerSpriteSheet,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x804,
-        .palette = sDebugLinkTestWalkerPalette + 0x24,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x1C8,
+        .graphics = sSkillGfx_081CF8E0,
+        .palette = sSkillPalette_0820B140,
+        .spriteSheet = sSkillSpriteSheet_08231740,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x1008,
-        .palette = sDebugLinkTestWalkerPalette + 0x48,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x424,
+        .graphics = sSkillGfx_081D00E4,
+        .palette = sSkillPalette_0820B164,
+        .spriteSheet = sSkillSpriteSheet_0823199C,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x180C,
+        .graphics = sSkillGfx_081D08E8,
         .palette = sSkillLightningDollPalette,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x5EC,
+        .spriteSheet = sSkillSpriteSheet_08231B64,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x2010,
-        .palette = sSkillLightningDollPalette + 0x44,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x9B8,
+        .graphics = sSkillGfx_081D10EC,
+        .palette = sSkillPalette_0820B1CC,
+        .spriteSheet = sSkillSpriteSheet_08231F30,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x2814,
-        .palette = sSkillLightningDollPalette + 0x68,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0xC6C,
+        .graphics = sSkillGfx_081D18F0,
+        .palette = sSkillPalette_0820B1F0,
+        .spriteSheet = sSkillSpriteSheet_082321E4,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x3018,
-        .palette = sSkillLightningDollPalette + 0x8C,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0xD88,
+        .graphics = sSkillGfx_081D20F4,
+        .palette = sSkillPalette_0820B214,
+        .spriteSheet = sSkillSpriteSheet_08232300,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x381C,
-        .palette = sSkillLightningDollPalette + 0xB0,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x1118,
+        .graphics = sSkillGfx_081D28F8,
+        .palette = sSkillPalette_0820B238,
+        .spriteSheet = sSkillSpriteSheet_08232690,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x4020,
-        .palette = sSkillLightningDollPalette + 0xD4,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x16A0,
+        .graphics = sSkillGfx_081D30FC,
+        .palette = sSkillPalette_0820B25C,
+        .spriteSheet = sSkillSpriteSheet_08232C18,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x4824,
-        .palette = sSkillLightningDollPalette + 0xF8,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x1C44,
+        .graphics = sSkillGfx_081D3900,
+        .palette = sSkillPalette_0820B280,
+        .spriteSheet = sSkillSpriteSheet_082331BC,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x5028,
-        .palette = sSkillLightningDollPalette + 0x11C,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x1D58,
+        .graphics = sSkillGfx_081D4104,
+        .palette = sSkillPalette_0820B2A4,
+        .spriteSheet = sSkillSpriteSheet_082332D0,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x582C,
-        .palette = sSkillLightningDollPalette + 0x140,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x232C,
+        .graphics = sSkillGfx_081D4908,
+        .palette = sSkillPalette_0820B2C8,
+        .spriteSheet = sSkillSpriteSheet_082338A4,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x6030,
-        .palette = sSkillLightningDollPalette + 0x164,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x2654,
+        .graphics = sSkillGfx_081D510C,
+        .palette = sSkillPalette_0820B2EC,
+        .spriteSheet = sSkillSpriteSheet_08233BCC,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x6834,
-        .palette = sSkillLightningDollPalette + 0x188,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x2A30,
+        .graphics = sSkillGfx_081D5910,
+        .palette = sSkillPalette_0820B310,
+        .spriteSheet = sSkillSpriteSheet_08233FA8,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x7038,
-        .palette = sSkillLightningDollPalette + 0x1AC,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x2BE4,
+        .graphics = sSkillGfx_081D6114,
+        .palette = sSkillPalette_0820B334,
+        .spriteSheet = sSkillSpriteSheet_0823415C,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x783C,
-        .palette = sSkillLightningDollPalette + 0x1D0,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x2EE4,
+        .graphics = sSkillGfx_081D6918,
+        .palette = sSkillPalette_0820B358,
+        .spriteSheet = sSkillSpriteSheet_0823445C,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x8040,
-        .palette = sSkillLightningDollPalette + 0x1F4,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x3124,
+        .graphics = sSkillGfx_081D711C,
+        .palette = sSkillPalette_0820B37C,
+        .spriteSheet = sSkillSpriteSheet_0823469C,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x8844,
-        .palette = sSkillLightningDollPalette + 0x218,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x3180,
+        .graphics = sSkillGfx_081D7920,
+        .palette = sSkillPalette_0820B3A0,
+        .spriteSheet = sSkillSpriteSheet_082346F8,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x9048,
-        .palette = sSkillLightningDollPalette + 0x23C,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x3244,
+        .graphics = sSkillGfx_081D8124,
+        .palette = sSkillPalette_0820B3C4,
+        .spriteSheet = sSkillSpriteSheet_082347BC,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0x984C,
-        .palette = sSkillLightningDollPalette + 0x260,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x363C,
+        .graphics = sSkillGfx_081D8928,
+        .palette = sSkillPalette_0820B3E8,
+        .spriteSheet = sSkillSpriteSheet_08234BB4,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0xA050,
-        .palette = sSkillLightningDollPalette + 0x284,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x3764,
+        .graphics = sSkillGfx_081D912C,
+        .palette = sSkillPalette_0820B40C,
+        .spriteSheet = sSkillSpriteSheet_08234CDC,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0xA854,
-        .palette = sSkillLightningDollPalette + 0x2A8,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x3A18,
+        .graphics = sSkillGfx_081D9930,
+        .palette = sSkillPalette_0820B430,
+        .spriteSheet = sSkillSpriteSheet_08234F90,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0xB058,
-        .palette = sSkillLightningDollPalette + 0x2CC,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x3BB4,
+        .graphics = sSkillGfx_081DA134,
+        .palette = sSkillPalette_0820B454,
+        .spriteSheet = sSkillSpriteSheet_0823512C,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0xB85C,
-        .palette = sSkillLightningDollPalette + 0x2F0,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x410C,
+        .graphics = sSkillGfx_081DA938,
+        .palette = sSkillPalette_0820B478,
+        .spriteSheet = sSkillSpriteSheet_08235684,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0xC060,
-        .palette = sSkillLightningDollPalette + 0x314,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x4714,
+        .graphics = sSkillGfx_081DB13C,
+        .palette = sSkillPalette_0820B49C,
+        .spriteSheet = sSkillSpriteSheet_08235C8C,
     },
     {
-        .graphics = sDebugLinkTestWalkerGfx + 0xC864,
-        .palette = sSkillLightningDollPalette + 0x338,
-        .spriteSheet = sDebugLinkTestWalkerSpriteSheet + 0x498C,
+        .graphics = sSkillGfx_081DB940,
+        .palette = sSkillPalette_0820B4C0,
+        .spriteSheet = sSkillSpriteSheet_08235F04,
     },
     {
-        .graphics = sBigGolemGfx2 + 0x8,
-        .palette = sBigGolemPalette + 0x44,
-        .spriteSheet = sBigGolemSpriteSheet2 + 0x1B4,
+        .graphics = sSkillGfx_0825EB14,
+        .palette = sSkillPalette_08266470,
+        .spriteSheet = sSkillSpriteSheet_0826702C,
     },
     {
-        .graphics = sBigGolemGfx2 + 0x80C,
-        .palette = sBigGolemPalette + 0x68,
-        .spriteSheet = sBigGolemSpriteSheet2 + 0x2DC,
+        .graphics = sSkillGfx_0825F318,
+        .palette = sSkillPalette_08266494,
+        .spriteSheet = sSkillSpriteSheet_08267154,
     },
 };
 

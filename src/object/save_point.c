@@ -272,8 +272,9 @@ enum {
 
 /**
  * @brief Unreferenced fade step next to the save point code: fade the sprite in
- * (SAVE_POINT_STATE_WAIT_FOR_PLAYER, loading save point palette row 5) or out (SAVE_POINT_STATE_SHOW_PROMPT, restoring
- * the shared row) in 0x2000 steps of fade; return 1 when finished.
+ * (SAVE_POINT_PROMPT_STATE_SHOW, loading save point palette row 5) or out
+ * (SAVE_POINT_PROMPT_STATE_HIDE, restoring the shared row) in 0x2000 steps of
+ * fade; return 1 when finished.
  */
 s32 SavePoint_StepPromptFade(struct Entity *entity)
 {
@@ -378,7 +379,7 @@ void SavePointCreate(struct Entity *entity)
     }
 }
 
-#define OWNER(e) (&gEwramData->entityData[ENTITY_BYTE_519((e))])
+#define MARKERS(e) (&gEwramData->entityData[ENTITY_BYTE_519((e))])
 
 /* Steps of SavePointUpdate. */
 enum {
@@ -438,7 +439,7 @@ void SavePointUpdate(struct Entity *entity)
     }
     case SAVE_POINT_STATE_SHOW_PROMPT:
     {
-        struct Entity *owner = OWNER(entity);
+        struct Entity *owner = MARKERS(entity);
         ObjPalette_LoadRange(sSaveWarpRoomPalette, 4, 1, 0xE);
         owner->hidden = 0;
         entity->state++;
@@ -462,7 +463,7 @@ void SavePointUpdate(struct Entity *entity)
                     entity->state = SAVE_POINT_STATE_START_SAVE_EFFECT;
                     entity->ext.savePoint.flags |= SAVE_POINT_FLAG_SAVED;
                     PlaySong(SE_MENU_SELECT);
-                    owner = OWNER(entity);
+                    owner = MARKERS(entity);
                     ObjPalette_LoadRange(sSavePointPalette, 5, 1, 0xE);
                     owner->hidden = 1;
                     Text12_ClearRegion();
@@ -472,7 +473,7 @@ void SavePointUpdate(struct Entity *entity)
                 {
                     struct Entity *owner;
                     PlaySong(SE_MENU_DENIED);
-                    owner = OWNER(entity);
+                    owner = MARKERS(entity);
                     ObjPalette_LoadRange(sSavePointPalette, 5, 1, 0xE);
                     owner->hidden = 1;
                     Text12_ClearRegion();
@@ -504,7 +505,7 @@ void SavePointUpdate(struct Entity *entity)
     }
     case SAVE_POINT_STATE_CLOSE_PROMPT:
     {
-        struct Entity *owner = OWNER(entity);
+        struct Entity *owner = MARKERS(entity);
         ObjPalette_LoadRange(sSavePointPalette, 5, 1, 0xE);
         owner->hidden = 1;
         Text12_ClearRegion();
@@ -623,7 +624,7 @@ void SavePointUpdate(struct Entity *entity)
     }
     case SAVE_POINT_STATE_DELETE:
     {
-        struct Entity *owner = OWNER(entity);
+        struct Entity *owner = MARKERS(entity);
         ObjPalette_LoadRange(sSavePointPalette, 5, 1, 0xE);
         owner->hidden = 1;
         Text12_ClearRegion();
@@ -696,7 +697,7 @@ s32 SavePoint_SpawnAnimParts(struct Entity *parent)
     return created;
 }
 
-static inline void AssignPalette(struct Entity *e, struct Entity *owner)
+static inline void AssignAffine(struct Entity *e, struct Entity *owner)
 {
     e->affineIndex = owner->ext.savePoint.affine;
 }
@@ -736,7 +737,7 @@ s32 SavePoint_SpawnOrbitLights(struct Entity *parent)
         SAVE_POINT_LIGHT_SPIN(entity) = 0;
         entity->state = 0;
         entity->timer = 2;
-        AssignPalette(entity, parent);
+        AssignAffine(entity, parent);
         entity->affine = 1;
         created = 1;
     }

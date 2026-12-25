@@ -295,7 +295,7 @@ static inline void PlayerCollision(struct Entity *entity)
         FLAGS(entity) |= PLAYER_ACTION_CEILING_ABOVE;
     if (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_WALK_ON_WATER)
     {
-        if (Collision_IsPointSolid((s16)x - 5, (s16)y - 7) == 0 && Collision_IsPointSolid((s16)x + 5, (s16)y - 7) == 0)
+        if (Collision_IsPointInWater((s16)x - 5, (s16)y - 7) == 0 && Collision_IsPointInWater((s16)x + 5, (s16)y - 7) == 0)
             flag = 1;
     }
     below = FloorProbe((s16)x, (s16)y + 1, 0);
@@ -393,8 +393,8 @@ static inline void PlayerCollision(struct Entity *entity)
         FLAGS(entity) &= ~PLAYER_ACTION_LOW_CEILING;
     if (TIMER(entity) != 0)
         TIMER(entity)--;
-    probe = SolidPair((s16)x, (s16)y - 0x19);
-    if (SolidPair((s16)x, (s16)y - 8))
+    probe = WaterPair((s16)x, (s16)y - 0x19);
+    if (WaterPair((s16)x, (s16)y - 8))
     {
         if (!(FLAGS(entity) & PLAYER_ACTION_TOUCHING_WATER))
         {
@@ -418,7 +418,7 @@ static inline void PlayerCollision(struct Entity *entity)
     {
         FLAGS(entity) = (FLAGS(entity) & ~(PLAYER_ACTION_AIR_JUMP_USED | PLAYER_ACTION_SWIMMING))
             | PLAYER_ACTION_SUBMERGED | PLAYER_ACTION_SWIMMING;
-        if (Collision_IsPointSolid((s16)x, (s16)y - 0x1A) == 0)
+        if (Collision_IsPointInWater((s16)x, (s16)y - 0x1A) == 0)
             FLAGS(entity) |= PLAYER_ACTION_HEAD_ABOVE_WATER;
     }
     else
@@ -465,7 +465,7 @@ static inline void PlayerCollision(struct Entity *entity)
         {
             probe = FloorProbe((s16)x, (s16)y, flag);
 
-            if (IsSoftFloor() && probe != 0 && gIwramData.objectFloorContact == 0)
+            if (IsSolidOrSlopeFloor() && probe != 0 && gIwramData.objectFloorContact == 0)
                 entity->posY.whole += probe << 16;
         }
     }
@@ -498,11 +498,11 @@ static inline void PlayerCollision(struct Entity *entity)
     if (flagsE & PLAYER_ACTION_SWIMMING)
     {
         FLAGS(entity) = flagsE | PLAYER_ACTION_AIRBORNE;
-        if (Collision_IsPointSolid((s16)x, (s16)y) != 0)
+        if (Collision_IsPointInWater((s16)x, (s16)y) != 0)
         {
             if (FLAGS(entity) & PLAYER_ACTION_HEAD_ABOVE_WATER)
                 return;
-            if (Collision_IsPointSolid((s16)x, (s16)y - 0x1E) != 0)
+            if (Collision_IsPointInWater((s16)x, (s16)y - 0x1E) != 0)
                 return;
         }
     }
@@ -729,7 +729,7 @@ static inline s32 HardFloor(void)
     s32 kind;
 
     if (TileBit1(d) || (kind = TileBits67(d)))
-        kind = PlatformKind(d);
+        kind = WaterKind(d);
     return kind & 4;
 }
 
@@ -751,14 +751,14 @@ static inline s32 HardFloor(void)
 #define SOFT_HIT(c) \
     if ((s16)(c) != 0) \
     { \
-        if (IsSoftFloor()) \
+        if (IsSolidOrSlopeFloor()) \
             CEIL_HIT((s16)(c)) \
     }
 
 #define SOFT_FLOOR_HIT(c) \
     if ((s16)(c) != 0) \
     { \
-        if (IsSoftFloor() && !HardFloor()) \
+        if (IsSolidOrSlopeFloor() && !HardFloor()) \
             CEIL_HIT((s16)(c)) \
     }
 
@@ -787,7 +787,7 @@ void Soma_ResolveBatFormCollision(struct Entity *entity)
     entity->ext.player.onStairs = side;
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
-    if (Collision_IsPointSolid((s16)x, (s16)y - 8) != 0)
+    if (Collision_IsPointInWater((s16)x, (s16)y - 8) != 0)
         FLAGS(entity) |= PLAYER_ACTION_TOUCHING_WATER;
     offsets = (s8 *)entity->ext.player.wallProbes;
     count = offsets[0];
@@ -1700,7 +1700,7 @@ void Soma_UpdateKnockback(struct Entity *entity)
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
     hit = 0;
-    if (Collision_IsPointSolid((s16)x, y))
+    if (Collision_IsPointInWater((s16)x, y))
     {
         hit = 1;
         entity->accelX.whole = (entity->velX.whole < 0) ? 0x1000 : -0x1000;
@@ -1765,7 +1765,7 @@ void Soma_UpdateKnockbackFromImpulse(struct Entity *entity)
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
     hit = 0;
-    if (Collision_IsPointSolid((s16)x, y))
+    if (Collision_IsPointInWater((s16)x, y))
     {
         hit = 1;
         entity->accelX.whole = (entity->velX.whole < 0) ? 0x1000 : -0x1000;
@@ -1832,7 +1832,7 @@ void Soma_UpdateStatusReaction(struct Entity *entity)
     }
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
-    Collision_IsPointSolid((s16)x, y);
+    Collision_IsPointInWater((s16)x, y);
     if (gEwramData->playerStatus.petrifyCounter & 2)
         SetPlayerAnim(entity, 0x49);
     else
@@ -2516,7 +2516,7 @@ void Soma_Update(struct Entity *entity)
             u8 tile = Collision_GetTile(x, y);
             u8 kind;
 
-            if (PlatformKind(tile) == 0 && !(tile & COLLISION_TILE_SLOPE_MASK) && (tile & COLLISION_TILE_SPECIAL_FLOOR))
+            if (WaterKind(tile) == 0 && !(tile & COLLISION_TILE_SLOPE_MASK) && (tile & COLLISION_TILE_SPECIAL_FLOOR))
                 kind = (tile & COLLISION_TILE_FLOOR_KIND_MASK) >> 4;
             else
                 kind = FLOOR_KIND_NONE;

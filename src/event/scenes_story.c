@@ -1833,7 +1833,7 @@ s32 EventSceneSomaAwakens_Update(struct Entity *entity)
     struct EwramData *ew = gEwramData;
     struct GameState *save = &ew->gameState;
     s32 x = 0xAA;
-    s32 y = 0x50;
+    s32 targetX = 0x50;
     u32 full = 0xFF;
     u8 i;
     struct EwramData *w;
@@ -2020,9 +2020,9 @@ s32 EventSceneSomaAwakens_Update(struct Entity *entity)
                 }
                 else if (entity->animScriptIndex != 0)
                     Anim_StartIndexed(entity, 0, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
-                if ((s16)entity->posX.split.pixel >= y)
+                if ((s16)entity->posX.split.pixel >= targetX)
                 {
-                    entity->posX.split.pixel = y;
+                    entity->posX.split.pixel = targetX;
                     if (entity->animScriptIndex != 1)
                         Anim_StartIndexed(entity, 1, ANIM_MODE_SCRIPT, ANIM_FLAG_LOOP);
                     entity->posY.split.pixel++;
@@ -2051,7 +2051,7 @@ s32 EventSceneSomaAwakens_Update(struct Entity *entity)
         save->currentSong = result;
         Interaction_End(entity, 0);
         PLAYER->palette = 0;
-        entity->posX.split.pixel = y;
+        entity->posX.split.pixel = targetX;
         bg = &gEwramData->bgInfo[1];
         entity->posY.split.pixel = 0xC0 - bg->yPos.split.pixel;
         entity->hidden = 0;

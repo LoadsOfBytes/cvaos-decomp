@@ -5,17 +5,8 @@
 #include "types.h"
 #include "data/object_data.h"
 #include "constants/room_entities.h"
+#include "data/graphics.h"
 
-extern u8 sGardenAnimatedPropGfx[];
-extern u8 sAreaPropsPalette2[];
-extern u8 sGardenAnimatedPropSpriteSheet[];
-extern u8 sChaoticRealmPortalGfx[];
-extern u8 sChaoticRealmPortalSpriteSheet[];
-extern u8 sGardenPropGfx[];
-extern u8 sGardenPropSpriteSheet[];
-extern u8 sSparkEmitterGfx[];
-extern u8 sClockTowerPlatformPalette[];
-extern u8 sSparkEmitterSpriteSheet[];
 
 const struct ObjectVariant sVerticalPlatformVariants[] = {
     [PLATFORM_GARDEN] = {
@@ -34,15 +25,15 @@ const struct ObjectVariant sVerticalPlatformVariants[] = {
         .delay = 2,
     },
     [PLATFORM_RESERVOIR] = {
-        .graphics = sGardenPropGfx + 0x8,
-        .palette = sAreaPropsPalette2 + 0x144,
-        .sprites = sGardenPropSpriteSheet + 0x94,
+        .graphics = sPlatformGfx_081CBEF4,
+        .palette = sPlatformPalette_0820A308,
+        .sprites = sPlatformSpriteSheet_082118D8,
         .delay = 2,
     },
     [PLATFORM_CLOCK_TOWER] = {
-        .graphics = sSparkEmitterGfx + 0x8,
+        .graphics = sPlatformGfx_081CBF04,
         .palette = sClockTowerPlatformPalette,
-        .sprites = sSparkEmitterSpriteSheet + 0x94,
+        .sprites = sPlatformSpriteSheet_08211D44,
         .delay = 2,
     },
 };
@@ -64,15 +55,15 @@ const struct ObjectVariant sHorizontalPlatformVariants[] = {
         .delay = 2,
     },
     [PLATFORM_RESERVOIR] = {
-        .graphics = sGardenPropGfx + 0x8,
-        .palette = sAreaPropsPalette2 + 0x144,
-        .sprites = sGardenPropSpriteSheet + 0x94,
+        .graphics = sPlatformGfx_081CBEF4,
+        .palette = sPlatformPalette_0820A308,
+        .sprites = sPlatformSpriteSheet_082118D8,
         .delay = 2,
     },
     [PLATFORM_CLOCK_TOWER] = {
-        .graphics = sSparkEmitterGfx + 0x8,
+        .graphics = sPlatformGfx_081CBF04,
         .palette = sClockTowerPlatformPalette,
-        .sprites = sSparkEmitterSpriteSheet + 0x94,
+        .sprites = sPlatformSpriteSheet_08211D44,
         .delay = 2,
     },
 };

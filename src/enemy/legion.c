@@ -240,7 +240,7 @@ struct LegionData {
  * (BOSS_DEFEATED_LEGION) unless in the boss rush mode; a 0x1C-byte state block
  * in data, animation sLegionAnimScript0 with its own palette and identity
  * affine matrix, four core parts Legion_CreateCorePart (part 3 instead of 10
- * when spawnParam0 is set and time runs); frozen time gives state LEGION_STATE_PREVIEW, otherwise
+ * when spawnParam0 is set and not in bestiary preview); bestiary preview gives state LEGION_STATE_PREVIEW, otherwise
  * box 0x2020F0F0 (boxes off) and song 0x10; without spawnParam0 the HP bar
  * (Player_SetSelectedTarget), with it five shell parts Legion_CreateCorpse;
  * then flags = 6 and the block starts at the room position with a random
@@ -980,6 +980,9 @@ void Legion_UpdateBounce(struct Entity *entity)
     }
 }
 
+#undef ANIM
+#undef BOUNCE
+
 /* Legion core (state == 2): stops, falls, breaks apart and dies. */
 
 #undef ANIM
@@ -1149,7 +1152,11 @@ void Legion_UpdateDeath(struct Entity *entity)
     }
 }
 
-#define STAGE entity->ext.legion.introStage
+#undef ANIM
+#undef DEBRIS
+#undef SPARK
+
+#define INTRO_STAGE entity->ext.legion.introStage
 #define POSE entity->ext.legion.introStep
 #define CYCLE entity->ext.legion.introArrived
 
@@ -1174,20 +1181,20 @@ enum {
 s32 Legion_UpdateIntro(struct Entity *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    u8 state = STAGE;
+    u8 state = INTRO_STAGE;
     switch (state)
     {
     case LEGION_INTRO_DELAY:
         if ((u8)entity->timer++ > 7)
         {
-            STAGE++;
+            INTRO_STAGE++;
             entity->timer = 0;
         }
         break;
     case LEGION_INTRO_LOCK_PLAYER:
         if (!(gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING))
         {
-            STAGE++;
+            INTRO_STAGE++;
             gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
             gEwramData->startPauseEnabled = 0;
             gEwramData->gameState.stateFlags |= STATE_BOSS_FIGHT;
@@ -1197,7 +1204,7 @@ s32 Legion_UpdateIntro(struct Entity *entity)
     case LEGION_INTRO_WALK_PLAYER:
         if (gEwramData->playerState.player->posX.whole + bg->xPos.whole > 0xFFFFFF)
         {
-            STAGE++;
+            INTRO_STAGE++;
             entity->timer = 0;
             SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
             return 0;
@@ -1209,7 +1216,7 @@ s32 Legion_UpdateIntro(struct Entity *entity)
         if ((u8)entity->timer++ > 9)
         {
             entity->timer = 0;
-            STAGE++;
+            INTRO_STAGE++;
             entity->stage = 0;
             gEwramData->gameState.cameraScrollMinPriority = 1;
             CYCLE = 0;
@@ -1252,7 +1259,7 @@ s32 Legion_UpdateIntro(struct Entity *entity)
         entity->timer++;
         if (bg->yPos.whole <= 0xC00000)
         {
-            STAGE++;
+            INTRO_STAGE++;
             entity->stage = 0;
             POSE = LEGION_INTRO_CUE_CORPSES_ATTACH;
             CYCLE = 0;
@@ -1263,7 +1270,7 @@ s32 Legion_UpdateIntro(struct Entity *entity)
         SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
         if ((u8)CYCLE != 0)
         {
-            STAGE++;
+            INTRO_STAGE++;
             entity->timer = 0;
             entity->stage = 0;
             POSE = LEGION_INTRO_CUE_CORE_WAKE;
@@ -1275,7 +1282,7 @@ s32 Legion_UpdateIntro(struct Entity *entity)
         SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
         if ((u8)entity->timer++ > 29)
         {
-            STAGE++;
+            INTRO_STAGE++;
             entity->timer = 0;
         }
         break;
@@ -1284,7 +1291,7 @@ s32 Legion_UpdateIntro(struct Entity *entity)
         SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
         if ((u8)CYCLE != 0)
         {
-            STAGE++;
+            INTRO_STAGE++;
             entity->timer = 0;
             PaletteAnim_Start(sLegionWalkingCorpsePalette, sLegionPaletteAnim1, entity->ext.legion.animPalette);
         }
@@ -1294,7 +1301,7 @@ s32 Legion_UpdateIntro(struct Entity *entity)
         SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
         if ((u8)entity->timer++ > 19)
         {
-            STAGE++;
+            INTRO_STAGE++;
             entity->timer = 0;
         }
         break;
@@ -1302,7 +1309,7 @@ s32 Legion_UpdateIntro(struct Entity *entity)
         SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
         if (bg->yPos.whole > 0x12FFFFF)
         {
-            STAGE++;
+            INTRO_STAGE++;
             entity->timer = 0;
             gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
             gEwramData->startPauseEnabled = 1;
@@ -1316,6 +1323,10 @@ s32 Legion_UpdateIntro(struct Entity *entity)
     entity->posY.whole += Sin(entity->velX.whole) / 16;
     return 0;
 }
+
+#undef INTRO_STAGE
+#undef POSE
+#undef CYCLE
 
 /**
  * @brief Load the graphics 081190C0 / 082258FC with the two palette variants of
@@ -1589,6 +1600,12 @@ void LegionCorpse_Update(struct Entity *entity)
     Anim_Update(entity);
 }
 
+#undef TARGET_X
+#undef TARGET_Y
+#undef FRAME
+#undef BOB
+#undef APPROACH
+
 #define CORE(k) LegionCorePart_CreateDetail(part, -part->ext.legionPart.offsetX, -part->ext.legionPart.offsetY, k, *data)
 
 /* Spawn a body part of a multi-part enemy. */
@@ -1678,6 +1695,8 @@ struct Entity *Legion_CreateCorePart(struct Entity *entity, s32 x, s32 y, s32 ki
     }
     return NULL;
 }
+
+#undef CORE
 
 #undef FRAME
 #define FRAME entity->ext.legionPart.kind
@@ -1958,6 +1977,11 @@ void LegionCorePart_Update(struct Entity *entity)
         }
     }
 }
+
+#undef FRAME
+#undef TICK
+#undef FLAGS
+#undef SPAWN
 
 /* Take damage; on death start the death state, otherwise occasionally emit
  * a piece (at most four, counted in the Legion state block). */
@@ -2287,7 +2311,7 @@ void LegionDestructibleFragment_OnHit(struct Entity *entity, struct Entity *atta
  * graphics sLegionSpriteSheet with the owner's tiles (first word of its state
  * block) and palette (owner animPalette); kind 5 gets its own palette,
  * blending and an affine matrix from angle; hidden, owner set,
- * param_1 in center, kind in kind, owner's attack. Returns the part;
+ * center in center, kind in kind, owner's attack. Returns the part;
  * when the palette allocation fails the part is deleted and the original
  * returns whatever EntityDelete leaves in r0.
  */
@@ -2344,11 +2368,12 @@ void LegionShellPart_Update(struct Entity *entity)
     struct ShellRadii radii = sLegionShellRadii;
     struct LegionState *data = (struct LegionState *)owner->ext.legion.data.value;
     s32 k = (s8)entity->ext.legionShell.index * 6 + 10;
-#define shell ((struct LegionShell *)((s32 *)data + k))
+/* Raw word-indexed shell view (&data->shells[index]) for agbcc register-allocation match. */
+#define SHELL_PART ((struct LegionShell *)((s32 *)data + k))
     s32 limit;
     s32 a;
 
-    if (shell->state == LEGION_SHELL_STATE_FAILED)
+    if (SHELL_PART->state == LEGION_SHELL_STATE_FAILED)
     {
         EntityDelete(entity);
         return;
@@ -2363,7 +2388,7 @@ void LegionShellPart_Update(struct Entity *entity)
             EntityDelete(entity);
             return;
         }
-        if (shell->state != LEGION_SHELL_STATE_ATTACK)
+        if (SHELL_PART->state != LEGION_SHELL_STATE_ATTACK)
         {
             s32 sel;
             s32 i;
@@ -2391,47 +2416,47 @@ void LegionShellPart_Update(struct Entity *entity)
                 }
                 break;
             }
-            i = shell->radiusSet;
+            i = SHELL_PART->radiusSet;
             if (KIND == 5)
                 sel = 2;
             else
                 sel = KIND != 0;
             limit = radii.r[i][sel];
-            if (shell->state == LEGION_SHELL_STATE_OPENING)
+            if (SHELL_PART->state == LEGION_SHELL_STATE_OPENING)
             {
                 entity->hidden = 0;
                 if (RADIUS < limit)
                 {
-                    shell->actionState = 2;
+                    SHELL_PART->actionState = 2;
                     RADIUS += limit / 120;
                     if (RADIUS >= limit)
                     {
                         RADIUS = limit;
-                        shell->actionState = 0;
+                        SHELL_PART->actionState = 0;
                     }
                 }
             }
-            if (shell->state == LEGION_SHELL_STATE_CLOSING && RADIUS > 0)
+            if (SHELL_PART->state == LEGION_SHELL_STATE_CLOSING && RADIUS > 0)
             {
-                shell->actionState = 3;
+                SHELL_PART->actionState = 3;
                 RADIUS -= limit / 120;
                 if (RADIUS <= 0)
                 {
                     RADIUS = 0;
-                    shell->actionState = 0;
+                    SHELL_PART->actionState = 0;
                     entity->hidden = 1;
                 }
             }
         }
         else if (KIND == 5)
         {
-            shell->actionState = 4;
-            if (shell->timer == 1)
+            SHELL_PART->actionState = 4;
+            if (SHELL_PART->timer == 1)
             {
                 entity->stage = STEP_START;
                 entity->palette = entity->basePalette;
             }
-            else if (shell->timer == 0)
+            else if (SHELL_PART->timer == 0)
             {
                 switch (entity->stage)
                 {
@@ -2442,13 +2467,13 @@ void LegionShellPart_Update(struct Entity *entity)
                     break;
                 case STEP_RUN:
                     if (entity->timer > 0x1D && !(entity->timer & 1))
-                        LegionShellPart_FireShot(entity, 0, 0, data->tiles, ANGLE + shell->angleOffset);
+                        LegionShellPart_FireShot(entity, 0, 0, data->tiles, ANGLE + SHELL_PART->angleOffset);
                     if (--entity->timer == 0)
-                        shell->actionState = 0;
+                        SHELL_PART->actionState = 0;
                     break;
                 }
             }
-            else if (Entity_GetVisibilityPattern(shell->timer) == 1)
+            else if (Entity_GetVisibilityPattern(SHELL_PART->timer) == 1)
                 entity->palette = 4;
             else
                 entity->palette = entity->basePalette;
@@ -2459,7 +2484,7 @@ void LegionShellPart_Update(struct Entity *entity)
             a = ANGLE;
         else
             a = ANGLE + (ANGLE - 0x4000) / 4;
-        a += shell->angleOffset;
+        a += SHELL_PART->angleOffset;
 
         x = Cos(a);
         x = FixedMultiply(x, RADIUS);
@@ -2469,7 +2494,7 @@ void LegionShellPart_Update(struct Entity *entity)
         entity->posY.whole = center->posY.whole + y;
 
         if (KIND == 5)
-            ObjAffine_SetBiased(ANGLE - 0x4000 + shell->angleOffset, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
+            ObjAffine_SetBiased(ANGLE - 0x4000 + SHELL_PART->angleOffset, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         if (entity->state == LEGION_SHELL_PART_STATE_ATTACHED && owner->state == LEGION_STATE_DEATH && --entity->ext.legionShell.delay == 0)
         {
             entity->state = LEGION_SHELL_PART_STATE_BREAK;
@@ -2506,6 +2531,11 @@ void LegionShellPart_Update(struct Entity *entity)
     Anim_Update(entity);
     return;
 }
+
+#undef SHELL_PART
+#undef KIND
+#undef ANGLE
+#undef RADIUS
 
 /* Spawn a shot (LegionShot_Update) at the owner + (dx, dy) moving at speed 8 in
  * the given angle; graphics and palette come from the owner's parent data,

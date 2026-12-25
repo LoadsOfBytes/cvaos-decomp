@@ -42,7 +42,7 @@ enum {
  * @brief Unreferenced: enable window 0 over (x1..x2, y1..y2) with a pulsing
  * brightness increase outside it.
  */
-void MainMenu_SetHighlightWindow(u8 arg0, u8 arg1, u8 arg2, u8 arg3)
+void MainMenu_SetHighlightWindow(u8 left, u8 right, u8 top, u8 bottom)
 {
     gIwramData.dispCnt |= DCNT_WIN0;
     gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT | BLDCNT_SCREEN_FIRST_TARGET;
@@ -50,8 +50,8 @@ void MainMenu_SetHighlightWindow(u8 arg0, u8 arg1, u8 arg2, u8 arg3)
     gDisplayRegisters.winIn_L = WIN0_ALL;
     gDisplayRegisters.winOut_L = WIN0_ALL_NO_COLOR_EFFECT;
 
-    gDisplayRegisters.win0H = C_16_2_8(arg0, arg1);
-    gDisplayRegisters.win0V = C_16_2_8(arg2, arg3);
+    gDisplayRegisters.win0H = C_16_2_8(left, right);
+    gDisplayRegisters.win0V = C_16_2_8(top, bottom);
 
     gDisplayRegisters.bldY = (Sin(gEwramData->frameCounter << 0xA) >> 0xE) + 4;
     if (gDisplayRegisters.bldY < 2)

@@ -542,7 +542,7 @@ void RollerVariant2_Update(struct Entity *entity)
         else
             x += 0x18;
         y = RoomY(entity);
-        if (Collision_GetGroundOffsetWide(x, y) && !Collision_IsPointSolid(x, y))
+        if (Collision_GetGroundOffsetWide(x, y) && !Collision_IsPointInWater(x, y))
             entity->velX.whole = -entity->velX.whole / 2;
         EntityDampVelocityX(entity, 0x50);
         EntityAccelerateAndMove(entity, 0x20000);

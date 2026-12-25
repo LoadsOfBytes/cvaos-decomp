@@ -129,7 +129,7 @@ void EnemyMedusaHeadUpdate(struct Entity *entity)
 
 /**
  * @brief Medusa Head create: deleted when MedusaHead_LoadGraphics fails;
- * frozen time gives state MEDUSA_HEAD_STATE_ANIM_ONLY; otherwise palette 3, box slot 8 (MedusaHead_DamagePlayerOnContact
+ * bestiary preview gives state MEDUSA_HEAD_STATE_ANIM_ONLY; otherwise palette 3, box slot 8 (MedusaHead_DamagePlayerOnContact
  * / MedusaHead_OnHit) with box 0x0A0AFBFB; with MEDUSA_HEAD_SPAWNER it is the hidden
  * spawner (MEDUSA_HEAD_STATE_SPAWNER, boxes off), else state MEDUSA_HEAD_STATE_FLY facing Entity_IsTargetRight with velX
  * 0xC000..0xFFFF towards it, accelY 0xC00 and a random wave phase

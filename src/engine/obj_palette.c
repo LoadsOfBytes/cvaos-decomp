@@ -104,11 +104,11 @@ void SharedObjPalette_Release(void *palette, u8 variant)
     }
 }
 
-static inline s32 IsSolid(u8 t)
+static inline s32 IsWater(u8 t)
 {
-    if (t & 8)
+    if (t & COLLISION_TILE_WATER)
     {
-        if (t & 1)
+        if (t & COLLISION_TILE_FLOOR)
             return 1;
         return 1;
     }
@@ -187,7 +187,7 @@ void Enemy_DropRewards(struct Entity *entity)
         }
     }
     t = Collision_GetTileOnScreen(x, y);
-    if (t && !IsSolid(t))
+    if (t && !IsWater(t))
         return;
     which = 0;
     chance = 0;

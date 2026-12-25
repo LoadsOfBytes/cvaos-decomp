@@ -50,8 +50,8 @@ enum {
 
 /* States of ArachneLegs (entity->state). */
 enum {
-    ARACHNE_LEGS_STATE_INIT = 0,
-    ARACHNE_LEGS_STATE_ACTIVE = 1,
+    ARACHNE_LEGS_STATE_FOLLOW = 0,
+    ARACHNE_LEGS_STATE_DEATH = 1,
 };
 
 static inline s32 AddOffset(s32 pos, s32 offset)
@@ -138,7 +138,7 @@ void EnemyArachneUpdate(struct Entity *entity)
  * @brief Arachne create: six legs
  * Entity_CreateObject(ArachneLegs_Update) with graphics sArachneSpriteSheet,
  * odd ones in front (palette +1, animFrame 0x19) and even ones behind (0x15),
- * leg index in legIndex and velX (i / 2 * 7) << 16 as the spread; frozen time
+ * leg index in legIndex and velX (i / 2 * 7) << 16 as the spread; bestiary preview
  * gives state ARACHNE_STATE_PREVIEW, otherwise box slot 8 (Hit_EnableContact), Entity_UpdateBoxes /
  * Entity_SnapToGround and state ARACHNE_STATE_WALK. A failed allocation deletes it.
  */
@@ -419,8 +419,9 @@ void Arachne_UpdateAttack(struct Entity *entity)
         x = entity->posX.whole;
         y = entity->posY.whole - 0x2B0000;
         {
+            /* Byte view of offset 0x58 (entity->flipX = bit 6) cached across states for agbcc match. */
             u8 *f58 = ENTITY_RENDER_FLAGS_ADDRESS(entity);
-            s32 f = *f58 & 0x40;
+            s32 f = *f58 & ENTITY_RENDER_FLIP_X;
 
             flags58 = f58;
             if (f)
@@ -637,7 +638,7 @@ void ArachneLegs_Update(struct Entity *entity)
     u8 current;
     s8 *index;
     memcpy(frames, sArachneLegsFrames, 36);
-    if (entity->state == ARACHNE_LEGS_STATE_INIT)
+    if (entity->state == ARACHNE_LEGS_STATE_FOLLOW)
     {
         if (owner && owner->updateFunc && owner->enemyId == ENEMY_ID_ARACHNE)
         {
@@ -717,7 +718,7 @@ void ArachneLegs_Update(struct Entity *entity)
                 entity->animFrame += 4;
             if (owner->state == ARACHNE_STATE_DEATH)
             {
-                entity->state = ARACHNE_LEGS_STATE_ACTIVE;
+                entity->state = ARACHNE_LEGS_STATE_DEATH;
                 entity->subState = 0;
                 entity->timer = 90;
             }

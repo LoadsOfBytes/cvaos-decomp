@@ -445,7 +445,7 @@ s32 DebugSioTest1_UpdateConnectCheck(struct DebugSioTestState *test)
  */
 s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
 {
-    char subroutine_arg0[5];
+    char buf[5];
     s32 i;
     s32 result;
     u32 connected;
@@ -502,8 +502,8 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
 
         for (i = 0; i <= test->editIndex; i++)
         {
-            sprintf(subroutine_arg0, "0x%02x", test->sendBytes[i]);
-            BgCmdBuffer_WriteStringWide(2, i + 8, 2, subroutine_arg0);
+            sprintf(buf, "0x%02x", test->sendBytes[i]);
+            BgCmdBuffer_WriteStringWide(2, i + 8, 2, buf);
         }
 
         for (i = test->editIndex + 1; i < 6; i++)
@@ -513,8 +513,8 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
 
         for (i = 0; i < 6; i++)
         {
-            sprintf(subroutine_arg0, "0x%02x", test->receivedBytes[i]);
-            BgCmdBuffer_WriteStringWide(0xA, i + 8, 3, subroutine_arg0);
+            sprintf(buf, "0x%02x", test->receivedBytes[i]);
+            BgCmdBuffer_WriteStringWide(0xA, i + 8, 3, buf);
         }
         break;
 

@@ -199,7 +199,7 @@ void *const sDebugTestExitArgs[4] = {
 };
 
 // extern void Bg_UpdateScrollModes(); // implicit (should have no arguments)
-// extern s32 Collision_IsPointSolid(s32 param_0, s32 param_1); // implicit (should return s16)
+// extern s32 Collision_IsPointInWater(s32 param_0, s32 param_1); // implicit (should return s16)
 
 const char sDebugHexByteFormat[] = "0x%02x";
 
@@ -209,7 +209,7 @@ const char sDebugHexByteFormat[] = "0x%02x";
  */
 void DebugHitTestCursor_Update(struct Entity *entity)
 {
-    char subroutine_arg0[0x10];
+    char buf[0x10];
     s32 gfx;
     s32 speed;
     s16 roomX;
@@ -284,26 +284,26 @@ void DebugHitTestCursor_Update(struct Entity *entity)
     Entity_ScrollWithBg(1);
     Sprite_Draw(entity);
 
-    sprintf(subroutine_arg0, sDebugHexByteFormat, Collision_GetTile(roomX, roomY));
-    BgCmdBuffer_WriteString(2, 2, 0xF, subroutine_arg0);
+    sprintf(buf, sDebugHexByteFormat, Collision_GetTile(roomX, roomY));
+    BgCmdBuffer_WriteString(2, 2, 0xF, buf);
 
-    sprintf(subroutine_arg0, "0x%02x,0x%02x      ", roomX, roomY);
-    BgCmdBuffer_WriteString(7, 2, 0xF, subroutine_arg0);
+    sprintf(buf, "0x%02x,0x%02x      ", roomX, roomY);
+    BgCmdBuffer_WriteString(7, 2, 0xF, buf);
 
-    sprintf(subroutine_arg0, "R:%d    ", Collision_GetPushLeftFiltered(roomX, roomY, 0));
-    BgCmdBuffer_WriteString(3, 3, 0xF, subroutine_arg0);
+    sprintf(buf, "R:%d    ", Collision_GetPushLeftFiltered(roomX, roomY, 0));
+    BgCmdBuffer_WriteString(3, 3, 0xF, buf);
 
-    sprintf(subroutine_arg0, "L:%d    ", Collision_GetPushRightFiltered(roomX, roomY, 0));
-    BgCmdBuffer_WriteString(3, 4, 0xF, subroutine_arg0);
+    sprintf(buf, "L:%d    ", Collision_GetPushRightFiltered(roomX, roomY, 0));
+    BgCmdBuffer_WriteString(3, 4, 0xF, buf);
 
-    sprintf(subroutine_arg0, "U:%d    ", Collision_GetPushDownFiltered(roomX, roomY, 0));
-    BgCmdBuffer_WriteString(3, 5, 0xF, subroutine_arg0);
+    sprintf(buf, "U:%d    ", Collision_GetPushDownFiltered(roomX, roomY, 0));
+    BgCmdBuffer_WriteString(3, 5, 0xF, buf);
 
-    sprintf(subroutine_arg0, "D:%d    ", Collision_GetPushUpFiltered(roomX, roomY, 0));
-    BgCmdBuffer_WriteString(3, 6, 0xF, subroutine_arg0);
+    sprintf(buf, "D:%d    ", Collision_GetPushUpFiltered(roomX, roomY, 0));
+    BgCmdBuffer_WriteString(3, 6, 0xF, buf);
 
-    sprintf(subroutine_arg0, "%d", Collision_IsPointSolid(roomX, roomY - 8));
-    BgCmdBuffer_WriteString(3, 7, 0xF, subroutine_arg0);
+    sprintf(buf, "%d", Collision_IsPointInWater(roomX, roomY - 8));
+    BgCmdBuffer_WriteString(3, 7, 0xF, buf);
 }
 
 /**
@@ -418,7 +418,7 @@ void DebugLinkTestWalker_Update(struct Entity *entity)
     solid = 0;
     if (DebugWalker_TestBit1(tile) || DebugWalker_TestSlopeBits(tile))
     {
-        if (tile & COLLISION_TILE_PLATFORM)
+        if (tile & COLLISION_TILE_WATER)
         {
             if (tile & COLLISION_TILE_FLOOR)
             {
@@ -754,7 +754,7 @@ void DebugTestWalkerUnused_Update(struct Entity *entity)
     solid = 0;
     if (DebugWalker_TestBit1(tile) || DebugWalker_TestSlopeBits(tile))
     {
-        if (tile & COLLISION_TILE_PLATFORM)
+        if (tile & COLLISION_TILE_WATER)
         {
             if (tile & COLLISION_TILE_FLOOR)
             {
@@ -1054,10 +1054,10 @@ void DebugBgDispTest_Init(struct DebugDisplayTestState *test)
  */
 void DebugBgDispTest_Exit(struct DebugDisplayTestState *test)
 {
-    void *subroutine_arg0[4];
+    void *bgBuffers[4];
 
-    memcpy(subroutine_arg0, sDebugTestExitArgs, sizeof(sDebugTestExitArgs));
-    DMA_FILL_32(3, 0, subroutine_arg0[test->target.bgIndex], 0x800);
+    memcpy(bgBuffers, sDebugTestExitArgs, sizeof(sDebugTestExitArgs));
+    DMA_FILL_32(3, 0, bgBuffers[test->target.bgIndex], 0x800);
 }
 
 /* Steps of DebugLinkTest_Update. */
@@ -1100,9 +1100,9 @@ void DebugLinkTest_Update(struct DebugDisplayTestState *test)
  */
 void DebugLinkTest_Exit(struct DebugDisplayTestState *test)
 {
-    void *subroutine_arg0[4];
+    void *bgBuffers[4];
 
-    memcpy(subroutine_arg0, sDebugTestExitArgs, sizeof(sDebugTestExitArgs));
+    memcpy(bgBuffers, sDebugTestExitArgs, sizeof(sDebugTestExitArgs));
     DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x1800);
 }
 
@@ -1135,8 +1135,8 @@ void DebugHitTest_Update(struct DebugDisplayTestState *test)
  */
 void DebugHitTest_Exit(struct DebugDisplayTestState *test)
 {
-    void *subroutine_arg0[4];
+    void *bgBuffers[4];
 
-    memcpy(subroutine_arg0, sDebugTestExitArgs, sizeof(sDebugTestExitArgs));
-    DMA_FILL_32(3, 0, subroutine_arg0[test->clearBgIndex], 0x800);
+    memcpy(bgBuffers, sDebugTestExitArgs, sizeof(sDebugTestExitArgs));
+    DMA_FILL_32(3, 0, bgBuffers[test->clearBgIndex], 0x800);
 }

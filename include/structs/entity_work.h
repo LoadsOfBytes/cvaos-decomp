@@ -1297,7 +1297,7 @@ struct AlastorWork {
 
 /* Bits of AlastorWork.flags. */
 enum {
-    ALASTOR_FLAG_TARGET_RIGHT = 2, /* target is to the right (mirrors the attack paths) */
+    ALASTOR_FLAG_TARGET_LEFT = 2, /* target is to the left (mirrors the attack paths) */
     ALASTOR_FLAG_PLAYER_LEFT = 8, /* player was to the left when the recoil started */
     ALASTOR_FLAG_DEAD = 0x20, /* hp ran out: no more contact damage */
 };
@@ -1614,7 +1614,7 @@ struct NemesisWork {
 
 /* Bits of NemesisWork.flags. */
 enum {
-    NEMESIS_FLAG_TARGET_RIGHT = 2, /* target is to the right (mirrors the attack paths) */
+    NEMESIS_FLAG_TARGET_LEFT = 2, /* target is to the left (mirrors the attack paths) */
     NEMESIS_FLAG_PLAYER_LEFT = 8, /* player was to the left when the recoil started */
     NEMESIS_FLAG_DEAD = 0x20, /* hp ran out: no more contact damage */
 };

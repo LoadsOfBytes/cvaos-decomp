@@ -234,7 +234,7 @@ static inline void GameFlag_SetInline(s32 flag)
 }
 
 /* Same code as GameFlag_GetMask. */
-static inline s32 GameFlag_TestAndSetInline(s32 flag)
+static inline s32 GameFlag_GetMaskInline(s32 flag)
 {
     u32 *word;
 
@@ -258,7 +258,7 @@ s32 GameFlag_TestAndSet(s32 flag)
     s32 wasSet;
 
     wasSet = 0;
-    wasSet = GameFlag_TestAndSetInline(flag);
+    wasSet = GameFlag_GetMaskInline(flag);
     if (wasSet == 0)
     {
         GameFlag_SetInline(flag);

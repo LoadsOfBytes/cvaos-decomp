@@ -52,27 +52,12 @@ enum {
     BAEL_STATE_PREVIEW = 4,
 };
 
-/* States of Buer (entity->state). */
-enum {
-    BUER_STATE_ENTRY = 1,
-    BUER_STATE_ACTIVE = 2,
-    BUER_STATE_DEATH = 3,
-    BUER_STATE_PREVIEW = 4,
-};
-
 /* entity->subState of Bael_UpdateActive */
 enum {
     BAEL_ACTIVE_PATROL = 0,
     BAEL_ACTIVE_CHARGE = 1,
     BAEL_ACTIVE_TURN = 2,
     BAEL_ACTIVE_OBSTACLE_JUMP = 10,
-};
-
-/* entity->subState of Buer_OnHit */
-enum {
-    BUER_ACTIVE_PATROL = 0,
-    BUER_ACTIVE_CHARGE = 1,
-    BUER_ACTIVE_TURN = 2,
 };
 
 /* Bael creation: graphics shared with Buer, affine slot, hitbox and

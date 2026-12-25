@@ -79,11 +79,8 @@ void GrahamSpreadProjectile_DamagePlayerOnContact(struct Entity *entity);
 void GrahamSpreadProjectile_OnHit(struct Entity *entity);
 void GrahamShotPart_Update(struct Entity *);
 void GrahamSpiralProjectile_Update(struct Entity *);
-void Graham_UpdateAlreadyDefeated(struct Entity *);
-void Graham_UpdateBestiaryPreview(struct Entity *);
 void Graham_UpdateAlreadyDefeated(struct Entity *entity);
 void Graham_UpdateBestiaryPreview(struct Entity *entity);
-s32 GrahamPart_TakeDamage(struct Entity *entity, s32 attacker, u16 *hit);
 
 /* States of Graham (entity->state). */
 enum {
@@ -2642,8 +2639,6 @@ s32 Graham_SpawnSpiralProjectiles(struct Entity *owner, s32 reverse)
     return success;
 }
 
-#undef ANGLE
-
 /**
  * @brief Grow an affine projectile, then move in an expanding spiral relative
  * to the owner with trail effects. Shrink on owner transition or free the slot
@@ -2664,6 +2659,7 @@ void GrahamSpiralProjectile_Update(struct Entity *entity)
     switch (state)
     {
     case GRAHAM_SPIRAL_STATE_INIT:
+        /* Clear bit 5 (entity->hidden = 0) via raw byte mask for agbcc codegen match. */
         *(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity)) &= 0xDF;
         entity->timer = 0x1A;
         entity->state = GRAHAM_SPIRAL_STATE_GROW;

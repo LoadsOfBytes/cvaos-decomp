@@ -166,9 +166,9 @@ static inline s32 RandomSpread(s32 range)
     return (RandomNumberGenerator() & (range - 1)) - range / 2;
 }
 
-static inline u8 Enable(u8 value)
+static inline u8 SetNoDamage(u8 value)
 {
-    return value | 4;
+    return value | HIT_NO_DAMAGE;
 }
 /* Student Witch soul projectile: fall, slide, wait after collision, then
  * release its active-soul slot. */
@@ -200,7 +200,7 @@ void SkillStudentWitchUse(struct Entity *entity)
         entity->scrollWithBg = 1;
         Hit_Enable(entity, 5, NULL, 0);
         HitBox_SetAttackRaw(entity, HITBOX(-12, -16, 24, 16));
-        entity->hit.flags = Enable(entity->hit.flags);
+        entity->hit.flags = SetNoDamage(entity->hit.flags);
         Hit_SetTimerOverride(1, 10);
         gEwramData->playerState.nbrActiveRedSoulEntities++;
         entity->state++;
@@ -622,7 +622,7 @@ void SkillWingedSkeletonHitBoxUpdate(struct Entity *entity)
  * flies off at 0x40000 / -0x12000 (gravity 0x2000) with the sprite angle
  * ENTITY_HALF_510 turning by mp = 0x100 from -0x800 towards 0x4000 (mirrored);
  * its velocity tipX / tipY follows the angle. When the point one step
- * ahead hits a solid tile (Collision_GetTile, not Collision_IsPointSolid) it waits 32
+ * ahead hits a solid tile (Collision_GetTile, not Collision_IsPointInWater) it waits 32
  * frames, then frees its slot.
  */
 void SkillWingedSkeletonUse(struct Entity *entity)
@@ -709,7 +709,7 @@ void SkillWingedSkeletonUse(struct Entity *entity)
         EntityAccelerateAndMoveY(entity, 0x80000);
         x = (s16)gEwramData->bgInfo[1].xPos.split.pixel + (s16)entity->posX.split.pixel + Q16_TO_INT(entity->ext.skillWingedSkeleton.tipX);
         y = (s16)gEwramData->bgInfo[1].yPos.split.pixel + (s16)entity->posY.split.pixel + Q16_TO_INT(entity->ext.skillWingedSkeleton.tipY);
-        if (Collision_GetTile((s16)x, (s16)y) && !Collision_IsPointSolid((s16)x, (s16)y))
+        if (Collision_GetTile((s16)x, (s16)y) && !Collision_IsPointInWater((s16)x, (s16)y))
         {
             entity->state = WINGED_SKELETON_SKILL_STATE_FADE;
             entity->timer = 0x20;
@@ -1584,7 +1584,7 @@ void SkillKillerFishUse(struct Entity *entity)
 
         x = GetEntityRoomXPositionInteger(entity);
         y = GetEntityRoomYPositionInteger(entity);
-        if (Collision_IsPointSolid(x, y) || Collision_IsPointSolid(x, y - 0x10))
+        if (Collision_IsPointInWater(x, y) || Collision_IsPointInWater(x, y - 0x10))
         {
             struct Entity *target = NearestTarget(entity);
             if (target != NULL)

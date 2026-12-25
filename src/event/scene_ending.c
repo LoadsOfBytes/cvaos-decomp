@@ -44,7 +44,7 @@ enum {
 
 /* States of EndingFragment (entity->state). */
 enum {
-    ENDING_FRAGMENT_STATE_RISE = 0,
+    ENDING_FRAGMENT_STATE_FALL = 0,
     ENDING_FRAGMENT_STATE_FLOAT = 1,
     ENDING_FRAGMENT_STATE_DELAY = 2,
     ENDING_FRAGMENT_STATE_FLY_AWAY = 3,
@@ -324,7 +324,7 @@ void EventSceneEndingFloatingFragment_Update(struct Entity *entity)
     struct Entity *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 stage = entity->state;
     s32 state = (u8)stage;
-    if (state == ENDING_FRAGMENT_STATE_RISE)
+    if (state == ENDING_FRAGMENT_STATE_FALL)
     {
         entity->posY.whole += entity->velY.whole;
         entity->velY.whole += entity->accelY.whole;

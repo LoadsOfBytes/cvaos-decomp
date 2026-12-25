@@ -469,8 +469,7 @@ s32 EntityDeleteGroup(u8 group)
 }
 
 /**
- * @brief To document
- * 
+ * @brief No-op entity update callback.
  */
 void EntityUpdateNothing(struct Entity *entity)
 {

@@ -61,7 +61,7 @@ enum {
     MANTICORE_STATE_ANIM_ONLY = 3,
 };
 
-/* entity->subState of Manticore_UpdateWalk */
+/* entity->subState of Manticore_UpdateAttack */
 enum {
     MANTICORE_WALK_WAIT_FOR_TARGET = 0,
     MANTICORE_WALK_WALK = 1,
@@ -70,7 +70,7 @@ enum {
     MANTICORE_WALK_TURN_AND_WALK = 5,
 };
 
-/* entity->subState of Manticore_UpdateWalk */
+/* entity->subState of Manticore_UpdateAttack */
 enum {
     MANTICORE_ATTACK_STING = 0,
     MANTICORE_ATTACK_STING_HOLD = 1,
@@ -149,7 +149,7 @@ void EnemyManticoreUpdate(struct Entity *entity)
  * once beaten (BOSS_DEFEATED_MANTICORE) unless in the boss rush mode
  * bossRushMode, where it gets +1000 HP and +20 to attack; palette 0x11; the
  * tail head Manticore_CreateTailTip (tailTip) and six segments
- * Manticore_CreateTailSegment linked through link; frozen time gives state
+ * Manticore_CreateTailSegment linked through link; bestiary preview gives state
  * 3, otherwise any failed allocation deletes it. The boss version starts song
  * 0x10 and the boss HP bar (Player_SetSelectedTarget).
  */
@@ -384,13 +384,6 @@ void Manticore_UpdateWalk(struct Entity *entity)
 }
 
 /* Manticore_UpdateAttack: enemy attack sequence that spawns two projectiles on frame 14. */
-
-struct FramePairBits {
-    u16 value:16;
-};
-struct FramePairBits32 {
-    u32 value:16;
-};
 
 /**
  * @brief Attack state machine (MANTICORE_STATE_ATTACK): animations 2 and 3, then the breath

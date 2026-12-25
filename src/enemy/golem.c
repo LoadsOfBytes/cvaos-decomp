@@ -321,14 +321,14 @@ void EnemyGolemCreate(struct Entity *entity)
                 part->animFrame = frames[index];
             if ((u32)index <= 5 || index == 7 || index == 8 || index == 9 || index == 10)
             {
-                u16 palette = ObjAffine_Alloc(1);
-                if ((s16)palette < 0)
+                u16 affineSlot = ObjAffine_Alloc(1);
+                if ((s16)affineSlot < 0)
                 {
                     EntityDelete(part);
                     EntityDelete(entity);
                     return;
                 }
-                part->affineIndex = palette;
+                part->affineIndex = affineSlot;
                 part->affine = 1;
                 ObjAffine_Set(0, 0x10000, 0x10000, part->flipX, part->flipY, part->affineIndex);
             }
@@ -366,9 +366,9 @@ void EnemyGolemCreate(struct Entity *entity)
     {
         entity->state = GOLEM_STATE_BESTIARY_PREVIEW;
         if (entity->enemyId == ENEMY_ID_FLESH_GOLEM)
-            entity->subState = GOLEM_MOVEMENT_IDLE;
+            entity->subState = GOLEM_PREVIEW_IDLE;
         else
-            entity->subState = GOLEM_MOVEMENT_STARTUP;
+            entity->subState = GOLEM_PREVIEW_STARTUP;
         entity->timer = 0;
         return;
     }
@@ -762,18 +762,21 @@ void Golem_UpdateMovement(struct Entity *entity)
     }
 }
 
+#undef GOLEM_HOP_SPEED
+#undef GOLEM_HOP_OR_TURN
+
 /* Golem attack state machine (GOLEM_STATE_ATTACK): overhead punches (substates 0-17), ground smashes with rocks
    (20-35) and the repeated jab (40-56). */
 
-#define STATE entity->subState
+#define SUBSTATE entity->subState
 #define TIMER entity->timer
-#define FRAME entity->ext.joint.pose
-#define SWING entity->ext.joint.hurtMask
+#define JOINT_POSE entity->ext.joint.pose
+#define HURT_MASK entity->ext.joint.hurtMask
 #define COUNT entity->ext.golem.attackCount
 #define IDX entity->ext.golem.variant
 #define UPDATE() Golem_UpdateParts(entity, chain);
 #define DONE(S) \
-    STATE = S; \
+    SUBSTATE = S; \
     entity->state = GOLEM_STATE_MOVEMENT;
 #define DEBRIS() \
     { \
@@ -851,34 +854,34 @@ void Golem_UpdateAttack(struct Entity *entity)
     memcpy(t3, sGolemPunchWindupTimes, 4);
     memcpy(t4, sGolemPunchHoldTimes, 4);
     parts = entity->ext.golem.parts;
-    switch (STATE)
+    switch (SUBSTATE)
     {
     case GOLEM_ATTACK_OVERHEAD_START:
         if (entity->enemyId != ENEMY_ID_IRON_GOLEM)
         {
-            STATE = GOLEM_ATTACK_JAB_START;
+            SUBSTATE = GOLEM_ATTACK_JAB_START;
             break;
         }
         Golem_FaceTarget(entity);
-        if ((s8)FRAME == GOLEM_POSE_STAND_RIGHT)
+        if ((s8)JOINT_POSE == GOLEM_POSE_STAND_RIGHT)
         {
-            FRAME = GOLEM_POSE_OVERHEAD_RIGHT_RAISE;
-            STATE = GOLEM_ATTACK_OVERHEAD_RIGHT_RAISE;
+            JOINT_POSE = GOLEM_POSE_OVERHEAD_RIGHT_RAISE;
+            SUBSTATE = GOLEM_ATTACK_OVERHEAD_RIGHT_RAISE;
             Golem_AttachPart(entity, 3, 2, 0x1C00, 0);
             Golem_AttachPart(entity, 9, 5, 0, 0);
             Golem_AttachPart(entity, 10, 9, 0x4800, 0);
             Golem_AttachPart(entity, 4, 5, 0x400, 0);
-            SWING = 0x400;
+            HURT_MASK = 0x400;
             entity->ext.golem.attackPhase = 0;
         }
         else
         {
-            FRAME = GOLEM_POSE_OVERHEAD_LEFT_RAISE;
-            STATE = GOLEM_ATTACK_OVERHEAD_LEFT_RAISE;
+            JOINT_POSE = GOLEM_POSE_OVERHEAD_LEFT_RAISE;
+            SUBSTATE = GOLEM_ATTACK_OVERHEAD_LEFT_RAISE;
             Golem_AttachPart(entity, 3, 2, 0x4800, 0);
             Golem_AttachPart(entity, 10, 9, 0x1000, 0);
             Golem_AttachPart(entity, 4, 5, 0x400, 0);
-            SWING = 8;
+            HURT_MASK = 8;
             entity->ext.golem.attackPhase = 0;
         }
         TIMER = t0[IDX];
@@ -888,8 +891,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = t1[IDX];
-        STATE++;
-        FRAME = GOLEM_POSE_OVERHEAD_RIGHT_WIND_UP;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_OVERHEAD_RIGHT_WIND_UP;
         Golem_AttachPart(entity, 3, 2, 0x1C00, 0);
         Golem_AttachPart(entity, 9, 5, 0, 0);
         Golem_AttachPart(entity, 10, 9, 0x4800, 0);
@@ -900,15 +903,15 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = t2[IDX];
-        STATE++;
+        SUBSTATE++;
         break;
     case GOLEM_ATTACK_OVERHEAD_RIGHT_HOLD:
         UPDATE()
         if ((s8)--TIMER > 0)
             break;
         TIMER = 6;
-        STATE++;
-        FRAME = GOLEM_POSE_OVERHEAD_RIGHT_SWING;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_OVERHEAD_RIGHT_SWING;
         Golem_AttachPart(entity, 3, 2, -0x3400, 0);
         Golem_AttachPart(entity, 4, 5, -0x1400, 0);
         Golem_AttachPart(entity, 2, 5, -0x1400, 0);
@@ -921,8 +924,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 6;
-        STATE++;
-        FRAME = GOLEM_POSE_OVERHEAD_RIGHT_SWING_2;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_OVERHEAD_RIGHT_SWING_2;
         Golem_AttachPart(entity, 3, 2, -0x3400, 0);
         Golem_AttachPart(entity, 4, 5, -0x1400, 0);
         Golem_AttachPart(entity, 2, 5, -0x1400, 0);
@@ -934,8 +937,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 1;
-        STATE++;
-        FRAME = GOLEM_POSE_OVERHEAD_RIGHT_IMPACT;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_OVERHEAD_RIGHT_IMPACT;
         Golem_AttachPart(entity, 3, 2, 0, 0);
         Golem_AttachPart(entity, 4, 5, 0, 0);
         Golem_AttachPart(entity, 2, 5, 0, 0);
@@ -948,7 +951,7 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 60;
-        STATE++;
+        SUBSTATE++;
         Golem_ResetPartAngles(entity, 3);
         Golem_ResetPartAngles(entity, 4);
         Golem_ResetPartAngles(entity, 2);
@@ -961,9 +964,9 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 40;
-        STATE++;
-        FRAME = GOLEM_POSE_STAND_RIGHT;
-        SWING = 0;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_STAND_RIGHT;
+        HURT_MASK = 0;
         Golem_ResetPartAngles(entity, 9);
         Golem_ResetPartAngles(entity, 10);
         break;
@@ -979,8 +982,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = t1[IDX];
-        STATE++;
-        FRAME = GOLEM_POSE_OVERHEAD_LEFT_WIND_UP;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_OVERHEAD_LEFT_WIND_UP;
         Golem_AttachPart(entity, 3, 2, 0x4800, 0);
         Golem_AttachPart(entity, 10, 9, 0x1000, 0);
         Golem_AttachPart(entity, 4, 5, 0x400, 0);
@@ -990,8 +993,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = t2[IDX];
-        STATE++;
-        FRAME = GOLEM_POSE_OVERHEAD_LEFT_WIND_UP;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_OVERHEAD_LEFT_WIND_UP;
         Golem_AttachPart(entity, 3, 2, 0, 0);
         Golem_AttachPart(entity, 10, 9, 0, 0);
         break;
@@ -1000,8 +1003,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 6;
-        STATE++;
-        FRAME = GOLEM_POSE_OVERHEAD_LEFT_SWING;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_OVERHEAD_LEFT_SWING;
         Golem_AttachPart(entity, 3, 2, -0x4000, 0);
         Golem_AttachPart(entity, 4, 5, -0x1400, 0);
         Golem_AttachPart(entity, 2, 5, -0x2400, 0);
@@ -1014,8 +1017,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 6;
-        STATE++;
-        FRAME = GOLEM_POSE_OVERHEAD_LEFT_SWING_2;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_OVERHEAD_LEFT_SWING_2;
         Golem_AttachPart(entity, 3, 2, -0x4000, 0);
         Golem_AttachPart(entity, 4, 5, -0x1400, 0);
         Golem_AttachPart(entity, 2, 5, -0x2400, 0);
@@ -1027,8 +1030,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 1;
-        STATE++;
-        FRAME = GOLEM_POSE_OVERHEAD_LEFT_IMPACT;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_OVERHEAD_LEFT_IMPACT;
         Golem_AttachPart(entity, 3, 2, 0, 0);
         Golem_AttachPart(entity, 4, 5, 0, 0);
         Golem_AttachPart(entity, 2, 5, 0, 0);
@@ -1041,7 +1044,7 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 60;
-        STATE++;
+        SUBSTATE++;
         Golem_ResetPartAngles(entity, 3);
         Golem_ResetPartAngles(entity, 4);
         Golem_ResetPartAngles(entity, 2);
@@ -1054,16 +1057,16 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 40;
-        STATE++;
-        FRAME = GOLEM_POSE_STAND_LEFT;
-        SWING = 0;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_STAND_LEFT;
+        HURT_MASK = 0;
         break;
     case GOLEM_ATTACK_SMASH_START:
         Golem_FaceTarget(entity);
-        if ((s8)FRAME == GOLEM_POSE_STAND_RIGHT)
+        if ((s8)JOINT_POSE == GOLEM_POSE_STAND_RIGHT)
         {
-            FRAME = GOLEM_POSE_SMASH_RIGHT_RAISE;
-            STATE = GOLEM_ATTACK_SMASH_RIGHT_RAISE;
+            JOINT_POSE = GOLEM_POSE_SMASH_RIGHT_RAISE;
+            SUBSTATE = GOLEM_ATTACK_SMASH_RIGHT_RAISE;
             Golem_AttachPart(entity, 8, 7, -0x1000, 0xD0000);
             Golem_AttachPart(entity, 7, 6, 0x14000, 0x50000);
             Golem_AttachPart(entity, 5, 6, -0x1000, 0);
@@ -1072,19 +1075,19 @@ void Golem_UpdateAttack(struct Entity *entity)
             Golem_AttachPart(entity, 10, 9, -0x2000, 0);
             Golem_AttachPart(entity, 2, 6, -0x1000, 0);
             Golem_AttachPart(entity, 3, 2, -0x1000, 0);
-            SWING = 0x100;
+            HURT_MASK = 0x100;
             entity->ext.golem.attackPhase = 0;
         }
         else
         {
-            FRAME = GOLEM_POSE_SMASH_LEFT_RAISE;
-            STATE = GOLEM_ATTACK_SMASH_LEFT_RAISE;
+            JOINT_POSE = GOLEM_POSE_SMASH_LEFT_RAISE;
+            SUBSTATE = GOLEM_ATTACK_SMASH_LEFT_RAISE;
             Golem_AttachPart(entity, 1, 6, -0x1000, 0x120000);
             Golem_AttachPart(entity, 5, 6, -0x1000, 0);
             Golem_AttachPart(entity, 4, 5, -0x1000, 0);
             Golem_AttachPart(entity, 9, 6, -0x1000, 0);
             Golem_AttachPart(entity, 10, 9, -0x1000, 0);
-            SWING = 2;
+            HURT_MASK = 2;
             entity->ext.golem.attackPhase = 0;
         }
         TIMER = t3[IDX];
@@ -1094,7 +1097,7 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = t4[IDX];
-        STATE++;
+        SUBSTATE++;
         Golem_AttachPart(entity, 1, 6, 0, 0);
         Golem_AttachPart(entity, 5, 6, 0, 0);
         Golem_AttachPart(entity, 4, 5, 0, 0);
@@ -1105,13 +1108,13 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 10;
-        STATE++;
+        SUBSTATE++;
         Golem_AttachPart(entity, 1, 6, 0x4000, 0x130000);
         Golem_AttachPart(entity, 5, 6, 0x1800, 0);
         Golem_AttachPart(entity, 4, 5, 0x1800, 0);
         Golem_AttachPart(entity, 9, 6, 0x1800, 0);
         Golem_AttachPart(entity, 10, 9, 0x1000, 0);
-        FRAME = GOLEM_POSE_SMASH_LEFT_IMPACT;
+        JOINT_POSE = GOLEM_POSE_SMASH_LEFT_IMPACT;
         break;
     case GOLEM_ATTACK_SMASH_LEFT_IMPACT:
         UPDATE()
@@ -1119,8 +1122,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 12;
-        STATE++;
-        SWING = 0;
+        SUBSTATE++;
+        HURT_MASK = 0;
         Golem_AttachPart(entity, 1, 6, 0, 0);
         Golem_AttachPart(entity, 5, 6, 0, 0);
         Golem_AttachPart(entity, 4, 5, 0, 0);
@@ -1132,8 +1135,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 30;
-        STATE++;
-        FRAME = GOLEM_POSE_STAND_LEFT;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_STAND_LEFT;
         Golem_ResetPartAngles(entity, 1);
         Golem_ResetPartAngles(entity, 5);
         Golem_ResetPartAngles(entity, 4);
@@ -1145,7 +1148,7 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = t4[IDX];
-        STATE++;
+        SUBSTATE++;
         Golem_AttachPart(entity, 8, 7, 0, 0);
         Golem_AttachPart(entity, 7, 6, 0x14000, 0x50000);
         Golem_AttachPart(entity, 5, 6, 0, 0);
@@ -1159,7 +1162,7 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 10;
-        STATE++;
+        SUBSTATE++;
         Golem_AttachPart(entity, 8, 7, 0x4800, 0xD0000);
         Golem_AttachPart(entity, 7, 6, 0x14000, 0x50000);
         Golem_AttachPart(entity, 5, 6, 0x1800, 0);
@@ -1168,7 +1171,7 @@ void Golem_UpdateAttack(struct Entity *entity)
         Golem_AttachPart(entity, 10, 9, 0x1000, 0);
         Golem_AttachPart(entity, 2, 6, 0x1800, 0);
         Golem_AttachPart(entity, 3, 2, 0x2000, 0);
-        FRAME = GOLEM_POSE_SMASH_RIGHT_IMPACT;
+        JOINT_POSE = GOLEM_POSE_SMASH_RIGHT_IMPACT;
         break;
     case GOLEM_ATTACK_SMASH_RIGHT_IMPACT:
         UPDATE()
@@ -1176,8 +1179,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 12;
-        STATE++;
-        SWING = 0;
+        SUBSTATE++;
+        HURT_MASK = 0;
         Golem_AttachPart(entity, 8, 7, 0, 0);
         Golem_AttachPart(entity, 7, 6, 0x14000, 0x50000);
         Golem_AttachPart(entity, 5, 6, 0, 0);
@@ -1192,8 +1195,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 30;
-        STATE++;
-        FRAME = GOLEM_POSE_STAND_RIGHT;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_STAND_RIGHT;
         Golem_ResetPartAngles(entity, 8);
         Golem_ResetPartAngles(entity, 7);
         Golem_ResetPartAngles(entity, 5);
@@ -1213,23 +1216,23 @@ void Golem_UpdateAttack(struct Entity *entity)
     case GOLEM_ATTACK_JAB_START:
         Golem_FaceTarget(entity);
         COUNT = 0;
-        if ((s8)FRAME == GOLEM_POSE_STAND_RIGHT)
+        if ((s8)JOINT_POSE == GOLEM_POSE_STAND_RIGHT)
         {
-            FRAME = GOLEM_POSE_JAB_RIGHT_READY;
-            STATE = GOLEM_ATTACK_JAB_RIGHT_READY;
+            JOINT_POSE = GOLEM_POSE_JAB_RIGHT_READY;
+            SUBSTATE = GOLEM_ATTACK_JAB_RIGHT_READY;
             Golem_AttachPart(entity, 2, 5, 0, 0);
             Golem_AttachPart(entity, 9, 5, 0, 0);
             Golem_AttachPart(entity, 10, 9, 0x8000, 0);
-            SWING = 0x400;
+            HURT_MASK = 0x400;
         }
         else
         {
-            FRAME = GOLEM_POSE_JAB_LEFT_READY;
-            STATE = GOLEM_ATTACK_JAB_LEFT_READY;
+            JOINT_POSE = GOLEM_POSE_JAB_LEFT_READY;
+            SUBSTATE = GOLEM_ATTACK_JAB_LEFT_READY;
             Golem_AttachPart(entity, 9, 5, 0, 0);
             Golem_AttachPart(entity, 2, 5, 0, 0);
             Golem_AttachPart(entity, 3, 2, 0x8000, 0);
-            SWING = 8;
+            HURT_MASK = 8;
         }
         entity->ext.golem.attackPhase = 1;
         TIMER = 12;
@@ -1239,8 +1242,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 12 - (s8)COUNT * 2;
-        STATE++;
-        FRAME = GOLEM_POSE_JAB_RIGHT_PUNCH;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_JAB_RIGHT_PUNCH;
         Golem_AttachPart(entity, 10, 9, 0x8000, 0);
         PlaySong(SE_DASH);
         break;
@@ -1256,8 +1259,8 @@ void Golem_UpdateAttack(struct Entity *entity)
             else
                 PART_ROTATION(parts, 10) -= 0x10000;
             TIMER = 6;
-            STATE++;
-            FRAME = GOLEM_POSE_JAB_RIGHT_SWING;
+            SUBSTATE++;
+            JOINT_POSE = GOLEM_POSE_JAB_RIGHT_SWING;
             Golem_AttachPart(entity, 3, 2, -0x2000, 0);
             Golem_AttachPart(entity, 10, 9, 0x4000, 0);
             Golem_AttachPart(entity, 9, 5, -0x1800, 0);
@@ -1269,8 +1272,8 @@ void Golem_UpdateAttack(struct Entity *entity)
             else
                 PART_ROTATION(parts, 10) -= 0x10000;
             TIMER = 12 - (s8)COUNT * 2;
-            STATE--;
-            FRAME = GOLEM_POSE_JAB_RIGHT_READY;
+            SUBSTATE--;
+            JOINT_POSE = GOLEM_POSE_JAB_RIGHT_READY;
             Golem_AttachPart(entity, 10, 9, 0x8000, 0);
         }
         break;
@@ -1279,8 +1282,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 3;
-        STATE++;
-        FRAME = GOLEM_POSE_JAB_RIGHT_END;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_JAB_RIGHT_END;
         Golem_AttachPart(entity, 9, 5, 0, 0);
         Golem_AttachPart(entity, 10, 9, 0, 0);
         PlaySong(SE_DASH);
@@ -1290,7 +1293,7 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 30;
-        STATE++;
+        SUBSTATE++;
         Golem_ResetPartAngles(entity, 9);
         Golem_ResetPartAngles(entity, 10);
         break;
@@ -1298,9 +1301,9 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 40;
-        STATE++;
-        FRAME = GOLEM_POSE_STAND_RIGHT;
-        SWING = 0;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_STAND_RIGHT;
+        HURT_MASK = 0;
         Golem_ResetPartAngles(entity, 2);
         Golem_ResetPartAngles(entity, 3);
         Golem_ResetPartAngles(entity, 9);
@@ -1318,8 +1321,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 12 - (s8)COUNT * 2;
-        STATE++;
-        FRAME = GOLEM_POSE_JAB_LEFT_PUNCH;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_JAB_LEFT_PUNCH;
         Golem_AttachPart(entity, 3, 2, 0x8000, 0);
         PlaySong(SE_DASH);
         break;
@@ -1335,8 +1338,8 @@ void Golem_UpdateAttack(struct Entity *entity)
             else
                 PART_ROTATION(parts, 3) -= 0x10000;
             TIMER = 6;
-            STATE++;
-            FRAME = GOLEM_POSE_JAB_LEFT_SWING;
+            SUBSTATE++;
+            JOINT_POSE = GOLEM_POSE_JAB_LEFT_SWING;
             Golem_AttachPart(entity, 10, 9, -0x2000, 0);
             Golem_AttachPart(entity, 3, 2, 0x4000, 0);
             Golem_AttachPart(entity, 2, 5, -0x1800, 0);
@@ -1348,8 +1351,8 @@ void Golem_UpdateAttack(struct Entity *entity)
             else
                 PART_ROTATION(parts, 3) -= 0x10000;
             TIMER = 12 - (s8)COUNT * 2;
-            STATE--;
-            FRAME = GOLEM_POSE_JAB_LEFT_READY;
+            SUBSTATE--;
+            JOINT_POSE = GOLEM_POSE_JAB_LEFT_READY;
             Golem_AttachPart(entity, 3, 2, 0x8000, 0);
         }
         break;
@@ -1358,8 +1361,8 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 3;
-        STATE++;
-        FRAME = GOLEM_POSE_JAB_LEFT_END;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_JAB_LEFT_END;
         Golem_AttachPart(entity, 2, 5, 0, 0);
         Golem_AttachPart(entity, 3, 2, 0, 0);
         PlaySong(SE_DASH);
@@ -1369,7 +1372,7 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 30;
-        STATE++;
+        SUBSTATE++;
         Golem_ResetPartAngles(entity, 2);
         Golem_ResetPartAngles(entity, 3);
         break;
@@ -1377,9 +1380,9 @@ void Golem_UpdateAttack(struct Entity *entity)
         if ((s8)--TIMER > 0)
             break;
         TIMER = 40;
-        STATE++;
-        FRAME = GOLEM_POSE_STAND_LEFT;
-        SWING = 0;
+        SUBSTATE++;
+        JOINT_POSE = GOLEM_POSE_STAND_LEFT;
+        HURT_MASK = 0;
         Golem_ResetPartAngles(entity, 2);
         Golem_ResetPartAngles(entity, 3);
         Golem_ResetPartAngles(entity, 9);
@@ -1396,6 +1399,21 @@ void Golem_UpdateAttack(struct Entity *entity)
         break;
     }
 }
+
+#undef SUBSTATE
+#undef TIMER
+#undef JOINT_POSE
+#undef HURT_MASK
+#undef COUNT
+#undef IDX
+#undef UPDATE
+#undef DONE
+#undef DEBRIS
+#undef STOMP
+#undef ROCK
+#undef SMASH
+#undef PART_ROTATION
+#undef SHAKE
 
 /**
  * @brief Animation-only GOLEM_STATE_BESTIARY_PREVIEW selected by the bestiary flag at
@@ -2022,8 +2040,8 @@ void Golem_ThrowDebris(struct Entity *owner, s32 x, s32 y, s32 vx, s32 vy)
     debris->attack = owner->attack;
 }
 
-/* Debris: fall; on hitting a wall or ceiling/floor (bits 2/3) bounce up
- * and break into one piece, on the floor (bits 0/1) bounce back and break
+/* Debris: fall; on hitting floor/ceiling (bits 2/3) bounce up
+ * and break into one piece, on walls (bits 0/1) bounce back and break
  * into two; vanish off screen. */
 void GolemDebris_Update(struct Entity *entity)
 {
@@ -2092,7 +2110,7 @@ void GolemDebris_OnKilled(struct Entity *entity, s32 attacker, u16 *hit)
     EntityDelete(entity);
 }
 
-/* 8197C | Unless timer is 0, run Golem_UpdatePart on parts 0..10. */
+/* Unless timer is 0, run Golem_UpdatePart on parts 0..10. */
 void Golem_UpdateAllParts(struct Entity *entity)
 {
     s32 i;
@@ -2103,8 +2121,6 @@ void Golem_UpdateAllParts(struct Entity *entity)
             Golem_UpdatePart(entity, i);
     }
 }
-
-#define GREAT_ARMOR_PART_COUNT 14
 
 /**
  * @brief Like GreatArmor_UpdateParts, but 11 parts.
@@ -2120,7 +2136,7 @@ void Golem_UpdateParts(struct Entity *entity, s8 *order)
     }
 }
 
-/* 819C4 | Clear targetSwingAngle and swingAngle of part param_1 (like
+/* Clear targetSwingAngle and swingAngle of part partIndex (like
  * GreatArmor_ResetPartAngles). */
 void Golem_ResetPartAngles(struct Entity *entity, s32 partIndex)
 {
@@ -2130,7 +2146,7 @@ void Golem_ResetPartAngles(struct Entity *entity, s32 partIndex)
     parts[partIndex].swingAngle = 0;
 }
 
-/* 819D4 | Pass a hit on to the parent entity owner (Golem_OnDamaged). */
+/* Pass a hit on to the parent entity owner (Golem_OnDamaged). */
 void GolemSegment_OnHit(struct Entity *entity, s32 attacker, u16 *hit)
 {
     Golem_OnDamaged(entity->ext.jointPart.owner, attacker, hit);

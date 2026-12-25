@@ -263,8 +263,8 @@ void Entity_UpdateAll(void)
     }
 }
 
-/* Byte distance divided by the entity size: the original calls __udivsi3 here,
- * which plain pointer subtraction does not produce. */
+/* Unsigned address difference divided by the entity size: the original calls
+ * __udivsi3 here, which plain pointer subtraction does not produce. */
 static inline u8 EntityGetSlot_Inline(struct Entity *entity)
 {
     return ((u32)entity - (u32)gEwramData->entityData) / sizeof(struct Entity);

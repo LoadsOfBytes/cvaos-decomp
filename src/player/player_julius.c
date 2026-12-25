@@ -258,7 +258,7 @@ static inline void PlayerCollision(struct Entity *entity)
         {
             if (Collision_GetPushUpFiltered((s16)x + probe, (s16)y + 1, flag) != 0)
             {
-                if (StairKind(TILE_FLAGS) == 1)
+                if (SlopeKind(TILE_FLAGS) == 1)
                 {
                     entity->ext.player.onStairs = 1;
                     break;
@@ -1104,7 +1104,7 @@ void Julius_Update(struct Entity *entity)
             u8 tile = Collision_GetTile(x, y);
             u8 kind;
 
-            if (SlopeKind(tile) == 0 && !(tile & COLLISION_TILE_SLOPE_MASK) && (tile & COLLISION_TILE_SPECIAL_FLOOR))
+            if (PlatformKind(tile) == 0 && !(tile & COLLISION_TILE_SLOPE_MASK) && (tile & COLLISION_TILE_SPECIAL_FLOOR))
                 kind = (tile & COLLISION_TILE_FLOOR_KIND_MASK) >> 4;
             else
                 kind = FLOOR_KIND_NONE;

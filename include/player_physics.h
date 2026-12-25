@@ -119,8 +119,8 @@ static inline s32 SolidPair(s32 x, s32 y)
     return result;
 }
 
-/* 0: flat, 1 / 2: slope kinds. */
-static inline s32 SlopeKind(s32 d)
+/* 0: not a platform, 1: one-way platform, 2: platform + floor bit. */
+static inline s32 PlatformKind(s32 d)
 {
     if (d & COLLISION_TILE_PLATFORM)
     {
@@ -131,7 +131,8 @@ static inline s32 SlopeKind(s32 d)
     return 0;
 }
 
-static inline s32 StairKind(u8 d)
+/* 0: flat, 1: floor slope, 2: ceiling slope. */
+static inline s32 SlopeKind(u8 d)
 {
     if (d & COLLISION_TILE_SLOPE_MASK)
     {
@@ -159,7 +160,7 @@ static inline s32 IsSoftFloor(void)
 
     if (TileBit1(d) || TileBits67(d))
     {
-        if (SlopeKind(d) != 1)
+        if (PlatformKind(d) != 1)
             result = 1;
     }
     return result;
@@ -172,7 +173,7 @@ static inline void UpdateFloorKind(s16 c)
         s32 kind;
         u8 d = TILE_FLAGS;
 
-        kind = SlopeKind(d);
+        kind = PlatformKind(d);
         if (kind == 0 && !(d & COLLISION_TILE_SLOPE_MASK) && (d & COLLISION_TILE_SPECIAL_FLOOR))
             kind = (d & COLLISION_TILE_FLOOR_KIND_MASK) >> 4;
         else

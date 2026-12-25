@@ -207,7 +207,7 @@ void EnemyWingedSkeletonCreate(struct Entity *entity)
     }
 }
 
-/* Patrolling enemy (Entity_GetTargetDistanceX/BDEC distance checks, Tile_Classify probe); per-copy pinned bg->xPos reads keep the three tracking copies distinct. */
+/* Patrolling enemy (Entity_GetTargetDistanceX distance checks, Tile_Classify probe). */
 
 #define ANIMATE() \
     if (entity->animScriptIndex == 2) \
@@ -248,8 +248,8 @@ static inline void WingedSkeleton_CheckDiagonalTrack(struct Entity *entity, stru
     }
 }
 
-/* At the start of the flap animation: attack (from subState ATTACK_START) when the player is behind, else clear blocked. */
-#define ATTACK_IF_PLAYER_BEHIND(entity, ATTACK_START) \
+/* At the start of the flap animation: attack (from subState ATTACK_START) when the player is in front, else clear blocked. */
+#define ATTACK_IF_PLAYER_IN_FRONT(entity, ATTACK_START) \
     if ((entity)->animStep == 0 && (entity)->animTimer == 0) \
     { \
         if ((entity)->flipX) \
@@ -298,7 +298,7 @@ void WingedSkeleton_UpdateFly(struct Entity *entity)
             WingedSkeleton_CheckDiagonalTrack(entity, bg);
         else
         {
-            ATTACK_IF_PLAYER_BEHIND(entity, WINGED_SKELETON_ATTACK_THROW_2_START)
+            ATTACK_IF_PLAYER_IN_FRONT(entity, WINGED_SKELETON_ATTACK_THROW_2_START)
         }
         break;
     case WINGED_SKELETON_FLY_TURN_START:
@@ -335,7 +335,7 @@ void WingedSkeleton_UpdateFly(struct Entity *entity)
             WingedSkeleton_CheckDiagonalTrack(entity, bg);
         else
         {
-            ATTACK_IF_PLAYER_BEHIND(entity, WINGED_SKELETON_ATTACK_CHOOSE)
+            ATTACK_IF_PLAYER_IN_FRONT(entity, WINGED_SKELETON_ATTACK_CHOOSE)
         }
         break;
     case WINGED_SKELETON_FLY_TRACK:
@@ -345,7 +345,7 @@ void WingedSkeleton_UpdateFly(struct Entity *entity)
             WingedSkeleton_CheckDiagonalTrack(entity, bg);
         else
         {
-            ATTACK_IF_PLAYER_BEHIND(entity, WINGED_SKELETON_ATTACK_THROW_2_START)
+            ATTACK_IF_PLAYER_IN_FRONT(entity, WINGED_SKELETON_ATTACK_THROW_2_START)
         }
         break;
     case WINGED_SKELETON_FLY_LEAVE:
